@@ -13,9 +13,8 @@ import {
 	type Node,
 	type SourceFile,
 	SyntaxKind,
-} from "typescript/unstable/ast";
-import { createVirtualFileSystem } from "typescript/unstable/fs";
-import { API } from "typescript/unstable/sync";
+} from "typescript/ast";
+import { API, ScriptKind } from "typescript/sync";
 import {
 	hasLegacyAmbient,
 	hasPublicPrefix,
@@ -37,23 +36,14 @@ export async function auditProject(root: string): Promise<AuditReport> {
 	const files = await collectSourceFiles(root);
 	if (files.length === 0) return { diagnostics: [] };
 
-	const virtualFiles: Record<string, string> = {};
-	for (const file of files) virtualFiles[file.filePath] = file.source;
-
-	const api = new API({ fs: createVirtualFileSystem(virtualFiles) });
+	const api = new API();
 	try {
-		const snapshot = api.updateSnapshot({
-			openFiles: files.map((file) => file.filePath),
-		});
 		const diagnostics: AuditDiagnostic[] = [];
 		for (const file of files) {
-			const project = snapshot.getDefaultProjectForFile(file.filePath);
-			const parsed = project?.program.getSourceFile(file.filePath);
-			if (!parsed) {
-				throw new Error(`Unable to parse ${file.filePath}`);
-			}
 			diagnostics.push(
-				...auditParsed(root, file.filePath, file.source, parsed),
+				...withParsedSourceFile(api, file.filePath, file.source, (parsed) =>
+					auditParsed(root, file.filePath, file.source, parsed),
+				),
 			);
 		}
 		return { diagnostics };
@@ -75,7 +65,14 @@ export function auditSource(
 	filePath: string,
 	source: string,
 ): AuditDiagnostic[] {
-	return auditParsed(root, filePath, source, parseSourceFile(filePath, source));
+	const api = new API();
+	try {
+		return withParsedSourceFile(api, filePath, source, (parsed) =>
+			auditParsed(root, filePath, source, parsed),
+		);
+	} finally {
+		api.close();
+	}
 }
 
 /**
@@ -309,28 +306,47 @@ function hasCanonicalEnvImport(sf: SourceFile): boolean {
 }
 
 /**
- * Parse source text into a syntax tree with the TypeScript 7 sync API.
+ * Parse source text with the TypeScript 7.1 sync API and run `visit` on the tree.
  *
+ * @param api Open sync API client
  * @param filePath Absolute path used as the virtual file name
  * @param source File contents
- * @returns Parsed source file
- * @throws When the sync API does not return a source file for `filePath`
+ * @param visit Callback that reads the parsed source file
+ * @returns The callback result
  */
-function parseSourceFile(filePath: string, source: string): SourceFile {
-	const api = new API({
-		fs: createVirtualFileSystem({ [filePath]: source }),
+function withParsedSourceFile<T>(
+	api: API,
+	filePath: string,
+	source: string,
+	visit: (sf: SourceFile) => T,
+): T {
+	const retained = api.createSourceFile(filePath, source, {
+		scriptKind: scriptKindFor(filePath),
 	});
 	try {
-		const snapshot = api.updateSnapshot({ openFiles: [filePath] });
-		const project = snapshot.getDefaultProjectForFile(filePath);
-		const parsed = project?.program.getSourceFile(filePath);
-		if (!parsed) {
-			throw new Error(`Unable to parse ${filePath}`);
-		}
-		return parsed;
+		return visit(retained.sourceFile);
 	} finally {
-		api.close();
+		retained.dispose();
 	}
+}
+
+/**
+ * Choose a TypeScript script kind from a source path.
+ *
+ * @param filePath Source file path
+ * @returns Script kind for the TypeScript parser
+ */
+function scriptKindFor(filePath: string): ScriptKind {
+	if (filePath.endsWith(".tsx")) return ScriptKind.TSX;
+	if (filePath.endsWith(".jsx")) return ScriptKind.JSX;
+	if (
+		filePath.endsWith(".js") ||
+		filePath.endsWith(".mjs") ||
+		filePath.endsWith(".cjs")
+	) {
+		return ScriptKind.JS;
+	}
+	return ScriptKind.TS;
 }
 
 function locationOfLegacy(
