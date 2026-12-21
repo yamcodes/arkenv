@@ -100,6 +100,7 @@ export function writeAddon(compiled = compileAddon()) {
 	const targetAssetsDir = join(docsPublicDir, "assets");
 	rmSync(targetAssetsDir, { recursive: true, force: true });
 	for (const [relPath, contents] of Object.entries(compiled.files)) {
+		if (typeof contents !== "string") continue;
 		const dest = join(targetAssetsDir, relPath);
 		mkdirSync(dirname(dest), { recursive: true });
 		writeFileSync(dest, contents);
