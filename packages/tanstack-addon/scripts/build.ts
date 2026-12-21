@@ -22,6 +22,17 @@ const assetsDir = resolve(addonDir, "assets");
 const distDir = resolve(packageRoot, "dist");
 const docsPublicDir = resolve(repoRoot, "apps/www/public/tanstack");
 
+/**
+ * Read a text file and normalize Windows CRLF to LF so compiled addon
+ * snapshots match the committed LF JSON.
+ *
+ * @param filePath Absolute path to read
+ * @returns File contents with `\n` line endings
+ */
+function readTextFile(filePath: string): string {
+	return readFileSync(filePath, "utf-8").replace(/\r\n/g, "\n");
+}
+
 function gatherFilesRecursively(
 	dir: string,
 	baseDir: string,
@@ -37,7 +48,7 @@ function gatherFilesRecursively(
 			Object.assign(result, gatherFilesRecursively(fullPath, baseDir));
 		} else if (stat.isFile()) {
 			const relPath = relative(baseDir, fullPath).replace(/\\/g, "/");
-			result[relPath] = readFileSync(fullPath, "utf-8");
+			result[relPath] = readTextFile(fullPath);
 		}
 	}
 	return result;
@@ -54,8 +65,8 @@ export function compileAddon() {
 		throw new Error(`Missing ${packageTemplatePath}`);
 	}
 
-	const info = JSON.parse(readFileSync(infoPath, "utf-8"));
-	const packageTemplate = readFileSync(packageTemplatePath, "utf-8");
+	const info = JSON.parse(readTextFile(infoPath));
+	const packageTemplate = readTextFile(packageTemplatePath);
 
 	const files = gatherFilesRecursively(assetsDir, assetsDir);
 

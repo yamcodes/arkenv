@@ -133,8 +133,10 @@ function listServerJs(serverDir: string): string[] {
  */
 function buildPackage(): void {
 	const packageDir = path.join(__dirname, "..");
-	const tsdown = path.join(packageDir, "node_modules/.bin/tsdown");
-	execFileSync(tsdown, {
+	// Resolve the JS entry — not node_modules/.bin/tsdown — so Windows does
+	// not need the `.cmd` shim that execFileSync cannot launch.
+	const tsdown = path.join(packageDir, "node_modules/tsdown/dist/run.mjs");
+	execFileSync(process.execPath, [tsdown], {
 		cwd: packageDir,
 		stdio: "inherit",
 	});

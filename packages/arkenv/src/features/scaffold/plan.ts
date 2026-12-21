@@ -1,7 +1,25 @@
+import path from "node:path";
 import type { LoggerPort as Reporter } from "@/shared/ports/logger.port";
 import type { ParsedTsConfig } from "@/shared/ports/project-scanner.port";
 import type { WorkspacePort as Workspace } from "@/shared/ports/workspace.port";
 import type { HostPreset } from "./presets";
+
+/**
+ * Check whether `candidate` is listed in `existingFiles`.
+ *
+ * Compares resolved paths so `/test/.env` matches `\test\.env` on Windows.
+ *
+ * @param existingFiles Paths already present in the workspace
+ * @param candidate Path to look up
+ * @returns Whether the candidate is already present
+ */
+export function hasExistingFile(
+	existingFiles: readonly string[],
+	candidate: string,
+): boolean {
+	const resolved = path.resolve(candidate);
+	return existingFiles.some((file) => path.resolve(file) === resolved);
+}
 
 export type { Reporter, Workspace };
 

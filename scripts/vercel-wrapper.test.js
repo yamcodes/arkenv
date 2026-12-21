@@ -27,7 +27,7 @@ const SHORT_MSG_WORKFLOWS = [
  */
 function runWrapper(options) {
 	const dir = mkdtempSync(join(tmpdir(), "vercel-wrapper-"));
-	const fakeBin = join(dir, "vercel");
+	const fakeBin = join(dir, "vercel.cjs");
 	const echoEnv = options.echoEnv ?? false;
 	writeFileSync(
 		fakeBin,

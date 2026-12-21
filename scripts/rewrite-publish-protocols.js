@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Rewrite `workspace:` / `catalog:` dependency specs to concrete versions
  * so `npm publish` (via Changesets) can ship valid package.json files

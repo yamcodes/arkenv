@@ -84,14 +84,17 @@ describe("NodeWorkspace", () => {
 		await expect(workspace.readFile("non-existent.txt")).rejects.toThrow();
 	});
 
-	it("handles error when writing to a read-only directory", async () => {
-		const roDir = path.join(tempDir, "readonly");
-		await fsp.mkdir(roDir);
-		await fsp.chmod(roDir, 0o444);
-		const filePath = path.join(roDir, "test.txt");
-		await expect(workspace.writeFile(filePath, "content")).rejects.toThrow();
-		await fsp.chmod(roDir, 0o755); // Cleanup for afterEach
-	});
+	it.skipIf(process.platform === "win32")(
+		"handles error when writing to a read-only directory",
+		async () => {
+			const roDir = path.join(tempDir, "readonly");
+			await fsp.mkdir(roDir);
+			await fsp.chmod(roDir, 0o444);
+			const filePath = path.join(roDir, "test.txt");
+			await expect(workspace.writeFile(filePath, "content")).rejects.toThrow();
+			await fsp.chmod(roDir, 0o755); // Cleanup for afterEach
+		},
+	);
 
 	it("ensures vite plugin injection", async () => {
 		const viteConfig = dedent`
@@ -164,17 +167,16 @@ describe("NodeWorkspace", () => {
 	});
 
 	it("handles execute failures with output", async () => {
-		const scriptPath = path.join(tempDir, "fail.sh");
+		const scriptPath = path.join(tempDir, "fail.cjs");
 		await fsp.writeFile(
 			scriptPath,
-			"#!/bin/sh\necho 'hello error' >&2\nexit 1",
+			"console.error('hello error');\nprocess.exit(1);\n",
 		);
-		await fsp.chmod(scriptPath, 0o755);
 
 		const pipeWorkspace = new NodeWorkspace(true, "pipe");
-		await expect(pipeWorkspace.execute(scriptPath)).rejects.toThrow(
-			/Command failed with code 1/,
-		);
+		await expect(
+			pipeWorkspace.execute(process.execPath, [scriptPath]),
+		).rejects.toThrow(/Command failed with code 1/);
 	});
 
 	it("finds vite config files", async () => {

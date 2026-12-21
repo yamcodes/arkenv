@@ -73,9 +73,7 @@ export function getBlogFileCommitDate(
 	options: BlogDateOptions = {},
 ): Date | null {
 	const cwd = options.cwd ?? process.cwd();
-	const absolute = path.isAbsolute(filePath)
-		? filePath
-		: path.resolve(cwd, filePath);
+	const absolute = path.resolve(cwd, filePath);
 	const cached = dateCache.get(absolute);
 	if (cached !== undefined) return cached;
 
@@ -128,9 +126,7 @@ export function resolveBlogPostDate(
 	if (fromGit) return fromGit;
 
 	const cwd = options.cwd ?? process.cwd();
-	const absolute = path.isAbsolute(filePath)
-		? filePath
-		: path.resolve(cwd, filePath);
+	const absolute = path.resolve(cwd, filePath);
 	const statMtime = options.statMtime ?? defaultStatMtime;
 	return statMtime(absolute);
 }

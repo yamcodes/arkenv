@@ -40,7 +40,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import path, { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /**
@@ -69,30 +69,50 @@ export function resolveSystemNpmInvocation(opts = {}) {
 	const exists = opts.existsSync ?? existsSync;
 	const platform = opts.platform ?? process.platform;
 	const env = opts.env ?? process.env;
-	const nodeDir = dirname(execPath);
-	const npmCli = join(
-		nodeDir,
-		"..",
-		"lib",
-		"node_modules",
-		"npm",
-		"bin",
-		"npm-cli.js",
-	);
-	if (exists(npmCli)) {
-		return { command: execPath, argsPrefix: [npmCli] };
+	const pathApi = platform === "win32" ? path.win32 : path.posix;
+	const nodeDir = pathApi.dirname(execPath);
+	const npmCliCandidates =
+		platform === "win32"
+			? [
+					pathApi.join(nodeDir, "node_modules", "npm", "bin", "npm-cli.js"),
+					pathApi.join(
+						nodeDir,
+						"..",
+						"lib",
+						"node_modules",
+						"npm",
+						"bin",
+						"npm-cli.js",
+					),
+				]
+			: [
+					pathApi.join(
+						nodeDir,
+						"..",
+						"lib",
+						"node_modules",
+						"npm",
+						"bin",
+						"npm-cli.js",
+					),
+				];
+	for (const npmCli of npmCliCandidates) {
+		if (exists(npmCli)) {
+			return { command: execPath, argsPrefix: [npmCli] };
+		}
 	}
 	const npmBinName = platform === "win32" ? "npm.cmd" : "npm";
-	const npmBin = join(nodeDir, npmBinName);
+	const npmBin = pathApi.join(nodeDir, npmBinName);
 	if (exists(npmBin)) {
 		return { command: npmBin, argsPrefix: [] };
 	}
 	const pathEnv = env.PATH || env.Path || "";
-	for (const entry of pathEnv.split(delimiter)) {
+	const pathDelimiter = platform === "win32" ? ";" : delimiter;
+	for (const entry of pathEnv.split(pathDelimiter)) {
 		if (!entry) continue;
 		// Nub install dirs look like `…/nub/shims` (setup-nub PATH prepend).
 		if (/(^|[/\\])nub[/\\]shims([/\\]|$)/i.test(entry)) continue;
-		const candidate = join(entry, npmBinName);
+		const candidate = pathApi.join(entry, npmBinName);
 		if (exists(candidate)) {
 			return { command: candidate, argsPrefix: [] };
 		}

@@ -38,17 +38,22 @@ export async function auditProject(root: string): Promise<AuditReport> {
 	if (files.length === 0) return { diagnostics: [] };
 
 	const virtualFiles: Record<string, string> = {};
-	for (const file of files) virtualFiles[file.filePath] = file.source;
+	const compilerPaths = files.map((file) => toCompilerPath(file.filePath));
+	for (const [index, file] of files.entries()) {
+		virtualFiles[compilerPaths[index] ?? file.filePath] = file.source;
+	}
 
 	const api = new API({ fs: createVirtualFileSystem(virtualFiles) });
 	try {
 		const snapshot = api.updateSnapshot({
-			openFiles: files.map((file) => file.filePath),
+			openFiles: compilerPaths,
 		});
 		const diagnostics: AuditDiagnostic[] = [];
-		for (const file of files) {
-			const project = snapshot.getDefaultProjectForFile(file.filePath);
-			const parsed = project?.program.getSourceFile(file.filePath);
+		for (const [index, file] of files.entries()) {
+			const compilerPath =
+				compilerPaths[index] ?? toCompilerPath(file.filePath);
+			const project = snapshot.getDefaultProjectForFile(compilerPath);
+			const parsed = project?.program.getSourceFile(compilerPath);
 			if (!parsed) {
 				throw new Error(`Unable to parse ${file.filePath}`);
 			}
@@ -317,13 +322,14 @@ function hasCanonicalEnvImport(sf: SourceFile): boolean {
  * @throws When the sync API does not return a source file for `filePath`
  */
 function parseSourceFile(filePath: string, source: string): SourceFile {
+	const compilerPath = toCompilerPath(filePath);
 	const api = new API({
-		fs: createVirtualFileSystem({ [filePath]: source }),
+		fs: createVirtualFileSystem({ [compilerPath]: source }),
 	});
 	try {
-		const snapshot = api.updateSnapshot({ openFiles: [filePath] });
-		const project = snapshot.getDefaultProjectForFile(filePath);
-		const parsed = project?.program.getSourceFile(filePath);
+		const snapshot = api.updateSnapshot({ openFiles: [compilerPath] });
+		const project = snapshot.getDefaultProjectForFile(compilerPath);
+		const parsed = project?.program.getSourceFile(compilerPath);
 		if (!parsed) {
 			throw new Error(`Unable to parse ${filePath}`);
 		}
@@ -331,6 +337,19 @@ function parseSourceFile(filePath: string, source: string): SourceFile {
 	} finally {
 		api.close();
 	}
+}
+
+/**
+ * Normalize a file path for the TypeScript 7 compiler virtual filesystem.
+ *
+ * The sync API requires `/` separators. Windows `path.join("/repo", "src/app.ts")`
+ * yields `\repo\src\app.ts`, which the compiler cannot open.
+ *
+ * @param filePath Absolute or root-relative file path
+ * @returns Path with forward slashes
+ */
+function toCompilerPath(filePath: string): string {
+	return filePath.replace(/\\/g, "/");
 }
 
 function locationOfLegacy(

@@ -229,6 +229,7 @@ describe("resolveSystemNpmInvocation", () => {
 			resolveSystemNpmInvocation({
 				execPath: "/opt/node/bin/node",
 				existsSync: exists,
+				platform: "linux",
 			}),
 		).toEqual({
 			command: "/opt/node/bin/node",
@@ -264,11 +265,30 @@ describe("resolveSystemNpmInvocation", () => {
 		);
 	});
 
+	it("finds npm-cli.js next to node.exe on Windows", () => {
+		const exists = vi.fn((candidate) =>
+			String(candidate).endsWith("npm-cli.js"),
+		);
+		expect(
+			resolveSystemNpmInvocation({
+				execPath: "C:\\Program Files\\nodejs\\node.exe",
+				existsSync: exists,
+				platform: "win32",
+			}),
+		).toEqual({
+			command: "C:\\Program Files\\nodejs\\node.exe",
+			argsPrefix: [
+				"C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+			],
+		});
+	});
+
 	it("falls back to bare npm when nothing is adjacent or on PATH", () => {
 		expect(
 			resolveSystemNpmInvocation({
 				execPath: "/opt/node/bin/node",
 				existsSync: () => false,
+				platform: "linux",
 				env: { PATH: "" },
 			}),
 		).toEqual({ command: "npm", argsPrefix: [] });

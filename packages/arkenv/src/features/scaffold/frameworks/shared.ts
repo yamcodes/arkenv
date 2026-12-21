@@ -1,5 +1,9 @@
 import path from "node:path";
-import type { Framework, ProjectOptions } from "@/features/scaffold/plan";
+import {
+	type Framework,
+	hasExistingFile,
+	type ProjectOptions,
+} from "@/features/scaffold/plan";
 import { createScaffoldContext } from "@/features/scaffold/scaffold-context";
 import type { ValidatorStrategy } from "@/features/scaffold/validators/types";
 import type { ParsedTsConfig } from "@/shared/ports/project-scanner.port";
@@ -142,7 +146,10 @@ export function planSimpleSchemaFile(
 		options.envKeys ?? [],
 		context,
 	);
-	const envFileExists = params.existingFiles.includes(params.targetPath);
+	const envFileExists = hasExistingFile(
+		params.existingFiles,
+		params.targetPath,
+	);
 
 	if (!envFileExists || options.overwriteEnvSchemaFile !== false) {
 		return [

@@ -13,6 +13,31 @@ function isBuildCommand(argv) {
 }
 
 /**
+ * Spawn a test override binary. Windows cannot execute extensionless
+ * shebang files, so JS entries run through `process.execPath`.
+ *
+ * @param {string} bin Override path from `VERCEL_WRAPPER_BIN`
+ * @param {string[]} args CLI args after the binary
+ * @param {import("node:child_process").SpawnOptions} options Spawn options
+ * @returns {import("node:child_process").ChildProcess}
+ */
+function spawnOverride(bin, args, options) {
+	const ext = path.extname(bin).toLowerCase();
+	if (ext === ".js" || ext === ".cjs" || ext === ".mjs") {
+		return spawn(process.execPath, [bin, ...args], options);
+	}
+	try {
+		const head = fs.readFileSync(bin, "utf8").slice(0, 64);
+		if (head.startsWith("#!")) {
+			return spawn(process.execPath, [bin, ...args], options);
+		}
+	} catch {
+		// Fall through to a direct spawn of a real executable.
+	}
+	return spawn(bin, args, options);
+}
+
+/**
  * Strip ENABLE_EXPERIMENTAL_COREPACK from pulled Vercel env files so a future
  * dotenv override cannot re-enable Corepack for Nub identity builds.
  *
@@ -108,15 +133,17 @@ if (require.main === module) {
 	// and pin vercel via nubx so they need no global install / GITHUB_PATH dance.
 	const overrideBin = process.env.VERCEL_WRAPPER_BIN;
 	const childEnv = buildChildEnv(process.env, args);
+	const spawnOpts = {
+		stdio: ["inherit", "inherit", "pipe"],
+		env: childEnv,
+	};
 	const child = overrideBin
-		? spawn(overrideBin, args, {
-				stdio: ["inherit", "inherit", "pipe"],
-				env: childEnv,
-			})
-		: spawn("nubx", ["-y", "-p", "vercel@59.16.0", "vercel", ...args], {
-				stdio: ["inherit", "inherit", "pipe"],
-				env: childEnv,
-			});
+		? spawnOverride(overrideBin, args, spawnOpts)
+		: spawn(
+				"nubx",
+				["-y", "-p", "vercel@59.16.0", "vercel", ...args],
+				spawnOpts,
+			);
 
 	let stderr = "";
 
@@ -124,6 +151,11 @@ if (require.main === module) {
 		const str = data.toString();
 		stderr += str;
 		process.stderr.write(data);
+	});
+
+	child.on("error", (error) => {
+		console.error(error);
+		process.exitCode = 1;
 	});
 
 	child.on("close", (code) => {
