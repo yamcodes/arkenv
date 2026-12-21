@@ -156,6 +156,47 @@ describe("arkenv + type + errors + utils integration", () => {
 			}
 		});
 
+		it("appends (was ...) on ArkEnvError so ArkType 2 and 3 reports match", () => {
+			try {
+				arkenv(
+					{ PORT: "number", EVEN: "number % 2" },
+					{ env: { PORT: "abc", EVEN: "3" } },
+				);
+				expect.fail("Should have thrown");
+			} catch (error) {
+				expect((error as any).name).toBe("ArkEnvError");
+				const envError = error as ArkEnvError;
+				const message = stripAnsi(envError.message);
+				expect(message).toContain("PORT must be a number (was a string)");
+				expect(message).toContain("EVEN must be even (was 3)");
+				expect(envError.issues.map((issue) => stripAnsi(issue.message))).toEqual(
+					expect.arrayContaining([
+						"must be a number (was a string)",
+						"must be even (was 3)",
+					]),
+				);
+			}
+		});
+
+		it("redacts sensitive values inside the appended (was ...) fragment", () => {
+			try {
+				arkenv(
+					{ API_KEY: "string.url" },
+					{ env: { API_KEY: "super-secret-value" } },
+				);
+				expect.fail("Should have thrown");
+			} catch (error) {
+				expect((error as any).name).toBe("ArkEnvError");
+				const envError = error as ArkEnvError;
+				const message = stripAnsi(envError.message);
+				expect(message).toContain("API_KEY must be a URL string (was [REDACTED])");
+				expect(message).not.toContain("super-secret-value");
+				expect(stripAnsi(envError.issues[0]?.message ?? "")).toBe(
+					"must be a URL string (was [REDACTED])",
+				);
+			}
+		});
+
 		it("should propagate errors from custom types correctly", () => {
 			vi.stubEnv("HOST", "invalid");
 			vi.stubEnv("PORT", "99999");
