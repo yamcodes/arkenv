@@ -146,6 +146,7 @@ if (require.main === module) {
 			);
 
 	let stderr = "";
+	let spawnFailed = false;
 
 	child.stderr.on("data", (data) => {
 		const str = data.toString();
@@ -154,11 +155,13 @@ if (require.main === module) {
 	});
 
 	child.on("error", (error) => {
+		spawnFailed = true;
 		console.error(error);
 		process.exitCode = 1;
 	});
 
 	child.on("close", (code) => {
+		if (spawnFailed) return;
 		if (code !== 0) {
 			const rateLimitKeywords = [
 				"reached its daily deployment limit",

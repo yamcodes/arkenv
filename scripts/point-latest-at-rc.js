@@ -40,7 +40,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import path, { delimiter, dirname, join, resolve } from "node:path";
+import path, { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /**
@@ -107,7 +107,7 @@ export function resolveSystemNpmInvocation(opts = {}) {
 		return { command: npmBin, argsPrefix: [] };
 	}
 	const pathEnv = env.PATH || env.Path || "";
-	const pathDelimiter = platform === "win32" ? ";" : delimiter;
+	const pathDelimiter = pathApi.delimiter;
 	for (const entry of pathEnv.split(pathDelimiter)) {
 		if (!entry) continue;
 		// Nub install dirs look like `…/nub/shims` (setup-nub PATH prepend).

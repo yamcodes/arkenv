@@ -1,5 +1,4 @@
 import {
-	cpSync,
 	existsSync,
 	mkdirSync,
 	readdirSync,
@@ -96,11 +95,15 @@ export function writeAddon(compiled = compileAddon()) {
 		compiled.packageTemplate,
 	);
 
-	// Copy assets directory recursively to apps/www/public/tanstack/assets
+	// Write the already LF-normalized asset map. cpSync would copy CRLF
+	// from a Windows checkout into the committed public assets.
 	const targetAssetsDir = join(docsPublicDir, "assets");
 	rmSync(targetAssetsDir, { recursive: true, force: true });
-	mkdirSync(targetAssetsDir, { recursive: true });
-	cpSync(assetsDir, targetAssetsDir, { recursive: true });
+	for (const [relPath, contents] of Object.entries(compiled.files)) {
+		const dest = join(targetAssetsDir, relPath);
+		mkdirSync(dirname(dest), { recursive: true });
+		writeFileSync(dest, contents);
+	}
 
 	console.log(
 		`Successfully compiled ${Object.keys(compiled.files).length} asset files into:`,
