@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const FORBIDDEN_TYPESCRIPT_IMPORT =
-	/(?:from\s+|require\s*\(\s*|import\s*\(\s*|import\s+)["'](?:@typescript\/typescript6|typescript(?:\/unstable(?:\/[^"']*)?)?)["']/;
+const STABLE_TYPESCRIPT_SUBPATH = "(?:sync|fs|ast(?:\\/[^\"']+)?)";
+const FORBIDDEN_TYPESCRIPT_IMPORT = new RegExp(
+	`(?:from\\s+|require\\s*\\(\\s*|import\\s*\\(\\s*|import\\s+)["'](?:@typescript\\/typescript6|typescript(?:\\/(?!${STABLE_TYPESCRIPT_SUBPATH}["'])[^"']*)?)["']`,
+);
 
 async function sourceFiles(dir: string): Promise<string[]> {
 	const entries = await readdir(dir, { withFileTypes: true });
@@ -45,6 +47,7 @@ describe("agent-plugin TypeScript import boundary", () => {
 			`import ${quote}${specifier}${quote}`,
 			`from ${quote}${specifier}/unstable/sync${quote}`,
 			`from ${quote}${specifier}/unstable/ast${quote}`,
+			`from ${quote}${specifier}/lib/typescript.js${quote}`,
 			`from ${quote}@typescript/typescript6${quote}`,
 		];
 		for (const sample of forbidden) {
