@@ -982,8 +982,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1
       radashi:
-        specifier: ^12.9.1
-        version: 12.9.6
+        specifier: ^13.0.0
+        version: 13.1.2
       yaml:
         specifier: ^2.4.5
         version: 2.9.1
@@ -12154,9 +12154,9 @@ packages:
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
 
-  radashi@12.9.6:
-    resolution: {integrity: sha512-0xf53IXAtaJEQ9VSy7npEDIRZKyKBNtNFRYycdtejzHXb0/pbKXj/nFVeJbv1Sbzzzj7aaR+Ttu9c5KTrSmGzw==}
-    engines: {node: '>=16.0.0'}
+  radashi@13.1.2:
+    resolution: {integrity: sha512-wztRX1OEGrtCCG/CNnhbo7KwSasGvSQ5+u/P7WvEVOaclJHbk5zYWwv3qcU9Mexeq1aoZQI/lkrN9Vz39FRI8Q==}
+    engines: {node: '>=18.0.0'}
 
   radix3@1.1.2:
     resolution: {integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==}
@@ -25814,7 +25814,7 @@ snapshots:
 
   quick-format-unescaped@4.0.4: {}
 
-  radashi@12.9.6: {}
+  radashi@13.1.2: {}
 
   radix3@1.1.2: {}
 
