@@ -1,4 +1,5 @@
 import fsp from "node:fs/promises";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Executor } from "./executor";
 import type { Reporter, ScaffoldingPlan, Workspace } from "./plan";
@@ -194,11 +195,15 @@ describe("Executor", () => {
 
 		// Assert file copy lands in the named subdirectory, not cwd
 		expect(fsp.readdir).toHaveBeenCalledWith(
-			expect.stringContaining(".arkenv-temp/examples/basic"),
+			expect.stringContaining(path.join(".arkenv-temp", "examples", "basic")),
 		);
 		expect(fsp.cp).toHaveBeenCalledWith(
-			expect.stringContaining(".arkenv-temp/examples/basic/package.json"),
-			expect.stringContaining("/some/parent/my-project/package.json"),
+			expect.stringContaining(
+				path.join(".arkenv-temp", "examples", "basic", "package.json"),
+			),
+			expect.stringContaining(
+				path.join("/some/parent/my-project", "package.json"),
+			),
 			expect.any(Object),
 		);
 		expect(fsp.rm).toHaveBeenCalledWith(
@@ -208,11 +213,11 @@ describe("Executor", () => {
 
 		// Assert package.json rewrite in the subdirectory
 		expect(mockWorkspace.writeFile).toHaveBeenCalledWith(
-			"/some/parent/my-project/package.json",
+			path.join("/some/parent/my-project", "package.json"),
 			expect.stringContaining('"name": "my-project"'),
 		);
 		expect(mockWorkspace.writeFile).toHaveBeenCalledWith(
-			"/some/parent/my-project/package.json",
+			path.join("/some/parent/my-project", "package.json"),
 			expect.not.stringContaining("packageManager"),
 		);
 
@@ -248,19 +253,21 @@ describe("Executor", () => {
 		// (only the temp dir mkdir matters here)
 		const mkdirCalls = vi.mocked(mockWorkspace.mkdir).mock.calls;
 		const subDirCall = mkdirCalls.find(
-			([p]) => p === `${cwdBefore}/my-dir-name`,
+			([p]) => p === path.join(cwdBefore, "my-dir-name"),
 		);
 		expect(subDirCall).toBeUndefined();
 
 		// Copy goes into cwd, not a named subdir
 		expect(fsp.cp).toHaveBeenCalledWith(
-			expect.stringContaining(".arkenv-temp/examples/basic/package.json"),
+			expect.stringContaining(
+				path.join(".arkenv-temp", "examples", "basic", "package.json"),
+			),
 			expect.stringContaining("package.json"),
 			expect.any(Object),
 		);
-		// The destination should NOT include a /my-dir-name/ path segment
+		// The destination should NOT include a my-dir-name path segment
 		const cpDest = vi.mocked(fsp.cp).mock.calls[0][1] as string;
-		expect(cpDest).not.toContain("/my-dir-name/");
+		expect(cpDest).not.toContain(`${path.sep}my-dir-name${path.sep}`);
 	});
 
 	it("updates tsconfig when planned", async () => {
@@ -397,7 +404,7 @@ describe("Executor", () => {
 		};
 
 		// Seed a file collision
-		mockExistingFiles.add("/some/parent/my-project/package.json");
+		mockExistingFiles.add(path.join("/some/parent/my-project", "package.json"));
 
 		await expect(executor.execute(newProjectPlan)).rejects.toThrow(
 			"Scaffolding into a non-empty directory failed. The following paths already exist: package.json",

@@ -115,6 +115,17 @@ export function Banner() {
 		expect(diagnostics.some((d) => d.ruleId === "prefix-violation")).toBe(true);
 	});
 
+	it("parses Windows-style backslash paths", () => {
+		const diagnostics = auditSource(
+			"\\repo",
+			"\\repo\\src\\app.ts",
+			"export const url = process.env.DATABASE_URL;\n",
+		);
+		expect(diagnostics.some((d) => d.ruleId === "unvalidated-access")).toBe(
+			true,
+		);
+	});
+
 	it("flags leftover v0 ambient ProcessEnv augmentations", () => {
 		const diagnostics = auditSource(
 			ROOT,

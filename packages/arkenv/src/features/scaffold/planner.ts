@@ -2,7 +2,11 @@ import path from "node:path";
 import { shake } from "radashi";
 import { FRAMEWORKS } from "./frameworks";
 import { getEnvDefaultsForExample } from "./frameworks/example-env-defaults";
-import type { CollectedState, ScaffoldingPlan } from "./plan";
+import {
+	type CollectedState,
+	hasExistingFile,
+	type ScaffoldingPlan,
+} from "./plan";
 import { mergeEnvKeysWithPreset } from "./presets";
 import { VALIDATORS } from "./validators";
 
@@ -71,8 +75,8 @@ export function planEnvFiles(
 	const frameworkStrategy = FRAMEWORKS[options.framework];
 	const envPath = path.join(cwd, ".env");
 	const envExamplePath = path.join(cwd, ".env.example");
-	const hasEnv = existingFiles.includes(envPath);
-	const hasEnvExample = existingFiles.includes(envExamplePath);
+	const hasEnv = hasExistingFile(existingFiles, envPath);
+	const hasEnvExample = hasExistingFile(existingFiles, envExamplePath);
 
 	const combinedEnvKeys = mergeEnvKeysWithPreset(
 		options.envKeys,
@@ -117,7 +121,7 @@ export function planGitignoreFiles(
 ): void {
 	const { cwd, options, existingFiles } = state;
 	const gitignorePath = path.join(cwd, ".gitignore");
-	const hasGitignore = existingFiles.includes(gitignorePath);
+	const hasGitignore = hasExistingFile(existingFiles, gitignorePath);
 
 	const ignoreArkEnv = options.framework === "nextjs";
 

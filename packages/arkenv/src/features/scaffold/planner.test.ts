@@ -379,9 +379,9 @@ describe("Planner", () => {
 		};
 		const plan = createPlan(state);
 		expect(plan.clone).toBeDefined();
-		expect(plan.clone?.targetDir).toBe("/parent/my-app");
+		expect(plan.clone?.targetDir).toBe(path.join("/parent", "my-app"));
 		expect(plan.clone?.targetName).toBe("my-app");
-		expect(plan.install?.cwd).toBe("/parent/my-app");
+		expect(plan.install?.cwd).toBe(path.join("/parent", "my-app"));
 	});
 
 	it("omits targetDir when name is '.' so cloner falls back to cwd", () => {
@@ -466,8 +466,8 @@ describe("Planner", () => {
 			existingFiles: ["/test/.env", "/test/.env.example", "/test/.gitignore"],
 		};
 		const plan = createPlan(state);
-		const gitignoreFile = plan.files.find((f) =>
-			f.path.endsWith("/.gitignore"),
+		const gitignoreFile = plan.files.find(
+			(f) => path.basename(f.path) === ".gitignore",
 		);
 		expect(gitignoreFile).toBeDefined();
 		expect(gitignoreFile?.content).toContain(".arkenv/");
@@ -487,9 +487,9 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const envFile = plan.files.find((f) => f.path.endsWith("/.env"));
-			const envExampleFile = plan.files.find((f) =>
-				f.path.endsWith("/.env.example"),
+			const envFile = plan.files.find((f) => path.basename(f.path) === ".env");
+			const envExampleFile = plan.files.find(
+				(f) => path.basename(f.path) === ".env.example",
 			);
 
 			expect(envFile).toBeDefined();
@@ -514,9 +514,9 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const envFile = plan.files.find((f) => f.path.endsWith("/.env"));
-			const envExampleFile = plan.files.find((f) =>
-				f.path.endsWith("/.env.example"),
+			const envFile = plan.files.find((f) => path.basename(f.path) === ".env");
+			const envExampleFile = plan.files.find(
+				(f) => path.basename(f.path) === ".env.example",
 			);
 
 			expect(envFile).toBeDefined();
@@ -538,9 +538,9 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const envFile = plan.files.find((f) => f.path.endsWith("/.env"));
-			const envExampleFile = plan.files.find((f) =>
-				f.path.endsWith("/.env.example"),
+			const envFile = plan.files.find((f) => path.basename(f.path) === ".env");
+			const envExampleFile = plan.files.find(
+				(f) => path.basename(f.path) === ".env.example",
 			);
 
 			expect(envFile).toBeDefined();
@@ -562,9 +562,9 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const envFile = plan.files.find((f) => f.path.endsWith("/.env"));
-			const envExampleFile = plan.files.find((f) =>
-				f.path.endsWith("/.env.example"),
+			const envFile = plan.files.find((f) => path.basename(f.path) === ".env");
+			const envExampleFile = plan.files.find(
+				(f) => path.basename(f.path) === ".env.example",
 			);
 
 			// .env already exists, so it shouldn't be planned for creation
@@ -583,8 +583,8 @@ describe("Planner", () => {
 					existingFiles: ["/test/.env", "/test/.env.example"], // only gitignore is missing
 				};
 				const plan = createPlan(state);
-				const gitignoreFile = plan.files.find((f) =>
-					f.path.endsWith("/.gitignore"),
+				const gitignoreFile = plan.files.find(
+					(f) => path.basename(f.path) === ".gitignore",
 				);
 
 				expect(gitignoreFile).toBeDefined();
@@ -607,8 +607,8 @@ describe("Planner", () => {
 					},
 				};
 				const plan = createPlan(state);
-				const gitignoreFile = plan.files.find((f) =>
-					f.path.endsWith("/.gitignore"),
+				const gitignoreFile = plan.files.find(
+					(f) => path.basename(f.path) === ".gitignore",
 				);
 
 				expect(gitignoreFile).toBeDefined();
@@ -632,8 +632,8 @@ describe("Planner", () => {
 					},
 				};
 				const plan = createPlan(state);
-				const gitignoreFile = plan.files.find((f) =>
-					f.path.endsWith("/.gitignore"),
+				const gitignoreFile = plan.files.find(
+					(f) => path.basename(f.path) === ".gitignore",
 				);
 
 				expect(gitignoreFile).toBeUndefined();
@@ -653,8 +653,8 @@ describe("Planner", () => {
 					},
 				};
 				const plan = createPlan(state);
-				const gitignoreFile = plan.files.find((f) =>
-					f.path.endsWith("/.gitignore"),
+				const gitignoreFile = plan.files.find(
+					(f) => path.basename(f.path) === ".gitignore",
 				);
 
 				expect(gitignoreFile).toBeUndefined();
@@ -673,8 +673,8 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const gitignoreFile = plan.files.find((f) =>
-				f.path.endsWith("/.gitignore"),
+			const gitignoreFile = plan.files.find(
+				(f) => path.basename(f.path) === ".gitignore",
 			);
 			expect(gitignoreFile).toBeDefined();
 			expect(gitignoreFile?.content).toContain(".env.local");
@@ -692,8 +692,8 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const gitignoreFile = plan.files.find((f) =>
-				f.path.endsWith("/.gitignore"),
+			const gitignoreFile = plan.files.find(
+				(f) => path.basename(f.path) === ".gitignore",
 			);
 			expect(gitignoreFile).toBeDefined();
 			expect(gitignoreFile?.content).toContain(".env\n");
@@ -711,8 +711,8 @@ describe("Planner", () => {
 				},
 			};
 			const plan = createPlan(state);
-			const gitignoreFile = plan.files.find((f) =>
-				f.path.endsWith("/.gitignore"),
+			const gitignoreFile = plan.files.find(
+				(f) => path.basename(f.path) === ".gitignore",
 			);
 			expect(gitignoreFile).toBeUndefined();
 		});

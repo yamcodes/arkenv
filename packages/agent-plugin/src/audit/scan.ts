@@ -320,14 +320,28 @@ function withParsedSourceFile<T>(
 	source: string,
 	visit: (sf: SourceFile) => T,
 ): T {
-	const retained = api.createSourceFile(filePath, source, {
-		scriptKind: scriptKindFor(filePath),
+	const compilerPath = toCompilerPath(filePath);
+	const retained = api.createSourceFile(compilerPath, source, {
+		scriptKind: scriptKindFor(compilerPath),
 	});
 	try {
 		return visit(retained.sourceFile);
 	} finally {
 		retained.dispose();
 	}
+}
+
+/**
+ * Normalize a file path for the TypeScript sync API.
+ *
+ * `createSourceFile` still rejects Windows `path.join("/repo", "src/app.ts")`
+ * (`\repo\src\app.ts`). Forward slashes are required.
+ *
+ * @param filePath Absolute or root-relative file path
+ * @returns Path with forward slashes
+ */
+function toCompilerPath(filePath: string): string {
+	return filePath.replace(/\\/g, "/");
 }
 
 /**

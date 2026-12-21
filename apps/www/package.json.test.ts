@@ -11,7 +11,7 @@ const lockfile = readFileSync(
 
 const resolvedSnapshots = (name: string) =>
 	lockfile
-		.split("\n")
+		.split(/\r?\n/)
 		.filter(
 			(line) =>
 				line.startsWith(`  ${name}@`) &&

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Materialize a packages-only `pnpm-workspace.yaml` from Nub's SoT
  * (`package.json` → `workspaces.packages`) so Changesets / `@manypkg`
