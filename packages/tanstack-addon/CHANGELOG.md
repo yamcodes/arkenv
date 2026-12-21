@@ -1,5 +1,14 @@
 # @arkenv/tanstack-addon
 
+## 1.0.0-rc.3
+
+### Patch Changes
+
+- #### Normalize TanStack add-on snapshots to LF _[`#2124`](https://github.com/yamcodes/arkenv/pull/2124) [`938481a`](https://github.com/yamcodes/arkenv/commit/938481abb9760c8e62ac8e79c8694dff57d54ea4) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The add-on compiler now writes LF line endings even when source templates are checked out with CRLF, so the published `info.json` / `add-on.json` bundles stay stable on Windows.
+
 ## 1.0.0-rc.2
 
 ### Patch Changes

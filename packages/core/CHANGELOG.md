@@ -6,6 +6,17 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.0-rc.5
+
+### Patch Changes
+
+- #### Support ArkType 3 _[`#2119`](https://github.com/yamcodes/arkenv/pull/2119) [`6a7d453`](https://github.com/yamcodes/arkenv/commit/6a7d453ac502b3903320224d024f97368df171c0) [@ssalbdivad](https://github.com/ssalbdivad)_
+
+	
+	An invalid environment no longer throws `TypeError: Cannot convert undefined or null to object` in place of its report with ArkType 3, whose `ArkErrors` is not an array and has no `byPath`. The report reads the same on ArkType 2 and 3: each line still ends with the value it got, like `PORT must be a number (was a string)`, though ArkType 3 leaves it out of its messages. `number.Infinity` and `number.NegativeInfinity` are coerced from strings on both.
+	
+	The `arktype` peer dependency now accepts `^3.0.0` beside `^2.1.22`.
+
 ## 1.0.0-rc.4
 
 No changes in this release.
