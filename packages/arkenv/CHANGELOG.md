@@ -9,6 +9,15 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.0-rc.4
+
+### Patch Changes
+
+- #### Fix CLI scaffolding path checks on Windows _[`#2124`](https://github.com/yamcodes/arkenv/pull/2124) [`938481a`](https://github.com/yamcodes/arkenv/commit/938481abb9760c8e62ac8e79c8694dff57d54ea4) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now treats existing `.env`, `.env.example`, and schema files as present when path separators differ, so Windows scaffolds no longer recreate files that are already there.
+
 ## 1.0.0-rc.3
 
 ### Minor Changes

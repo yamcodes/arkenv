@@ -1,5 +1,18 @@
 # @arkenv/agent-plugin
 
+## 1.0.0-rc.3
+
+### Patch Changes
+
+- #### Parse audit sources with the stable TypeScript 7.1 API _[`#2123`](https://github.com/yamcodes/arkenv/pull/2123) [`761745c`](https://github.com/yamcodes/arkenv/commit/761745c2e00c332a094906f098ee76049177d02e) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The agent plugin audit now parses source files through `typescript/sync` and `typescript/ast`. The plugin depends on TypeScript 7.1.
+- #### Fix env audits on Windows paths _[`#2124`](https://github.com/yamcodes/arkenv/pull/2124) [`938481a`](https://github.com/yamcodes/arkenv/commit/938481abb9760c8e62ac8e79c8694dff57d54ea4) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The agent plugin audit now parses source files whose paths use Windows separators, so `audit` and MCP scans no longer fail with `Unable to parse` on `\repo\src\app.ts`-style paths.
+
 ## 1.0.0-rc.2
 
 ### Patch Changes
