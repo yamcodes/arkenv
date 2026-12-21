@@ -169,7 +169,9 @@ describe("arkenv + type + errors + utils integration", () => {
 				const message = stripAnsi(envError.message);
 				expect(message).toContain("PORT must be a number (was a string)");
 				expect(message).toContain("EVEN must be even (was 3)");
-				expect(envError.issues.map((issue) => stripAnsi(issue.message))).toEqual(
+				expect(
+					envError.issues.map((issue) => stripAnsi(issue.message)),
+				).toEqual(
 					expect.arrayContaining([
 						"must be a number (was a string)",
 						"must be even (was 3)",
@@ -189,7 +191,9 @@ describe("arkenv + type + errors + utils integration", () => {
 				expect((error as any).name).toBe("ArkEnvError");
 				const envError = error as ArkEnvError;
 				const message = stripAnsi(envError.message);
-				expect(message).toContain("API_KEY must be a URL string (was [REDACTED])");
+				expect(message).toContain(
+					"API_KEY must be a URL string (was [REDACTED])",
+				);
 				expect(message).not.toContain("super-secret-value");
 				expect(stripAnsi(envError.issues[0]?.message ?? "")).toBe(
 					"must be a URL string (was [REDACTED])",
