@@ -13,9 +13,8 @@ import {
 	type Node,
 	type SourceFile,
 	SyntaxKind,
-} from "typescript/unstable/ast";
-import { createVirtualFileSystem } from "typescript/unstable/fs";
-import { API } from "typescript/unstable/sync";
+} from "typescript/ast";
+import { API, ScriptKind } from "typescript/sync";
 import {
 	hasLegacyAmbient,
 	hasPublicPrefix,
@@ -37,28 +36,14 @@ export async function auditProject(root: string): Promise<AuditReport> {
 	const files = await collectSourceFiles(root);
 	if (files.length === 0) return { diagnostics: [] };
 
-	const virtualFiles: Record<string, string> = {};
-	const compilerPaths = files.map((file) => toCompilerPath(file.filePath));
-	for (const [index, file] of files.entries()) {
-		virtualFiles[compilerPaths[index] ?? file.filePath] = file.source;
-	}
-
-	const api = new API({ fs: createVirtualFileSystem(virtualFiles) });
+	const api = new API();
 	try {
-		const snapshot = api.updateSnapshot({
-			openFiles: compilerPaths,
-		});
 		const diagnostics: AuditDiagnostic[] = [];
-		for (const [index, file] of files.entries()) {
-			const compilerPath =
-				compilerPaths[index] ?? toCompilerPath(file.filePath);
-			const project = snapshot.getDefaultProjectForFile(compilerPath);
-			const parsed = project?.program.getSourceFile(compilerPath);
-			if (!parsed) {
-				throw new Error(`Unable to parse ${file.filePath}`);
-			}
+		for (const file of files) {
 			diagnostics.push(
-				...auditParsed(root, file.filePath, file.source, parsed),
+				...withParsedSourceFile(api, file.filePath, file.source, (parsed) =>
+					auditParsed(root, file.filePath, file.source, parsed),
+				),
 			);
 		}
 		return { diagnostics };
@@ -80,7 +65,14 @@ export function auditSource(
 	filePath: string,
 	source: string,
 ): AuditDiagnostic[] {
-	return auditParsed(root, filePath, source, parseSourceFile(filePath, source));
+	const api = new API();
+	try {
+		return withParsedSourceFile(api, filePath, source, (parsed) =>
+			auditParsed(root, filePath, source, parsed),
+		);
+	} finally {
+		api.close();
+	}
 }
 
 /**
@@ -314,42 +306,61 @@ function hasCanonicalEnvImport(sf: SourceFile): boolean {
 }
 
 /**
- * Parse source text into a syntax tree with the TypeScript 7 sync API.
+ * Parse source text with the TypeScript 7.1 sync API and run `visit` on the tree.
  *
+ * @param api Open sync API client
  * @param filePath Absolute path used as the virtual file name
  * @param source File contents
- * @returns Parsed source file
- * @throws When the sync API does not return a source file for `filePath`
+ * @param visit Callback that reads the parsed source file
+ * @returns The callback result
  */
-function parseSourceFile(filePath: string, source: string): SourceFile {
+function withParsedSourceFile<T>(
+	api: API,
+	filePath: string,
+	source: string,
+	visit: (sf: SourceFile) => T,
+): T {
 	const compilerPath = toCompilerPath(filePath);
-	const api = new API({
-		fs: createVirtualFileSystem({ [compilerPath]: source }),
+	const retained = api.createSourceFile(compilerPath, source, {
+		scriptKind: scriptKindFor(compilerPath),
 	});
 	try {
-		const snapshot = api.updateSnapshot({ openFiles: [compilerPath] });
-		const project = snapshot.getDefaultProjectForFile(compilerPath);
-		const parsed = project?.program.getSourceFile(compilerPath);
-		if (!parsed) {
-			throw new Error(`Unable to parse ${filePath}`);
-		}
-		return parsed;
+		return visit(retained.sourceFile);
 	} finally {
-		api.close();
+		retained.dispose();
 	}
 }
 
 /**
- * Normalize a file path for the TypeScript 7 compiler virtual filesystem.
+ * Normalize a file path for the TypeScript sync API.
  *
- * The sync API requires `/` separators. Windows `path.join("/repo", "src/app.ts")`
- * yields `\repo\src\app.ts`, which the compiler cannot open.
+ * `createSourceFile` still rejects Windows `path.join("/repo", "src/app.ts")`
+ * (`\repo\src\app.ts`). Forward slashes are required.
  *
  * @param filePath Absolute or root-relative file path
  * @returns Path with forward slashes
  */
 function toCompilerPath(filePath: string): string {
 	return filePath.replace(/\\/g, "/");
+}
+
+/**
+ * Choose a TypeScript script kind from a source path.
+ *
+ * @param filePath Source file path
+ * @returns Script kind for the TypeScript parser
+ */
+function scriptKindFor(filePath: string): ScriptKind {
+	if (filePath.endsWith(".tsx")) return ScriptKind.TSX;
+	if (filePath.endsWith(".jsx")) return ScriptKind.JSX;
+	if (
+		filePath.endsWith(".js") ||
+		filePath.endsWith(".mjs") ||
+		filePath.endsWith(".cjs")
+	) {
+		return ScriptKind.JS;
+	}
+	return ScriptKind.TS;
 }
 
 function locationOfLegacy(
