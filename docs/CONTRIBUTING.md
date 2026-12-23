@@ -216,6 +216,15 @@ When working on a massive marketing push, docs facelift, or breaking API changes
      successful `v1` publish, the release workflow also waits for the new
      dist-tags and opens or updates a bot PR that syncs generated
      examples.
+   - **GitHub Releases Latest** is a separate repo-wide badge, not the
+     npm `latest` dist-tag. While Changesets pre mode is active on `v1`,
+     the release workflow pins Latest to **`arkenv`** when that package
+     published, otherwise **`@arkenv/core`**. Plugin-only publishes do
+     not move Latest. Details:
+     [RC_CHECKLIST.md](./RC_CHECKLIST.md) (GitHub Releases Latest) and
+     [ADR 0036](./adr/0036-github-releases-latest.md). After
+     `changeset pre exit`, that pin currently stops; see
+     [LAUNCH_RUNBOOK.md](./LAUNCH_RUNBOOK.md).
 
    > [!IMPORTANT]
    > **SemVer Pre-release Identifiers vs Build Metadata**:
