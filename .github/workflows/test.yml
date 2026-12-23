@@ -20,8 +20,8 @@ permissions:
 jobs:
   test:
     # Channel labels stay `lts` / `latest` so required-check names stay
-    # fixed. `lts` reads `.node-version` (26 LTS). `latest` still passes
-    # `node-version: 26` while Node 27 is alpha.
+    # fixed. Both channels read `.node-version`. Pass a major override
+    # only when a job must run a different major than the pin.
     name: test (${{ matrix.channel }})
     runs-on: ubuntu-latest
     strategy:
@@ -29,7 +29,6 @@ jobs:
         include:
           - channel: lts
           - channel: latest
-            node-version: "26"
       fail-fast: false
 
     steps:
@@ -74,7 +73,6 @@ jobs:
         include:
           - channel: lts
           - channel: latest
-            node-version: "26"
       fail-fast: false
 
     steps:
@@ -225,8 +223,7 @@ jobs:
         include:
           - channel: pin
           - channel: latest
-            node-version: "26"
-    continue-on-error: ${{ matrix.node-version == '26' }}
+    continue-on-error: ${{ matrix.channel == 'latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -275,8 +272,7 @@ jobs:
         include:
           - channel: pin
           - channel: latest
-            node-version: "26"
-    continue-on-error: ${{ matrix.node-version == '26' }}
+    continue-on-error: ${{ matrix.channel == 'latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
