@@ -37,6 +37,9 @@ jobs:
     # See docs/adr/0006-branching-and-release-flow.md.
     if: github.event_name == 'push' && github.event.sender.login != 'autofix-ci[bot]'
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      published-packages: ${{ steps.changesets.outputs.published-packages }}
     steps:
       - name: Generate GitHub App Token
         id: generate-token
@@ -175,6 +178,123 @@ jobs:
           git checkout main
           git merge dev --ff-only
           git push origin main
+
+  # After a successful publish, generated examples still pin the previous
+  # dist-tags until someone re-runs sync:examples. Version Packages and
+  # this publish do not touch examples/**, so check-sync stays quiet until
+  # a later PR happens to trip the path filter. Wait until the new
+  # versions resolve on npm, then open or update a bot PR against the
+  # branch that just published. A human merges that PR. Do not auto-merge
+  # or push the sync commit straight to dev/v1.
+  #
+  # Failure-tolerant like the post-publish retag steps: changesets/action
+  # can set published=true and still exit non-zero. `needs` would skip
+  # this job on a failed release without !cancelled().
+  sync-examples:
+    name: Sync generated examples
+    needs: release
+    if: >
+      !cancelled() &&
+      github.event_name == 'push' &&
+      (github.ref_name == 'dev' || github.ref_name == 'v1') &&
+      needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-examples-after-publish-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Checkout publishing branch
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Nub
+        uses: ./.github/actions/setup-nub-ci
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Wait for published packages on npm
+        run: >
+          node scripts/wait-for-published-packages.js
+          --packages '${{ needs.release.outputs.published-packages }}'
+
+      - name: Install dependencies
+        run: nub install
+
+      - name: Build packages
+        run: nub run --no-check build:packages
+
+      - name: Sync generated examples
+        run: nub run --no-check sync:examples
+
+      - name: Open or update example sync PR
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          BASE_BRANCH: ${{ github.ref_name }}
+          PUBLISHED_PACKAGES: ${{ needs.release.outputs.published-packages }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR_BODY: |
+            This PR is automatically maintained after a successful npm publish.
+
+            Generated examples pin the versions currently published on npm. This run waited until those versions resolved, then re-synced the generated examples and lockfiles.
+
+            A human must merge this PR. It is not auto-merged, and the sync commit is not pushed directly to the publish branch.
+        run: |
+          git config user.email "237618717+arkenv-bot[bot]@users.noreply.github.com"
+          git config user.name "arkenv-bot[bot]"
+
+          if [ -z "$(git status --porcelain examples .github/renovate.json)" ]; then
+            echo "Generated examples are already in sync; no PR needed."
+            exit 0
+          fi
+
+          SYNC_BRANCH="sync-examples/${BASE_BRANCH}"
+          git checkout -B "$SYNC_BRANCH"
+          git add examples .github/renovate.json
+          git commit -m "chore(examples): sync generated examples"
+
+          git fetch origin "+refs/heads/${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}" || true
+          git push --force-with-lease origin "HEAD:refs/heads/${SYNC_BRANCH}"
+
+          EXISTING_PR=$(gh pr list \
+            --base "$BASE_BRANCH" \
+            --head "$SYNC_BRANCH" \
+            --state open \
+            --json number \
+            --jq '.[0].number')
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing example sync PR #$EXISTING_PR."
+            exit 0
+          fi
+
+          gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "$SYNC_BRANCH" \
+            --title "chore(examples): sync generated examples" \
+            --label "maintenance" \
+            --body "$(cat <<EOF
+          ${PR_BODY}
+
+          - Publish branch: \`${BASE_BRANCH}\`
+          - Workflow run: ${RUN_URL}
+          - Published packages: \`${PUBLISHED_PACKAGES}\`
+          EOF
+          )"
 
   # One-shot: promote current @rc → latest without waiting for the next
   # publish (e.g. after adding NPM_TOKEN, or if a publish retag was skipped).

@@ -28,6 +28,8 @@ All examples are **synced from playgrounds** in `apps/playgrounds/`. Playgrounds
 ### Synced examples
 
 All examples are automatically synced from their corresponding playgrounds.
+After a successful npm publish, CI waits until the new versions resolve, then
+opens or updates a bot PR that refreshes those generated pins.
 
 Some examples of this mapping (not comprehensive):
 
