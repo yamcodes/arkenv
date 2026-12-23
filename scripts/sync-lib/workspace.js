@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { runNpm } from "../npm-invocation.js";
 import { ROOT_DIR } from "./constants.js";
 
 const publishedTagCache = new Map();
@@ -87,14 +87,7 @@ export function lookupPublishedNpmVersion(packageName, tag) {
 	}
 
 	try {
-		const version = execFileSync(
-			"npm",
-			["view", packageName, "version", `--tag=${tag}`],
-			{
-				encoding: "utf8",
-				stdio: ["ignore", "pipe", "pipe"],
-			},
-		).trim();
+		const version = runNpm(["view", packageName, "version", `--tag=${tag}`]);
 		if (!version) {
 			throw new PublishedLookupError(packageName, tag);
 		}

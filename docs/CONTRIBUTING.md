@@ -155,6 +155,11 @@ When you are ready to publish the unreleased features currently sitting on `dev`
 3. Merge the "Version Packages" PR into `dev`.
 4. A GitHub workflow will automatically build and publish the packages to npm.
 5. Immediately after a successful publish, the workflow automatically fast-forwards the `main` branch to match `dev`. This push to `main` refreshes the **v0 docs archive** (`https://arkenv-v0.vercel.app`), not Production. Production / `arkenv.js.org` tracks **`v1`**.
+6. After the new versions resolve on npm, the same workflow syncs
+   generated examples to those dist-tags and opens or updates a bot PR
+   against the branch that just published. Merge that PR yourself; it is
+   not auto-merged. The examples sync check still fails a PR whose
+   generated examples do not match the published dist-tags.
 
 #### Use Case 3: Fixing a Typo on the Live Docs
 
@@ -193,7 +198,24 @@ When working on a massive marketing push, docs facelift, or breaking API changes
 
    - **Alpha** (Initial unstable integration): `nubx changeset pre enter alpha` (produces `1.0.0-alpha.0`, `1.0.0-alpha.1`, etc. published to `@alpha`)
    - **Beta** (Feature complete, testing needed): `nubx changeset pre enter beta` (produces `1.0.0-beta.0`, `1.0.0-beta.1`, etc. published to `@beta`)
-   - **Release Candidate** (API frozen, final validation): `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`, etc. published to `@rc`). Maintainer cut checklist (including the product decision to also point `latest` at `1.0.0-rc.n`): [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the release workflow also points npm `latest` at each just-published version. That retag uses the `NPM_TOKEN` secret (granular **stage-only** token for dist-tags; publish stays on OIDC — the npm CLI has no OIDC exchange for `dist-tag`). If CI auth is unavailable, retag locally with `pnpm point-latest-at-rc -- --otp <code>` after `npm login` (or `NPM_CONFIG_OTP=<code> pnpm point-latest-at-rc`; see [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)). Retag stops after `changeset pre exit` (sets `pre.json` mode to `"exit"`; the file is deleted later by `changeset version`).
+   - **Release Candidate** (API frozen, final validation):
+     `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`,
+     etc. published to `@rc`). Maintainer cut checklist (including the
+     product decision to also point `latest` at `1.0.0-rc.n`):
+     [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the
+     release workflow also points npm `latest` at each just-published
+     version. That retag uses the `NPM_TOKEN` secret (granular
+     **stage-only** token for dist-tags; publish stays on OIDC — the npm
+     CLI has no OIDC exchange for `dist-tag`). If CI auth is unavailable,
+     retag locally with `pnpm point-latest-at-rc -- --otp <code>` after
+     `npm login` (or `NPM_CONFIG_OTP=<code> pnpm point-latest-at-rc`; see
+     [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and
+     [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)).
+     Retag stops after `changeset pre exit` (sets `pre.json` mode to
+     `"exit"`; the file is deleted later by `changeset version`). After a
+     successful `v1` publish, the release workflow also waits for the new
+     dist-tags and opens or updates a bot PR that syncs generated
+     examples.
 
    > [!IMPORTANT]
    > **SemVer Pre-release Identifiers vs Build Metadata**:

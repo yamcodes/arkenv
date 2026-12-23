@@ -283,6 +283,11 @@ output and sets `latest` on each published package.
   (`published != 'true'`) retag steps use
   `!cancelled() && (success() || failure())` so a failed Changesets
   publish step can still retag on the same run.
+- **Generated examples:** after a successful publish, the release
+  workflow waits until the new versions resolve on npm, syncs generated
+  examples to those dist-tags, and opens or updates a bot PR against
+  the branch that just published. Merge that PR yourself; it is not
+  auto-merged.
 - **Local break-glass (no `NPM_TOKEN`):** after `npm login`, from the
   repo root:
 
