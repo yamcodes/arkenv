@@ -40,7 +40,7 @@ These groups share a theme. They remain separate ADRs (no nesting or history rew
 | www docs chrome                    | `drill-in-sidebar`, `mobile-sidebar-tree`, `site-nav-glass-chrome`                                                                                                                                                                                                                    |
 | www test toolchain                 | `www-vitest-no-styled-jsx-babel`                                                                                                                                                                                                                                                      |
 | Host env pipeline rejects          | `nextjs-no-next-env-hook`, `no-nub-plugin-or-varlock-style-handoff`                                                                                                                                                                                                                   |
-| Release flow                       | `branching-and-release-flow`, `independent-versioning-strategy`, `github-releases-latest`                                                                                                                                                                                              |
+| Release flow                       | `branching-and-release-flow`, `independent-versioning-strategy`, `github-releases-latest`                                                                                                                                                                                             |
 
 ## Tooling & agent skills
 
