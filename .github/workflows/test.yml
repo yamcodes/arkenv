@@ -19,8 +19,6 @@ permissions:
   actions: write
 jobs:
   test:
-    # Keep the historical required-check name. CI reads `.node-version`.
-    name: test (lts)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,8 +53,6 @@ jobs:
       - run: nub run --no-check typecheck
 
   test-build:
-    # Keep the historical required-check name. CI reads `.node-version`.
-    name: test-build (lts)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
