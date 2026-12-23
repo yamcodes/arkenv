@@ -20,8 +20,8 @@ permissions:
 jobs:
   test:
     # Channel labels stay `lts` / `latest` so required-check names stay
-    # fixed. Both channels read `.node-version` while Node 27 is alpha.
-    # Latest should pass a major override only once a newer major is Current.
+    # fixed. Both channels read `.node-version`. Pass a major override
+    # only when a job must run a different major than the pin.
     name: test (${{ matrix.channel }})
     runs-on: ubuntu-latest
     strategy:

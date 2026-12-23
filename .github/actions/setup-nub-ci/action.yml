@@ -6,7 +6,7 @@ description: >
   NODE_EXECUTABLE. The committed pin file is never rewritten.
 inputs:
   node-version:
-    description: Optional major override (e.g. 27). Omit to use `.node-version`.
+    description: Optional major override when a job must run a different major than the pin. Omit to use `.node-version`.
     required: false
     default: ""
 runs:
