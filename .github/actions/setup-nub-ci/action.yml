@@ -1,9 +1,9 @@
 name: Set up Nub (CI)
 description: >
   Install Nub and Node from the committed `.node-version` pin. Pass
-  node-version only for a matrix job that must run a different major
-  (writes that version into `.node-version` so `nub run` uses it;
-  those jobs do not commit).
+  node-version only for a matrix job that must run a different major;
+  setup-nub binds PATH and later `nub` invocations to that Node via
+  NODE_EXECUTABLE. The committed pin file is never rewritten.
 inputs:
   node-version:
     description: Optional major override (e.g. 26). Omit to use `.node-version`.
@@ -12,29 +12,22 @@ inputs:
 runs:
   using: composite
   steps:
-    # nubjs/setup-nub#12: node-version fronts PATH only; nub run still
-    # follows .node-version. Rewrite the pin for this job (not committed).
-    - name: Override Node pin for this job
-      if: ${{ inputs.node-version != '' }}
-      shell: bash
-      run: echo "${{ inputs.node-version }}" > .node-version
     # Keep the CLI on the same Nub as packageManager / catalog (@nubjs/nub
     # 0.9.3). setup-nub defaults to `latest`; after 0.9.5 shipped, CI installed
     # 0.9.5 while package scripts still ran the 0.9.3 binary from node_modules,
     # stacking both preload hooks and crashing tsdown with:
     #   ENOENT open 'data:text/javascript,…globalThis.Temporal…'
     # Pin until we deliberately bump packageManager + catalog together.
-    - name: Set up Nub (project pin)
-      if: ${{ inputs.node-version == '' }}
-      uses: nubjs/setup-nub@v0
-      with:
-        shim: true
-        nub-version: "0.9.3"
-        node-version-file: .node-version
-    - name: Set up Nub (job override)
-      if: ${{ inputs.node-version != '' }}
+    #
+    # When both node-version and node-version-file are set, setup-nub prefers
+    # node-version. cache-key-prefix keeps latest-channel caches distinct from
+    # default jobs: both hash the committed pin, but `26` can resolve to a
+    # different patch than `.node-version`.
+    - name: Set up Nub
       uses: nubjs/setup-nub@v0
       with:
         shim: true
         nub-version: "0.9.3"
         node-version: ${{ inputs.node-version }}
+        node-version-file: .node-version
+        cache-key-prefix: ${{ inputs.node-version }}
