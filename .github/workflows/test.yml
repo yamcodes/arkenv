@@ -19,18 +19,9 @@ permissions:
   actions: write
 jobs:
   test:
-    # Channel labels stay `lts` / `latest` so required-check names stay
-    # fixed. Both channels read `.node-version`. Pass a major override
-    # only when a job must run a different major than the pin.
-    name: test (${{ matrix.channel }})
+    # Keep the historical required-check name. CI reads `.node-version`.
+    name: test (lts)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - channel: lts
-          - channel: latest
-      fail-fast: false
-
     steps:
       - uses: actions/checkout@v7
       - name: Set up Turborepo Remote Cache
@@ -38,8 +29,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -66,15 +55,9 @@ jobs:
       - run: nub run --no-check typecheck
 
   test-build:
-    name: test-build (${{ matrix.channel }})
+    # Keep the historical required-check name. CI reads `.node-version`.
+    name: test-build (lts)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - channel: lts
-          - channel: latest
-      fail-fast: false
-
     steps:
       - uses: actions/checkout@v7
       - name: Set up Turborepo Remote Cache
@@ -82,8 +65,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -218,12 +199,6 @@ jobs:
   test-windows:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.pull_request.labels.*.name, ','), 'windows')
     runs-on: windows-latest
-    strategy:
-      matrix:
-        include:
-          - channel: pin
-          - channel: latest
-    continue-on-error: ${{ matrix.channel == 'latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -238,8 +213,6 @@ jobs:
           echo "TURBO_SCM_BASE=${{ github.event.pull_request.base.sha || github.event.before }}" >> $GITHUB_ENV
           echo "TURBO_SCM_HEAD=${{ github.sha }}" >> $GITHUB_ENV
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -248,7 +221,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: windows-latest-pw-${{ hashFiles('nub.lock') }}-${{ matrix.channel }}
+          key: windows-latest-pw-${{ hashFiles('nub.lock') }}
           restore-keys: |
             windows-latest-pw-${{ hashFiles('nub.lock') }}-
             windows-latest-pw-
@@ -260,19 +233,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: test-results-windows-${{ matrix.channel }}
+          name: test-results-windows
           path: "**/test-results/**"
           retention-days: 30
 
   test-macos:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.pull_request.labels.*.name, ','), 'macos')
     runs-on: macos-latest
-    strategy:
-      matrix:
-        include:
-          - channel: pin
-          - channel: latest
-    continue-on-error: ${{ matrix.channel == 'latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -287,8 +254,6 @@ jobs:
           echo "TURBO_SCM_BASE=${{ github.event.pull_request.base.sha || github.event.before }}" >> $GITHUB_ENV
           echo "TURBO_SCM_HEAD=${{ github.sha }}" >> $GITHUB_ENV
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          node-version: ${{ matrix.node-version }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -297,7 +262,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: macos-latest-pw-${{ hashFiles('nub.lock') }}-${{ matrix.channel }}
+          key: macos-latest-pw-${{ hashFiles('nub.lock') }}
           restore-keys: |
             macos-latest-pw-${{ hashFiles('nub.lock') }}-
             macos-latest-pw-
@@ -309,6 +274,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: test-results-macos-${{ matrix.channel }}
+          name: test-results-macos
           path: "**/test-results/**"
           retention-days: 30
