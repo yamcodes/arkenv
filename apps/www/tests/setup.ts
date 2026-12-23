@@ -59,8 +59,8 @@ if (!Element.prototype.releasePointerCapture) {
 // Response.bytes(). jsdom implements neither, so docs Twoslash tests fail
 // unless the missing methods are filled in.
 if (typeof Blob.prototype.stream !== "function") {
-	Blob.prototype.stream = function stream(this: Blob) {
-		return new ReadableStream<Uint8Array>({
+	Blob.prototype.stream = function stream() {
+		return new ReadableStream<Uint8Array<ArrayBuffer>>({
 			type: "bytes",
 			start: async (controller) => {
 				controller.enqueue(new Uint8Array(await this.arrayBuffer()));
@@ -71,7 +71,7 @@ if (typeof Blob.prototype.stream !== "function") {
 }
 
 if (typeof Response.prototype.bytes !== "function") {
-	Response.prototype.bytes = async function bytes(this: Response) {
+	Response.prototype.bytes = async function bytes() {
 		return new Uint8Array(await this.arrayBuffer());
 	};
 }
