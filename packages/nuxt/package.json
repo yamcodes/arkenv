@@ -35,7 +35,7 @@
 	"peerDependencies": {
 		"@arkenv/core": "^1.0.0-0",
 		"@arkenv/standard": "^1.0.0-0",
-		"arktype": "^2.1.22",
+		"arktype": "^2.1.22 || ^3.0.0",
 		"nitropack": "^2.0.0",
 		"nuxt": "^3.0.0 || ^4.0.0-0"
 	},
