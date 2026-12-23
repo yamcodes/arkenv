@@ -78,7 +78,7 @@
 				"lib/**",
 				"$TURBO_DEFAULT$"
 			],
-			"outputs": [".source/**"]
+			"outputs": []
 		}
 	}
 }

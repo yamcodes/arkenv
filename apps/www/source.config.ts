@@ -1,20 +1,12 @@
-import {
-	rehypeCodeDefaultOptions,
-	remarkMdxFiles,
-} from "fumadocs-core/mdx-plugins";
+import { remarkMdxFiles } from "fumadocs-core/mdx-plugins";
+import { rehypeCodeFromHighlighter } from "fumadocs-core/mdx-plugins/rehype-code.core";
 import { remarkSteps } from "fumadocs-core/mdx-plugins/remark-steps";
-import { pageSchema } from "fumadocs-core/source/schema";
-import {
-	defineCollections,
-	defineConfig,
-	defineDocs,
-} from "fumadocs-mdx/config";
+import { defineConfig } from "fumadocs-mdx/config";
 import { transformerTwoslash } from "fumadocs-twoslash";
 import { createFileSystemTypesCache } from "fumadocs-twoslash/cache-fs";
 import remarkDirective from "remark-directive";
 import remarkGemoji from "remark-gemoji";
-import { z } from "zod";
-import { resolveBlogPostDate } from "./lib/blog-date";
+import { highlighter } from "./lib/highlighter";
 import { rehypeOptimizeInternalLinks } from "./lib/plugins/rehype-optimize-internal-links";
 import { remarkAddNubPackageManager } from "./lib/plugins/remark-add-nub-package-manager";
 import { remarkNormalizeCodeIndent } from "./lib/plugins/remark-normalize-code-indent";
@@ -121,37 +113,24 @@ function remarkDirectiveAdmonitionCustom(options: {
 	};
 }
 
-export const blogPosts = defineCollections({
-	type: "doc",
-	dir: "content/blog",
-	schema: ({ path: filePath }) =>
-		pageSchema
-			.extend({
-				author: z.string(),
-				authorGithub: z.string().optional(),
-				/** Optional override; defaults to the file's git commit date. */
-				date: z.string().date().or(z.date()).optional(),
-				draft: z.boolean().optional(),
-			})
-			.transform((data) => ({
-				...data,
-				date: resolveBlogPostDate(data.date, filePath),
-			})),
-});
-
-export const docs = defineDocs({
-	dir: "content/docs",
-	docs: {
-		files: ["**/*", "!**/README.md"],
-		postprocess: {
-			includeProcessedMarkdown: true,
-		},
-	},
-});
-
 export default defineConfig({
 	mdxOptions: {
-		rehypePlugins: [rehypeOptimizeInternalLinks],
+		rehypeCodeOptions: false,
+		rehypePlugins: [
+			() =>
+				rehypeCodeFromHighlighter(({ transformers }) =>
+					highlighter.override({
+						transformers: [
+							transformerTwoslash({
+								...arktypeTwoslashOptions,
+								typesCache: createFileSystemTypesCache(),
+							}),
+							...transformers,
+						],
+					}),
+				),
+			rehypeOptimizeInternalLinks,
+		],
 		remarkNpmOptions: {
 			persist: {
 				id: "package-manager",
@@ -179,19 +158,5 @@ export default defineConfig({
 				},
 			],
 		],
-		rehypeCodeOptions: {
-			langs: ["ts", "tsx", "js", "jsx", "json", "bash", "dotenv", "diff"],
-			themes: {
-				light: "github-light-high-contrast",
-				dark: "github-dark-high-contrast",
-			},
-			transformers: [
-				transformerTwoslash({
-					...arktypeTwoslashOptions,
-					typesCache: createFileSystemTypesCache(),
-				}),
-				...(rehypeCodeDefaultOptions.transformers ?? []),
-			],
-		},
 	},
 });

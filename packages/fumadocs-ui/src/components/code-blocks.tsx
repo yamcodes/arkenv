@@ -1,5 +1,4 @@
 "use client";
-import { mergeRefs } from "@fumadocs/ui/merge-refs";
 import {
 	Tabs,
 	TabsContent,
@@ -20,6 +19,7 @@ import {
 	useRef,
 } from "react";
 import { cn } from "@/utils/cn";
+import { mergeRefs } from "@/utils/merge-refs";
 
 export interface CodeBlockProps extends ComponentProps<"figure"> {
 	/**

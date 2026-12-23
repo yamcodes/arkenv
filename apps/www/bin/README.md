@@ -36,10 +36,19 @@ A compatibility wrapper for running build commands.
 
 ---
 
+### `mdx.js`
+
+Prepares ArkEnv types before docs typecheck and `next dev`.
+
+- **Environment codegen**: Runs `setupArkEnv` so `.arkenv` types exist.
+- **Environment Compatibility**: Includes the same Node 25+ Web Storage fixes as the build script.
+- **Usage**: Called by `nub run mdx` from `apps/www`. Fumadocs MDX 16 loads collections through the Macro API, so this script no longer generates `.source`.
+
+---
+
 ### `postinstall.js`
 
 Handles post-installation tasks for the documentation workspace.
 
-- **MDX Generation**: Runs `fumadocs-mdx` to generate the necessary content collections.
 - **Environment Compatibility**: Includes the same Node 25+ Web Storage fixes as the build script.
-- **Usage**: Automatically triggered after `pnpm install`, or manual run via `pnpm postinstall`.
+- **Usage**: Available for manual Node 25+ setup. Collection loading no longer runs a `fumadocs-mdx` binary after install.

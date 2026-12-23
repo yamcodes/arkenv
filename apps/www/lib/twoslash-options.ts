@@ -1,8 +1,27 @@
-import arkTypePackageJson from "arkdark/package.json" with { type: "json" };
+import { createRequire } from "node:module";
 import type { TransformerTwoslashOptions } from "fumadocs-twoslash";
 import { arktypeTwoslashVfs } from "./twoslash-vfs";
 
 export { root, wwwRoot } from "./twoslash-vfs";
+
+type ArkDarkPackageJson = {
+	contributes: {
+		configurationDefaults: {
+			"errorLens.replace": Array<{ matcher: string; message: string }>;
+		};
+	};
+};
+
+/**
+ * Load ArkDark's ErrorLens replacements without an ESM JSON import.
+ *
+ * Fumadocs MDX 16 evaluates `source.config.ts` through Node hooks that drop
+ * `with { type: "json" }`, so `createRequire` keeps this module loadable.
+ */
+const arkTypePackageJson = createRequire(import.meta.url)(
+	"arkdark/package.json",
+) as ArkDarkPackageJson;
+
 export { arkTypePackageJson };
 
 /** Node passed to `twoslashOptions.filterNode` before positions are attached. */

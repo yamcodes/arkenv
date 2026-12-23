@@ -1,6 +1,6 @@
 import { DocsBreadcrumb, docsTocSlots } from "@arkenv/fumadocs-ui/components";
 import type { TOCItemType } from "fumadocs-core/toc";
-import { DocsPage } from "fumadocs-ui/page";
+import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import type { ReactNode } from "react";
 
 /**

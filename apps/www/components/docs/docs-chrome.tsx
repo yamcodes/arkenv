@@ -3,9 +3,10 @@ import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { CSSProperties, ReactNode } from "react";
 import {
-	DocsSidebarSync,
-	DocsSidebarTrigger,
-} from "~/components/docs/sidebar-trigger";
+	DocsLayoutHeader,
+	DocsLayoutHeaderWithSidebar,
+} from "~/components/docs/docs-layout-header";
+import { DocsSidebarTrigger } from "~/components/docs/sidebar-trigger";
 import { SiteFooter } from "~/components/site-footer";
 import "~/components/site-footer.css";
 import { SiteNavDocs } from "~/components/site-nav";
@@ -55,29 +56,18 @@ export function DocsChrome({
 						enabled: sidebar,
 						collapsible: false,
 					}}
-					slots={
-						sidebar
-							? {
-									sidebar: drillInSidebarSlots,
-								}
-							: undefined
-					}
 					themeSwitch={{ enabled: false }}
 					searchToggle={{ enabled: false }}
 					nav={{
 						title: <span className="sr-only">ArkEnv</span>,
-						component: (
-							<>
-								{/* Spacer so content clears the full-bleed Site Nav; pointer-events-none so it can't steal clicks. */}
-								<div
-									className="pointer-events-none [grid-area:header]"
-									style={{ height: "var(--fd-nav-height)" }}
-									aria-hidden="true"
-								/>
-								{/* Registers drawer state for the Site Nav trigger (outside this grid). */}
-								{sidebar ? <DocsSidebarSync /> : null}
-							</>
-						),
+					}}
+					slots={{
+						...(sidebar
+							? {
+									sidebar: drillInSidebarSlots,
+								}
+							: undefined),
+						header: sidebar ? DocsLayoutHeaderWithSidebar : DocsLayoutHeader,
 					}}
 				>
 					{children}

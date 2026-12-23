@@ -13,11 +13,27 @@ const searchState = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("fumadocs-core/search/client", () => ({
-	useDocsSearch: () => ({
+vi.mock("fumadocs-core/search/client/fetch", () => ({
+	useFetchSearch: () => ({
 		search: searchState.search,
-		setSearch: vi.fn(),
-		query: searchState.query,
+		onSearchChange: vi.fn(),
+		isLoading: searchState.query.isLoading,
+		data:
+			searchState.query.data === "empty"
+				? undefined
+				: { query: searchState.search, items: searchState.query.data },
+	}),
+}));
+
+vi.mock("fumadocs-core/search/client/orama-static", () => ({
+	useStaticSearch: () => ({
+		search: searchState.search,
+		onSearchChange: vi.fn(),
+		isLoading: searchState.query.isLoading,
+		data:
+			searchState.query.data === "empty"
+				? undefined
+				: { query: searchState.search, items: searchState.query.data },
 	}),
 }));
 

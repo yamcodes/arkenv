@@ -23,6 +23,7 @@ import { type ComponentProps, createElement, isValidElement } from "react";
 import { ExampleCards } from "~/components/docs/example-cards";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/cn";
+import { highlighter } from "~/lib/highlighter";
 
 const generator = createGenerator({
 	cache: createFileSystemGeneratorCache(".next/fumadocs-typescript"),
@@ -37,7 +38,7 @@ type TypeTableProps = ComponentProps<typeof TypeTable>;
 async function AutoTypeTable(
 	props: Omit<AutoTypeTableProps, "generator"> & { expandAll?: boolean },
 ) {
-	const pending = await FumaAutoTypeTable({ ...props, generator });
+	const pending = await FumaAutoTypeTable({ ...props, generator, highlighter });
 	const tables = await Promise.all(pending);
 	return tables.map((node, index) => {
 		if (!isValidElement(node)) return node;
