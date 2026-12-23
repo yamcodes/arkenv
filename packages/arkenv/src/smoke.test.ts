@@ -50,7 +50,9 @@ describe("library import guard", () => {
 
 describe("cli smoke tests", () => {
 	it("--help prints usage and exits 0", async () => {
-		const { stdout, stderr } = await exec(`node ${cliPath} --help`);
+		const { stdout, stderr } = await exec(
+			`${JSON.stringify(process.execPath)} ${JSON.stringify(cliPath)} --help`,
+		);
 		expect(stdout).toContain("Usage:");
 		expect(stdout).toContain("arkenv init");
 		expect(stdout).toContain("arkenv check");
