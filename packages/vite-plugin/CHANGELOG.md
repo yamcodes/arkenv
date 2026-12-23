@@ -1,5 +1,20 @@
 # @arkenv/vite-plugin
 
+## 1.0.0-rc.6
+
+### Patch Changes
+
+- #### Support ArkType 3 _[`#2129`](https://github.com/yamcodes/arkenv/pull/2129) [`247b3dc`](https://github.com/yamcodes/arkenv/commit/247b3dc026f0e9d08050e474762efa5510e028cd) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The optional `arktype` peer on the Next.js, Nuxt, Vite, Bun, and Rsbuild
+	plugins now accepts `^3.0.0` beside `^2.1.22`, matching `@arkenv/core`.
+	You can install a plugin next to ArkType 3.
+	
+	```bash
+	npm install @arkenv/nextjs @arkenv/core arktype@3
+	```
+
 ## 1.0.0-rc.5
 
 ### Patch Changes

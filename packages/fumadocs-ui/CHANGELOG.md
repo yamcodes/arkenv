@@ -1,5 +1,16 @@
 # @arkenv/fumadocs-ui
 
+## 1.0.0-rc.2
+
+### Major Changes
+
+- #### Require Fumadocs 17 peers _[`#2130`](https://github.com/yamcodes/arkenv/pull/2130) [`6ea33c0`](https://github.com/yamcodes/arkenv/commit/6ea33c051f70f2c37a278d7c4797e30d58c64861) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`@arkenv/fumadocs-ui` now peers `fumadocs-core` and `fumadocs-ui` at `^17.0.0`. Docs type tables run on TypeScript 7.1.2 through Fumadocs 17, and the package keeps the Radix UI build.
+	
+	**BREAKING CHANGE**: Apps still on Fumadocs 16 need to upgrade `fumadocs-core` and `fumadocs-ui` to 17. Keep the Radix UI package with `"fumadocs-ui": "npm:@fumadocs/radix-ui@17"`.
+
 ## 1.0.0-rc.1
 
 ### Patch Changes
