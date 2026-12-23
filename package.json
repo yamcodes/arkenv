@@ -52,7 +52,7 @@
 		"@vitest/ui": "catalog:",
 		"all-contributors-cli": "^7.0.0",
 		"changesets-changelog-clean": "1.3.0",
-		"dpdm": "^4.2.0",
+		"dpdm": "^5.0.0",
 		"esbuild": "catalog:",
 		"knip": "^6.12.2",
 		"mdxlint": "^1.0.0",
@@ -61,7 +61,6 @@
 		"rimraf": "catalog:",
 		"turbo": "2.11.2",
 		"typescript": "catalog:",
-		"typescript-classic": "npm:typescript@6.0.3",
 		"vitest": "catalog:"
 	},
 	"packageManager": "nub@0.9.3",
@@ -80,7 +79,7 @@
 			"apps/playgrounds/*"
 		],
 		"catalog": {
-			"@ark/attest": "0.56.5",
+			"@ark/attest": "0.58.1",
 			"@axe-core/playwright": "4.11.3",
 			"@nubjs/nub": "0.9.3",
 			"@size-limit/esbuild-why": "12.1.0",
@@ -132,9 +131,5 @@
 		"esbuild": true,
 		"protobufjs": true,
 		"sharp": true
-	},
-	"patchedDependencies": {
-		"@ark/attest@0.56.5": "patches/@ark__attest@0.56.5.patch",
-		"dpdm@4.3.0": "patches/dpdm@4.3.0.patch"
 	}
 }
