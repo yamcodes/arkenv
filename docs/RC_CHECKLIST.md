@@ -312,30 +312,54 @@ local break-glass `pnpm point-latest-at-rc`.
 
 ### GitHub Releases Latest (RC / v1 pre)
 
-`changesets/action` creates one GitHub Release per published package with
-`prerelease: true` whenever the SemVer version contains `-`. GitHub
-**forbids** the Releases-page **Latest** badge on prereleases
-(`make_latest` is ignored while `prerelease: true`).
+GitHub has one **Latest** badge per repository. That badge is separate
+from npm's `latest` dist-tag. `changesets/action` creates one GitHub
+Release per published package and, when the SemVer version contains
+`-`, marks it `prerelease: true` without setting `make_latest`. GitHub
+**forbids** Latest on prereleases (`make_latest` is ignored while
+`prerelease: true`), so RC tags never become the Releases-page Latest
+on their own.
 
-**Chosen product path:** after publish on `v1` while Changesets pre mode
+**Chosen product path:** after a `v1` publish while Changesets pre mode
 is active, [`.github/workflows/release.yml`](../.github/workflows/release.yml)
-runs [`scripts/mark-github-releases-latest.js`](../scripts/mark-github-releases-latest.js):
+runs [`scripts/mark-github-releases-latest.js`](../scripts/mark-github-releases-latest.js).
+The Releases UI treats the current product face as Latest:
 
 1. PATCH each published SemVer-prerelease release to `prerelease: false`
-   (required so Latest is allowed).
-2. Set `make_latest: "true"` on **`arkenv`** if published, else
-   **`@arkenv/core`**. If neither is in the publish set, clear
-   prerelease only — do **not** move Latest to an unrelated sibling.
+   (required so Latest is allowed). Sibling releases in the same batch
+   get `make_latest: "false"` so they cannot steal the badge.
+2. Set `make_latest: "true"` on **`arkenv`** if that package is in this
+   publish. The CLI is the repo name and the `npx arkenv init` entry
+   point.
+3. If `arkenv` is not in the batch, set Latest on **`@arkenv/core`**
+   instead. Core is the runtime library; it is the fallback face when
+   the CLI did not ship.
+4. If neither `arkenv` nor `@arkenv/core` is in the publish set
+   (plugin-only cut), clear the prerelease flag and **do not move
+   Latest**. A framework plugin release must not become the repository
+   Latest.
 
-npm dist-tags are unchanged. One-shot (must run on the `v1` branch):
-Actions → **release** → **Run workflow** → enable
+Packages version independently, so Latest can stay on
+`arkenv@1.0.0-rc.4` while plugins ship `1.0.0-rc.6`. That is expected.
+
+This step does not change npm dist-tags. One-shot (must run on the `v1`
+branch): Actions → **release** → **Run workflow** → enable
 **mark_github_pre_as_latest** (uses workspace package versions via
 `--from-workspace`).
+
+The mark step is gated on [`.changeset/pre.json`](../.changeset/pre.json)
+`"mode": "pre"`. After `changeset pre exit`, it no-ops. See
+[LAUNCH_RUNBOOK.md](./LAUNCH_RUNBOOK.md) for GitHub Latest on GA day
+and [ADR 0036](./adr/0036-github-releases-latest.md).
 
 - [ ] Publish `1.0.0-rc.n` for the publishable packages in section B
 - [ ] Confirm dist-tags: `@rc` → `1.0.0-rc.n`, and **`latest` → `1.0.0-rc.n`**
   (product path; automated on publish when `NPM_TOKEN` is set)
-- [ ] Confirm Releases page **Latest** → `arkenv@1.0.0-rc.n` (or current RC)
+- [ ] Confirm Releases page **Latest**:
+  - `arkenv@<version published in this cut>` when the CLI shipped
+  - otherwise `@arkenv/core@<version>` when only core shipped
+  - otherwise unchanged from the previous `arkenv` / `@arkenv/core`
+    Latest (plugin-only cut)
 - [ ] Smoke tests after publish:
   - [ ] Bare `npx arkenv init` (exercises `latest`)
   - [ ] `@arkenv/core` + `arktype` in a fresh Node app

@@ -52,10 +52,12 @@ RC checklist, and do not treat the RC checklist as a substitute for these
    This sets `.changeset/pre.json` `"mode"` to `"exit"` (it does **not**
    delete the file). The release workflow's "Point latest at published
    RC" step requires `"mode": "pre"` and `"tag": "rc"`, so it stops
-   retagging automatically — no separate flag to clear. You can remove
-   the `NPM_TOKEN` secret later if it existed only for the RC window
-   (that secret is the stage-only dist-tag token; publish stays on OIDC).
-   Local retags via `--local` never needed that secret.
+   retagging automatically — no separate flag to clear. The GitHub
+   Releases **Latest** pin (`mark-github-releases-latest.js`) also
+   requires `"mode": "pre"`, so it stops on the same exit. You can
+   remove the `NPM_TOKEN` secret later if it existed only for the RC
+   window (that secret is the stage-only dist-tag token; publish stays
+   on OIDC). Local retags via `--local` never needed that secret.
 2. Generate the final version packages and changelogs:
    ```bash
    pnpm exec changeset version
@@ -71,6 +73,22 @@ When GitHub Actions triggers the release workflow, verify on npm that:
 - `@arkenv/core@1.0.0` is published under the `latest` tag (as the core runtime).
 - `@arkenv/standard`, `@arkenv/nextjs`, `@arkenv/nuxt`, `@arkenv/vite-plugin`, `@arkenv/bun-plugin`, `@arkenv/build`, `@arkenv/fumadocs-ui` are published under `latest`.
 - Note: `@arkenv/agent-plugin` is versioned independently on its own `0.x` cadence.
+
+### Step 2.2.1: GitHub Releases Latest
+
+GitHub **Latest** is one badge for the whole repository. It is not the
+npm `latest` dist-tag. During the RC window, the release workflow pins
+that badge to `arkenv`, then `@arkenv/core`
+([ADR 0036](./adr/0036-github-releases-latest.md)). After
+`changeset pre exit`, that pin no-ops. GitHub then defaults each new
+full release to Latest, so the last package created in the GA publish
+batch can become Latest even if it is a plugin.
+
+After the GA publish, open
+[GitHub Releases](https://github.com/yamcodes/arkenv/releases) and
+confirm **Latest** is `arkenv@1.0.0`. If a sibling stole the badge, set
+Latest on `arkenv@1.0.0` (or `@arkenv/core@1.0.0` if the CLI did not
+publish). Editing the GitHub release does not change npm dist-tags.
 
 ### Step 2.3: Deprecate `@arkenv/cli`
 
