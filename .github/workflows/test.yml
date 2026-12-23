@@ -125,6 +125,53 @@ jobs:
       - name: Build vite-legacy playground
         run: nub run --no-check --node build --filter=vite-legacy-playground
 
+  test-arktype-3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Turborepo Remote Cache
+        uses: ./.github/actions/setup-turbo-remote-cache
+        with:
+          team: ${{ vars.TURBO_TEAM }}
+      - uses: ./.github/actions/setup-nub-ci
+      - run: nub install
+      - name: Override catalog pin to ArkType 3
+        run: node scripts/override-arktype.js "^3.0.0"
+      # Prefer-frozen keeps unrelated locked versions and re-resolves the
+      # catalog change. `--no-frozen-lockfile` would refresh every range and
+      # can abort on a transitive published in the last 24 hours.
+      - name: Reinstall dependencies with ArkType 3
+        run: nub install --prefer-frozen-lockfile
+      - name: Verify ArkType 3 resolved
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { createRequire } from "node:module";
+            import { dirname, join } from "node:path";
+            const require = createRequire(`${process.cwd()}/packages/core/package.json`);
+            let dir = dirname(require.resolve("arktype"));
+            let version;
+            while (dir !== dirname(dir)) {
+              try {
+                const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+                if (pkg.name === "arktype") {
+                  version = pkg.version;
+                  break;
+                }
+              } catch {}
+              dir = dirname(dir);
+            }
+            if (!version?.startsWith("3.")) {
+              console.error(`Expected arktype 3.x, resolved ${version ?? "unknown"}`);
+              process.exit(1);
+            }
+            console.log(`Resolved arktype ${version}`);
+          '
+      - name: Build packages
+        run: nub run --no-check build --filter=./packages/*
+      - name: Run @arkenv/core tests
+        run: nub run --no-check --filter=@arkenv/core test:once
+
   test-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 16

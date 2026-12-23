@@ -10,6 +10,9 @@ const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Published optional peer range for `@arkenv/core` and `@arkenv/standard`. */
 const CORE_PEER_RANGE = "^1.0.0-0";
 
+/** Published optional `arktype` peer range, matching `@arkenv/core`. */
+const ARKTYPE_PEER_RANGE = "^2.1.22 || ^3.0.0";
+
 const FRAMEWORK_PLUGINS = [
 	"packages/nextjs",
 	"packages/nuxt",
@@ -126,5 +129,31 @@ describe("framework plugin core peers", () => {
 			expect(semver.satisfies(version, CORE_PEER_RANGE), version).toBe(false);
 		}
 		expect(semver.satisfies("1.0.0-rc.4", "^1.0.0")).toBe(false);
+	});
+
+	it("publishes an optional ^2.1.22 || ^3.0.0 arktype peer", () => {
+		for (const packageDir of FRAMEWORK_PLUGINS) {
+			const manifest = readPluginManifest(packageDir);
+			expect(manifest.peerDependencies.arktype, packageDir).toBe(
+				ARKTYPE_PEER_RANGE,
+			);
+			expect(manifest.peerDependenciesMeta.arktype, packageDir).toEqual({
+				optional: true,
+			});
+		}
+	});
+
+	it("matches ArkType 2.1.22+ and 3.x, and excludes 4.0.0", () => {
+		const matches = ["2.1.22", "2.2.5", "3.0.0", "3.0.11"];
+		const misses = ["2.1.21", "4.0.0"];
+
+		for (const version of matches) {
+			expect(semver.satisfies(version, ARKTYPE_PEER_RANGE), version).toBe(true);
+		}
+		for (const version of misses) {
+			expect(semver.satisfies(version, ARKTYPE_PEER_RANGE), version).toBe(
+				false,
+			);
+		}
 	});
 });
