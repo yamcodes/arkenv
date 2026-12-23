@@ -1,6 +1,7 @@
 "use client";
 
-import { useDocsSearch } from "fumadocs-core/search/client";
+import { useFetchSearch } from "fumadocs-core/search/client/fetch";
+import { useStaticSearch } from "fumadocs-core/search/client/orama-static";
 import {
 	SearchDialog,
 	SearchDialogClose,
@@ -35,18 +36,18 @@ export default function ArkenvSearchDialog({
 	...props
 }: Props) {
 	const { locale } = useI18n();
-	const { search, setSearch, query } = useDocsSearch(
-		type === "fetch"
-			? { type: "fetch", api, locale, delayMs }
-			: { type: "static", from: api, locale, delayMs },
-	);
-	const items = query.data !== "empty" ? query.data : null;
+	const fetchSearch = useFetchSearch({ api, locale, delayMs });
+	const staticSearch = useStaticSearch({ from: api, locale, delayMs });
+	const { search, onSearchChange, isLoading, data, error } =
+		type === "static" ? staticSearch : fetchSearch;
 
 	return (
 		<SearchDialog
 			search={search}
-			onSearchChange={setSearch}
-			isLoading={query.isLoading}
+			onSearchChange={onSearchChange}
+			isLoading={isLoading}
+			data={data}
+			error={error}
 			{...props}
 		>
 			<SearchDialogOverlay />
@@ -56,7 +57,7 @@ export default function ArkenvSearchDialog({
 					<SearchDialogInput />
 					<SearchDialogClose />
 				</SearchDialogHeader>
-				<SearchDialogList items={items} />
+				<SearchDialogList items={data?.items ?? null} />
 			</SearchDialogContent>
 		</SearchDialog>
 	);

@@ -1,4 +1,4 @@
-import { DocsDescription, DocsTitle } from "fumadocs-ui/page";
+import { DocsDescription, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BlogByline } from "~/components/blog/blog-byline";

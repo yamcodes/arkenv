@@ -54,7 +54,7 @@ describe("www Vitest dependency graph", () => {
 	});
 
 	it("keeps a single fumadocs version after dropping www Babel", () => {
-		expect(snapshotVersions("fumadocs-core")).toEqual(["16.15.14"]);
-		expect(snapshotVersions("fumadocs-ui")).toEqual(["16.15.14"]);
+		expect(snapshotVersions("fumadocs-core")).toEqual(["17.0.4"]);
+		expect(snapshotVersions("fumadocs-ui")).toEqual(["17.0.4"]);
 	});
 });

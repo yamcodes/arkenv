@@ -4,13 +4,13 @@ import {
 	DocsFooter,
 	docsTocSlots,
 } from "@arkenv/fumadocs-ui/components";
-import { createRelativeLink } from "fumadocs-ui/mdx";
 import {
 	DocsBody,
 	DocsDescription,
 	DocsPage,
 	DocsTitle,
-} from "fumadocs-ui/page";
+} from "fumadocs-ui/layouts/docs/page";
+import { createRelativeLink } from "fumadocs-ui/mdx";
 import { notFound } from "next/navigation";
 import { DocsTocLinks } from "~/components/docs/toc-links";
 import { env } from "~/env";

@@ -1,12 +1,11 @@
 {
   "lockfileVersion": 1,
-  "configVersion": 1,
   "workspaces": {
     "": {
       "name": "arkenv-example-with-bun-react",
       "dependencies": {
         "@arkenv/bun-plugin": "1.0.0-rc.5",
-        "@arkenv/core": "1.0.0-rc.4",
+        "@arkenv/core": "1.0.0-rc.5",
         "arktype": "^2.2.5",
         "react": "^19.2.5",
         "react-dom": "^19.2.5",
@@ -28,7 +27,7 @@
 
     "@arkenv/bun-plugin": ["@arkenv/bun-plugin@1.0.0-rc.5", "", { "dependencies": { "@arkenv/build": "1.0.0-rc.4", "jiti": "2.7.0" }, "peerDependencies": { "@arkenv/core": "^1.0.0-0", "@arkenv/standard": "^1.0.0-0", "arktype": "^2.1.22", "bun": "^1.0.0" }, "optionalPeers": ["@arkenv/core", "@arkenv/standard", "arktype"] }, "sha512-Q2mPuXnsM3QDAOzihm+1GTBK12mPtJ0VFPkKJKlF2T/uLrNSOrj27jvK3WmO+HCA4N14z3gf5XJyqtQZUa39hw=="],
 
-    "@arkenv/core": ["@arkenv/core@1.0.0-rc.4", "", { "peerDependencies": { "arktype": "^2.1.22" } }, "sha512-KO87DcYqWq1MJEDAx10Mtki9wzeUUeKDDiDhCbU9sp5Zg2U2VxyZcPXd1dv/T55i6gGo0Y9iYni/ksm0kLL6MA=="],
+    "@arkenv/core": ["@arkenv/core@1.0.0-rc.5", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-ULP0kbFyY8ytvCNFkkfq+Y9ZXHF4/ngkBRzUPisq+JLY0Ll7xlOej4HJBw4FlN1GIFrJKwn+nnCq4eVt2Brnpg=="],
 
     "@oven/bun-darwin-aarch64": ["@oven/bun-darwin-aarch64@1.3.13", "", { "os": "darwin", "cpu": "arm64" }, "sha512-qAS6Hg8Q14ckfBuqJ2Zh7gBQSVSUHeibSq4OFqBTv6DzyJuxYlr0sdYQzmYmnbPxbqobekqUDTa/4XEaqRi7vg=="],
 
