@@ -20,9 +20,9 @@ runs:
     # Pin until we deliberately bump packageManager + catalog together.
     #
     # When both node-version and node-version-file are set, setup-nub prefers
-    # node-version. cache-key-prefix stays empty for default and latest jobs
-    # that read `.node-version` (shared cache) and is distinct only when a
-    # major override is set. The committed pin file is never rewritten.
+    # node-version. cache-key-prefix stays empty for jobs that read
+    # `.node-version` (shared cache) and is distinct only when a major
+    # override is set. The committed pin file is never rewritten.
     - name: Set up Nub
       uses: nubjs/setup-nub@v0
       with:
