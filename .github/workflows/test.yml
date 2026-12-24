@@ -29,7 +29,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Install dependencies
         run: nub install
       - name: Build packages
@@ -63,7 +63,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - run: nub install
       # --node: outer nub run skips TS preload. Nested turbo children are still
       # `nub run` under packageManager=nub; nuxt-playground keeps a stub
@@ -211,7 +211,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Install dependencies
         run: nub install
       - uses: actions/cache@v6
@@ -252,7 +252,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Install dependencies
         run: nub install
       - uses: actions/cache@v6
