@@ -10,7 +10,7 @@
 	},
 	"dependencies": {
 		"@arkenv/core": "1.0.0-rc.4",
-		"arktype": "^2.2.0"
+		"arktype": "^3.0.0"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.5",
