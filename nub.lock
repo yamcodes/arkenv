@@ -763,8 +763,8 @@ importers:
         specifier: 5.4.2
         version: 5.4.2
       arktype:
-        specifier: 2.2.5
-        version: 2.2.5
+        specifier: 3.0.6
+        version: 3.0.6
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -8620,6 +8620,10 @@ packages:
 
   arktype@2.2.5:
     resolution: {integrity: sha512-c9oqY1eBab2LceqvpWX50xae2HB8P/nJPxRhuhPVf5lEDi3WQpf7WQflJFMsyCiA3NGh6zENOlse30gWBzlwDg==}
+
+  arktype@3.0.6:
+    resolution: {integrity: sha512-LQRqvx5U2fatyrH9EPCqtv38UFfWAn83jWb7zBjg7ijVJuOuYMdp/qf3yZjaltHI7mnqf84p1pYOM089yKQr2Q==}
+    hasBin: true
 
   artichokie@0.4.6:
     resolution: {integrity: sha512-1vpYKZI45wWwiw+lMx39oQCURKMdaOsPlM93s2hHDZFiIpa7b+64bUhxtZ4DNm3n+a2dL8kUou76rlC3s7/Yqw==}
@@ -21588,6 +21592,8 @@ snapshots:
       '@ark/schema': 0.56.4
       '@ark/util': 0.56.4
       arkregex: 0.0.10
+
+  arktype@3.0.6: {}
 
   artichokie@0.4.6: {}
 
