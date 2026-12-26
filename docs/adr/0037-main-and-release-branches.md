@@ -20,12 +20,13 @@ hand.
 
 ## Decision
 
-Two long-lived branches, after GitLab Flow's production branch:
+Two long-lived branches, modeled on Vitest and on GitLab Flow's
+production branch:
 
 - **`main`** is the default branch. Every pull request targets it, and
   packages are published from it.
-- **`release`** is what <https://arkenv.js.org> deploys from. Nobody
-  commits to it. After each stable publish, `release.yml` moves it to
+- **`release`** only points at the commit <https://arkenv.js.org> deploys
+  from. No packages are published from it, and nobody commits to it. After each stable publish, `release.yml` moves it to
   the published commit. Prerelease publishes don't move it.
 
 The old v0 line is parked on **`v0`**, which deploys only to
