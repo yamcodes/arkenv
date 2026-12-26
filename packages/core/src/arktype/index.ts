@@ -9,6 +9,7 @@ import {
 	getArkTypeMeta,
 	isDebugSecrets,
 	mapArkTypeCode,
+	redactValues,
 	shouldRedact,
 	styleText,
 } from "@repo/utils";
@@ -92,6 +93,14 @@ function errorsByPath(errors: ArkErrors): Record<string, ArkError> {
 }
 
 /**
+ * Remove leading whitespace and one `:`, `.`, or `-` around a path in a message.
+ *
+ * @param text The text to strip
+ * @returns The text without the separator
+ */
+const stripSeparator = (text: string) => text.replace(/^\s*([:.-]\s*)?/, "");
+
+/**
  * Convert ArkType's `ArkErrors` (keyed by path) into a flat `EnvIssue[]`
  * suitable for `ArkEnvError`.
  *
@@ -109,17 +118,13 @@ function arkErrorsToIssues(
 		let message = error.message;
 
 		// Strip leading path reference if ArkType included it in the message
-		let trimmed = message.trimStart();
-		if (trimmed.length > 0 && ":.-".includes(trimmed[0])) {
-			trimmed = trimmed.slice(1).trimStart();
-		}
+		const trimmed = stripSeparator(message);
 		if (trimmed.toLowerCase().startsWith(path.toLowerCase())) {
-			let rest = trimmed.slice(path.length).trimStart();
-			if (rest.length > 0 && ":.-".includes(rest[0])) {
-				rest = rest.slice(1);
-			}
-			message = rest.trimStart();
+			message = stripSeparator(trimmed.slice(path.length));
 		}
+
+		// A schema's own message can include the value
+		message = redactValues(message, path, [error.data], config?.debugSecrets);
 
 		// ArkType 3 leaves the value out of messages. Write it as ArkType 2 did
 		// so it's shown, or redacted, the same on both

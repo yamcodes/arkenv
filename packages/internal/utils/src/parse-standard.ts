@@ -8,6 +8,7 @@ import {
 	getStandardMeta,
 	mapStandardCode,
 } from "./utils/errors";
+import { isDebugSecrets, redactValues, shouldRedact } from "./utils/redact";
 import {
 	extractJsonSchema,
 	formatIssuePath,
@@ -254,10 +255,21 @@ export function parseStandard(
 				const meta: EnvIssueMeta = getStandardMeta(issue);
 				const iss = issue as any;
 				if (iss.validation !== undefined) meta.validation = iss.validation;
-				if (traversalError !== undefined) meta.traversalError = traversalError;
+				if (traversalError !== undefined) {
+					// A JSON parse error quotes part of the value
+					meta.traversalError =
+						shouldRedact(issuePath) && !isDebugSecrets(config.debugSecrets)
+							? traversalError.replace(/: [\s\S]*\]$/, "]")
+							: traversalError;
+				}
 
 				let message = formatStandardIssueMessage(
-					msg,
+					redactValues(
+						msg,
+						issuePath,
+						[processedEnv[key], value, receivedVal, iss.input],
+						config.debugSecrets,
+					),
 					code,
 					expected,
 					receivedVal,

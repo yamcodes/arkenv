@@ -53,7 +53,12 @@ export {
 	nestedBagMigrationErrorMessage,
 	removedExposeAliasErrorMessage,
 } from "./utils/nested-bag-migration-error";
-export { isDebugSecrets, safeStringify, shouldRedact } from "./utils/redact";
+export {
+	isDebugSecrets,
+	redactValues,
+	safeStringify,
+	shouldRedact,
+} from "./utils/redact";
 export {
 	extractJsonSchema,
 	formatIssuePath,

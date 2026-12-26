@@ -44,6 +44,51 @@ export function shouldRedact(path: string): boolean {
 }
 
 /**
+ * Remove a sensitive value from a validator's own message.
+ *
+ * Some validators write the value into the message, such as Valibot's
+ * `Invalid URL: Received "…"`. Values of up to three characters are only
+ * replaced as whole words, so that they don't break up the rest of the message.
+ *
+ * Also matches the value trimmed, in another case, or JSON-escaped. A value that
+ * a schema transforms in any other way can't be recognized.
+ *
+ * @param message The message from the validator
+ * @param path The environment variable name/path under validation
+ * @param values The forms the value can take, with the original value first
+ * @param debugSecrets Programmatic override option for debugging secrets
+ * @returns The message, with each value replaced if the path is sensitive
+ */
+export function redactValues(
+	message: string,
+	path: string,
+	values: readonly unknown[],
+	debugSecrets?: boolean,
+): string {
+	if (isDebugSecrets(debugSecrets) || !shouldRedact(path)) return message;
+
+	const pattern = values
+		.filter((v) => typeof v !== "object" && v !== undefined)
+		.flatMap((v) => {
+			const text = String(v);
+			return [text, text.trim()].flatMap((t) => [
+				t,
+				JSON.stringify(t).slice(1, -1),
+			]);
+		})
+		.filter((text) => text.trim())
+		.map((text) => {
+			const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			return text.length > 3 ? escaped : `(?<!\\w)${escaped}(?!\\w)`;
+		})
+		.join("|");
+
+	return pattern
+		? message.replace(new RegExp(pattern, "gi"), "[REDACTED]")
+		: message;
+}
+
+/**
  * Safely format and serialize an environment value for error reporting.
  *
  * Serializes primitive values and objects while redacting sensitive values if debugSecrets is disabled.
