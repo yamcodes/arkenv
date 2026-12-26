@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
 	PLUGIN_MANIFESTS,
 	PLUGIN_PACKAGE,
 	setManifestVersion,
 } from "./sync-plugin-version.js";
+
+const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("setManifestVersion", () => {
 	it("changes only the version", () => {
@@ -28,10 +32,12 @@ describe("setManifestVersion", () => {
 });
 
 describe("plugin manifests", () => {
-	const { version } = JSON.parse(readFileSync(PLUGIN_PACKAGE, "utf8"));
+	const { version } = JSON.parse(
+		readFileSync(resolve(rootDir, PLUGIN_PACKAGE), "utf8"),
+	);
 
 	it.each(PLUGIN_MANIFESTS)("%s matches the package version", (path) => {
-		const manifest = readFileSync(path, "utf8");
+		const manifest = readFileSync(resolve(rootDir, path), "utf8");
 		expect(setManifestVersion(manifest, version)).toBe(manifest);
 	});
 });
