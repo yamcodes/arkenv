@@ -18,51 +18,31 @@ permissions:
   id-token: write
   actions: write
 jobs:
-  # Sorts a pull request by the files it changes, so jobs it cannot affect are
-  # skipped. Anything not listed here counts as code. This lives in a job
-  # because a `paths` filter on the workflow would leave the required checks
-  # pending, while a job skipped by `if` counts as passed.
-  # Pushes always run in full: a newer push cancels the older run, so skipping
-  # here could leave the older code untested.
+  # A `paths` filter on the workflow would leave required checks pending, while
+  # a job skipped by `if` counts as passed. The `!= 'false'` conditions below
+  # still run the tests when this job fails or is skipped.
   changes:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      pull-requests: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
-      library: ${{ steps.diff.outputs.library }}
+      code: ${{ steps.filter.outputs.code }}
+      library: ${{ steps.filter.outputs.library }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
         with:
-          fetch-depth: 2 # the merge commit and its parent on the base branch
-      - name: Sort changed files
-        id: diff
-        run: |
-          # Contributor and agent docs. No test or build reads these.
-          docs=(
-            ':(exclude,glob)*.md'
-            ':(exclude).agents'
-            ':(exclude).changeset'
-            ':(exclude).claude'
-            ':(exclude)docs'
-            ':(exclude)skills'
-          )
-          # Workspaces that no published package depends on.
-          sites=(
-            ':(exclude)apps/dash'
-            ':(exclude)apps/playwright-www'
-            ':(exclude)apps/www'
-            ':(exclude)examples'
-          )
-          code="$(git diff --name-only HEAD^1 HEAD -- . "${docs[@]}")"
-          library="$(git diff --name-only HEAD^1 HEAD -- . "${docs[@]}" "${sites[@]}")"
-          echo "code=$([ -n "$code" ] && echo true || echo false)" | tee -a "$GITHUB_OUTPUT"
-          echo "library=$([ -n "$library" ] && echo true || echo false)" | tee -a "$GITHUB_OUTPUT"
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code: &code
+              - "**"
+              - "!*.md"
+              - "!{.agents,.changeset,.claude,docs,skills}/**"
+            library:
+              - *code
+              - "!{apps/dash,apps/playwright-www,apps/www,examples}/**"
 
-  # `!= 'false'` with `!cancelled()` runs the job when `changes` was skipped or
-  # failed. Without it, a failed `changes` would skip the required checks and
-  # let the pull request merge untested.
   test:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
@@ -74,8 +54,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -102,8 +80,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - run: nub install
       - run: nub run --no-check typecheck
 
@@ -118,8 +94,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -145,8 +119,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - run: nub install
       - name: Build workspace packages
         run: nub run --no-check build:packages
@@ -174,8 +146,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - run: nub install
       - name: Override catalog pin to ArkType 2
         run: node scripts/override-arktype.js "2.2.5"
@@ -215,14 +185,11 @@ jobs:
         run: nub run --no-check --filter=@arkenv/core test:once
 
   test-e2e:
-    # Required check name. A matrix would lose the suffix when the job is skipped.
-    name: test-e2e (e2e)
+    name: test-e2e (e2e) # required check; a skipped matrix job would lose this name
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 16
-    env:
-      E2E_SCOPE: ${{ github.event_name == 'pull_request' && '--affected' || '--filter=@repo/playwright-*' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -237,48 +204,30 @@ jobs:
           echo "TURBO_SCM_BASE=${{ github.event.pull_request.base.sha || github.event.before }}" >> $GITHUB_ENV
           echo "TURBO_SCM_HEAD=${{ github.sha }}" >> $GITHUB_ENV
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - run: nub install
-      # Browsers and the www build are only needed when Playwright will run, not
-      # when www is unaffected or Turbo already has a pass for these inputs.
-      - name: Check whether Playwright has to run
-        id: e2e
-        run: |
-          set -o pipefail
-          status="$(nubx turbo run test:e2e "$E2E_SCOPE" --dry=json |
-            jq -r '.tasks[] | select(.taskId == "@repo/playwright-www#test:e2e") | .cache.status')"
-          echo "Playwright task: ${status:-not affected}"
-          if [ -z "$status" ] || [ "$status" = HIT ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/cache@v6
-        if: steps.e2e.outputs.run == 'true'
         with:
           path: ~/.cache/ms-playwright
           key: ubuntu-latest-pw-${{ hashFiles('nub.lock') }}
           restore-keys: |
             ubuntu-latest-pw-
       - name: Install Playwright browsers
-        if: steps.e2e.outputs.run == 'true'
         # Chromium + Firefox only — matches playwright-www projects on Linux (webkit is macOS-only)
         run: nubx playwright install --with-deps chromium firefox
       - name: Build www and dependencies
-        if: steps.e2e.outputs.run == 'true'
         run: nub run --no-check build --filter=www...
-      - name: Run e2e tests
-        if: steps.e2e.outputs.run == 'true'
-        run: nub run --no-check test:e2e "$E2E_SCOPE" --log-order=stream
+      - name: Run e2e tests (PR)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: nub run --no-check test:e2e --affected --log-order=stream
+      - name: Run e2e tests (dev/workflow_dispatch)
+        if: ${{ github.event_name != 'pull_request' }}
+        run: nub run --no-check test:e2e --log-order=stream --filter="@repo/playwright-*"
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.e2e.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         with:
           name: test-results-e2e
           path: apps/playwright-www/test-results/
-          if-no-files-found: ignore
           retention-days: 30
-
   test-windows:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.pull_request.labels.*.name, ','), 'windows')
     runs-on: windows-latest
@@ -318,7 +267,6 @@ jobs:
         with:
           name: test-results-windows
           path: apps/playwright-www/test-results/
-          if-no-files-found: ignore
           retention-days: 30
 
   test-macos:
@@ -360,5 +308,4 @@ jobs:
         with:
           name: test-results-macos
           path: apps/playwright-www/test-results/
-          if-no-files-found: ignore
           retention-days: 30

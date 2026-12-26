@@ -39,8 +39,6 @@ jobs:
         with:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
       - name: Install dependencies
         run: nub install
       - name: Run size-limit checks

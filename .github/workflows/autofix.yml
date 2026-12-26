@@ -30,8 +30,6 @@ jobs:
 
       - name: Set up Nub
         uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
 
       # TODO(2057): hosted Renovate leaves nub.lock stale. --lockfile-only
       # rewrites it so autofix.ci can commit it. --minimum-release-age=0

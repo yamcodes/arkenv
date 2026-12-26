@@ -7,8 +7,9 @@ const isMacOs = platform() === "darwin";
 // Worker configuration for parallel test execution
 //
 // Parallelization strategy:
-// - Tests run across browsers (chromium, firefox, webkit on macOS only) in parallel
-// - Workers run multiple tests concurrently
+// - CI: Tests are split into parallel jobs (a11y vs functional) via GitHub Actions matrix
+// - Each job runs tests across browsers (chromium, firefox, webkit on macOS only) in parallel
+// - Within each job, workers run multiple tests concurrently
 //
 // For CI, use 4 workers to allow parallel test execution across browsers
 // For local, use 50% of CPU cores (Playwright's default calculation)

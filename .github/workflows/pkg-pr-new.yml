@@ -40,8 +40,6 @@ jobs:
 
       - name: Set up Nub
         uses: ./.github/actions/setup-nub-ci
-        with:
-          cache: "false"
 
       - name: Install deps
         run: nub install
