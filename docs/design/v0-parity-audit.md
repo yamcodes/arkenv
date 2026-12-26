@@ -5,6 +5,9 @@ Maintainer audit of `origin/dev` (v0) vs tip `v1` before the first
 v1, intentionally removed with a documented migration path, or parked as
 a Not-GA known gap — not silently missing.
 
+This is a record from before the release candidates. `1.0.0` has shipped
+since, and the RC checklist was removed.
+
 Verified against `origin/v1` tip after `#1848` (RC checklist) and
 `#1840` (Vite startup validation). Evidence on this branch:
 `pnpm typecheck` green; `vitest run` 1391+ passing (sandbox blocks
@@ -36,8 +39,8 @@ Public roadmap row: flip `ROADMAP_EXTRAS` id `parity-audit` to
 | —                                 | `@arkenv/tanstack-addon` | v1 gain                                  |
 | `@arkenv/build`, `fumadocs-ui`    | retained                 | Independent cadence (Discussion #1709)   |
 
-Publishable packages on tip are still `1.0.0-alpha.*` under the `alpha`
-npm tag until the RC channel flip (`docs/RC_CHECKLIST.md` §B).
+At the time of this audit, publishable packages were still
+`1.0.0-alpha.*` under the `alpha` npm tag.
 
 ---
 
@@ -128,7 +131,7 @@ evidence.
 
 ## Residual Not-GA / announce gaps
 
-Carry into RC Release notes (see `docs/RC_CHECKLIST.md` §A):
+Carried into the RC release notes:
 
 - Docs voice / AI-slop pass still owed (not an RC gate).
 - ArkType ecosystem snippet still shows `import arkenv from "arkenv"` —
