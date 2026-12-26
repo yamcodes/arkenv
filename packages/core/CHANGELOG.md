@@ -6,6 +6,36 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- [Core ArkType runtime](https://arkenv.js.org/docs/reference/core) for Typesafe environment variables with zero runtime dependencies (peer dependency on `arktype` `^2.1.22 || ^3.0.0`).
+- [Replaces the v0 `arkenv` library package](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names) while the `arkenv` npm name becomes the CLI.
+- [Dedicated subpaths](https://arkenv.js.org/docs/reference/core#exports): `@arkenv/core` (throwing default), `@arkenv/core/safe` (non-throwing result), and `@arkenv/core/issues` (`formatIssues`, `getSchemaKeys`, `EnvIssue`).
+- [Unified coercion](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing), [normalized `ArkEnvError` diagnostics](https://arkenv.js.org/docs/core-concepts/error-reporting), and [browser/edge-safe color detection](https://github.com/yamcodes/arkenv/pull/1939).
+
+### Breaking changes from v0
+
+- [Moved from `arkenv` to `@arkenv/core`](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names), and [renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203).
+- The default entry throws on invalid env vars; safe parsing moved to `@arkenv/core/safe` and issue helpers moved to `@arkenv/core/issues`.
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
+
+### Breaking changes since 1.0.0-rc.5
+
+If your code reads `code` or `meta` from issues, check it against the [issue codes](https://arkenv.js.org/docs/core-concepts/error-reporting#issue-codes):
+
+- A failed host, IP address, URL, email, UUID, or other built-in format is now `INVALID_FORMAT`. It used to be `INVALID_TYPE`, `PATTERN_MISMATCH`, or `CUSTOM`, depending on the format ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Upper limits are now in `meta.max`. They used to be in `meta.min` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- With ArkType 3 and `onUndeclaredKey: "reject"`, undeclared env vars are now `UNDECLARED_KEY` instead of `CUSTOM`. ArkType 2 has no dedicated error code for undeclared keys, so it still reports `CUSTOM` ([#2173](https://github.com/yamcodes/arkenv/pull/2173)).
+
+### Fixes since 1.0.0-rc.5
+
+- With some ArkType 2 versions, a custom check that calls `ctx.reject({ message: "..." })` no longer crashes with a `TypeError`. It now reports your message in an `ArkEnvError` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Fixed secrets still showing in custom error messages that include the value. They are now redacted ([#2190](https://github.com/yamcodes/arkenv/pull/2190)).
+
 ## 1.0.0-rc.5
 
 ### Patch Changes

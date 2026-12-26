@@ -9,6 +9,57 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.0
+
+Typesafe environment variables for TypeScript with ArkType, Zod, or Valibot.
+
+[Documentation](https://arkenv.js.org/docs) | [Getting started](https://arkenv.js.org/docs/getting-started) | [Migrating from v0 to v1](https://arkenv.js.org/docs/guides/migrating-to-v1)
+
+### Quick start
+
+```bash
+npx arkenv init
+```
+
+### Highlights
+
+- **[CLI and runtime split](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names):** `arkenv` is now the interactive CLI ([`arkenv init`](https://arkenv.js.org/docs/reference/init), [`arkenv check`](https://arkenv.js.org/docs/reference/check), including `--verify-example`), while runtime validation lives in [`@arkenv/core`](https://arkenv.js.org/docs/reference/core) (ArkType) and [`@arkenv/standard`](https://arkenv.js.org/docs/reference/standard) (Standard Schema).
+- **[Bring your own validator](https://arkenv.js.org/docs/validators):** Validate with ArkType 2 or 3 via `@arkenv/core`, or Zod (including Zod Mini) and Valibot via `@arkenv/standard`, both with zero runtime dependencies.
+- **[One canonical `env` module](https://arkenv.js.org/docs/core-concepts/defining-your-schema):** Define your schema in `env.ts` and `import { env } from "./env"` across Node.js, Next.js, Nuxt, Vite, Bun, Rsbuild, and TanStack Start.
+- **[Full-stack secret isolation](https://arkenv.js.org/docs/core-concepts/client-vs-server):** Framework integrations inline public keys and block client access to server-only env vars.
+- **Hosting presets and agent tooling:** Scaffold [hosting presets](https://arkenv.js.org/docs/core-concepts/hosting-presets) (Vercel, Cloudflare, Railway, Render, Fly.io) with `arkenv init --preset`, or run MCP `init` and AST `audit` via [`@arkenv/agent-plugin`](https://arkenv.js.org/docs/reference/agent-plugin).
+
+### Breaking changes from v0
+
+- [`arkenv` is now the CLI](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names) (replacing `@arkenv/cli`). Importing `arkenv` as a library throws with a migration pointer to `@arkenv/core`.
+- Runtime validation moved from `arkenv` to `@arkenv/core` (ArkType) and `@arkenv/standard` (Standard Schema).
+- `createEnv` was [renamed to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), and `@arkenv/vite-plugin` and `@arkenv/bun-plugin` are now [transform-only plugins](https://arkenv.js.org/docs/guides/migrating-to-v1#canonical-env-object) (no schema argument or ambient `.d.ts` merges).
+- All packages now ship [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`moduleResolution: "bundler"`, `"node16"`, or `"nodenext"`).
+- See the [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) guide for full upgrade steps.
+
+### Upgrading from a release candidate
+
+Some issue codes changed after `1.0.0-rc.5`. If your code reads `code` or `meta` from `ArkEnvError` issues, see the breaking changes in [`@arkenv/core`](https://github.com/yamcodes/arkenv/releases/tag/%40arkenv%2Fcore%401.0.0) and [`@arkenv/standard`](https://github.com/yamcodes/arkenv/releases/tag/%40arkenv%2Fstandard%401.0.0).
+
+### Packages in 1.0.0
+
+| Package | Role | Changelog |
+| --- | --- | --- |
+| `arkenv` | Interactive CLI (`init`, `check`) | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/arkenv/CHANGELOG.md) |
+| `@arkenv/core` | Core runtime (ArkType) | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/core/CHANGELOG.md) |
+| `@arkenv/standard` | Standard Schema runtime (Zod, Valibot) | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/standard/CHANGELOG.md) |
+| `@arkenv/nextjs` | Next.js integration | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/nextjs/CHANGELOG.md) |
+| `@arkenv/nuxt` | Nuxt integration | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/nuxt/CHANGELOG.md) |
+| `@arkenv/vite-plugin` | Vite plugin | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/vite-plugin/CHANGELOG.md) |
+| `@arkenv/bun-plugin` | Bun plugin | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/bun-plugin/CHANGELOG.md) |
+| `@arkenv/rsbuild-plugin` | Rsbuild plugin | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/rsbuild-plugin/CHANGELOG.md) |
+| `@arkenv/tanstack-addon` | TanStack CLI add-on | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/tanstack-addon/CHANGELOG.md) |
+| `@arkenv/build` | Shared build and codegen utilities | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/build/CHANGELOG.md) |
+| `@arkenv/agent-plugin` | Coding-agent MCP plugin | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/agent-plugin/CHANGELOG.md) |
+| `@arkenv/fumadocs-ui` | Fumadocs UI components | [CHANGELOG](https://github.com/yamcodes/arkenv/blob/arkenv@1.0.0/packages/fumadocs-ui/CHANGELOG.md) |
+
+**Full Changelog:** https://github.com/yamcodes/arkenv/compare/arkenv@0.12.3...arkenv@1.0.0
+
 ## 1.0.0-rc.4
 
 ### Patch Changes

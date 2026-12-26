@@ -40,7 +40,7 @@ describe("Nuxt Standard Mode Flat Layout", () => {
 		);
 
 		// On the server (no window) thin accessor surfaces all keys from runtimeConfig/env
-		expect((env as any).DATABASE_URL).toBe("postgres://localhost:5432/db");
+		expect(env.DATABASE_URL).toBe("postgres://localhost:5432/db");
 		expect(env.NUXT_PUBLIC_API_URL).toBe("https://api.example.com");
 		expect(env.NODE_ENV).toBe("test");
 		expect(env.CUSTOM_VAR).toBe("custom_val");
@@ -68,7 +68,7 @@ describe("Nuxt Standard Mode Flat Layout", () => {
 			expect(env.NUXT_PUBLIC_API_URL).toBe("https://api.example.com");
 
 			try {
-				(env as any).DATABASE_URL;
+				env.DATABASE_URL;
 				expect.fail("Expected boundary access error");
 			} catch (error) {
 				expect(error).toBeInstanceOf(Error);

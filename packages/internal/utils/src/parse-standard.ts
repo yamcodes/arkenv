@@ -1,12 +1,14 @@
 import type { Dict, StandardSchemaV1 } from "@repo/types";
 import { coerceEnvironment } from "./coercion";
 import { ArkEnvError, type EnvIssue, type EnvIssueMeta } from "./core";
+import { getArkTypeExpected } from "./utils/arktype-issues";
 import {
 	buildEnvIssue,
 	formatStandardIssueMessage,
 	getStandardMeta,
 	mapStandardCode,
 } from "./utils/errors";
+import { isDebugSecrets, redactValues, shouldRedact } from "./utils/redact";
 import {
 	extractJsonSchema,
 	formatIssuePath,
@@ -246,22 +248,28 @@ export function parseStandard(
 					receivedVal = (issue as any).received;
 				}
 
-				const issueCode = (issue as any).code || "invalid_type";
 				const msg = issue.message || "";
-				const code = mapStandardCode(issueCode, msg, receivedVal);
+				const code = mapStandardCode(issue, receivedVal);
 
-				const expected = (issue as any).expected || undefined;
-				const bounds = getStandardMeta(issue);
-
-				const meta: EnvIssueMeta = {
-					...bounds,
-				};
+				const expected = getArkTypeExpected(issue);
+				const meta: EnvIssueMeta = getStandardMeta(issue);
 				const iss = issue as any;
 				if (iss.validation !== undefined) meta.validation = iss.validation;
-				if (traversalError !== undefined) meta.traversalError = traversalError;
+				if (traversalError !== undefined) {
+					// A JSON parse error quotes part of the value
+					meta.traversalError =
+						shouldRedact(issuePath) && !isDebugSecrets(config.debugSecrets)
+							? traversalError.replace(/: [\s\S]*\]$/, "]")
+							: traversalError;
+				}
 
 				let message = formatStandardIssueMessage(
-					issue.message || "",
+					redactValues(
+						msg,
+						issuePath,
+						[processedEnv[key], value, receivedVal, iss.input],
+						config.debugSecrets,
+					),
 					code,
 					expected,
 					receivedVal,

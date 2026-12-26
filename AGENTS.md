@@ -6,6 +6,13 @@ ArkEnv is a Nub + Turborepo monorepo for a TypeScript env-var validation library
 
 > This is the `v1` branch, the repo's default. Its package layout differs from v0: here `packages/arkenv` is the **CLI** (published as `arkenv`) and the **core runtime** lives in `packages/core` (published as `@arkenv/core`). There is no `packages/cli` on `v1`. While `.changeset/pre.json` exists, `v1` is in pre-release mode and that file names the npm tag; without it, releases are stable.
 
+### Read first, when it applies
+
+- Before adding or editing a changeset or changelog, including choosing the bump: `skills/changeset/SKILL.md`.
+- Before changing public API, generated code, or exported types: the ADRs for that area in `docs/adr/`, and `docs/CONTEXT.md`. How to use them: `.agents/docs/domain.md`.
+- Before changing anything under `apps/www`, including docs and homepage copy: `apps/www/AGENTS.md`.
+- Before writing or reviewing a change under `.github/workflows` or `.github/actions`: `skills/github-actions-hardening/SKILL.md`. In a pull request review, check only what the pull request changes, and report findings in the review's usual format instead of the skill's.
+
 ### Services / apps
 
 - `packages/*` — the publishable library packages: `arkenv` (the CLI, in `packages/arkenv/`), `@arkenv/core` (core runtime, in `packages/core/`), `@arkenv/standard` (in `packages/standard/`), plus `@arkenv/nextjs`, `@arkenv/nuxt`, `@arkenv/vite-plugin`, `@arkenv/bun-plugin`, `@arkenv/build`, `@arkenv/agent-plugin`, and `@arkenv/fumadocs-ui` (which live in the `nextjs/`, `nuxt/`, `vite-plugin/`, `bun-plugin/`, `build/`, `agent-plugin/`, and `fumadocs-ui/` directories), plus internal helpers under `packages/internal/*`. These are the core product.
@@ -43,13 +50,17 @@ Prefer [Nub](https://nubjs.com/) (`nub run`, `nubx`, `nub install`, `nub` / `nub
 
 GitHub issues tracked via the `gh` CLI. See `.agents/docs/issue-tracker.md`.
 
+File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
+
+### Pull requests
+
+- Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
+- Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
+- After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
+
 ### Triage labels
 
 Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more info`). See `.agents/docs/triage-labels.md`.
-
-### Domain docs
-
-Single-context layout with `CONTEXT.md` in the `docs/` directory. See `.agents/docs/domain.md`.
 
 ### v1 Roadmap package migration rules
 
@@ -93,6 +104,5 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
 
 ## Learned Workspace Facts
 
-- Site design, homepage copy, and docs-voice notes live in `apps/www/AGENTS.md`. Read it before changing anything under `apps/www`.
 - Site tagline (footer and similar surfaces): "Typesafe environment variables with ArkType, Zod, or Valibot."
 - "Zero runtime dependencies" is true of `@arkenv/core` (peer arktype only) and `@arkenv/standard` (none). It is not true of the CLI or framework plugins (they depend on `@arkenv/build`, `jiti`, `chokidar`, etc.).

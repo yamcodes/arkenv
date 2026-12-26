@@ -75,6 +75,19 @@ describe("@arkenv/nuxt type regression", () => {
 		);
 	});
 
+	it("infers the types of ArkEnv keywords", () => {
+		const env = arkenv(
+			{
+				NUXT_PUBLIC_HOST: "string.host",
+				NUXT_PUBLIC_PORT: "number.port = 3000",
+			},
+			{ runtimeEnv: { NUXT_PUBLIC_HOST: "localhost" } },
+		);
+
+		expectTypeOf(env.NUXT_PUBLIC_HOST).toEqualTypeOf<string>();
+		expectTypeOf(env.NUXT_PUBLIC_PORT).toEqualTypeOf<number>();
+	});
+
 	it("rejects invalid ArkType schema strings in flat layout", () => {
 		arkenv(
 			{
@@ -120,10 +133,11 @@ describe("@arkenv/nuxt type regression", () => {
 		expectTypeOf(env.CUSTOM_VAR).toBeString();
 	});
 
-	it("correctly types Standard Mode Flat Mode environment variables and filters them on client", () => {
+	it("types every Standard Mode key as its validated output", () => {
 		const env = arkenvStandard(
 			{
 				DATABASE_URL: createMockStandardSchema(""),
+				PORT: createMockStandardSchema(3000),
 				NUXT_PUBLIC_API_URL: createMockStandardSchema(""),
 				NODE_ENV: createMockStandardSchema("development"),
 				CUSTOM_VAR: createMockStandardSchema(""),
@@ -138,12 +152,31 @@ describe("@arkenv/nuxt type regression", () => {
 			},
 		);
 
+		expectTypeOf(env.DATABASE_URL).toBeString();
+		expectTypeOf(env.PORT).toBeNumber();
 		expectTypeOf(env.NUXT_PUBLIC_API_URL).toBeString();
 		expectTypeOf(env.NODE_ENV).toBeString();
 		expectTypeOf(env.CUSTOM_VAR).toBeString();
 
-		// @ts-expect-error server-only variable is omitted/never on the client
-		env.DATABASE_URL;
+		// @ts-expect-error a key outside the schema is not typed
+		env.UNKNOWN_KEY;
+	});
+
+	it("types own and inherited Standard Mode keys with extends", () => {
+		const base = arkenvStandard({
+			BASE_SECRET: createMockStandardSchema(""),
+			NUXT_PUBLIC_BASE_PORT: createMockStandardSchema(3000),
+		});
+		const env = arkenvStandard(
+			{
+				DATABASE_URL: createMockStandardSchema(""),
+			},
+			{ extends: [base] },
+		);
+
+		expectTypeOf(env.DATABASE_URL).toBeString();
+		expectTypeOf(env.BASE_SECRET).toBeString();
+		expectTypeOf(env.NUXT_PUBLIC_BASE_PORT).toBeNumber();
 	});
 });
 

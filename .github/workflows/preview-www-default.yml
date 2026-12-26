@@ -1,11 +1,9 @@
 name: Preview www (Default Events)
 
 on:
-  # pull_request_target so fork PRs receive repository secrets (VERCEL_*).
-  # Workflow YAML is taken from the base branch; we checkout PR HEAD in the reusable job.
   # No base-branch filter: collective targets (e.g. simplify-docs) must get previews too.
   # Spam control is the `preview` label (triage+), not the base ref.
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, ready_for_review]
   push:
     branches:
@@ -23,8 +21,11 @@ jobs:
     # Branch preview (push to dev) always deploys. PR previews are opt-in:
     # they only deploy when the PR carries the `preview` label, regardless of draft state
     # or which branch the PR targets.
-    # Fork authors cannot apply labels (triage+ required), so this is not self-serve spamable.
-    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'preview')
+    # Fork PRs are skipped: `pull_request` runs from forks receive no repository secrets.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'preview'))
     permissions:
       contents: read
       pull-requests: write
