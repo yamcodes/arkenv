@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   autofix:
     runs-on: ubuntu-latest
@@ -26,6 +30,8 @@ jobs:
 
       - name: Set up Nub
         uses: ./.github/actions/setup-nub-ci
+        with:
+          cache: "false"
 
       # TODO(2057): hosted Renovate leaves nub.lock stale. --lockfile-only
       # rewrites it so autofix.ci can commit it. --minimum-release-age=0

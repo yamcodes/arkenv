@@ -22,6 +22,10 @@ permissions:
   pull-requests: write
   id-token: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pkg-pr-new:
     if: github.repository == 'yamcodes/arkenv'
@@ -36,6 +40,8 @@ jobs:
 
       - name: Set up Nub
         uses: ./.github/actions/setup-nub-ci
+        with:
+          cache: "false"
 
       - name: Install deps
         run: nub install
