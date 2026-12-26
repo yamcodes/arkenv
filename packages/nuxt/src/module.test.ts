@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import module from "./module";
 
 vi.mock("@nuxt/kit", () => {
@@ -41,8 +41,13 @@ function runHooks(
 	}
 }
 
+afterEach(() => {
+	vi.unstubAllEnvs();
+});
+
 describe("Nuxt module integration", () => {
 	it("should parse and register variables to nuxt.options.runtimeConfig", async () => {
+		vi.stubEnv("NUXT_PUBLIC_API_URL", undefined);
 		const tempDir = path.resolve(__dirname, "temp-module-test");
 		fs.mkdirSync(tempDir, { recursive: true });
 
@@ -85,6 +90,7 @@ describe("Nuxt module integration", () => {
 			expect(mockNuxt.options.runtimeConfig.public.NODE_ENV).toBeDefined();
 			expect(mockNuxt.options.runtimeConfig.arkenvGate).toEqual({
 				engine: "arktype",
+				unsetKeys: ["DATABASE_URL", "NUXT_PUBLIC_API_URL"],
 			});
 			expect(
 				mockNuxt.options.runtimeConfig.arkenvGate.schemaPath,

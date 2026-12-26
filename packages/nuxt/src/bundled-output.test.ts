@@ -97,6 +97,28 @@ describe("Nitro output boots from the bundled schema", () => {
 			expect(valid.body.db).toBe("");
 			expect(valid.body.envPort).toBe(4000);
 			expect(valid.body.shared).toBe("shared-live");
+			expect(valid.body).toMatchObject({
+				workers: 4,
+				retries: 3,
+				flag: false,
+				hintInConfig: false,
+				publicRetries: 3,
+			});
+			expect(valid.page).toContain(">number:4000,number:3,boolean:false<");
+
+			const liveOnly = await runServer(copied, {
+				NUXT_DATABASE_URL: undefined,
+				DATABASE_URL: "from-process-env",
+			});
+			expect(liveOnly.code).toBe(0);
+			expect(liveOnly.body.envDb).toBe("from-process-env");
+
+			const missing = await runServer(copied, {
+				NUXT_DATABASE_URL: undefined,
+				DATABASE_URL: undefined,
+			});
+			expect(missing.code).not.toBe(0);
+			expect(missing.stderr).toMatch(/DATABASE_URL[\s\S]*MISSING_VARIABLE/);
 		} finally {
 			fs.rmSync(copied, { recursive: true, force: true });
 		}
@@ -202,12 +224,21 @@ export const env = arkenv({
   DATABASE_URL: "string",
   NUXT_PUBLIC_PORT: "number",
   NUXT_PUBLIC_LABEL: "string",
+  WORKERS: "number = 4",
+  NUXT_PUBLIC_RETRIES: "number = 3",
+  NUXT_PUBLIC_FLAG: "boolean = false",
+  "NUXT_PUBLIC_HINT?": "string",
 }, { extends: [shared] });
 `,
 	);
 	fs.writeFileSync(
 		path.join(FIXTURE, "app", "app.vue"),
-		"<template><div>ok</div></template>\n",
+		`<script setup lang="ts">
+import { env } from "../env";
+const values = [env.NUXT_PUBLIC_PORT, env.NUXT_PUBLIC_RETRIES, env.NUXT_PUBLIC_FLAG];
+</script>
+<template><div id="page-env">{{ values.map((v) => typeof v + ":" + v).join() }}</div></template>
+`,
 	);
 	fs.writeFileSync(
 		path.join(FIXTURE, "server", "api", "config.get.ts"),
@@ -225,6 +256,12 @@ export default defineEventHandler((event) => {
     db: config.DATABASE_URL,
     envPort: env.NUXT_PUBLIC_PORT,
     shared: env.SHARED_TOKEN,
+    envDb: env.DATABASE_URL,
+    workers: env.WORKERS,
+    retries: env.NUXT_PUBLIC_RETRIES,
+    flag: env.NUXT_PUBLIC_FLAG,
+    hintInConfig: "NUXT_PUBLIC_HINT" in config.public,
+    publicRetries: config.public.NUXT_PUBLIC_RETRIES,
   };
 });
 `,
@@ -240,11 +277,12 @@ export default defineEventHandler((event) => {
  */
 function runServer(
 	outputDir: string,
-	env: Record<string, string>,
+	env: Record<string, string | undefined>,
 ): Promise<{
 	code: number | null;
 	stderr: string;
 	body: Record<string, unknown>;
+	page: string;
 }> {
 	return new Promise((resolve, reject) => {
 		const child = spawn(process.execPath, ["server/index.mjs"], {
@@ -282,6 +320,7 @@ function runServer(
 					code: child.exitCode,
 					stderr: `${stdout}\n${stderr}`,
 					body: {},
+					page: "",
 				});
 				return;
 			}
@@ -289,11 +328,14 @@ function runServer(
 				const response = await fetch(`http://127.0.0.1:${APP_PORT}/api/config`);
 				if (!response.ok) return;
 				const body = (await response.json()) as Record<string, unknown>;
+				const page = await (
+					await fetch(`http://127.0.0.1:${APP_PORT}/live`)
+				).text();
 				clearInterval(poll);
 				clearTimeout(timer);
 				child.kill("SIGTERM");
 				child.on("exit", (code) => {
-					resolve({ code: code ?? 0, stderr, body });
+					resolve({ code: code ?? 0, stderr, body, page });
 				});
 			} catch {
 				// Server is still booting.

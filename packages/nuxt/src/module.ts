@@ -187,8 +187,13 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 		nuxt.options.runtimeConfig = nuxt.options.runtimeConfig || {};
 		nuxt.options.runtimeConfig.public = nuxt.options.runtimeConfig.public || {};
 
+		const unsetKeys: string[] = [];
+
 		for (const key of serverKeys) {
 			if (nuxt.options.runtimeConfig[key] === undefined) {
+				if (!nuxt.options.dev || process.env[key] === undefined) {
+					unsetKeys.push(key);
+				}
 				nuxt.options.runtimeConfig[key] = nuxt.options.dev
 					? process.env[key] || ""
 					: "";
@@ -197,12 +202,16 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
 		for (const key of [...clientKeys, ...sharedKeys]) {
 			if (nuxt.options.runtimeConfig.public[key] === undefined) {
+				if (process.env[key] === undefined) {
+					unsetKeys.push(key);
+				}
 				nuxt.options.runtimeConfig.public[key] = process.env[key] || "";
 			}
 		}
 
 		(nuxt.options.runtimeConfig as { arkenvGate?: unknown }).arkenvGate = {
 			engine,
+			unsetKeys,
 		};
 
 		addServerPlugin(bootPlugin);

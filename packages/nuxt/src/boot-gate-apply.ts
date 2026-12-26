@@ -1,9 +1,5 @@
 import type { Dict, SchemaShape } from "@repo/types";
-import {
-	getBootGateResult,
-	isBootGateDone,
-	setBootGateResult,
-} from "./boot-gate-state";
+import { getBootGateResult, setBootGateResult } from "./boot-gate-state";
 
 /**
  * Validation engine the boot gate uses to coerce live values.
@@ -17,6 +13,8 @@ export type BootGateRuntimeConfig = {
 	public?: Record<string, unknown>;
 	arkenvGate?: {
 		engine?: BootGateEngine;
+		/** Keys the module registered with an empty placeholder because no value existed at build time. */
+		unsetKeys?: string[];
 	};
 	[key: string]: unknown;
 };
@@ -96,6 +94,55 @@ export function projectPublicProcessEnv(
 }
 
 /**
+ * Name the environment variable suffix Nitro reads for a runtime config key.
+ *
+ * Matches the `snakeCase` that Nitro uses, so `databaseUrl` maps to
+ * `DATABASE_URL`.
+ *
+ * @param key Runtime config key
+ * @returns Upper snake case name without a prefix
+ */
+export function toNitroEnvKey(key: string): string {
+	return key
+		.replace(/[-./]/g, "_")
+		.replace(/([a-z])([A-Z])/g, "$1_$2")
+		.replace(/([^_])([A-Z][a-z])/g, "$1_$2")
+		.toUpperCase();
+}
+
+/**
+ * Remove the empty placeholders of variables that are still unset.
+ *
+ * Nitro only applies `NUXT_*` overrides to keys that exist in `runtimeConfig`,
+ * and turns `undefined` and `null` into `""`, so the module registers unset keys
+ * as an empty string. Validation has to see those keys as missing for defaults
+ * and required checks to work. An empty string set through the environment stays.
+ *
+ * @param runtimeConfig Mutable runtime config
+ * @param publicKeys Public schema keys
+ */
+export function dropUnsetPlaceholders(
+	runtimeConfig: BootGateRuntimeConfig,
+	publicKeys: Set<string>,
+): void {
+	const env = typeof process !== "undefined" ? process.env : {};
+	const nitro = runtimeConfig.nitro as { envPrefix?: string } | undefined;
+	const prefixes = ["NITRO_", nitro?.envPrefix ?? "NUXT_"];
+
+	for (const key of runtimeConfig.arkenvGate?.unsetKeys ?? []) {
+		const isPublic = publicKeys.has(key);
+		const values = isPublic ? runtimeConfig.public : runtimeConfig;
+		if (values?.[key] !== "") continue;
+
+		const nitroKey = toNitroEnvKey(isPublic ? `public_${key}` : key);
+		const isSetInEnv =
+			(isPublic && env[key] !== undefined) ||
+			prefixes.some((prefix) => env[prefix + nitroKey] !== undefined);
+		if (!isSetInEnv) delete values[key];
+	}
+}
+
+/**
  * Write coerced values back into `runtimeConfig`, including `public`.
  *
  * @param runtimeConfig The live Nitro runtime config to mutate
@@ -164,7 +211,10 @@ export function applyBootGateWith(
 }
 
 /**
- * Validate once from a schema already compiled into the server bundle.
+ * Validate from a schema already compiled into the server bundle.
+ *
+ * Always replaces an earlier result: gate state is shared per process, and a
+ * prerender runs in the same process as the build.
  *
  * @param bundled Captured schema, public keys, and core entry
  * @param runtimeConfig Mutable live runtime config
@@ -175,10 +225,6 @@ export function runBundledBootGate(
 	bundled: BundledSchemaModule,
 	runtimeConfig: BootGateRuntimeConfig,
 ): Record<string, unknown> {
-	if (isBootGateDone()) {
-		return getBootGateResult() as Record<string, unknown>;
-	}
-
 	return applyBootGateWith(
 		bundled.coreArkenv,
 		bundled.schema,
