@@ -1,11 +1,11 @@
 /**
- * SolidStart logo icon component.
+ * Solid logo icon component.
  *
  * @param props.className - Additional CSS classes.
  * @param props.width - Width of the icon (default: 20).
  * @param props.height - Height of the icon (default: 20).
  */
-export function SolidStartIcon({
+export function SolidIcon({
 	className,
 	width = 20,
 	height = 20,

@@ -201,6 +201,39 @@ On Vite 6+, the Environment API drives this split: server consumers and custom
 `ssr` environments keep the real module, everything else gets the client rewrite.
 On Vite 4 and 5, the plugin falls back to the legacy SSR transform flag.
 
+## Solid
+
+Solid 2 ships full-stack start mode directly in `@solidjs/vite-plugin`,
+so you can pair it with `@arkenv/vite-plugin` using the same dual-graph
+setup. Register `solid()` first and `arkenvPlugin()` last in
+`vite.config.ts`:
+
+```ts title="./vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import arkenvPlugin from "@arkenv/vite-plugin";
+
+export default defineConfig({
+  plugins: [solid({ start: true, ssr: true }), arkenvPlugin()],
+});
+```
+
+Keep your ArkEnv schema at `src/env.ts` instead of the project root.
+Solid start mode probes `env.ts` and `env.js` at the Vite root for its
+own `{ server, client }` Standard Schema maps, so placing ArkEnv at
+`src/env.ts` leaves Solid's env layer off without extra config.
+
+<Callout type="warn" title="Using a root env.ts file?">
+  If you keep `env.ts` at the project root, pass `env: false` to
+  `solid({ start: true, ssr: true, env: false })` so Solid does not try
+  to load your ArkEnv module as its own schema. Do not run ArkEnv and
+  Solid's built-in env layer together.
+</Callout>
+
+See the [`with-solid`](https://github.com/yamcodes/arkenv/tree/v1/examples/with-solid)
+example for a complete Solid 2 start mode setup with SSR and client
+boundary protection.
+
 ## Next steps
 
 <Cards>
