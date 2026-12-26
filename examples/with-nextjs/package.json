@@ -8,8 +8,8 @@
 		"start": "next start"
 	},
 	"dependencies": {
-		"@arkenv/core": "1.0.0-rc.5",
-		"@arkenv/nextjs": "1.0.0-rc.6",
+		"@arkenv/core": "^1.0.0",
+		"@arkenv/nextjs": "^1.0.0",
 		"arktype": "^3.0.6",
 		"next": "^16.5.3",
 		"react": "^19.2.5",

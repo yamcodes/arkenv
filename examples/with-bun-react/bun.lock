@@ -5,8 +5,8 @@
     "": {
       "name": "arkenv-example-with-bun-react",
       "dependencies": {
-        "@arkenv/bun-plugin": "1.0.0-rc.6",
-        "@arkenv/core": "1.0.0-rc.5",
+        "@arkenv/bun-plugin": "^1.0.0",
+        "@arkenv/core": "^1.0.0",
         "arktype": "^3.0.6",
         "react": "^19.2.5",
         "react-dom": "^19.2.5",
@@ -20,11 +20,11 @@
     },
   },
   "packages": {
-    "@arkenv/build": ["@arkenv/build@1.0.0-rc.4", "", { "dependencies": { "chokidar": "^4.0.3", "jiti": "2.7.0" } }, "sha512-M1/OPi9t9SwbheH/v56KkxwTdROyR8ioNT0PrFAdJlUnXYWf6ZImdRfE51Zc7L7plpI3G94i+AR5Buw7XEWFCg=="],
+    "@arkenv/build": ["@arkenv/build@1.0.0", "", { "dependencies": { "chokidar": "^6.0.0", "jiti": "2.7.0" } }, "sha512-9KaKfi8QHQwLg+LIgjKWbKeKc5QXnVzftB6G/wYtNvUrg6M6nTi4SAg4k91uUUpsalHHi+itTOk9hFkau4FX4g=="],
 
-    "@arkenv/bun-plugin": ["@arkenv/bun-plugin@1.0.0-rc.6", "", { "dependencies": { "@arkenv/build": "1.0.0-rc.4", "jiti": "2.7.0" }, "peerDependencies": { "@arkenv/core": "^1.0.0-0", "@arkenv/standard": "^1.0.0-0", "arktype": "^2.1.22 || ^3.0.0", "bun": "^1.0.0" }, "optionalPeers": ["@arkenv/core", "@arkenv/standard", "arktype", "bun"] }, "sha512-/bt6/iX//ojNnvSiwcB38F3ArMTNZ6n9MgKnHW4Bo4j39fEz7/9J6LLLbi8fhOmp8jTnccnGU201MZpdJP2oqA=="],
+    "@arkenv/bun-plugin": ["@arkenv/bun-plugin@1.0.0", "", { "dependencies": { "@arkenv/build": "1.0.0", "jiti": "2.7.0" }, "peerDependencies": { "@arkenv/core": "^1.0.0-0", "@arkenv/standard": "^1.0.0-0", "arktype": "^2.1.22 || ^3.0.0", "bun": "^1.0.0" }, "optionalPeers": ["@arkenv/core", "@arkenv/standard", "arktype", "bun"] }, "sha512-G4+6cA1Q8SJDUnvrl6iJnK6VjEM1wa59q5Uw3sw/Ke73B6vjSb+eaTgPkBEsjy2QGX7emPrcHP23PE19bWKMdA=="],
 
-    "@arkenv/core": ["@arkenv/core@1.0.0-rc.5", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-ULP0kbFyY8ytvCNFkkfq+Y9ZXHF4/ngkBRzUPisq+JLY0Ll7xlOej4HJBw4FlN1GIFrJKwn+nnCq4eVt2Brnpg=="],
+    "@arkenv/core": ["@arkenv/core@1.0.0", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-3WVwmN21RjaJwG6++18belzQajCoF3Vajev8gKzWBV4qzRebrmp45CBZw5WVN79Ig7G+PRbn609NubPM6KGn9A=="],
 
     "@types/bun": ["@types/bun@1.3.13", "", { "dependencies": { "bun-types": "1.3.13" } }, "sha512-9fqXWk5YIHGGnUau9TEi+qdlTYDAnOj+xLCmSTwXfAIqXr2x4tytJb43E9uCvt09zJURKXwAtkoH4nLQfzeTXw=="],
 
@@ -42,7 +42,7 @@
 
     "bun-types": ["bun-types@1.3.13", "", { "dependencies": { "@types/node": "*" } }, "sha512-QXKeHLlOLqQX9LgYaHJfzdBaV21T63HhFJnvuRCcjZiaUDpbs5ED1MgxbMra71CsryN/1dAoXuJJJwIv/2drVA=="],
 
-    "chokidar": ["chokidar@4.0.3", "", { "dependencies": { "readdirp": "^4.0.1" } }, "sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA=="],
+    "chokidar": ["chokidar@6.0.1", "", { "dependencies": { "readdirp": "^5.1.1" } }, "sha512-DdCUGv60+pqzfkIoaZhg1n+tbyRB7BpSoBgcTX0d+rIVjrOqOC0VjBjkqMN207DzuCyzSpKOS4rqNCTS7VMCpA=="],
 
     "csstype": ["csstype@3.2.3", "", {}, "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ=="],
 
@@ -64,7 +64,7 @@
 
     "react-dom": ["react-dom@19.2.5", "", { "dependencies": { "scheduler": "^0.27.0" }, "peerDependencies": { "react": "^19.2.5" } }, "sha512-J5bAZz+DXMMwW/wV3xzKke59Af6CHY7G4uYLN1OvBcKEsWOs4pQExj86BBKamxl/Ik5bx9whOrvBlSDfWzgSag=="],
 
-    "readdirp": ["readdirp@4.1.2", "", {}, "sha512-GDhwkLfywWL2s6vEjyhri+eXmfH6j1L7JE27WhqLeYzoh/A3DBaYGEj2H/HFZCn/kMfim73FXxEJTw06WtxQwg=="],
+    "readdirp": ["readdirp@5.1.1", "", {}, "sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA=="],
 
     "rimraf": ["rimraf@6.1.3", "", { "dependencies": { "glob": "^13.0.3", "package-json-from-dist": "^1.0.1" }, "bin": { "rimraf": "dist/esm/bin.mjs" } }, "sha512-LKg+Cr2ZF61fkcaK1UdkH2yEBBKnYjTyWzTJT6KNPcSPaiT7HSdhtMXQuN5wkTX0Xu72KQ1l8S42rlmexS2hSA=="],
 

@@ -11,8 +11,8 @@
 		"clean": "rimraf dist node_modules"
 	},
 	"dependencies": {
-		"@arkenv/core": "1.0.0-rc.5",
-		"@arkenv/vite-plugin": "1.0.0-rc.6",
+		"@arkenv/core": "^1.0.0",
+		"@arkenv/vite-plugin": "^1.0.0",
 		"arktype": "^3.0.6",
 		"react": "^19.2.5",
 		"react-dom": "^19.2.5"
