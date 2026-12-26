@@ -138,7 +138,7 @@ Don't open pull requests against `release` or push to it. After each stable publ
 1. Create a branch off `main`.
 2. Commit your code and run `nub run changeset` to generate a version bump file.
 3. Open a pull request targeting `main`. Docs for the feature can go in the same pull request.
-4. Merging updates [arkenv-dev.vercel.app](https://arkenv-dev.vercel.app), which shows unreleased docs. The live docs don't change yet.
+4. Merging updates [arkenv-main.vercel.app](https://arkenv-main.vercel.app), which shows unreleased docs. The live docs don't change yet.
 
 #### Use Case 2: Releasing Packages to npm
 
@@ -182,14 +182,14 @@ PR previews for the `www` app are opt-in. A maintainer (triage+) applies the `pr
 
 Stable www URLs (GitHub Actions + Vercel CLI, not native Vercel Git builds):
 
-| Branch / action    | Target                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `release` moves    | Production (`arkenv.js.org`) via `--prod`, and alias `https://arkenv-v1.vercel.app` |
-| Push to **`main`** | Alias `https://arkenv-dev.vercel.app` (unreleased docs)                             |
-| Push to **`v0`**   | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`)     |
-| Labeled PR         | Ephemeral preview URL only (does not take over the aliases above)                   |
+| Branch / action    | Target                                                                          |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `release` moves    | Production (`arkenv.js.org`) via `--prod`                                       |
+| Push to **`main`** | Alias `https://arkenv-main.vercel.app` (unreleased docs)                        |
+| Push to **`v0`**   | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`) |
+| Labeled PR         | Ephemeral preview URL only (does not take over the aliases above)               |
 
-To redeploy an older commit to a stable URL without moving the branch, maintainers can run **Actions → Deploy www (manual SHA)** and choose `arkenv-dev.vercel.app`, `arkenv-v0.vercel.app`, `arkenv-v1.vercel.app`, or production `arkenv.js.org`.
+To redeploy an older commit to a stable URL without moving the branch, maintainers can run **Actions → Deploy www (manual SHA)** and choose `arkenv-main.vercel.app`, `arkenv-v0.vercel.app`, or production `arkenv.js.org`.
 
 **Nub identity and Vercel CLI builds:** Root `packageManager` is `nub@…`. Corepack does not know `nub`, and Vercel does not treat `nub.lock` as a recognized lockfile. Actions already run `nub install` before `vercel build`, so `scripts/vercel-wrapper.cjs` disables Corepack (`ENABLE_EXPERIMENTAL_COREPACK=0`) and marks install complete (`VERCEL_INSTALL_COMPLETED=1`) for build only — otherwise the CLI runs `corepack enable nub` (fatal) or falls back to `npm install` (breaks `workspace:*`). Do not re-enable Corepack on the Vercel project for these CLI builds. If a future `vercel` pin stops honoring `VERCEL_INSTALL_COMPLETED`, set the project Install Command to empty or `nub install` via the dashboard/API.
 
