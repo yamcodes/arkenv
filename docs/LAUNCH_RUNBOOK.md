@@ -166,20 +166,20 @@ After the release workflow finishes, verify that npm reports
 `latest: 1.0.0` for all 12 publishable packages under `packages/*`.
 Private helpers under `packages/internal/*` aren't published.
 
-| Package                  | Path                      | Role                                              |
-| ------------------------ | ------------------------- | ------------------------------------------------- |
-| `arkenv`                 | `packages/arkenv`         | Interactive CLI (`npx arkenv init`)               |
-| `@arkenv/core`           | `packages/core`           | Core runtime (ArkType)                            |
-| `@arkenv/standard`       | `packages/standard`       | Standard Schema runtime (Zod, Valibot, and more)  |
-| `@arkenv/nextjs`         | `packages/nextjs`         | Next.js integration                               |
-| `@arkenv/nuxt`           | `packages/nuxt`           | Nuxt integration                                  |
-| `@arkenv/vite-plugin`    | `packages/vite-plugin`    | Vite plugin                                       |
-| `@arkenv/bun-plugin`     | `packages/bun-plugin`     | Bun plugin                                        |
-| `@arkenv/rsbuild-plugin` | `packages/rsbuild-plugin` | Rsbuild plugin                                    |
-| `@arkenv/build`          | `packages/build`          | Shared build utilities                            |
-| `@arkenv/fumadocs-ui`    | `packages/fumadocs-ui`    | Fumadocs UI components                            |
+| Package                  | Path                      | Role                                               |
+| ------------------------ | ------------------------- | -------------------------------------------------- |
+| `arkenv`                 | `packages/arkenv`         | Interactive CLI (`npx arkenv init`)                |
+| `@arkenv/core`           | `packages/core`           | Core runtime (ArkType)                             |
+| `@arkenv/standard`       | `packages/standard`       | Standard Schema runtime (Zod, Valibot, and more)   |
+| `@arkenv/nextjs`         | `packages/nextjs`         | Next.js integration                                |
+| `@arkenv/nuxt`           | `packages/nuxt`           | Nuxt integration                                   |
+| `@arkenv/vite-plugin`    | `packages/vite-plugin`    | Vite plugin                                        |
+| `@arkenv/bun-plugin`     | `packages/bun-plugin`     | Bun plugin                                         |
+| `@arkenv/rsbuild-plugin` | `packages/rsbuild-plugin` | Rsbuild plugin                                     |
+| `@arkenv/build`          | `packages/build`          | Shared build utilities                             |
+| `@arkenv/fumadocs-ui`    | `packages/fumadocs-ui`    | Fumadocs UI components                             |
 | `@arkenv/agent-plugin`   | `packages/agent-plugin`   | Coding-agent MCP plugin (`1.0.0`, no longer `0.x`) |
-| `@arkenv/tanstack-addon` | `packages/tanstack-addon` | TanStack CLI add-on                               |
+| `@arkenv/tanstack-addon` | `packages/tanstack-addon` | TanStack CLI add-on                                |
 
 ### Step 2.2.1: Pin GitHub Releases Latest manually
 
@@ -256,10 +256,10 @@ Option A is live and verified. Option B moves the `v1` line onto `main`
 (plus `dev`, if restoring dual-branch) and parks the old `main` line on
 `v0`.
 
-| Phase              | Strategy                         | Status and effect                                                                                                                                                   |
-| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase              | Strategy                         | Status and effect                                                                                                                                                     |
+| ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **RC (completed)** | **Option A** — keep branch names | Done. `v1` → `vercel --prod` (`arkenv.js.org`) + `arkenv-v1.vercel.app`. `main` → `arkenv-v0.vercel.app` (preview alias, not `--prod`). `arkenv-dev.vercel.app` kept. |
-| **GA Day 2**       | **Option B** — rename branches   | Run after `1.0.0` publishes from `v1`. Park old `main` on `v0`, move the v1 line onto `main` (and `dev` if restoring dual-branch), and leave `--prod` on `main`.   |
+| **GA Day 2**       | **Option B** — rename branches   | Run after `1.0.0` publishes from `v1`. Park old `main` on `v0`, move the v1 line onto `main` (and `dev` if restoring dual-branch), and leave `--prod` on `main`.      |
 
 Follow these steps to execute Option B on Day 2:
 
