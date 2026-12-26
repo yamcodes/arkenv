@@ -196,12 +196,12 @@ PR previews for the `www` app are opt-in. A maintainer (triage+) applies the `pr
 
 Stable www URLs (GitHub Actions + Vercel CLI, not native Vercel Git builds):
 
-| Branch / action    | Target                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `release` moves    | Production (`arkenv.js.org`) via `--prod`                                           |
-| Push to **`main`** | Alias `https://arkenv-main.vercel.app` (unreleased docs)                            |
-| Push to **`v0`**   | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`)     |
-| Labeled PR         | Ephemeral preview URL only (does not take over the aliases above)                   |
+| Branch / action    | Target                                                                          |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `release` moves    | Production (`arkenv.js.org`) via `--prod`                                       |
+| Push to **`main`** | Alias `https://arkenv-main.vercel.app` (unreleased docs)                        |
+| Push to **`v0`**   | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`) |
+| Labeled PR         | Ephemeral preview URL only (does not take over the aliases above)               |
 
 To redeploy an older commit to a stable URL without moving the branch, maintainers can run **Actions → Deploy www (manual SHA)** and choose `arkenv-main.vercel.app`, `arkenv-v0.vercel.app`, or production `arkenv.js.org`.
 
