@@ -59,7 +59,7 @@ describe("Planner", () => {
 		expect(plan.bootstrap?.framework).toBe("rsbuild");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
 		expect(envFile?.content).toContain(
-			'import arkenv, { type } from "@arkenv/core";',
+			'import arkenv from "@arkenv/core";',
 		);
 	});
 
