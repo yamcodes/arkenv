@@ -53,6 +53,7 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 
 ### Pull requests
 
+- One change per pull request. If you find another problem on the way, open a separate pull request or file an issue. Exceptions: very small related fixes, changes that can't work without each other, and rapid iteration the maintainer asked for.
 - Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
