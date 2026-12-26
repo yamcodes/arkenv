@@ -23,6 +23,10 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - The default entry throws on invalid env vars; safe parsing moved to `@arkenv/core/safe` and issue helpers moved to `@arkenv/core/issues`.
 - Pure ESM only (`type: "module"`).
 
+### Fixes since 1.0.0-rc.5
+
+- With ArkType 3 and `onUndeclaredKey: "reject"`, issues for undeclared env vars now have the documented `UNDECLARED_KEY` code instead of `CUSTOM`. ArkType 2 has no dedicated error code for undeclared keys, so it still reports `CUSTOM` ([#2173](https://github.com/yamcodes/arkenv/pull/2173)).
+
 ## 1.0.0-rc.5
 
 ### Patch Changes
