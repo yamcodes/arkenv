@@ -44,7 +44,7 @@ The following launch prerequisites are already done on `v1`:
   [`packages/arkenv/CHANGELOG.md`](../packages/arkenv/CHANGELOG.md) and
   [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md).
   `scripts/changeset-version.js` hoists them above each new release.
-- [x] **`@arkenv/cli` deprecation**: All 32 published versions
+- [x] **`@arkenv/cli` deprecation**: All 35 published versions
   (`0.0.1`–`0.5.4` and `1.0.0-alpha.0`) are deprecated on npm (wording
   preserved in Step 2.3).
 - [x] **Local installation standard**: Docs and the onboarding agent
@@ -209,7 +209,7 @@ opens a bot PR (`chore(examples): sync generated examples`) updating
 
 ### Step 2.3: Deprecate `@arkenv/cli` (completed)
 
-All 32 published versions (`0.0.1`–`0.5.4` and `1.0.0-alpha.0`) of
+All 35 published versions (`0.0.1`–`0.5.4` and `1.0.0-alpha.0`) of
 `@arkenv/cli` are already deprecated on npm. Keep the command below as
 the canonical record of the deprecation wording referenced by
 [RC_CHECKLIST.md](./RC_CHECKLIST.md) §D.
@@ -325,7 +325,9 @@ Verify these key routes in a browser:
 - [ ] Migration guide:
   `https://arkenv.js.org/docs/guides/migrating-to-v1`
 - [ ] Getting started: `https://arkenv.js.org/docs/getting-started`
-- [ ] Framework guides: Next.js, Nuxt, Vite, Bun, Rsbuild
+- [ ] Framework guides: Next.js, Nuxt, Vite, Bun, TanStack Start
+  (`/docs/frameworks/*`) and Rsbuild plugin reference
+  (`/docs/reference/rsbuild-plugin`)
 - [ ] Roadmap: `https://arkenv.js.org/roadmap` (100% once `release-v1`
   and `v1-announcement` are done)
 - [ ] Legacy v0 archive: `https://arkenv-v0.vercel.app`
