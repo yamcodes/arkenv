@@ -72,6 +72,70 @@ API_KEY=
 		});
 	});
 
+	describe("getDependencyVersion", () => {
+		const writeJson = async (file: string, value: unknown) => {
+			const target = path.join(tempDir, file);
+			await fsp.mkdir(path.dirname(target), { recursive: true });
+			await fsp.writeFile(target, JSON.stringify(value));
+		};
+
+		it.each([
+			"dependencies",
+			"devDependencies",
+		])("reads an exact version from %s", async (field) => {
+			await writeJson("package.json", { [field]: { next: "14.2.4" } });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"14.2.4",
+			);
+		});
+
+		it("prefers an exact declared version over a stale install", async () => {
+			await writeJson("package.json", { dependencies: { next: "14.2.35" } });
+			await writeJson("node_modules/next/package.json", { version: "14.2.4" });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"14.2.35",
+			);
+		});
+
+		it("resolves a range from a hoisted install", async () => {
+			await writeJson("node_modules/next/package.json", { version: "14.2.4" });
+			await writeJson("apps/web/package.json", {
+				dependencies: { next: "^14.2.0" },
+			});
+			expect(
+				await scanner.getDependencyVersion(
+					"next",
+					path.join(tempDir, "apps/web"),
+				),
+			).toBe("14.2.4");
+		});
+
+		it("returns the declared range when the installed major is stale", async () => {
+			await writeJson("package.json", { dependencies: { arktype: "^3.0.0" } });
+			await writeJson("node_modules/arktype/package.json", {
+				version: "2.1.20",
+			});
+			expect(await scanner.getDependencyVersion("arktype", tempDir)).toBe(
+				"^3.0.0",
+			);
+		});
+
+		it("returns the declared range when nothing is installed", async () => {
+			await writeJson("package.json", { dependencies: { next: "^14.2.0" } });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"^14.2.0",
+			);
+		});
+
+		it("returns null when the package isn't listed or package.json is unreadable", async () => {
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+			await writeJson("package.json", { dependencies: {} });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+			await fsp.writeFile(path.join(tempDir, "package.json"), "{");
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+		});
+	});
+
 	describe("detectFramework", () => {
 		it("defaults to vanilla when no signals are found", async () => {
 			const result = await scanner.detectFramework(tempDir);
