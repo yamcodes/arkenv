@@ -65,10 +65,11 @@ Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more inf
 
 ### Domain docs
 
-Skills from `mattpocock/skills` name files that live elsewhere in this repo:
+Skills from `mattpocock/skills` expect files and skills that this repo names differently:
 
-- `GLOSSARY.md` means `docs/CONTEXT.md`. Read and update that file, and never create a root `GLOSSARY.md` or `GLOSSARY-MAP.md`.
+- `GLOSSARY.md` means `docs/CONTEXT.md`. Read and update that file, and never create a root `GLOSSARY.md` or `GLOSSARY-MAP.md`. The skills' glossary format and rules apply only to its Language section. Leave the other sections as they are.
 - For ADRs, follow `docs/adr/README.md` and the headings that existing ADRs use, not the skill's template. Mark a replaced ADR as superseded and keep it, instead of deleting it.
+- The `code-review` skill that `tdd` mentions is not installed. Refactor as a separate step once the tests pass, before the pull request review.
 
 ### v1 Roadmap package migration rules
 

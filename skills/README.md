@@ -32,6 +32,14 @@ These skills are intended for users of ArkEnv to improve their development exper
   - [**github-actions-hardening**](./github-actions-hardening/SKILL.md): Security review of workflows and actions: script injection, privileged triggers, token permissions, and action pinning.
   - [**point-latest-at-rc**](./point-latest-at-rc/SKILL.md): Point npm `latest` at current `@rc` using local npm auth (break-glass fallback when CI OIDC is unavailable).
   - [**tackle-issue**](./tackle-issue/SKILL.md): Standardized workflow for managing issues from start to Pull Request.
+
+  ### Updating community skills
+
+  `skills-lock.json` lists the skills that come from other repositories. The `skills` CLI overwrites local edits when it updates one, so reapply these afterwards:
+
+  - The `metadata` block in every `SKILL.md`: `author`, `original_author`, `origin`, and `internal: true`.
+  - **improve-codebase-architecture**: `securityLevel: "strict"` in `HTML-REPORT.md`. Upstream uses `"loose"`, which lets text from the repo render as HTML in the report.
+  - **triage**: never replace it with the upstream version. It has ArkEnv rules for `blocked`, `meta`, and rejections in `docs/adr/`.
 </details>
 
 ## Installation
