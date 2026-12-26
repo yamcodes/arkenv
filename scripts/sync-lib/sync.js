@@ -20,7 +20,7 @@ import { PublishedLookupError, transformPackageJson } from "./transform.js";
 /**
  * Regenerate lock file based on package manager
  */
-function regenerateLockFile(examplePath, packageManager) {
+export function regenerateLockFile(examplePath, packageManager) {
 	if (!packageManager) {
 		return;
 	}

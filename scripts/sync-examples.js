@@ -8,6 +8,9 @@
  * - `workspace:*` dependencies → last published npm version (`^` only when stable)
  * - `catalog:` dependencies → `^<catalog-version>` (exact pin when prerelease)
  *
+ * Examples without a playground are maintained by hand. For those, only the
+ * ArkEnv package versions are updated.
+ *
  * Usage:
  *   node scripts/sync-examples.js           # Sync all examples
  *   node scripts/sync-examples.js --check   # Check if examples are in sync (for CI)
@@ -18,6 +21,7 @@ import { basename, join } from "node:path";
 import { argv } from "node:process";
 import { PLAYGROUNDS_DIR } from "./sync-lib/constants.js";
 import { syncRenovateConfig } from "./sync-lib/renovate.js";
+import { syncStandaloneExamples } from "./sync-lib/standalone.js";
 import { syncPlayground } from "./sync-lib/sync.js";
 import { parseCatalog } from "./sync-lib/workspace.js";
 
@@ -85,6 +89,14 @@ function main() {
 		}
 	}
 
+	const outdated = syncStandaloneExamples(generatedExampleNames, checkOnly);
+	if (checkOnly && outdated.length > 0) {
+		hasChanges = true;
+		for (const name of outdated) {
+			console.log(`\n  ✗ ${name} has outdated ArkEnv versions.`);
+		}
+	}
+
 	if (syncRenovateConfig(generatedExampleNames, checkOnly)) {
 		hasChanges = true;
 		console.log(
@@ -94,11 +106,11 @@ function main() {
 
 	if (checkOnly) {
 		if (hasChanges) {
-			console.log("\n❌ Examples are out of sync with playgrounds.");
+			console.log("\n❌ Examples are out of sync.");
 			console.log("Run 'nub run sync:examples' to update them.");
 			process.exit(1);
 		} else {
-			console.log("\n✓ All examples are in sync with playgrounds.");
+			console.log("\n✓ All examples are in sync.");
 		}
 	} else {
 		console.log("\n✓ Examples synced successfully.");

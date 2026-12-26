@@ -23,13 +23,13 @@ This directory contains a collection of example projects that demonstrate variou
 
 ## Contributing an example
 
-All examples are **synced from playgrounds** in `apps/playgrounds/`. Playgrounds use workspace dependencies (`workspace:*`) for testing new features, while examples use published versions for standalone use.
+Most examples are **synced from playgrounds** in `apps/playgrounds/`. Playgrounds use workspace dependencies (`workspace:*`) for testing new features, while examples use published versions for standalone use.
 
 ### Synced examples
 
-All examples are automatically synced from their corresponding playgrounds.
+These examples are automatically synced from their corresponding playgrounds.
 After a successful npm publish, CI waits until the new versions resolve, then
-opens or updates a bot PR that refreshes those generated pins.
+opens or updates a bot PR that refreshes the ArkEnv versions in every example.
 
 Some examples of this mapping (not comprehensive):
 
@@ -48,6 +48,10 @@ To modify an example:
 1. Make changes in the corresponding playground
 2. Run `nub run sync:examples` to update the examples
 3. Commit both the playground and example changes
+
+### Examples without a playground
+
+`stackblitz`, `with-nextjs-zod`, `with-valibot`, `with-vite-react-zod`, and `with-zod` have no playground, so you edit them directly. `nub run sync:examples` updates only their ArkEnv versions.
 
 ### Adding a new example
 
