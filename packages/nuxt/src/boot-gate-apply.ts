@@ -94,6 +94,23 @@ export function projectPublicProcessEnv(
 }
 
 /**
+ * Name the environment variable suffix Nitro reads for a runtime config key.
+ *
+ * Matches the `snakeCase` that Nitro uses, so `databaseUrl` maps to
+ * `DATABASE_URL`.
+ *
+ * @param key Runtime config key
+ * @returns Upper snake case name without a prefix
+ */
+export function toNitroEnvKey(key: string): string {
+	return key
+		.replace(/[-./]/g, "_")
+		.replace(/([a-z])([A-Z])/g, "$1_$2")
+		.replace(/([^_])([A-Z][a-z])/g, "$1_$2")
+		.toUpperCase();
+}
+
+/**
  * Remove the empty placeholders of variables that are still unset.
  *
  * Nitro only applies `NUXT_*` overrides to keys that exist in `runtimeConfig`,
@@ -117,7 +134,7 @@ export function dropUnsetPlaceholders(
 		const values = isPublic ? runtimeConfig.public : runtimeConfig;
 		if (values?.[key] !== "") continue;
 
-		const nitroKey = (isPublic ? `public_${key}` : key).toUpperCase();
+		const nitroKey = toNitroEnvKey(isPublic ? `public_${key}` : key);
 		const isSetInEnv =
 			(isPublic && env[key] !== undefined) ||
 			prefixes.some((prefix) => env[prefix + nitroKey] !== undefined);

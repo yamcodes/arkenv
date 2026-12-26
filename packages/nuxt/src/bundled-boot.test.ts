@@ -7,6 +7,7 @@ import {
 	dropUnsetPlaceholders,
 	projectPublicProcessEnv,
 	runBundledBootGate,
+	toNitroEnvKey,
 } from "./boot-gate-apply";
 import { resetBootGateResultForTests } from "./boot-gate-state";
 import { createBundledSchemaVirtualModules } from "./bundled-schema";
@@ -18,10 +19,9 @@ import {
 afterEach(() => {
 	resetBootGateResultForTests();
 	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
 	delete process.env.NUXT_PUBLIC_PORT;
 	delete process.env.NUXT_PUBLIC_LABEL;
-	delete process.env.NUXT_DATABASE_URL;
-	delete process.env.MYAPP_DATABASE_URL;
 	delete (globalThis as { _importMeta_?: unknown })._importMeta_;
 });
 
@@ -147,6 +147,15 @@ describe("bundled boot gate", () => {
 	});
 
 	it("drops placeholders of unset keys and keeps every other value", () => {
+		for (const key of [
+			"DATABASE_URL",
+			"PUBLIC_NUXT_PUBLIC_PORT",
+			"PUBLIC_PORT",
+		]) {
+			vi.stubEnv(`NUXT_${key}`, undefined);
+			vi.stubEnv(`NITRO_${key}`, undefined);
+		}
+
 		const runtimeConfig = {
 			DATABASE_URL: "",
 			WORKERS: "3",
@@ -180,7 +189,7 @@ describe("bundled boot gate", () => {
 		["NUXT_DATABASE_URL", undefined],
 		["MYAPP_DATABASE_URL", "MYAPP_"],
 	])("keeps an empty string set through %s", (name, envPrefix) => {
-		process.env[name] = "";
+		vi.stubEnv(name, "");
 		const key = name.replace(/^(NUXT|MYAPP)_DATABASE/, "DATABASE");
 		const isPublic = key === "NUXT_PUBLIC_LABEL";
 		const values = { [key]: "" };
@@ -197,6 +206,17 @@ describe("bundled boot gate", () => {
 			key,
 			"",
 		);
+	});
+
+	it.each([
+		["DATABASE_URL", "DATABASE_URL"],
+		["databaseUrl", "DATABASE_URL"],
+		["apiURL", "API_URL"],
+		["XMLHttpUrl", "XML_HTTP_URL"],
+		["S3Url", "S3_URL"],
+		["api-key", "API_KEY"],
+	])("maps %s to the name Nitro reads", (key, expected) => {
+		expect(toNitroEnvKey(key)).toBe(expected);
 	});
 
 	it("does not read a schema file or jiti from the runtime boot modules", () => {
