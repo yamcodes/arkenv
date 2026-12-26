@@ -63,11 +63,11 @@
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	},
-	"packageManager": "nub@0.9.3",
+	"packageManager": "nub@0.11.8",
 	"devEngines": {
 		"packageManager": {
 			"name": "nub",
-			"version": "^0.9.3",
+			"version": "^0.11.8",
 			"onFail": "ignore"
 		}
 	},
@@ -81,7 +81,7 @@
 		"catalog": {
 			"@ark/attest": "0.59.7",
 			"@axe-core/playwright": "4.11.3",
-			"@nubjs/nub": "0.9.3",
+			"@nubjs/nub": "0.11.8",
 			"@size-limit/esbuild-why": "12.1.0",
 			"@size-limit/preset-small-lib": "12.1.0",
 			"@types/bun": "1.3.13",
