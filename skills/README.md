@@ -37,7 +37,7 @@ These skills are intended for users of ArkEnv to improve their development exper
 
   `skills-lock.json` lists the skills that come from other repositories. The `skills` CLI overwrites local edits when it updates one, so reapply these afterwards:
 
-  - The `metadata` block in every `SKILL.md`: `author`, `original_author`, `origin`, and `internal: true`.
+  - The `metadata` block that the skill's `SKILL.md` had before the update.
   - **improve-codebase-architecture**: `securityLevel: "strict"` in `HTML-REPORT.md`. Upstream uses `"loose"`, which lets text from the repo render as HTML in the report.
   - **triage**: never replace it with the upstream version. It has ArkEnv rules for `blocked`, `meta`, and rejections in `docs/adr/`.
 </details>
