@@ -121,8 +121,8 @@ reveal infrastructure you refuse to ship in client types (internal
 hostnames, vendor-shaped keys, and similar).
 
 Split into two modules and two imports. The client module holds public
-keys. The server module holds secrets and optionally `extends` the
-client env so server code sees one object.
+keys. The server module holds secrets. Server code that needs both
+imports from each module.
 
 <Files>
   <Folder name="env" defaultOpen>
@@ -161,12 +161,8 @@ so Next fails the build if that file enters a client graph.
     ```ts title="./env/server.ts"
     import "server-only";
     import arkenv from "@arkenv/core";
-    import { env as clientEnv } from "./client";
 
-    export const env = arkenv(
-    	{ DATABASE_URL: "string" },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: "string" });
     ```
   </Tab>
 
@@ -187,12 +183,8 @@ so Next fails the build if that file enters a client graph.
     import "server-only";
     import arkenv from "@arkenv/standard";
     import * as z from "zod";
-    import { env as clientEnv } from "./client";
 
-    export const env = arkenv(
-    	{ DATABASE_URL: z.url() },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: z.url() });
     ```
   </Tab>
 
@@ -217,12 +209,8 @@ so Next fails the build if that file enters a client graph.
     import "server-only";
     import { arkenv } from "@arkenv/standard/valibot";
     import * as v from "valibot";
-    import { env as clientEnv } from "./client";
 
-    export const env = arkenv(
-    	{ DATABASE_URL: v.pipe(v.string(), v.url()) },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: v.pipe(v.string(), v.url()) });
     ```
   </Tab>
 </Tabs>
@@ -259,13 +247,9 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
 
     ```ts title="./server/utils/env.ts"
     import arkenv from "@arkenv/core";
-    import { env as clientEnv } from "~~/env/client";
 
     // Auto-imported by Nitro across server/api/* and server/routes/*
-    export const env = arkenv(
-    	{ DATABASE_URL: "string" },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: "string" });
     ```
   </Tab>
 
@@ -282,13 +266,9 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
     ```ts title="./server/utils/env.ts"
     import arkenv from "@arkenv/standard";
     import * as z from "zod";
-    import { env as clientEnv } from "~~/env/client";
 
     // Auto-imported by Nitro across server/api/* and server/routes/*
-    export const env = arkenv(
-    	{ DATABASE_URL: z.url() },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: z.url() });
     ```
   </Tab>
 
@@ -308,13 +288,9 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
     ```ts title="./server/utils/env.ts"
     import { arkenv } from "@arkenv/standard/valibot";
     import * as v from "valibot";
-    import { env as clientEnv } from "~~/env/client";
 
     // Auto-imported by Nitro across server/api/* and server/routes/*
-    export const env = arkenv(
-    	{ DATABASE_URL: v.pipe(v.string(), v.url()) },
-    	{ extends: [clientEnv] },
-    );
+    export const env = arkenv({ DATABASE_URL: v.pipe(v.string(), v.url()) });
     ```
   </Tab>
 </Tabs>
