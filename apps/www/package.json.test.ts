@@ -57,4 +57,18 @@ describe("www Vitest dependency graph", () => {
 		expect(snapshotVersions("fumadocs-core")).toEqual(["17.0.4"]);
 		expect(snapshotVersions("fumadocs-ui")).toEqual(["17.0.4"]);
 	});
+
+	it("resolves Next >= 16.4.0 so Windows Turbopack builds accept extended store paths", () => {
+		const versions = snapshotVersions("next");
+		expect(versions).toHaveLength(1);
+		for (const version of versions) {
+			const [major = 0, minor = 0] = version
+				.split(".")
+				.map((part) => Number.parseInt(part, 10));
+			expect(
+				major > 16 || (major === 16 && minor >= 4),
+				`next@${version} must be >= 16.4.0 (Next 16.4.0 removed the Turbopack toPath Windows store-path throw)`,
+			).toBe(true);
+		}
+	});
 });
