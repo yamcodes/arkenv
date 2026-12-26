@@ -11,6 +11,11 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - Automatic env var coercion via Standard JSON Schema (with an optional `toJsonSchema` callback escape hatch) and unified `ArkEnvError` formatting.
 - Pure ESM only (`type: "module"`).
 
+### Fixes since 1.0.0-rc.5
+
+- `@arkenv/standard` and `@arkenv/standard/safe` now accept validators that are functions with a `~standard` property, such as ArkType 3 `type(...)` instances, instead of rejecting them with `INVALID_SCHEMA` ([#2174](https://github.com/yamcodes/arkenv/pull/2174)).
+- Values of sensitive keys are now also redacted when a validator writes the received value into its own error message ([#2174](https://github.com/yamcodes/arkenv/pull/2174)).
+
 ## 1.0.0-rc.5
 
 No changes in this release.
