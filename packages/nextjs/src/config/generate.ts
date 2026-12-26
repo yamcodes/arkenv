@@ -27,7 +27,9 @@ const STANDARD_RETURN_TYPE = `Readonly<{
 		: unknown;
 }>`;
 
-const ARKTYPE_RETURN_TYPE = "Readonly<distill.Out<at.infer<TSchema>>>";
+// `Infer` resolves ArkEnv's own keywords, such as `number.port`, which
+// ArkType's `type.infer` types as `never`.
+const ARKTYPE_RETURN_TYPE = "Readonly<Infer<TSchema>>";
 
 /**
  * Generate the flat `@/.arkenv` factory module for Next.js codegen.
@@ -47,7 +49,7 @@ export function generateFlatFactoryCode(
 	const coreName = "arkenv";
 	const typeImport = isStandard
 		? ""
-		: '\nimport type { type as at, distill } from "arktype";';
+		: '\nimport type { Infer } from "@arkenv/core";';
 	const returnType = isStandard ? STANDARD_RETURN_TYPE : ARKTYPE_RETURN_TYPE;
 	const callPrefix = "coreArkenv";
 
