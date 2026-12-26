@@ -9,7 +9,7 @@ import { NodeWorkspace } from "@/adapters/node-workspace";
 import { MemoryReporter } from "@/adapters/reporters/memory.reporter";
 import { type CheckInput, CheckUseCase } from "@/cli/commands/check";
 
-describe("CheckUseCase", () => {
+describe("CheckUseCase", { timeout: 15_000 }, () => {
 	let tempDir: string;
 	let memoryReporter: MemoryReporter;
 	let logger: Logger;

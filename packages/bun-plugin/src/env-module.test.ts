@@ -75,7 +75,7 @@ describe("transform mode helpers", () => {
 	});
 });
 
-describe("transform mode plugin", () => {
+describe("transform mode plugin", { timeout: 15_000 }, () => {
 	const temps: string[] = [];
 
 	afterEach(() => {

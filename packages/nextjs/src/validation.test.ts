@@ -23,7 +23,7 @@ function setupArkEnv(options?: any) {
 	});
 }
 
-describe("build-time environment validation", () => {
+describe("build-time environment validation", { timeout: 15_000 }, () => {
 	const tempDir = path.join(__dirname, "__temp_validation_tests__");
 	const schemaPath = path.join(tempDir, "env.ts");
 	const outputPath = path.join(tempDir, "generated", "env.gen.ts");

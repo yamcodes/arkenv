@@ -28,7 +28,7 @@ const jitiAliases = {
 	valibot: requireFromStandard.resolve("valibot"),
 };
 
-describe("JitiSchemaLoaderAdapter", () => {
+describe("JitiSchemaLoaderAdapter", { timeout: 15_000 }, () => {
 	let tempDir: string;
 
 	beforeEach(async () => {

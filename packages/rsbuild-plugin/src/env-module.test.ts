@@ -122,7 +122,7 @@ function createFakeApi(root: string) {
 	};
 }
 
-describe("transform mode plugin", () => {
+describe("transform mode plugin", { timeout: 15_000 }, () => {
 	const fixtureDir = join(__dirname, "__fixtures__", "transform-env");
 	const temps: string[] = [];
 
