@@ -12,7 +12,7 @@ First read "Use Case 3: Fixing the Live Docs Without a Release" in [`docs/CONTRI
 
 ## Steps
 
-1. **Check that the fix can go live alone.** Every changed file is in `apps/www`, and everything the new text describes is already on npm: compare it with `npm view <package> version` and the pending `.changeset/*.md` files. Split a mixed pull request in two. If the text describes something unreleased, stop and say that it goes live with the next release.
+1. **Check that the fix can go live alone.** Every changed file is in `apps/www`, and everything the new text describes is in a stable release on npm: compare it with the package's `CHANGELOG.md` and the pending `.changeset/*.md` files. Changes that are only in a prerelease, such as `-rc.1`, count as unreleased. Split a mixed pull request in two. If the text describes something unreleased, stop and say that it goes live with the next release.
 2. **Add the label** before the merge: `gh pr edit <number> --add-label "publish docs"`. The maintainer merges, unless they asked you to.
 3. **Check that the copy ran.** In the merge commit's run of `copy-docs-fix.yml`, the `copy` job must have succeeded. A green run with `copy` skipped means the label was missing at merge time.
 4. **Check the live page.** Wait for the `deploy-www.yml` run on `release` to pass, then open the changed page on arkenv.js.org. The task is done when the fix is visible there.
