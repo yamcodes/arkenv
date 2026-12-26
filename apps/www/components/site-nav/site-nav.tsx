@@ -24,11 +24,6 @@ const NAV_CORE_LINKS: NavLink[] = [
 	{ text: "Docs", url: "/docs", activeMatch: "/docs" },
 	{ text: "Blog", url: "/blog", activeMatch: "/blog" },
 	{
-		text: "Roadmap",
-		url: "/roadmap",
-		activeMatch: "/roadmap",
-	},
-	{
 		text: "Playground",
 		url: STACKBLITZ_PLAYGROUND_URL,
 		external: true,

@@ -1,54 +1,24 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { intersects, validRange } from "semver";
 import type { RequirementCheckResult } from "@/shared/ports";
 import { compareSemver } from "@/shared/semver";
 import { checkTsConfig } from "./tsconfig";
 
 /**
- * Normalizes a semver string by removing leading 'v' and ensuring it has 3 parts (major.minor.patch).
- * @param version The version string to normalize.
- * @returns The normalized version string, or null if it cannot be parsed.
+ * Check whether a declared TypeScript range allows a version that ArkEnv supports.
+ *
+ * @param range The TypeScript specifier from package.json (e.g. "^5", ">=5.0.0").
+ * @param minVersion The minimum supported TypeScript version.
+ * @returns Whether the range allows a supported version, or null when the
+ * specifier isn't a version range (e.g. "latest" or "catalog:").
  */
-function normalizeVersion(version: string): string | null {
-	const match = version.trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-	if (!match) return null;
-	return [match[1], match[2] ?? "0", match[3] ?? "0"].join(".");
-}
-
-/**
- * Checks if a given TypeScript version range is compatible with a minimum version.
- * @param range The version range string from package.json (e.g. "^5.1.0", ">=5.0.0").
- * @param minVersion The minimum required TypeScript version.
- * @returns True if the range specifies a version that is compatible with the minimum version.
- */
-function isTypescriptRangeCompatible(
+function allowsTypescriptVersion(
 	range: string,
 	minVersion: string,
-): boolean {
-	const trimmed = range.trim();
-	const shorthand = trimmed.match(/^[\^~]?\s*(v?\d+(?:\.\d+){0,2})$/);
-	if (shorthand) {
-		const version = normalizeVersion(shorthand[1]);
-		return version !== null && compareSemver(version, minVersion) >= 0;
-	}
-
-	const comparators = trimmed.match(/(?:>=|>|<=|<|=)\s*v?\d+(?:\.\d+){0,2}/g);
-	if (!comparators) return false;
-	if (comparators.join(" ") !== trimmed.replace(/\s+/g, " ")) return false;
-
-	return comparators.some((comparator) => {
-		const match = comparator.match(/^(>=|>|<=|<|=)\s*(v?\d+(?:\.\d+){0,2})$/);
-		if (!match) return false;
-
-		const [, operator, rawVersion] = match;
-		const version = normalizeVersion(rawVersion);
-		if (!version) return false;
-
-		if (operator === ">=") return compareSemver(version, minVersion) >= 0;
-		if (operator === ">") return compareSemver(version, minVersion) >= 0;
-		if (operator === "=") return compareSemver(version, minVersion) >= 0;
-		return false;
-	});
+): boolean | null {
+	if (validRange(range) === null) return null;
+	return intersects(range, `>=${minVersion}`, { includePrerelease: true });
 }
 
 /**
@@ -107,7 +77,14 @@ export async function checkRequirements(
 		const minTsVersion = "5.1.0";
 
 		if (tsVersion) {
-			if (!isTypescriptRangeCompatible(tsVersion, minTsVersion)) {
+			const isCompatible = allowsTypescriptVersion(tsVersion, minTsVersion);
+			if (isCompatible === null) {
+				results.push({
+					status: "warn",
+					requirement: "TypeScript Version",
+					message: `Could not check "${tsVersion}". TypeScript version should be >= ${minTsVersion}.`,
+				});
+			} else if (!isCompatible) {
 				results.push({
 					status: "fail",
 					requirement: "TypeScript Version",

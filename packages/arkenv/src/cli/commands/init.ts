@@ -387,6 +387,15 @@ export class InitUseCase {
 			tsConfig.parsed,
 		);
 
+		const usesArkTypeOnNextjs =
+			options.framework === "nextjs" && options.validator === "arktype";
+		const nextVersion = usesArkTypeOnNextjs
+			? await this.scanner.getDependencyVersion("next", targetDir)
+			: null;
+		const arktypeVersion = usesArkTypeOnNextjs
+			? await this.scanner.getDependencyVersion("arktype", targetDir)
+			: null;
+
 		const pathsToCheck = [finalTargetPath];
 
 		const existingFiles: string[] = [];
@@ -419,6 +428,8 @@ export class InitUseCase {
 			detectedFramework,
 			detectedBunFeatures,
 			packageManager,
+			nextVersion: nextVersion ?? undefined,
+			arktypeVersion: arktypeVersion ?? undefined,
 			tsConfig,
 			shouldUpdateTsConfig,
 			existingFiles,
