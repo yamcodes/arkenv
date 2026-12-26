@@ -93,7 +93,7 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
    - The `arkenv` CLI package (`packages/arkenv`) must throw a clear error at runtime if imported or required as a library (using `require.main !== module`) to prevent accidental usage by users upgrading from `v0`.
 
 5. **Release Channel vs Install CTAs (`RELEASE_TAG` / `INSTALL_TAG`)**:
-   - Channel labeling (`"alpha"`, `"rc"`, `""` for GA) is controlled by `RELEASE_TAG` in `apps/www/lib/config/release.ts`. It drives the Release Candidate badge and channel copy — not install CTAs.
+   - Channel labeling (`"alpha"`, `"rc"`, `""` for GA) is controlled by `RELEASE_TAG` in `apps/www/lib/config/release.ts`. It drives the homepage announcement badge and channel copy — not install CTAs.
    - User-facing install / init / MDX `package-install` tabs use `INSTALL_TAG` (via `getPackageSpecifier`, `getInitCommand`, and `normalizePackageManagerCommand`). Empty `INSTALL_TAG` yields bare commands (`npx arkenv init`, `pnpm add @arkenv/core`).
    - Keep them independent when you want an RC badge while advertising bare installs (after product `latest` → RC and the apex docs cutover). Flip `RELEASE_TAG` alone when graduating the badge/channel; flip `INSTALL_TAG` alone when you need tagged install copy again.
 
@@ -109,6 +109,7 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
 - Use the full phrase "environment variables" in headings and SEO-facing copy; "env vars" is fine in subheads and body.
 - Nub ([https://nubjs.com/](https://nubjs.com/)) is a real Node toolkit the user likes; never treat "Nub" as a typo for Bun. Prefer it over `tsx` / `ts-node` / `tsconfig-paths` / `dotenv`, `pnpm run`, `npx` / `pnpm exec`, `pnpm install`, and `nvm` in this repo (scripts, CI, CONTRIBUTING, AGENTS) and in `examples/` / `apps/playgrounds/`. User-facing docs keep stock defaults selected (`npx` / `node --env-file` / `tsx`) and author `package-install` fences in npm form; the tabs also offer Nub (`nubx` / `nub add`). Do not replace npm-form fences with Nub-only copy except on the dedicated Using ArkEnv with Nub guide.
 - Keep GitHub Actions workflows simple. Before writing a custom script, reuse what the repo already has, then look for a built-in feature or API of the tools in use (Turborepo, GitHub, Changesets), `actions/github-script`, or a trusted, well-known marketplace action.
+- Automate recurring maintainer steps when a workflow can do them simply. When a step needs judgment, write a repo skill for it. Don't leave it as a manual step in the docs.
 - Do not claim "zero dependencies" without "runtime" unless talking only about core/standard.
 - When changing code, clean stale or redundant comments in the touched area. Drop historical incident notes, comments that restate a removed workaround, and comments that explain why a deleted line is gone. Keep comments that explain a current non-obvious constraint.
 

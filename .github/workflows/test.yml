@@ -2,9 +2,9 @@ name: test
 
 on:
   pull_request:
-    branches: [dev, v1]
+    branches: [v1, main]
   push:
-    branches: [dev, v1]
+    branches: [v1, main]
   schedule:
     - cron: "0 0 * * 6" # Every Saturday
   workflow_dispatch:
@@ -212,7 +212,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2 # for checking against dev and for following the PR history
+          fetch-depth: 2 # for checking against the base branch and for following the PR history
       - name: Set up Turborepo Remote Cache
         uses: ./.github/actions/setup-turbo-remote-cache
         with:
@@ -253,7 +253,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2 # for checking against dev and for following the PR history
+          fetch-depth: 2 # for checking against the base branch and for following the PR history
       - name: Set up Turborepo Remote Cache
         uses: ./.github/actions/setup-turbo-remote-cache
         with:

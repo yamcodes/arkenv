@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR 0037](./0037-main-and-release-branches.md)
 
 ## Context
 

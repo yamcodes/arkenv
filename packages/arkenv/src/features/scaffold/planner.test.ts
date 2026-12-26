@@ -212,6 +212,30 @@ describe("Planner", () => {
 		}
 	});
 
+	it.each([
+		"vanilla",
+		"vite",
+		"nextjs",
+		"nuxt",
+		"rsbuild",
+		"bun-fullstack",
+	] as const)("installs the matching engine directly on %s", (framework) => {
+		for (const [validator, engine, otherEngine] of [
+			["arktype", "@arkenv/core", "@arkenv/standard"],
+			["zod", "@arkenv/standard", "@arkenv/core"],
+			["valibot", "@arkenv/standard", "@arkenv/core"],
+		] as const) {
+			const deps = createPlan({
+				...defaultState,
+				options: { ...defaultState.options, framework, validator },
+				detectedFramework: framework,
+			}).install?.dependencies;
+			expect.soft(deps, validator).toContain(engine);
+			expect.soft(deps, validator).toContain(validator);
+			expect.soft(deps, validator).not.toContain(otherEngine);
+		}
+	});
+
 	describe("ArkType version on Next.js", () => {
 		const planDependencies = (
 			state: Partial<CollectedState>,
