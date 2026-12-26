@@ -202,7 +202,7 @@ export function parseStandard(
 		// Check if it's a Standard Schema validator
 		if (
 			!validator ||
-			typeof validator !== "object" ||
+			(typeof validator !== "object" && typeof validator !== "function") ||
 			!("~standard" in validator)
 		) {
 			throw new ArkEnvError([

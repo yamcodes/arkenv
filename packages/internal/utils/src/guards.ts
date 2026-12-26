@@ -19,13 +19,18 @@ export function assertNotArkTypeDsl(key: string, value: unknown): void {
 
 /**
  * Throws if the given value is not a well-formed Standard Schema validator
- * (must have a `~standard` property whose `validate` field is a function).
+ * (an object or callable with a `~standard` object whose `validate` field is a
+ * function).
+ *
+ * @param key The environment variable key the value belongs to
+ * @param value The candidate validator
+ * @throws {ArkEnvError} With `INVALID_SCHEMA` when the value is not a validator
  * @internal
  */
 export function assertStandardSchema(key: string, value: unknown): void {
 	const std =
 		value &&
-		typeof value === "object" &&
+		(typeof value === "object" || typeof value === "function") &&
 		"~standard" in value &&
 		(value as Record<string, unknown>)["~standard"];
 
