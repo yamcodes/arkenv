@@ -68,7 +68,7 @@ An issue labeled **`blocked`** is not ready, even when the write-up is finished.
 
 ## Making changes
 
-1. Fork the repository and create your branch from `dev`
+1. Fork the repository and create your branch from `main`
 2. If you've added code that should be tested, add tests
 3. Ensure the test suite passes
 4. Update the documentation if needed. The root `README.md` is a symlink
@@ -117,124 +117,79 @@ We **do not use Conventional Commits** (`feat:`, `fix:`, `chore:`, etc.). Instea
 
 ## Branching & Release Workflow
 
-We use a **Dual-Branch Model** (`dev` and `main`) to ensure the production documentation site is strictly synchronized with npm releases, meaning it never displays unreleased features. For the architectural reasoning behind this decision, see [ADR 0006: Branching and Release Flow](./adr/0006-branching-and-release-flow.md).
+`main` is the default branch. Every pull request targets it. [ADR 0037](./adr/0037-main-and-release-branches.md) explains the setup, which follows Vitest's.
 
-```
-                  ┌───────────────┐
-                  │  Feature PRs  │
-                  └───────┬───────┘
-                          ▼
-                    ┌───────────┐
-                    │    dev    │ (Default branch / Previews)
-                    └─────┬─────┘
-                          │ (Changeset version PR merged & published)
-                          ▼
-                    ┌───────────┐
-                    │   main    │ (v0 docs archive → arkenv-v0.vercel.app)
-                    └───────────┘
-```
+### Release branches
 
-> **RC docs cutover (Option A):** Production / `arkenv.js.org` tracks
-> **`v1`** (`vercel --prod`). Pushes to **`main`** refresh the legacy
-> archive at `https://arkenv-v0.vercel.app` and must **not** take
-> Production. `https://arkenv-dev.vercel.app` and
-> `https://arkenv-v1.vercel.app` stay as stable aliases. At GA (Option B,
-> later), rename so the v1 line becomes `main`/`dev` and the old line
-> becomes `v0` — out of scope for the RC Actions retarget.
+Packages are always published from `main`. The `release` branch is only for the docs: it marks the commit that [arkenv.js.org](https://arkenv.js.org) shows, so the live docs never describe something that isn't on npm.
+
+| Branch    | What it's for                                                               | Who moves it                               |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| `main`    | All work, and npm publishes                                                 | Merged pull requests                       |
+| `release` | The live docs at [arkenv.js.org](https://arkenv.js.org)                     | `release.yml` and `copy-docs-fix.yml` only |
+| `v0`      | The v0 docs archive at [arkenv-v0.vercel.app](https://arkenv-v0.vercel.app) | Maintainers, rarely                        |
+
+Don't open pull requests against `release` or push to it. After each stable publish, `release.yml` moves it to the published commit, and anything that is only on `release` is dropped.
 
 ### Key Workflows
 
 #### Use Case 1: Developing a New Feature
 
-When adding functionality or new documentation pages for unreleased code:
-
-1. Create a feature branch off `dev`.
+1. Create a branch off `main`.
 2. Commit your code and run `nub run changeset` to generate a version bump file.
-3. Open a Pull Request targeting `dev`.
-4. Merging to `dev` will deploy a Vercel Preview (for review), but it will **not** affect the production documentation site.
+3. Open a pull request targeting `main`. Docs for the feature can go in the same pull request.
+4. Merging updates [arkenv-dev.vercel.app](https://arkenv-dev.vercel.app), which shows unreleased docs. The live docs don't change yet.
 
 #### Use Case 2: Releasing Packages to npm
 
-When you are ready to publish the unreleased features currently sitting on `dev`:
+1. Review the "Version Packages" pull request that Changesets keeps open against `main`.
+2. Merge it. `release.yml` publishes the packages to npm, then moves `release` to the published commit, which deploys the live docs.
+3. After the new versions resolve on npm, the same workflow syncs generated examples and opens or updates a bot pull request against `main`. Merge that one yourself. The examples sync check fails other pull requests until the examples match npm.
 
-1. Navigate to the automatically generated "Version Packages" PR (created by Changesets) targeting `dev`.
-2. Review the aggregated `CHANGELOG.md` and version bumps.
-3. Merge the "Version Packages" PR into `dev`.
-4. A GitHub workflow will automatically build and publish the packages to npm.
-5. Immediately after a successful publish, the workflow automatically fast-forwards the `main` branch to match `dev`. This push to `main` refreshes the **v0 docs archive** (`https://arkenv-v0.vercel.app`), not Production. Production / `arkenv.js.org` tracks **`v1`**.
-6. After the new versions resolve on npm, the same workflow syncs
-   generated examples to those dist-tags and opens or updates a bot PR
-   against the branch that just published. Merge that PR yourself; it is
-   not auto-merged. The examples sync check still fails a PR whose
-   generated examples do not match the published dist-tags.
+#### Use Case 3: Fixing the Live Docs Without a Release
 
-#### Use Case 3: Fixing a Typo on the Live Docs
+1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label.
+2. Merge it. `copy-docs-fix.yml` copies that one commit to `release`, which deploys the live docs.
 
-When you need to fix a typo or make a cosmetic change to the **live v1**
-documentation *without* waiting on a package release:
+Only that commit goes live, so this is safe when `main` has unreleased changes. Don't label docs for a feature that isn't on npm yet: the workflow can't tell. If it reports a conflict, an unreleased change touched the same lines, and the fix goes live with the next release. If you add the label after merging, run **Actions → Copy docs fix to release** with the commit's SHA.
 
-1. Open a PR against **`v1`** (the branch that owns Production /
-   `arkenv.js.org`). Merging (or pushing) updates apex via
-   `deploy-www.yml`.
-2. For **legacy v0 archive** fixes only (`arkenv-v0.vercel.app`), use
-   the `sync-main` skill / `main` branch as before — that path no longer
-   flips Production.
+#### Use Case 4: Publishing Prereleases
 
-#### Use Case 4: Coordinating a Major Version (e.g., v1)
+To publish prerelease packages from `main` without affecting the npm `latest` tag, enter Changesets pre mode with the phase. The live docs stay on the last stable release. While pre mode is on, `main` can't publish stable versions.
 
-When working on a massive marketing push, docs facelift, or breaking API changes that will take weeks or months to coordinate:
+- **Alpha** (Initial unstable integration): `nubx changeset pre enter alpha` (produces `1.0.0-alpha.0`, `1.0.0-alpha.1`, etc. published to `@alpha`)
+- **Beta** (Feature complete, testing needed): `nubx changeset pre enter beta` (produces `1.0.0-beta.0`, `1.0.0-beta.1`, etc. published to `@beta`)
+- **Release Candidate** (API frozen, final validation):
+  `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`,
+  etc. published to `@rc`). Maintainer cut checklist (including the
+  product decision to also point `latest` at `1.0.0-rc.n`):
+  [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the
+  release workflow also points npm `latest` at each just-published
+  version. That retag uses npm OIDC trusted publishing
+  (`id-token: write` + **Allow npm dist-tag** on each package's
+  trusted publisher configuration, requiring npm `>=11.21.0` /
+  `>=12.2.0`; no `NPM_TOKEN` secret is needed). If CI auth is
+  unavailable, retag locally with
+  `nub run point-latest-at-rc -- --otp <code>` after `npm login` (or
+  `NPM_CONFIG_OTP=<code> nub run point-latest-at-rc`; see
+  [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and
+  [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)).
+  Retag stops after `changeset pre exit` (sets `pre.json` mode to
+  `"exit"`; the file is deleted later by `changeset version`). After a
+  successful publish, the release workflow also waits for the new
+  dist-tags and opens or updates a bot PR that syncs generated
+  examples.
+- **GitHub Releases Latest** is a separate repo-wide badge, not the
+  npm `latest` dist-tag. After every stable publish, the release
+  workflow puts it on the current **`arkenv`** release. Prereleases
+  never get it. See
+  [ADR 0036](./adr/0036-github-releases-latest.md).
 
-1. **Create a long-lived branch:** Branch off `dev` and name it `next` or `v1`.
-2. **Develop in parallel:** Merge all breaking code and marketing doc updates into `v1`. Meanwhile, you can continue merging normal bug fixes and minor features into `dev` and releasing them to `main` as usual.
-3. **Immediate forward-porting (dual-tracking) to prevent drift:** `v1`
-   renamed packages (`packages/cli` is now `packages/arkenv`; the old
-   `arkenv` runtime lives in `packages/core` as `@arkenv/core`). A naive
-   git merge of `dev`/`main` into `v1` causes severe tree conflicts. Use
-   a feature-driven forward-port instead:
+> [!IMPORTANT]
+> **SemVer Pre-release Identifiers vs Build Metadata**:
+> Always use dot-separated pre-release identifiers (e.g., `1.0.0-alpha.0`, `1.0.0-alpha.1`) to track sequential builds. Do NOT use build metadata with a plus sign (e.g., `1.0.0-alpha.0+build.1`), because the SemVer specification and npm ignore build metadata when determining version precedence. Npm will not allow publishing multiple packages with versions that differ only by build metadata.
 
-   - **Develop against `dev` (v0):** Land new features and bugfixes on
-     `dev` first unless they are `v1`-only.
-   - **Port by re-applying the PR diff:** After a change merges to
-     `dev`, re-apply it on `v1` (cherry-pick or manual patch). Adapt
-     paths and APIs. Do not merge `main` into `v1`.
-   - **Translate changeset package names:** Copy the changeset onto `v1`
-     and rewrite the YAML frontmatter to match this branch:
-     - `@arkenv/cli` (v0) ➔ `arkenv` (v1 CLI)
-     - `arkenv` (v0 runtime) ➔ `@arkenv/core` (v1 runtime)
-4. **Previews & Pre-releases (`alpha` ➔ `beta` ➔ `rc`):** Vercel will automatically deploy the `v1` branch as a Preview environment. To safely publish pre-release npm packages from this branch without affecting the `latest` npm tag, initialize Changesets pre-release mode by specifying the phase:
-
-   - **Alpha** (Initial unstable integration): `nubx changeset pre enter alpha` (produces `1.0.0-alpha.0`, `1.0.0-alpha.1`, etc. published to `@alpha`)
-   - **Beta** (Feature complete, testing needed): `nubx changeset pre enter beta` (produces `1.0.0-beta.0`, `1.0.0-beta.1`, etc. published to `@beta`)
-   - **Release Candidate** (API frozen, final validation):
-     `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`,
-     etc. published to `@rc`). Maintainer cut checklist (including the
-     product decision to also point `latest` at `1.0.0-rc.n`):
-     [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the
-     release workflow also points npm `latest` at each just-published
-     version. That retag uses npm OIDC trusted publishing
-     (`id-token: write` + **Allow npm dist-tag** on each package's
-     trusted publisher configuration, requiring npm `>=11.21.0` /
-     `>=12.2.0`; no `NPM_TOKEN` secret is needed). If CI auth is
-     unavailable, retag locally with
-     `nub run point-latest-at-rc -- --otp <code>` after `npm login` (or
-     `NPM_CONFIG_OTP=<code> nub run point-latest-at-rc`; see
-     [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and
-     [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)).
-     Retag stops after `changeset pre exit` (sets `pre.json` mode to
-     `"exit"`; the file is deleted later by `changeset version`). After a
-     successful `v1` publish, the release workflow also waits for the new
-     dist-tags and opens or updates a bot PR that syncs generated
-     examples.
-   - **GitHub Releases Latest** is a separate repo-wide badge, not the
-     npm `latest` dist-tag. After every stable publish, the release
-     workflow puts it on the current **`arkenv`** release. Prereleases
-     never get it. See
-     [ADR 0036](./adr/0036-github-releases-latest.md).
-
-   > [!IMPORTANT]
-   > **SemVer Pre-release Identifiers vs Build Metadata**:
-   > Always use dot-separated pre-release identifiers (e.g., `1.0.0-alpha.0`, `1.0.0-alpha.1`) to track sequential builds. Do NOT use build metadata with a plus sign (e.g., `1.0.0-alpha.0+build.1`), because the SemVer specification and npm ignore build metadata when determining version precedence. Npm will not allow publishing multiple packages with versions that differ only by build metadata.
-5. **The Big Release:** When Launch Day arrives, merge `v1` into `dev`. Then, run `nubx changeset pre exit` to graduate from the pre-release phase to stable. The standard **Use Case 2** workflow takes over, producing a final "Version Packages" PR that publishes `1.0.0` to the `latest` tag and fast-forwards `main`.
+To go back to stable releases, run `nubx changeset pre exit` and merge the next "Version Packages" pull request.
 
 ## Preview deployments
 
@@ -242,21 +197,16 @@ PR previews for the `www` app are opt-in. A maintainer (triage+) applies the `pr
 
 Stable www URLs (GitHub Actions + Vercel CLI, not native Vercel Git builds):
 
-| Branch / action                | Target                                                                              |
-| ------------------------------ | ----------------------------------------------------------------------------------- |
-| Push to **`v1`**               | Production (`arkenv.js.org`) via `--prod`, and alias `https://arkenv-v1.vercel.app` |
-| Push to **`main`**             | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`)     |
-| Push to **`dev`** (if present) | Alias `https://arkenv-dev.vercel.app`                                               |
-| Labeled PR                     | Ephemeral preview URL only (does not take over the aliases above)                   |
+| Branch / action    | Target                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `release` moves    | Production (`arkenv.js.org`) via `--prod`, and alias `https://arkenv-v1.vercel.app` |
+| Push to **`main`** | Alias `https://arkenv-dev.vercel.app` (unreleased docs)                             |
+| Push to **`v0`**   | Archive alias `https://arkenv-v0.vercel.app` (preview deploy, **not** `--prod`)     |
+| Labeled PR         | Ephemeral preview URL only (does not take over the aliases above)                   |
 
 To redeploy an older commit to a stable URL without moving the branch, maintainers can run **Actions → Deploy www (manual SHA)** and choose `arkenv-dev.vercel.app`, `arkenv-v0.vercel.app`, `arkenv-v1.vercel.app`, or production `arkenv.js.org`.
 
 **Nub identity and Vercel CLI builds:** Root `packageManager` is `nub@…`. Corepack does not know `nub`, and Vercel does not treat `nub.lock` as a recognized lockfile. Actions already run `nub install` before `vercel build`, so `scripts/vercel-wrapper.cjs` disables Corepack (`ENABLE_EXPERIMENTAL_COREPACK=0`) and marks install complete (`VERCEL_INSTALL_COMPLETED=1`) for build only — otherwise the CLI runs `corepack enable nub` (fatal) or falls back to `npm install` (breaks `workspace:*`). Do not re-enable Corepack on the Vercel project for these CLI builds. If a future `vercel` pin stops honoring `VERCEL_INSTALL_COMPLETED`, set the project Install Command to empty or `nub install` via the dashboard/API.
-
-**Phased cutover:** RC keeps these branch names (**Option A**). At GA
-(**Option B**, later), rename so the v1 line becomes `main`/`dev` and
-the old line becomes **`v0`**, then leave `--prod` on `main` again. See
-[LAUNCH_RUNBOOK.md](./LAUNCH_RUNBOOK.md) §3.1.
 
 ## Changesets
 
@@ -268,7 +218,7 @@ To create a changeset:
 2. Follow the prompts to describe your changes
 3. Commit the generated **`.changeset/<name>.md`** file (at the root of `.changeset/`, not under `pre/`)
 
-**Pending vs `.changeset/pre/`:** while `v1` is in Changesets pre mode (`pre.json`), `changeset version` moves applied files into `.changeset/pre/`. That directory is a **consumed archive**, not where new changesets go. Always add pending changesets as `.changeset/<name>.md` (at the root of `.changeset/`, not under `pre/`). Files that only exist under `pre/` are skipped by `assemble-release-plan` and will not release (when nothing else is pending, the action logs “No changesets found”).
+**Pending vs `.changeset/pre/`:** while `main` is in Changesets pre mode (`pre.json`), `changeset version` moves applied files into `.changeset/pre/`. That directory is a **consumed archive**, not where new changesets go. Always add pending changesets as `.changeset/<name>.md` (at the root of `.changeset/`, not under `pre/`). Files that only exist under `pre/` are skipped by `assemble-release-plan` and will not release (when nothing else is pending, the action logs “No changesets found”).
 
 The changeset will be automatically used to bump versions and update the changelog when your PR is merged.
 

@@ -3,7 +3,6 @@ name: release
 on:
   push:
     branches:
-      - v1
       - main
   workflow_dispatch:
     inputs:
@@ -91,7 +90,7 @@ jobs:
       # partial publish and still exit non-zero; without this gate the
       # primary retag is skipped by success() and the published!='true'
       # recovery step is also skipped, leaving latest stale until the
-      # next v1 push.
+      # next main push.
       - name: Point latest at published RC
         if: >
           !cancelled() &&
@@ -105,7 +104,7 @@ jobs:
       # shim blocked dist-tag on the publish run). Idempotent; soft-skips
       # when pre.json is not mode=pre tag=rc.
       # Intentional RC-window scope: while pre.json is pre/rc, this also
-      # runs on ordinary v1 pushes that did not publish (keeps latest
+      # runs on ordinary main pushes that did not publish (keeps latest
       # pinned to @rc without waiting for workflow_dispatch). Same
       # failure-tolerant gate as the publish step above so a failed
       # Changesets step can still recover latest on that run.

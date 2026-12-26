@@ -6,10 +6,8 @@ on:
   push:
     branches:
       # release owns Production / arkenv.js.org. release.yml moves it to each
-      # published commit and copy-docs-fix.yml adds docs fixes. v1 owns it until
-      # it is renamed to main.
+      # published commit and copy-docs-fix.yml adds docs fixes.
       # v0 is the archive on arkenv-v0.vercel.app (not --prod).
-      - v1
       - release
       - v0
     paths:
@@ -54,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           case "${{ github.ref_name }}" in
-            v1 | release)
+            release)
               echo "environment=production" >> "$GITHUB_OUTPUT"
               echo "prod=true" >> "$GITHUB_OUTPUT"
               echo "alias=arkenv-v1.vercel.app" >> "$GITHUB_OUTPUT"

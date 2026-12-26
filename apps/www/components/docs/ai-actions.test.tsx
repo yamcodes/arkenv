@@ -23,7 +23,7 @@ describe("AIActions", () => {
 				only="desktop"
 				markdownUrl="/docs/getting-started.mdx"
 				pageUrl="/docs/getting-started"
-				githubUrl="https://github.com/yamcodes/arkenv/edit/v1/apps/www/content/docs/getting-started.mdx"
+				githubUrl="https://github.com/yamcodes/arkenv/edit/main/apps/www/content/docs/getting-started.mdx"
 			/>,
 		);
 
@@ -41,7 +41,7 @@ describe("AIActions", () => {
 				only="mobile"
 				markdownUrl="/docs/getting-started.mdx"
 				pageUrl="/docs/getting-started"
-				githubUrl="https://github.com/yamcodes/arkenv/edit/v1/apps/www/content/docs/getting-started.mdx"
+				githubUrl="https://github.com/yamcodes/arkenv/edit/main/apps/www/content/docs/getting-started.mdx"
 			/>,
 		);
 

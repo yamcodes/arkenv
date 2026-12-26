@@ -238,61 +238,11 @@ Option A, so Day 1 publishes `1.0.0` from `v1` with zero branch-rename
 risk. Run Option B branch cutover on Day 2 after `1.0.0` is published
 and verified.
 
-### Step 3.1: Phased cutover — Option A (completed) and Option B (Day 2)
+### Step 3.1: Branch cutover (completed)
 
-Option A is live and verified. Option B moves the `v1` line onto `main`
-(plus `dev`, if restoring dual-branch) and parks the old `main` line on
-`v0`.
-
-| Phase              | Strategy                         | Status and effect                                                                                                                                                     |
-| ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RC (completed)** | **Option A** — keep branch names | Done. `v1` → `vercel --prod` (`arkenv.js.org`) + `arkenv-v1.vercel.app`. `main` → `arkenv-v0.vercel.app` (preview alias, not `--prod`). `arkenv-dev.vercel.app` kept. |
-| **GA Day 2**       | **Option B** — rename branches   | Run after `1.0.0` publishes from `v1`. Park old `main` on `v0`, move the v1 line onto `main` (and `dev` if restoring dual-branch), and leave `--prod` on `main`.      |
-
-Follow these steps to execute Option B on Day 2:
-
-1. **Decide branching topology first**: Choose whether to stay on a
-   single `main` branch (simplifying dormant `dev` workflows and
-   amending [ADR 0006](./adr/0006-branching-and-release-flow.md)) or
-   restore the two-branch `dev` + `main` setup from ADR 0006
-   (`origin/dev` doesn't currently exist).
-2. **Swap branches with rulesets relaxed**: Three GitHub rulesets block
-   naive renames (`17328695` on `main`, `9837238` on `dev`, and
-   `3406654` on `~DEFAULT_BRANCH`). Temporarily relax `17328695` (and
-   `9837238` if restoring `dev`), create `v0` from current `main`, move
-   `main` to `v1` (and create `dev` at `v1` if restoring dual-branch),
-   switch GitHub's default branch, rename ruleset `3406654`, and protect
-   `v0`.
-3. **Land the workflow and link cleanup PR**:
-   - Update [`.changeset/config.json`](../.changeset/config.json)
-     (`"baseBranch": "v1"` → `"main"` or `"dev"`).
-   - Update the 16 GitHub workflow files referencing `v1`, `main`, or
-     `dev` (`deploy-www.yml`, `deploy-www-manual.yml`, `release.yml`,
-     `test.yml`, `tests-badge.yml`, `autofix.yml`, `pullfrog.yml`,
-     `pkg-pr-new.yml`, `size-limit.yml`, `sync-examples.yml`,
-     `sync-contributors.yml`, `preview-www-default.yml`,
-     `preview-www-reusable.yml`, `reconcile.yml`, `sync-main.yml`,
-     `sync-pr.yml`).
-   - Cherry-pick the updated
-     [`.github/workflows/deploy-www.yml`](../.github/workflows/deploy-www.yml)
-     onto `v0` so pushes to `v0` deploy only to `arkenv-v0.vercel.app`
-     and never overwrite `arkenv.js.org`.
-   - Update hardcoded `/tree/v1` and `/blob/v1` links across READMEs
-     (`packages/core/README.md`, `examples/**`, `apps/playgrounds/**`),
-     docs (`apps/www/content/**`, `docs/**`),
-     `apps/www/lib/stackblitz.ts`, `apps/www/components/site-footer.tsx`,
-     `apps/playwright-www/tests/docs-toc.test.ts`, and
-     `.agents/skills/` / `skills/` (retire `point-latest-at-rc` and
-     `forward-port` if v0 dual-tracking ends).
-4. **Preserve archive and aliases**: Don't open a `js.org` subdomain PR,
-   and don't delete `arkenv-v0.vercel.app`, `arkenv-v1.vercel.app`, or
-   `arkenv-dev.vercel.app`.
-5. **Optional security cleanup**: Confirm no legacy `NPM_TOKEN`
-   repository secret remains (both publishing and RC `dist-tag`
-   retagging run on npm OIDC trusted publishing with `Allow npm dist-tag`).
-
-See also [CONTRIBUTING.md](./CONTRIBUTING.md) (Preview deployments) and
-[RC_CHECKLIST.md](./RC_CHECKLIST.md) §E.
+`v1` was renamed to `main`, the old `main` was renamed to `v0`, and the
+site now deploys from `release`. See
+[ADR 0037](./adr/0037-main-and-release-branches.md).
 
 ### Step 3.2: Verify live URLs and key routes
 
@@ -379,10 +329,9 @@ the docs deployment and npm dist-tags independently.
 
 1. **Docs rollback**: Redeploy the last good SHA to Production
    (**Actions → Deploy www (manual SHA)** → `arkenv.js.org`, or promote
-   that deployment in the Vercel UI). Manual apex deploys label Vercel
-   git metadata as `v1` by default (until Option B moves Production
-   ownership to `main`). A `main`/`v0` rollback SHA may still show `v1`
-   in the dashboard; the deployed tree is the SHA you chose.
+   that deployment in the Vercel UI). Manual apex deploys show
+   `release` in the Vercel dashboard whichever SHA you chose. The next
+   move of `release` replaces a rollback.
 2. **npm rollback**: Check existing dist-tags
    (`npm view @arkenv/core dist-tags`) and repoint dist-tags on npm:
 

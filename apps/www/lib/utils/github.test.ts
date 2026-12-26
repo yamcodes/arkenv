@@ -13,7 +13,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -23,7 +23,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -36,7 +36,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "example",
 				repo: "repo",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -58,7 +58,7 @@ describe("github utilities", () => {
 		});
 
 		it("should use Vercel deploy branch when no manual branch override", async () => {
-			vi.stubEnv("VERCEL_GIT_COMMIT_REF", "v1");
+			vi.stubEnv("VERCEL_GIT_COMMIT_REF", "main");
 			const { breakDownGithubUrl } = await import("./github");
 
 			const result = breakDownGithubUrl("https://github.com/yamcodes/arkenv");
@@ -66,7 +66,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -98,7 +98,7 @@ describe("github utilities", () => {
 			});
 		});
 
-		it("should ignore blank branch env vars and fall back to v1", () => {
+		it("should ignore blank branch env vars and fall back to main", () => {
 			vi.stubEnv("NEXT_PUBLIC_GITHUB_BRANCH", "   ");
 			vi.stubEnv("VERCEL_GIT_COMMIT_REF", "");
 
@@ -107,7 +107,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -117,7 +117,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -129,7 +129,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "yamcodes",
 				repo: "arkenv",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 
@@ -155,7 +155,7 @@ describe("github utilities", () => {
 			expect(result).toEqual({
 				owner: "tree",
 				repo: "main",
-				defaultBranch: "v1",
+				defaultBranch: "main",
 			});
 		});
 	});
@@ -168,8 +168,8 @@ describe("github utilities", () => {
 			);
 
 			expect(result).toEqual({
-				title: "Editing arkenv/README.md at v1 · yamcodes/arkenv",
-				href: "https://github.com/yamcodes/arkenv/edit/v1/README.md",
+				title: "Editing arkenv/README.md at main · yamcodes/arkenv",
+				href: "https://github.com/yamcodes/arkenv/edit/main/README.md",
 			});
 		});
 
@@ -180,8 +180,9 @@ describe("github utilities", () => {
 			);
 
 			expect(result).toEqual({
-				title: "Editing arkenv/docs/getting-started.md at v1 · yamcodes/arkenv",
-				href: "https://github.com/yamcodes/arkenv/edit/v1/docs/getting-started.md",
+				title:
+					"Editing arkenv/docs/getting-started.md at main · yamcodes/arkenv",
+				href: "https://github.com/yamcodes/arkenv/edit/main/docs/getting-started.md",
 			});
 		});
 
@@ -192,8 +193,8 @@ describe("github utilities", () => {
 			const result = getLinkTitleAndHref("test.md");
 
 			expect(result).toEqual({
-				title: "Editing repo/test.md at v1 · example/repo",
-				href: "https://github.com/example/repo/edit/v1/test.md",
+				title: "Editing repo/test.md at main · example/repo",
+				href: "https://github.com/example/repo/edit/main/test.md",
 			});
 		});
 
@@ -217,8 +218,8 @@ describe("github utilities", () => {
 			const result = getLinkTitleAndHref("test.md");
 
 			expect(result).toEqual({
-				title: "Editing arkenv/test.md at v1 · yamcodes/arkenv",
-				href: "https://github.com/yamcodes/arkenv/edit/v1/test.md",
+				title: "Editing arkenv/test.md at main · yamcodes/arkenv",
+				href: "https://github.com/yamcodes/arkenv/edit/main/test.md",
 			});
 		});
 
@@ -229,8 +230,8 @@ describe("github utilities", () => {
 			);
 
 			expect(result).toEqual({
-				title: "Editing arkenv/src/index.ts at v1 · yamcodes/arkenv",
-				href: "https://github.com/yamcodes/arkenv/edit/v1/src/index.ts",
+				title: "Editing arkenv/src/index.ts at main · yamcodes/arkenv",
+				href: "https://github.com/yamcodes/arkenv/edit/main/src/index.ts",
 			});
 		});
 
@@ -244,7 +245,7 @@ describe("github utilities", () => {
 			);
 
 			expect(result.href).toBe(
-				"https://github.com/yamcodes/arkenv/edit/v1/apps/www/content/docs/index.mdx",
+				"https://github.com/yamcodes/arkenv/edit/main/apps/www/content/docs/index.mdx",
 			);
 		});
 
@@ -255,7 +256,7 @@ describe("github utilities", () => {
 			);
 
 			expect(result.href).toBe(
-				"https://github.com/yamcodes/arkenv/edit/v1/apps/www/content/docs/index.mdx",
+				"https://github.com/yamcodes/arkenv/edit/main/apps/www/content/docs/index.mdx",
 			);
 		});
 	});

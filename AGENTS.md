@@ -4,7 +4,7 @@
 
 ArkEnv is a Nub + Turborepo monorepo for a TypeScript env-var validation library. **Nub is the package manager** (`packageManager: nub@…`, lockfile `nub.lock`, isolated `.store` via `nub.jsonc`) as well as the script runner — do not mix `pnpm install` into the same tree. There are no databases or external services; the product long-running process is the `www` docs site (Next.js). `apps/dash` is an optional maintainer dashboard and is not started by `nub run dev` / `nub run www`. Standard commands live in `package.json`, `docs/CONTRIBUTING.md`, and `docs/TESTING.md` — prefer those.
 
-> This is the `v1` branch, the repo's default. Its package layout differs from v0: here `packages/arkenv` is the **CLI** (published as `arkenv`) and the **core runtime** lives in `packages/core` (published as `@arkenv/core`). There is no `packages/cli` on `v1`. While `.changeset/pre.json` exists, `v1` is in pre-release mode and that file names the npm tag; without it, releases are stable.
+> `main` is the default branch, and `release` is what the live docs deploy from ([ADR 0037](docs/adr/0037-main-and-release-branches.md)). The package layout differs from v0, which is archived on the `v0` branch: here `packages/arkenv` is the **CLI** (published as `arkenv`) and the **core runtime** lives in `packages/core` (published as `@arkenv/core`). There is no `packages/cli`. While `.changeset/pre.json` exists, `main` is in pre-release mode and that file names the npm tag; without it, releases are stable.
 
 ### Read first, when it applies
 
@@ -73,7 +73,7 @@ Skills from `mattpocock/skills` expect files and skills that this repo names dif
 
 ### v1 Roadmap package migration rules
 
-For all work transitioning or porting features from the `v0` (dev) branch to the `v1` branch, follow these policies:
+For all work transitioning or porting features from the `v0` branch to `main`, follow these policies:
 
 1. **Changeset Translation Matrix (Dual-Tracking)**:
    - When importing changesets from `v0` to `v1`, you must translate the package names in the YAML frontmatter:
@@ -97,7 +97,7 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
    - User-facing install / init / MDX `package-install` tabs use `INSTALL_TAG` (via `getPackageSpecifier`, `getInitCommand`, and `normalizePackageManagerCommand`). Empty `INSTALL_TAG` yields bare commands (`npx arkenv init`, `pnpm add @arkenv/core`).
    - Keep them independent when you want an RC badge while advertising bare installs (after product `latest` → RC and the apex docs cutover). Flip `RELEASE_TAG` alone when graduating the badge/channel; flip `INSTALL_TAG` alone when you need tagged install copy again.
 
-6. **Pending changesets vs `.changeset/pre/`** (hard rule on `v1` / any pre-mode branch):
+6. **Pending changesets vs `.changeset/pre/`** (hard rule on any pre-mode branch):
    - Write new changesets only as `.changeset/<name>.md`.
    - **Never** create pending changesets under `.changeset/pre/` — that folder is the consumed archive filled by `changeset version` / Version Packages PRs.
    - `changesets/action` / `assemble-release-plan` skip `pre/` for pending work, so the package never bumps (missed releases after #2022 / #2013 / #2014).
