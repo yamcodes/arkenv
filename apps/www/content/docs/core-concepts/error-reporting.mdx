@@ -43,16 +43,16 @@ try {
 
 Each entry in `error.issues` includes a machine-readable `code`:
 
-| Code                                  | Typical cause                                 |
-| ------------------------------------- | --------------------------------------------- |
-| `MISSING_VARIABLE`                    | Required key absent                           |
-| `INVALID_TYPE`                        | Value could not match the declared type       |
-| `VALUE_TOO_SMALL` / `VALUE_TOO_LARGE` | Numeric or length bounds                      |
-| `PATTERN_MISMATCH`                    | String failed a pattern                       |
-| `INVALID_FORMAT`                      | Format keyword failed (for example host/port) |
-| `UNDECLARED_KEY`                      | Extra key with `onUndeclaredKey: "reject"`    |
-| `INVALID_SCHEMA`                      | Schema itself is invalid                      |
-| `CUSTOM`                              | Validator-specific failure                    |
+| Code                                  | Typical cause                                        |
+| ------------------------------------- | ---------------------------------------------------- |
+| `MISSING_VARIABLE`                    | Required key absent                                  |
+| `INVALID_TYPE`                        | Value could not match the declared type              |
+| `VALUE_TOO_SMALL` / `VALUE_TOO_LARGE` | Numeric or length bounds (including `number.port`)   |
+| `PATTERN_MISMATCH`                    | String failed your own regex                         |
+| `INVALID_FORMAT`                      | Format failed (for example host, URL, or email)      |
+| `UNDECLARED_KEY`                      | Extra key with `onUndeclaredKey: "reject"`           |
+| `INVALID_SCHEMA`                      | Schema itself is invalid                             |
+| `CUSTOM`                              | Custom check failed (for example a narrow or refine) |
 
 Use these codes in CI scripts and health checks instead of scraping message text.
 

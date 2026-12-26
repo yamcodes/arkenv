@@ -1,0 +1,84 @@
+import type { ArkError } from "arktype";
+import type { EnvIssueCode } from "@/core";
+
+/** ArkType error codes mapped to ArkEnv issue codes. */
+export const ARKTYPE_CODE_MAP = {
+	required: "MISSING_VARIABLE",
+	pattern: "PATTERN_MISMATCH",
+	min: "VALUE_TOO_SMALL",
+	minLength: "VALUE_TOO_SMALL",
+	max: "VALUE_TOO_LARGE",
+	maxLength: "VALUE_TOO_LARGE",
+	divisor: "INVALID_TYPE",
+	intersection: "INVALID_TYPE",
+	union: "INVALID_TYPE",
+	unit: "INVALID_TYPE",
+	proto: "INVALID_TYPE",
+	domain: "INVALID_TYPE",
+	exactLength: "INVALID_FORMAT",
+	before: "INVALID_FORMAT",
+	after: "INVALID_FORMAT",
+	predicate: "CUSTOM",
+	// ArkType 3's codes. The index signature admits each major's codes the
+	// other lacks, like ArkType 2's `intersection`
+	discriminant: "INVALID_TYPE",
+	undeclared: "UNDECLARED_KEY",
+	notEqual: "INVALID_FORMAT",
+	notEqualLength: "INVALID_FORMAT",
+} satisfies Record<ArkError["code"], EnvIssueCode> &
+	Record<string, EnvIssueCode>;
+
+/**
+ * What ArkType's built-in formats expect when they are checked by a predicate.
+ * They share the `predicate` code with narrows, so only this tells them apart.
+ */
+const PREDICATE_FORMATS = new Set([
+	"a URL string",
+	"a parsable date",
+	"a JSON string",
+	"a regex pattern",
+	"a credit card number",
+]);
+
+/**
+ * Map an ArkType error to an ArkEnv issue code.
+ *
+ * A failed format keyword is `INVALID_FORMAT`, whether ArkType checks it with
+ * a pattern, a predicate, or a union of them (like `string.ip`).
+ *
+ * @param error The ArkType error
+ * @returns The corresponding ArkEnv issue code
+ * @internal
+ */
+export function mapArkTypeCode(error: any): EnvIssueCode {
+	const { code, expected } = error;
+	if (
+		// A regex without a description of its own is "matched by <regex>"
+		(code === "pattern" && !expected?.startsWith("matched by ")) ||
+		(code === "predicate" && PREDICATE_FORMATS.has(expected)) ||
+		(code === "union" &&
+			error.errors?.some((e: any) => mapArkTypeCode(e) === "INVALID_FORMAT"))
+	) {
+		return "INVALID_FORMAT";
+	}
+	return code in ARKTYPE_CODE_MAP
+		? ARKTYPE_CODE_MAP[code as keyof typeof ARKTYPE_CODE_MAP]
+		: "INVALID_FORMAT";
+}
+
+/**
+ * Extract the numeric bound an ArkType error reports.
+ *
+ * @param error The ArkType error
+ * @returns `min` for a lower limit, `max` for an upper limit, both for an exact length
+ * @internal
+ */
+export function getArkTypeMeta(error: any): { min?: number; max?: number } {
+	const { code, rule } = error;
+	if (typeof rule !== "number") return {};
+	const exact = code === "exactLength";
+	return {
+		...(exact || code === "min" || code === "minLength" ? { min: rule } : {}),
+		...(exact || code === "max" || code === "maxLength" ? { max: rule } : {}),
+	};
+}

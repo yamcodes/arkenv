@@ -102,7 +102,7 @@
 		{
 			"name": "@arkenv/standard",
 			"path": "dist/index.js",
-			"limit": "3.9 kB",
+			"limit": "4.3 kB",
 			"import": "*"
 		},
 		{

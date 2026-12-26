@@ -5,52 +5,88 @@ import {
 	type EnvIssueMeta,
 	type SafeArkEnvResult,
 } from "@/core";
+import {
+	ARKTYPE_CODE_MAP,
+	getArkTypeMeta,
+	mapArkTypeCode,
+} from "./arktype-issues";
 import { isDebugSecrets, safeStringify, shouldRedact } from "./redact";
 import { styleText } from "./style-text";
 
 /**
- * Mapping of Standard Schema validation issue codes to normalized EnvIssueCode classification codes.
- *
- * This serves as an internal translation map specifically for Standard Schema validators
- * (such as Zod or Valibot) to map their engine-specific error keys to our unified union type.
- * It is not a duplicate Source of Truth for the allowed issue codes themselves, which are
- * defined solely by the `EnvIssueCode` type in `core.ts`.
- *
- * @internal
+ * Issue codes and types reported by Standard Schema validators, mapped to
+ * ArkEnv issue codes. Zod reports a `code`. Valibot reports a `type` instead.
  */
-const STANDARD_CODE_MAP = {
+const STANDARD_CODE_MAP: Record<string, EnvIssueCode> = {
+	// Zod
 	too_small: "VALUE_TOO_SMALL",
 	too_big: "VALUE_TOO_LARGE",
+	invalid_format: "INVALID_FORMAT",
 	invalid_string: "INVALID_FORMAT",
 	invalid_date: "INVALID_FORMAT",
-	custom: "INVALID_FORMAT",
-} satisfies Record<string, EnvIssueCode>;
+	custom: "CUSTOM",
+	// Valibot
+	min_value: "VALUE_TOO_SMALL",
+	min_length: "VALUE_TOO_SMALL",
+	max_value: "VALUE_TOO_LARGE",
+	max_length: "VALUE_TOO_LARGE",
+	regex: "PATTERN_MISMATCH",
+	integer: "INVALID_TYPE",
+	safe_integer: "INVALID_TYPE",
+	finite: "INVALID_TYPE",
+	multiple_of: "INVALID_TYPE",
+	check: "CUSTOM",
+	raw_check: "CUSTOM",
+	partial_check: "CUSTOM",
+};
 
 /**
  * Map a Standard Schema validation issue to a normalized EnvIssueCode.
  *
- * @param engineCode The raw issue code from the Standard Schema engine
- * @param message The error message associated with the issue
+ * @param issue The raw issue from the Standard Schema validator
  * @param receivedVal The raw value received by the validator
  * @returns The normalized EnvIssueCode classification
  * @internal
  */
 export function mapStandardCode(
-	engineCode: string,
-	message: string,
+	issue: any,
 	receivedVal: unknown,
 ): EnvIssueCode {
-	const msg = message.toLowerCase();
+	const code = issue.code || "invalid_type";
+	const msg = (issue.message || "").toLowerCase();
+	const isValibotCheck = !issue.code && issue.kind === "validation";
 	if (
-		(engineCode === "invalid_type" &&
+		(code === "invalid_type" &&
+			!isValibotCheck &&
 			(receivedVal === undefined || receivedVal === "undefined")) ||
 		msg === "required"
 	) {
 		return "MISSING_VARIABLE";
 	}
-	if (engineCode in STANDARD_CODE_MAP) {
-		return STANDARD_CODE_MAP[engineCode as keyof typeof STANDARD_CODE_MAP];
+	// `@arkenv/standard` also accepts ArkType's `type()`, whose codes never
+	// overlap with Zod's
+	if (code in ARKTYPE_CODE_MAP) {
+		return receivedVal === undefined
+			? "MISSING_VARIABLE"
+			: mapArkTypeCode(issue);
 	}
+	// Zod 4 names the failed format in `format`, Zod 3 in `validation`
+	if (
+		(code === "invalid_format" && issue.format === "regex") ||
+		(code === "invalid_string" && issue.validation === "regex")
+	) {
+		return "PATTERN_MISMATCH";
+	}
+	if (
+		code === "invalid_union" &&
+		issue.errors
+			?.flat()
+			.some((e: any) => mapStandardCode(e, receivedVal) === "INVALID_FORMAT")
+	) {
+		return "INVALID_FORMAT";
+	}
+	if (isValibotCheck) return STANDARD_CODE_MAP[issue.type] ?? "INVALID_FORMAT";
+	if (code in STANDARD_CODE_MAP) return STANDARD_CODE_MAP[code];
 	if (/regex|pattern|match/.test(msg)) {
 		return "PATTERN_MISMATCH";
 	}
@@ -65,9 +101,17 @@ export function mapStandardCode(
  * @internal
  */
 export function getStandardMeta(issue: any): { min?: number; max?: number } {
-	const min = issue.minimum ?? issue.min;
-	const max = issue.maximum ?? issue.max;
+	const type = issue.kind === "validation" ? issue.type : "";
+	const min =
+		issue.minimum ??
+		issue.min ??
+		(/^min_(value|length)$/.test(type) ? issue.requirement : undefined);
+	const max =
+		issue.maximum ??
+		issue.max ??
+		(/^max_(value|length)$/.test(type) ? issue.requirement : undefined);
 	return {
+		...getArkTypeMeta(issue),
 		...(typeof min === "number" ? { min } : {}),
 		...(typeof max === "number" ? { max } : {}),
 	};

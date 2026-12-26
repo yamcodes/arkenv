@@ -5,68 +5,16 @@ import {
 	buildEnvIssue,
 	coerceEnvironment,
 	type EnvIssue,
-	type EnvIssueCode,
 	type EnvIssueMeta,
+	getArkTypeMeta,
 	isDebugSecrets,
+	mapArkTypeCode,
 	shouldRedact,
 	styleText,
 } from "@repo/utils";
 import type { ArkError, distill } from "arktype";
 import { ArkErrors } from "arktype";
 import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
-
-const ARKTYPE_CODE_MAP = {
-	required: "MISSING_VARIABLE",
-	pattern: "PATTERN_MISMATCH",
-	min: "VALUE_TOO_SMALL",
-	minLength: "VALUE_TOO_SMALL",
-	max: "VALUE_TOO_LARGE",
-	maxLength: "VALUE_TOO_LARGE",
-	divisor: "INVALID_TYPE",
-	intersection: "INVALID_TYPE",
-	union: "INVALID_TYPE",
-	unit: "INVALID_TYPE",
-	proto: "INVALID_TYPE",
-	domain: "INVALID_TYPE",
-	exactLength: "INVALID_FORMAT",
-	before: "INVALID_FORMAT",
-	after: "INVALID_FORMAT",
-	predicate: "CUSTOM",
-	// ArkType 3's codes. The index signature admits each major's codes the
-	// other lacks, like ArkType 2's `intersection`
-	discriminant: "INVALID_TYPE",
-	undeclared: "UNDECLARED_KEY",
-	notEqual: "INVALID_FORMAT",
-	notEqualLength: "INVALID_FORMAT",
-} satisfies Record<ArkError["code"], EnvIssueCode> &
-	Record<string, EnvIssueCode>;
-
-/**
- * Map an ArkType error code to an ArkEnv issue code.
- *
- * @param engineCode The ArkType engine error code
- * @returns The corresponding ArkEnv issue code
- */
-function mapArkTypeCode(engineCode: string): EnvIssueCode {
-	return engineCode in ARKTYPE_CODE_MAP
-		? ARKTYPE_CODE_MAP[engineCode as keyof typeof ARKTYPE_CODE_MAP]
-		: "INVALID_FORMAT";
-}
-
-/**
- * Extract numeric bounds from an ArkType error object.
- *
- * @param error The ArkType error object
- * @returns An object containing optional min and max bounds
- */
-function getArkTypeMeta(error: any): { min?: number; max?: number } {
-	const min = error.min ?? error.rule;
-	const max = error.max;
-	return {
-		...(typeof min === "number" ? { min } : {}),
-		...(typeof max === "number" ? { max } : {}),
-	};
-}
 
 /**
  * Redact and colorize the value inside a "(was ...)" message fragment.
@@ -183,7 +131,7 @@ function arkErrorsToIssues(
 		message = redactMessageWasValue(message, path, config?.debugSecrets);
 
 		// Map code and metadata using centralized helpers
-		const code = mapArkTypeCode(error.code);
+		const code = mapArkTypeCode(error);
 		const bounds = getArkTypeMeta(error);
 		const meta: EnvIssueMeta = {
 			...bounds,

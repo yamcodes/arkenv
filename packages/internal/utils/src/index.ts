@@ -23,6 +23,7 @@ export {
 	isCapturingSchema,
 	recordSchemaCapture,
 } from "./schema-capture";
+export { getArkTypeMeta, mapArkTypeCode } from "./utils/arktype-issues";
 export {
 	ARKENV_ERROR_NAME,
 	boundaryAccessErrorMessage,

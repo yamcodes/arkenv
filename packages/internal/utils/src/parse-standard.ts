@@ -246,9 +246,7 @@ export function parseStandard(
 					receivedVal = (issue as any).received;
 				}
 
-				const issueCode = (issue as any).code || "invalid_type";
-				const msg = issue.message || "";
-				const code = mapStandardCode(issueCode, msg, receivedVal);
+				const code = mapStandardCode(issue, receivedVal);
 
 				const expected = (issue as any).expected || undefined;
 				const bounds = getStandardMeta(issue);
