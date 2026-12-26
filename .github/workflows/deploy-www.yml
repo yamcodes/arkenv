@@ -55,7 +55,6 @@ jobs:
             release)
               echo "environment=production" >> "$GITHUB_OUTPUT"
               echo "prod=true" >> "$GITHUB_OUTPUT"
-              echo "alias=arkenv-v1.vercel.app" >> "$GITHUB_OUTPUT"
               ;;
             v0)
               echo "environment=preview" >> "$GITHUB_OUTPUT"
@@ -113,19 +112,15 @@ jobs:
             -m githubCommitAuthorName="$GIT_COMMIT_AUTHOR_NAME"
             -m githubCommitAuthorLogin="$GIT_ACTOR"
           )
-          deploy_log="$(mktemp)"
-          trap 'rm -f "$deploy_log"' EXIT
           if [ "$PROD" = "true" ]; then
             # --prod assigns Production domains (arkenv.js.org / arkenv.vercel.app).
-            # Also keep arkenv-v1.vercel.app pointed at the same deployment.
             node scripts/vercel-wrapper.cjs deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN" \
-              "${META_ARGS[@]}" | tee "$deploy_log"
-            DEPLOYMENT_URL="$(tail -n 1 "$deploy_log")"
+              "${META_ARGS[@]}"
             echo "Deployed $GIT_SHA to production (arkenv.js.org)."
-            echo "Aliasing $DEPLOYMENT_URL -> $ALIAS"
-            node scripts/vercel-wrapper.cjs alias set "$DEPLOYMENT_URL" "$ALIAS" --token="$VERCEL_TOKEN"
           else
             # Legacy v0 line: preview deploy + stable archive alias (not --prod).
+            deploy_log="$(mktemp)"
+            trap 'rm -f "$deploy_log"' EXIT
             node scripts/vercel-wrapper.cjs deploy --prebuilt --archive=tgz --token="$VERCEL_TOKEN" \
               "${META_ARGS[@]}" | tee "$deploy_log"
             DEPLOYMENT_URL="$(tail -n 1 "$deploy_log")"

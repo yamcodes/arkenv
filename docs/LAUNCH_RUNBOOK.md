@@ -29,9 +29,7 @@ The following launch prerequisites are already done on `v1`:
   [`design/v0-parity-audit.md`](./design/v0-parity-audit.md).
 - [x] **Release v0 docs archive to `arkenv-v0.vercel.app`**: The v0
   documentation line is live at `https://arkenv-v0.vercel.app` (preview
-  alias from `v0`, not `--prod`), with
-  `https://arkenv-main.vercel.app` and `https://arkenv-v1.vercel.app`
-  kept in place and no `js.org` subdomain PR.
+  alias from `v0`, not `--prod`), with no `js.org` subdomain PR.
 - [x] **Apex domain cutover (`arkenv.js.org`)**: Production serves
   v1 via `--prod`, now from `release` (see Step 3.1).
 - [x] **Alpha banner on legacy v0 site**: Live on
@@ -252,7 +250,6 @@ publish and again after the Day 2 Option B cutover.
 ```bash
 curl -I https://arkenv.js.org
 curl -I https://arkenv-v0.vercel.app
-curl -I https://arkenv-v1.vercel.app
 curl -I https://arkenv-main.vercel.app
 ```
 

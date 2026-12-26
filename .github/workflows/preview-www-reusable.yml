@@ -115,7 +115,7 @@ jobs:
           echo "DEPLOYMENT_URL=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
       # Explicit alias so branch domains stay current without native Vercel Git builds (#1460).
       # Only on push to main — labeled PR previews keep ephemeral URLs and must not steal these.
-      # release / v0 aliases are owned by deploy-www.yml (prod + arkenv-v1 / arkenv-v0).
+      # Production and the arkenv-v0 alias are owned by deploy-www.yml.
       - name: Alias branch preview domain
         if: >-
           github.event_name == 'push' &&

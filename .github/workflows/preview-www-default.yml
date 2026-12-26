@@ -8,8 +8,7 @@ on:
   push:
     branches:
       # Rolling branch preview for arkenv-main.vercel.app only.
-      # arkenv.js.org + arkenv-v1.vercel.app are owned by deploy-www.yml.
-      # v0 → arkenv-v0.vercel.app is also owned by deploy-www.yml.
+      # arkenv.js.org and arkenv-v0.vercel.app are owned by deploy-www.yml.
       - main
 
 concurrency:
