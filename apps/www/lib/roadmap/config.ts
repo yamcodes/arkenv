@@ -82,7 +82,7 @@ export const ROADMAP_EXTRAS: readonly RoadmapExtra[] = [
 	{
 		id: "release-v1",
 		title: "Release v1",
-		done: false,
+		done: true,
 		topic: "Core",
 	},
 	{
