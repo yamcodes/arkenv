@@ -5,6 +5,7 @@ on:
     branches:
       - dev
       - v1
+      - main
   workflow_dispatch:
     inputs:
       promote_rc_to_latest:
@@ -164,23 +165,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/mark-github-releases-latest.js --from-workspace
 
-      - name: Sync main branch
-        if: steps.changesets.outputs.published == 'true' && github.ref_name == 'dev'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          git merge dev --ff-only
-          git push origin main
-
   # After a successful publish, generated examples still pin the previous
   # dist-tags until someone re-runs sync:examples. Version Packages and
   # this publish do not touch examples/**, so check-sync stays quiet until
   # a later PR happens to trip the path filter. Wait until the new
   # versions resolve on npm, then open or update a bot PR against the
   # branch that just published. A human merges that PR. Do not auto-merge
-  # or push the sync commit straight to dev/v1.
+  # or push the sync commit straight to the publishing branch.
   #
   # Failure-tolerant like the post-publish retag steps: changesets/action
   # can set published=true and still exit non-zero. `needs` would skip
@@ -191,7 +182,7 @@ jobs:
     if: >
       !cancelled() &&
       github.event_name == 'push' &&
-      (github.ref_name == 'dev' || github.ref_name == 'v1') &&
+      contains(fromJSON('["dev", "v1", "main"]'), github.ref_name) &&
       needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     concurrency:

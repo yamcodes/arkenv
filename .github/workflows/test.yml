@@ -2,9 +2,9 @@ name: test
 
 on:
   pull_request:
-    branches: [dev, v1]
+    branches: [dev, v1, main]
   push:
-    branches: [dev, v1]
+    branches: [dev, v1, main]
   schedule:
     - cron: "0 0 * * 6" # Every Saturday
   workflow_dispatch:

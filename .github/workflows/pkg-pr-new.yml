@@ -4,6 +4,7 @@ on:
     branches:
       - dev
       - v1
+      - main
     paths:
       - "packages/**"
       - ".github/workflows/pkg-pr-new.yml"
@@ -11,6 +12,7 @@ on:
     branches:
       - dev
       - v1
+      - main
     paths:
       - "packages/**"
       - ".github/workflows/pkg-pr-new.yml"

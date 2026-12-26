@@ -5,10 +5,11 @@ env:
 on:
   push:
     branches:
-      # RC cutover (Option A): v1 owns Production / arkenv.js.org.
-      # main parks the v0 docs line on arkenv-v0.vercel.app (not --prod).
+      # v1 owns Production / arkenv.js.org until it is renamed to main.
+      # v0 is the archive on arkenv-v0.vercel.app (not --prod).
       - v1
       - main
+      - v0
     paths:
       - "apps/www/**"
       - "examples/registry.json"
@@ -55,12 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           case "${{ github.ref_name }}" in
-            v1)
+            v1 | main)
               echo "environment=production" >> "$GITHUB_OUTPUT"
               echo "prod=true" >> "$GITHUB_OUTPUT"
               echo "alias=arkenv-v1.vercel.app" >> "$GITHUB_OUTPUT"
               ;;
-            main)
+            v0)
               echo "environment=preview" >> "$GITHUB_OUTPUT"
               echo "prod=false" >> "$GITHUB_OUTPUT"
               echo "alias=arkenv-v0.vercel.app" >> "$GITHUB_OUTPUT"

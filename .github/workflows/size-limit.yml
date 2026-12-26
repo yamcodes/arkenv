@@ -4,6 +4,7 @@ on:
     branches:
       - dev
       - v1
+      - main
     paths:
       - "packages/**"
   workflow_dispatch:
