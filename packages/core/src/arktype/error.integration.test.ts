@@ -202,9 +202,9 @@ describe("arkenv + type + errors + utils integration", () => {
 		});
 
 		it("redacts sensitive values a schema writes into its own message", () => {
-			const schema = type("string").narrow((value, ctx) =>
-				ctx.reject({ message: `${value} is not allowed` }),
-			);
+			const schema = type("string.url").configure({
+				message: (ctx) => `${ctx.data} is not allowed`,
+			});
 
 			expect(() =>
 				arkenv({ API_KEY: schema }, { env: { API_KEY: "hunter2" } }),
