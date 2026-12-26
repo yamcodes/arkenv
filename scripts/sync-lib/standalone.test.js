@@ -10,7 +10,10 @@ describe("updateArkenvVersions", () => {
 		};
 
 		expect(
-			updateArkenvVersions(pkg, { getWorkspacePackageVersion: () => "1.0.1" }),
+			updateArkenvVersions(pkg, {
+				getWorkspacePackageVersion: () => "1.0.1",
+				lookupPublished: () => "1.0.1",
+			}),
 		).toEqual({
 			name: "arkenv-example-with-zod",
 			dependencies: { "@arkenv/standard": "^1.0.1", zod: "^4.3.5" },
