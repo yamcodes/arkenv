@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { JitiSchemaLoaderAdapter } from "@/adapters/jiti-schema-loader";
 import { Logger } from "@/adapters/logger.adapter";
@@ -9,7 +10,7 @@ import { NodeWorkspace } from "@/adapters/node-workspace";
 import { MemoryReporter } from "@/adapters/reporters/memory.reporter";
 import { type CheckInput, CheckUseCase } from "@/cli/commands/check";
 
-describe("CheckUseCase", { timeout: 15_000 }, () => {
+describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 	let tempDir: string;
 	let memoryReporter: MemoryReporter;
 	let logger: Logger;

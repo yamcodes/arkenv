@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ArkEnvError } from "@arkenv/core";
+import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	classifyEnvKeys,
@@ -75,7 +76,9 @@ describe("transform mode helpers", () => {
 	});
 });
 
-describe("transform mode plugin", { timeout: 15_000 }, () => {
+describe("transform mode plugin", {
+	timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS,
+}, () => {
 	const temps: string[] = [];
 
 	afterEach(() => {
