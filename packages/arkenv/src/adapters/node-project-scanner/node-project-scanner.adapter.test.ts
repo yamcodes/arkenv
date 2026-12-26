@@ -157,6 +157,18 @@ API_KEY=
 			}
 		});
 
+		it("leaves moduleResolution to TypeScript 7 in Node module modes", async () => {
+			for (const module of ["node16", "node18", "node20", "nodenext"]) {
+				await check("^7.0.0", {
+					"tsconfig.json": { compilerOptions: { strict: true, module } },
+				});
+				const { parsed } = await scanner.checkTsConfig(tempDir);
+				expect
+					.soft(parsed?.compilerOptions?.moduleResolution, module)
+					.toBeUndefined();
+			}
+		});
+
 		it("keeps the root options when the referenced config is missing", async () => {
 			expect(
 				await check("^5", {
