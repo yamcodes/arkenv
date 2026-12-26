@@ -2,8 +2,6 @@ import { generateOGImage } from "fumadocs-ui/og";
 import type { NextRequest } from "next/server";
 import { formatOgDescription, formatOgTitle } from "~/lib/og-text";
 
-export const runtime = "edge";
-
 export function GET(request: NextRequest) {
 	const { searchParams } = new URL(request.url);
 	const title = formatOgTitle(searchParams.get("title") || "ArkEnv");

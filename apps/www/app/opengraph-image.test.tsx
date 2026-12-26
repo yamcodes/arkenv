@@ -24,6 +24,11 @@ describe("homepage opengraph-image", () => {
 		expect(size).toEqual({ width: 1200, height: 630 });
 	});
 
+	it("should not declare the Edge runtime", async () => {
+		const imageModule = await import("./opengraph-image");
+		expect(imageModule).not.toHaveProperty("runtime", "edge");
+	});
+
 	it("should generate OG image for homepage", async () => {
 		const response = await Image();
 
