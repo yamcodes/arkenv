@@ -39,7 +39,8 @@ async function getInstalledVersion(
  * Find the version of a package that the project depends on.
  *
  * An exact version in `package.json` wins, then the installed version. When
- * neither is available, the declared specifier (such as `^14.2.0`) is returned.
+ * neither is available, or the installed major doesn't match the declared one,
+ * the declared specifier (such as `^14.2.0`) is returned.
  *
  * @param packageName The dependency to look up
  * @param cwd The project directory
@@ -61,5 +62,13 @@ export async function getDependencyVersion(
 
 	if (typeof declared !== "string") return null;
 	if (EXACT_VERSION.test(declared)) return declared;
-	return (await getInstalledVersion(packageName, cwd)) ?? declared;
+
+	const installed = await getInstalledVersion(packageName, cwd);
+	if (installed === null) return declared;
+
+	// An install from another major is left over from before `package.json` changed.
+	const declaredMajor = declared.match(/^[\^~]?(\d+)/)?.[1];
+	const isStale =
+		declaredMajor !== undefined && installed.split(".")[0] !== declaredMajor;
+	return isStale ? declared : installed;
 }

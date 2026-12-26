@@ -110,6 +110,16 @@ API_KEY=
 			).toBe("14.2.4");
 		});
 
+		it("returns the declared range when the installed major is stale", async () => {
+			await writeJson("package.json", { dependencies: { arktype: "^3.0.0" } });
+			await writeJson("node_modules/arktype/package.json", {
+				version: "2.1.20",
+			});
+			expect(await scanner.getDependencyVersion("arktype", tempDir)).toBe(
+				"^3.0.0",
+			);
+		});
+
 		it("returns the declared range when nothing is installed", async () => {
 			await writeJson("package.json", { dependencies: { next: "^14.2.0" } });
 			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
