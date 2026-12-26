@@ -41,6 +41,24 @@ const PREDICATE_FORMATS = new Set([
 ]);
 
 /**
+ * Read what an ArkType error expected.
+ *
+ * Some ArkType 2 versions throw from this getter when a custom check rejects
+ * a value with only a `message`.
+ *
+ * @param error The ArkType error
+ * @returns The expected description, if ArkType has one
+ * @internal
+ */
+export function getArkTypeExpected(error: any): string | undefined {
+	try {
+		return error.expected;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
  * Map an ArkType error to an ArkEnv issue code.
  *
  * A failed format keyword is `INVALID_FORMAT`, whether ArkType checks it with
@@ -51,11 +69,12 @@ const PREDICATE_FORMATS = new Set([
  * @internal
  */
 export function mapArkTypeCode(error: any): EnvIssueCode {
-	const { code, expected } = error;
+	const { code } = error;
+	const expected = getArkTypeExpected(error);
 	if (
 		// A regex without a description of its own is "matched by <regex>"
 		(code === "pattern" && !expected?.startsWith("matched by ")) ||
-		(code === "predicate" && PREDICATE_FORMATS.has(expected)) ||
+		(code === "predicate" && PREDICATE_FORMATS.has(expected ?? "")) ||
 		(code === "union" &&
 			error.errors?.some((e: any) => mapArkTypeCode(e) === "INVALID_FORMAT"))
 	) {

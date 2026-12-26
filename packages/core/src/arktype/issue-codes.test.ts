@@ -49,6 +49,21 @@ describe("issue codes", () => {
 		expect(issueFor("/^a$/", "b").code).toBe("PATTERN_MISMATCH");
 	});
 
+	it("reports a rejection with only a message as CUSTOM", () => {
+		const result = arkenv(
+			{
+				KEY: type("string").narrow((_, ctx) =>
+					ctx.reject({ message: "is not allowed" }),
+				),
+			},
+			{ env: { KEY: "b" } },
+		);
+		if (result.success) return expect.fail("Should have failed");
+		expect(result.issues).toHaveLength(1);
+		expect(result.issues[0].code).toBe("CUSTOM");
+		expect(result.issues[0].message).toContain("is not allowed");
+	});
+
 	it("reports a failed narrow as CUSTOM", () => {
 		expect(
 			issueFor(

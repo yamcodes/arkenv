@@ -6,6 +6,7 @@ import {
 	coerceEnvironment,
 	type EnvIssue,
 	type EnvIssueMeta,
+	getArkTypeExpected,
 	getArkTypeMeta,
 	isDebugSecrets,
 	mapArkTypeCode,
@@ -142,7 +143,7 @@ function arkErrorsToIssues(
 			message,
 			code,
 			meta,
-			error.expected,
+			getArkTypeExpected(error),
 			error.code === "required" ? undefined : error.data,
 		);
 	});

@@ -84,7 +84,7 @@
 		{
 			"name": "@arkenv/core",
 			"path": "dist/index.js",
-			"limit": "2.8 kB",
+			"limit": "3 kB",
 			"import": "*",
 			"ignore": [
 				"arktype"
