@@ -6,6 +6,3 @@ VITE_API_URL=https://api.example.com
 
 # Server-only database connection URL (protected from client access)
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/db
-
-# Environment mode
-NODE_ENV=development

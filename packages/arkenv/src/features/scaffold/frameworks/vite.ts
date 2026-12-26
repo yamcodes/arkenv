@@ -13,7 +13,6 @@ export const viteStrategy: FrameworkStrategy = {
 		return {
 			DATABASE_URL: "postgres://localhost:5432/mydb",
 			VITE_API_URL: "https://api.example.com",
-			NODE_ENV: "development",
 		};
 	},
 

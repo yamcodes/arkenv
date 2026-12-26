@@ -33,6 +33,9 @@ export const zodDialect: Dialect = {
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
 		return keys
 			.map((key) => {
+				if (key === "NODE_ENV") {
+					return `\t\t${zodDialect.formatCodegenField(key, "shared")}`;
+				}
 				const preset = tryFormatPresetFieldValue(
 					zodDialect,
 					key,

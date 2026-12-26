@@ -13,7 +13,6 @@ export const bunFullstackStrategy: FrameworkStrategy = {
 		return {
 			DATABASE_URL: "postgres://localhost:5432/mydb",
 			BUN_PUBLIC_API_URL: "https://api.example.com",
-			NODE_ENV: "development",
 		};
 	},
 

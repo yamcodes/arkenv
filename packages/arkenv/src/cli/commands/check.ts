@@ -213,7 +213,11 @@ export class CheckUseCase {
 
 			const parsedExample = parseDotenv(exampleContent);
 			const declaredKeys = loadResult.keys.map((k) => k.name);
-			const missingKeys = declaredKeys.filter((k) => !(k in parsedExample));
+			// Runtimes and bundlers set NODE_ENV, and `arkenv init` leaves it out of
+			// the example file because a value in `.env` breaks production builds.
+			const missingKeys = declaredKeys.filter(
+				(k) => k !== "NODE_ENV" && !(k in parsedExample),
+			);
 
 			if (missingKeys.length > 0) {
 				const diagnostics: Diagnostic[] = missingKeys.map((key) => {

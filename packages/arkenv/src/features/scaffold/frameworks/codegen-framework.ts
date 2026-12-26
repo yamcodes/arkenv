@@ -33,7 +33,6 @@ export function createCodegenFrameworkStrategy(
 			return {
 				DATABASE_URL: "postgres://localhost:5432/mydb",
 				[defaultApiUrlKey]: "https://api.example.com",
-				NODE_ENV: "development",
 			};
 		},
 

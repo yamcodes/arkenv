@@ -13,7 +13,6 @@ export const rsbuildStrategy: FrameworkStrategy = {
 		return {
 			DATABASE_URL: "postgres://localhost:5432/mydb",
 			PUBLIC_API_URL: "https://api.example.com",
-			NODE_ENV: "development",
 		};
 	},
 

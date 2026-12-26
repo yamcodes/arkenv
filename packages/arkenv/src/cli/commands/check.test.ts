@@ -505,6 +505,23 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 			).toBe(true);
 		});
 
+		it("does not require NODE_ENV in .env.example", async () => {
+			const envPath = path.join(tempDir, "env.ts");
+			await fs.writeFile(
+				envPath,
+				`import { arkenv } from "@arkenv/core";\nexport const env = arkenv({ NODE_ENV: "string = 'development'", PORT: "number" });\n`,
+			);
+			await fs.writeFile(path.join(tempDir, ".env.example"), "PORT=3000\n");
+
+			const exitCode = await useCase.execute({
+				schema: envPath,
+				verifyExample: true,
+				cwd: tempDir,
+			});
+
+			expect(exitCode).toBe(0);
+		});
+
 		it("returns exit code 4 and lists missing keys when .env.example is missing declared keys", async () => {
 			const envPath = path.join(tempDir, "env.ts");
 			await fs.writeFile(

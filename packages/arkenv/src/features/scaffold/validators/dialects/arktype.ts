@@ -31,6 +31,9 @@ export const arktypeDialect: Dialect = {
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
 		return keys
 			.map((key) => {
+				if (key === "NODE_ENV") {
+					return `\t\t${arktypeDialect.formatCodegenField(key, "shared")}`;
+				}
 				const preset = tryFormatPresetFieldValue(
 					arktypeDialect,
 					key,
