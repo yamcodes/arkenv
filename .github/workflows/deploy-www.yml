@@ -11,13 +11,19 @@ on:
       - main
     paths:
       - "apps/www/**"
+      - "examples/registry.json"
       - "packages/arkenv/**"
+      - "packages/build/**"
+      - "packages/core/**"
       - "packages/nextjs/**"
+      - "packages/nuxt/**"
+      - "packages/standard/**"
       - "packages/vite-plugin/**"
       - "packages/bun-plugin/**"
       - "packages/fumadocs-ui/**"
       - "packages/internal/**"
       - ".github/workflows/deploy-www.yml"
+      - "scripts/normalize-mdx-code-indent.js"
       - "scripts/vercel-wrapper.cjs"
       - "nub.lock"
 
