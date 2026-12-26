@@ -71,6 +71,10 @@ jobs:
             echo "::error::$sha is not on main. Merge the fix to main first."
             exit 1
           fi
+          if git rev-parse --quiet --verify "$sha^2" > /dev/null; then
+            echo "::error::$sha is a merge commit. Only squash-merged pull requests can be copied."
+            exit 1
+          fi
           other="$(git diff-tree --no-commit-id --name-only -r "$sha" | grep -v '^apps/www/' || true)"
           if [ -n "$other" ]; then
             echo "::error::Only changes in apps/www can go live without a release. Also changed: $(echo "$other" | tr '\n' ' ')"
