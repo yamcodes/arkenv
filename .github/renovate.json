@@ -93,7 +93,7 @@
 				"examples/with-bun-react/**",
 				"examples/with-nextjs/**",
 				"examples/with-nuxt/**",
-				"examples/with-solid-start/**",
+				"examples/with-solid/**",
 				"examples/with-tanstack-start/**",
 				"examples/with-tanstack-start-rsbuild/**",
 				"examples/with-vite-react/**",

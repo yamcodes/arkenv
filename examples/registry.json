@@ -55,9 +55,9 @@
 			"framework": "vite"
 		},
 		{
-			"id": "with-solid-start",
-			"name": "SolidStart",
-			"description": "SolidStart with @arkenv/vite-plugin",
+			"id": "with-solid",
+			"name": "Solid",
+			"description": "Solid 2 start mode with @arkenv/vite-plugin",
 			"framework": "vite"
 		},
 		{

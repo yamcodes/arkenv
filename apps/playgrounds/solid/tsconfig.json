@@ -6,14 +6,12 @@
 		"allowSyntheticDefaultImports": true,
 		"esModuleInterop": true,
 		"jsx": "preserve",
-		"jsxImportSource": "solid-js",
+		"jsxImportSource": "@solidjs/web",
 		"allowJs": true,
 		"strict": true,
 		"noEmit": true,
-		"types": ["@solidjs/start/env"],
-		"isolatedModules": true,
-		"paths": {
-			"~/*": ["./src/*"]
-		}
+		"types": ["vite/client"],
+		"skipLibCheck": true,
+		"isolatedModules": true
 	}
 }

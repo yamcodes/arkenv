@@ -1,5 +1,5 @@
+import { isServer } from "@solidjs/web";
 import { createSignal } from "solid-js";
-import { isServer } from "solid-js/web";
 import { env } from "./env";
 import "./app.css";
 
@@ -22,13 +22,13 @@ export default function App() {
 			<p>
 				Visit{" "}
 				<a
-					href="https://start.solidjs.com"
+					href="https://docs.solidjs.com"
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					start.solidjs.com
+					docs.solidjs.com
 				</a>{" "}
-				to learn how to build SolidStart apps.
+				to learn how to build Solid apps.
 				<br />
 				<br />
 				<code>env.VITE_TEST</code>: {String(env.VITE_TEST)} (of type{" "}
