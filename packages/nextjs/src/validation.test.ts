@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupArkEnv as originalSetupArkEnv } from "./config";
 
@@ -23,7 +24,9 @@ function setupArkEnv(options?: any) {
 	});
 }
 
-describe("build-time environment validation", () => {
+describe("build-time environment validation", {
+	timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS,
+}, () => {
 	const tempDir = path.join(__dirname, "__temp_validation_tests__");
 	const schemaPath = path.join(tempDir, "env.ts");
 	const outputPath = path.join(tempDir, "generated", "env.gen.ts");

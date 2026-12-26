@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { JitiSchemaLoaderAdapter } from "./jiti-schema-loader.adapter";
 
@@ -124,7 +125,9 @@ const jitiAliases = {
 	valibot: requireFromStandard.resolve("valibot"),
 };
 
-describe("JitiSchemaLoaderAdapter", () => {
+describe("JitiSchemaLoaderAdapter", {
+	timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS,
+}, () => {
 	let tempDir: string;
 
 	beforeEach(async () => {
