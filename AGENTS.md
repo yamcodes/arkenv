@@ -98,7 +98,7 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
 - Spell public copy as "Typesafe" (one word), not "Type-safe".
 - Use the full phrase "environment variables" in headings and SEO-facing copy; "env vars" is fine in subheads and body.
 - Nub ([https://nubjs.com/](https://nubjs.com/)) is a real Node toolkit the user likes; never treat "Nub" as a typo for Bun. Prefer it over `tsx` / `ts-node` / `tsconfig-paths` / `dotenv`, `pnpm run`, `npx` / `pnpm exec`, `pnpm install`, and `nvm` in this repo (scripts, CI, CONTRIBUTING, AGENTS) and in `examples/` / `apps/playgrounds/`. User-facing docs keep stock defaults selected (`npx` / `node --env-file` / `tsx`) and author `package-install` fences in npm form; the tabs also offer Nub (`nubx` / `nub add`). Do not replace npm-form fences with Nub-only copy except on the dedicated Using ArkEnv with Nub guide.
-- Keep GitHub Actions workflows simple. Prefer built-in features, official GitHub APIs, `actions/github-script`, or trusted, well-known marketplace actions over custom scripts.
+- Keep GitHub Actions workflows simple. Before writing a custom script, reuse what the repo already has, then look for a built-in feature or API of the tools in use (Turborepo, GitHub, Changesets), `actions/github-script`, or a trusted, well-known marketplace action.
 - Do not claim "zero dependencies" without "runtime" unless talking only about core/standard.
 - When changing code, clean stale or redundant comments in the touched area. Drop historical incident notes, comments that restate a removed workaround, and comments that explain why a deleted line is gone. Keep comments that explain a current non-obvious constraint.
 
