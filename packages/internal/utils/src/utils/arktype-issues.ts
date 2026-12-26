@@ -107,9 +107,9 @@ export function mapArkTypeCode(error: any): EnvIssueCode {
 	) {
 		return "INVALID_FORMAT";
 	}
-	return code in ARKTYPE_CODE_MAP
-		? ARKTYPE_CODE_MAP[code as keyof typeof ARKTYPE_CODE_MAP]
-		: "INVALID_FORMAT";
+	return (
+		(ARKTYPE_CODE_MAP as Record<string, EnvIssueCode>)[code] ?? "INVALID_FORMAT"
+	);
 }
 
 /**

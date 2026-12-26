@@ -251,11 +251,7 @@ export function parseStandard(
 				const code = mapStandardCode(issue, receivedVal);
 
 				const expected = getArkTypeExpected(issue);
-				const bounds = getStandardMeta(issue);
-
-				const meta: EnvIssueMeta = {
-					...bounds,
-				};
+				const meta: EnvIssueMeta = getStandardMeta(issue);
 				const iss = issue as any;
 				if (iss.validation !== undefined) meta.validation = iss.validation;
 				if (traversalError !== undefined) meta.traversalError = traversalError;

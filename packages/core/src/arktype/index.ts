@@ -5,7 +5,6 @@ import {
 	buildEnvIssue,
 	coerceEnvironment,
 	type EnvIssue,
-	type EnvIssueMeta,
 	getArkTypeExpected,
 	getArkTypeMeta,
 	isDebugSecrets,
@@ -133,10 +132,7 @@ function arkErrorsToIssues(
 
 		// Map code and metadata using centralized helpers
 		const code = mapArkTypeCode(error);
-		const bounds = getArkTypeMeta(error);
-		const meta: EnvIssueMeta = {
-			...bounds,
-		};
+		const meta = getArkTypeMeta(error);
 
 		return buildEnvIssue(
 			path,
