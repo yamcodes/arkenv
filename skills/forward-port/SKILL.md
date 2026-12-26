@@ -23,7 +23,7 @@ Forward-port after a **merged dev PR** that fixes a bug, adds a non-breaking fea
 gh pr view <number> --json title,mergeCommit,files
 git fetch origin v1 && git checkout -b forward-port/<name> origin/v1
 # adapt changes (workflow below)
-pnpm run typecheck && pnpm run test
+nub run typecheck && nub run test
 gh pr create --base v1 --title "fix: Forward-port <summary> from dev"
 ```
 
@@ -67,7 +67,7 @@ Rename frontmatter keys: `"@arkenv/cli"` → `"arkenv"`, `"arkenv"` (core) → `
 
 ### 4. Verify and open PR
 
-Run `pnpm run typecheck`, `pnpm run test`, and package-scoped tests if localized. Open PR **targeting `v1`**, link the dev PR and tracking issue.
+Run `nub run typecheck`, `nub run test`, and package-scoped tests if localized. Open PR **targeting `v1`**, link the dev PR and tracking issue.
 
 ## Acceptance checklist
 

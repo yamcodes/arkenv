@@ -12,11 +12,15 @@ This directory is the central hub for AI agent metadata, configuration, and guid
 
 ### Skill configuration (matt pocock's engineering skills)
 
-Instructional documentation for automated skills, located in `.agent/docs/`:
+Instructional documentation for automated skills, located in `.agents/docs/`:
 
 - **`docs/issue-tracker.md`**: How to use the `gh` CLI to manage issues and PRDs.
 - **`docs/triage-labels.md`**: Mapping of canonical triage roles (e.g., `needs-triage`) to this repo's specific GitHub labels.
 - **`docs/domain.md`**: Rules for consuming and contributing to the project's domain documentation (`docs/CONTEXT.md` and ADRs).
+
+### Claude Code
+
+Claude Code does not read `.agents/`. The root `CLAUDE.md` imports `AGENTS.md` and `.agents/AGENTS.md`, and `.claude/skills/` links to the skills in `skills/`.
 
 ### Archived platforms (`/platforms`)
 

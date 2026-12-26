@@ -53,15 +53,15 @@ Once implementation is complete, you MUST run the following validation suite in 
 
 1. **Type Check**:
    ```bash
-   pnpm run typecheck
+   nub run typecheck
    ```
 2. **Test Suite**:
    ```bash
-   pnpm run test
+   nub run test
    ```
 3. **Lint & Format Check**:
    ```bash
-   pnpm run fix
+   nub run fix
    ```
 
 If this step fails (some lint/formatting issues cannot be auto-fixed), you MUST diagnose and fix the errors before proceeding.

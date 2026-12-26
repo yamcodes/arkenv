@@ -23,6 +23,8 @@ Rename the skill directory on the filesystem:
 ```bash
 # For internal skills:
 mv skills/<old-name> skills/<new-name>
+rm .claude/skills/<old-name>
+ln -s ../../skills/<new-name> .claude/skills/<new-name>
 
 # For external skills:
 mv .agents/skills/<old-name> .agents/skills/<new-name>
