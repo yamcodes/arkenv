@@ -42,7 +42,7 @@ One **exempt** role:
 
 Every triaged issue should carry exactly one category role and one state role, unless it is a `meta` issue. If state roles conflict, flag it and ask the maintainer before doing anything else. The `blocked` / ready pair is the exception: resolve it as described below, without asking.
 
-These are canonical role names - the actual label strings used in the issue tracker may differ. The mapping should have been provided to you - run `/setup-matt-pocock-skills` if not.
+These are canonical role names - the actual label strings used in the issue tracker may differ. The mapping is in `.agents/docs/triage-labels.md`.
 
 State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, `blocked`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. `blocked` returns to `ready-for-agent` or `ready-for-human` once the external dependency clears — record which one in the triage comment so the return trip is obvious.
 

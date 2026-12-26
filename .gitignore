@@ -95,7 +95,6 @@ gha-creds-*.json
 .agent/skills/*-workspace/
 .agents/scratch/
 skills/*-workspace/
-skills/create-skill/scripts/__pycache__/
 tooling/
 job_logs.txt
 

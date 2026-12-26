@@ -123,14 +123,6 @@
 			}
 		},
 		{
-			"includes": ["**/create-skill/eval-viewer/**"],
-			"linter": {
-				"rules": {
-					"a11y": "off"
-				}
-			}
-		},
-		{
 			"includes": ["**/*.test.tsx"],
 			"linter": {
 				"rules": {

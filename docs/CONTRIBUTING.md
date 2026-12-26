@@ -108,6 +108,12 @@ We **do not use Conventional Commits** (`feat:`, `fix:`, `chore:`, etc.). Instea
 ❌ Add Support For Custom Error Messages
 ```
 
+## Imports and comments
+
+- Use relative paths for files in the same directory or below it (`./core`, `./utils/errors`), and the package's path alias instead of `../` (`@/core`).
+- Leave `index` out of import paths (`@/coercion`, not `@/coercion/index`).
+- Write maintainer notes above an export as `/* ... */` or `//`, not `/** ... */`. JSDoc comments end up in the published `.d.ts` files and show in users' editors.
+
 ## Branching & Release Workflow
 
 We use a **Dual-Branch Model** (`dev` and `main`) to ensure the production documentation site is strictly synchronized with npm releases, meaning it never displays unreleased features. For the architectural reasoning behind this decision, see [ADR 0006: Branching and Release Flow](./adr/0006-branching-and-release-flow.md).
