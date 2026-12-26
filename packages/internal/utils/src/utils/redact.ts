@@ -50,6 +50,9 @@ export function shouldRedact(path: string): boolean {
  * `Invalid URL: Received "…"`. Values of up to three characters are only
  * replaced as whole words, so that they don't break up the rest of the message.
  *
+ * Also matches the value trimmed, in another case, or JSON-escaped. A value that
+ * a schema transforms in any other way can't be recognized.
+ *
  * @param message The message from the validator
  * @param path The environment variable name/path under validation
  * @param values The forms the value can take, with the original value first
@@ -65,15 +68,23 @@ export function redactValues(
 	if (isDebugSecrets(debugSecrets) || !shouldRedact(path)) return message;
 
 	const pattern = values
-		.filter((v) => typeof v !== "object" && v !== undefined && v !== "")
-		.map((v) => {
-			const text = String(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-			return String(v).length > 3 ? text : `(?<!\\w)${text}(?!\\w)`;
+		.filter((v) => typeof v !== "object" && v !== undefined)
+		.flatMap((v) => {
+			const text = String(v);
+			return [text, text.trim()].flatMap((t) => [
+				t,
+				JSON.stringify(t).slice(1, -1),
+			]);
+		})
+		.filter((text) => text.trim())
+		.map((text) => {
+			const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			return text.length > 3 ? escaped : `(?<!\\w)${escaped}(?!\\w)`;
 		})
 		.join("|");
 
 	return pattern
-		? message.replace(new RegExp(pattern, "g"), "[REDACTED]")
+		? message.replace(new RegExp(pattern, "gi"), "[REDACTED]")
 		: message;
 }
 

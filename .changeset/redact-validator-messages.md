@@ -12,4 +12,4 @@ Validators such as Valibot write the received value into their own error message
 + DATABASE_URL Invalid URL: Received "[REDACTED]" (was [REDACTED])
 ```
 
-Zod 3 enums and custom messages that include the value are redacted too. `debugSecrets` still shows the values.
+Zod 3 enums and custom messages that include the value are redacted too, also when the value is trimmed, in another case, or written as JSON. `debugSecrets` still shows the values.

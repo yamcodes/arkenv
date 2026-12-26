@@ -52,15 +52,44 @@ describe("redaction of values in validator messages", () => {
 			arkenv(
 				{
 					API_TOKEN: z3.enum(["production"]),
-					API_SECRET: z.string().refine(() => false, {
-						error: (issue) => `${issue.input} is not allowed`,
-					}),
+					API_SECRET: z3.string().refine(
+						() => false,
+						(value) => ({ message: `${value} is not allowed` }),
+					),
 				},
 				{ env: { API_TOKEN: "hunter2", API_SECRET: "hunter3" } },
 			),
 		);
 
+		expect(message).toContain("[REDACTED] is not allowed");
 		expect(message).not.toMatch(/hunter\d/);
+	});
+
+	it.each([
+		["trimmed", (s: z.ZodString) => s.trim()],
+		["uppercased", (s: z.ZodString) => s.trim().toUpperCase()],
+		["lowercased", (s: z.ZodString) => s.trim().toLowerCase()],
+	])("redacts a value %s by Zod before a custom message", (_, change) => {
+		const schema = change(z.string()).refine(() => false, {
+			error: (issue) => `${issue.input} is not allowed`,
+		});
+		const { message } = fail(() =>
+			arkenv({ API_TOKEN: schema }, { env: { API_TOKEN: "  Hunter2  " } }),
+		);
+
+		expect(message).toContain("[REDACTED] is not allowed");
+		expect(message).not.toMatch(/hunter2/i);
+	});
+
+	it("redacts a value written as JSON", () => {
+		const schema = z.string().refine(() => false, {
+			error: (issue) => `${JSON.stringify(issue.input)} is not allowed`,
+		});
+		const { message } = fail(() =>
+			arkenv({ API_TOKEN: schema }, { env: { API_TOKEN: 'a"b\\c\nd' } }),
+		);
+
+		expect(message).toContain('"[REDACTED]" is not allowed');
 	});
 
 	it("redacts messages from the safe entry", () => {
