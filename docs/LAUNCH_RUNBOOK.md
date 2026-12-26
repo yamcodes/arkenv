@@ -110,9 +110,8 @@ name.
 ## 2. Day 1: Package publication and verification
 
 Once the Pre-GA prep PR merges to `v1`, exit Changesets pre-release
-mode, publish all 12 packages as `1.0.0` under `@latest`, pin GitHub
-Releases Latest, merge `sync-examples`, run smoke tests, and close
-milestone #1.
+mode, publish all 12 packages as `1.0.0` under `@latest`, merge
+`sync-examples`, run smoke tests, and close milestone #1.
 
 ### Step 2.1: Exit pre-release mode in Changesets
 
@@ -128,10 +127,9 @@ Use Nub and the repo wrapper scripts rather than `pnpm` or raw
    ```
 
    This sets `.changeset/pre.json` `"mode"` to `"exit"` (it doesn't
-   delete the file yet). Both RC-only post-publish scripts
-   (`scripts/point-latest-at-rc.js` and
-   `scripts/mark-github-releases-latest.js`) check `mode === "pre"`, so
-   they no-op automatically without a separate flag.
+   delete the file yet). The RC-only post-publish script
+   (`scripts/point-latest-at-rc.js`) checks `mode === "pre"`, so it
+   no-ops automatically without a separate flag.
 
 2. Generate the `1.0.0` package versions and changelogs with the repo
    wrapper script:
@@ -181,21 +179,11 @@ Private helpers under `packages/internal/*` aren't published.
 | `@arkenv/agent-plugin`   | `packages/agent-plugin`   | Coding-agent MCP plugin (`1.0.0`, no longer `0.x`) |
 | `@arkenv/tanstack-addon` | `packages/tanstack-addon` | TanStack CLI add-on                                |
 
-### Step 2.2.1: Pin GitHub Releases Latest manually
+### Step 2.2.1: GitHub Releases Latest
 
-GitHub **Latest** is one badge for the whole repository and is separate
-from the npm `latest` dist-tag. After `changeset pre exit`,
-`scripts/mark-github-releases-latest.js` becomes a no-op
-([ADR 0036](./adr/0036-github-releases-latest.md)). GitHub then marks
-the last package created in the GA publish batch as Latest, which is
-likely a plugin.
-
-1. Open [GitHub Releases](https://github.com/yamcodes/arkenv/releases)
-   immediately after the GA publish finishes.
-2. Confirm **Latest** is `arkenv@1.0.0`. If a sibling package took the
-   badge, edit `arkenv@1.0.0` (or `@arkenv/core@1.0.0` if the CLI didn't
-   publish) and select **Set as the latest release**. Editing the GitHub
-   release doesn't change npm dist-tags.
+The release workflow puts GitHub's **Latest** badge on the current
+`arkenv` release after every stable publish
+([ADR 0036](./adr/0036-github-releases-latest.md)).
 
 ### Step 2.2.2: Merge the automated `sync-examples` PR
 

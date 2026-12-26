@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Accepted. Amended 2026-12-26: Latest is now set after every stable
+publish, and prereleases no longer get it.
 
 ## Context
 
@@ -28,40 +29,39 @@ The product faces of this repository are the CLI package `arkenv`
 
 ## Decision
 
-While Changesets pre mode is active on `v1`, the release workflow pins
-GitHub Latest after publish
-([`scripts/mark-github-releases-latest.js`](../../scripts/mark-github-releases-latest.js)):
+After every stable publish, the `github-latest` job in
+[`release.yml`](../../.github/workflows/release.yml) marks the current
+**`arkenv`** release as Latest with `gh release edit --latest`. The
+version comes from `packages/arkenv/package.json`, so this also holds when
+only `@arkenv/core` or a plugin was published.
 
-1. Clear the GitHub `prerelease` flag on each published SemVer
-   prerelease so Latest is allowed.
-2. Set `make_latest: "true"` on **`arkenv`** when that package is in the
-   publish set.
-3. Otherwise set Latest on **`@arkenv/core`** when core published.
-4. If neither package published, clear prerelease on the siblings and
-   **do not move Latest**. Plugin-only cuts must not become the
-   repository Latest.
+Prerelease publishes skip the job. GitHub doesn't let a prerelease be
+Latest, so the badge stays on the last stable `arkenv` release.
 
-Sibling releases in the same batch get `make_latest: "false"`. npm
-dist-tags are unchanged. Independent versioning means Latest can stay
-on an older `arkenv` tag while plugins ship a newer RC; that is
-expected.
+npm dist-tags are unchanged.
 
-This automation is gated on `.changeset/pre.json` `"mode": "pre"`. After
-`changeset pre exit` it currently no-ops, and GitHub's default
-`make_latest: true` applies again. GA day therefore includes a manual
-check that Latest is `arkenv@1.0.0` (see
-[LAUNCH_RUNBOOK.md](../LAUNCH_RUNBOOK.md)).
+### During the v1 release candidates
+
+There was no stable v1 release yet, so a script cleared GitHub's
+prerelease flag and put Latest on the newest `arkenv` release candidate,
+or on `@arkenv/core` when only core shipped. It stopped working when pre
+mode ended, and Latest had to be moved by hand for 1.0.0. The script is
+gone, because a later prerelease shouldn't replace a stable release as
+Latest.
+
+### Alternatives
+
+- **An option in `changesets/action`**: it has none for `make_latest`.
+- **Creating the GitHub releases ourselves**: gives control over
+  `make_latest`, but replaces something the action already does well.
 
 ## Consequences
 
-- **Positive:** `/releases/latest` stays on the CLI, or on core when
-  only the runtime shipped.
-- **Positive:** Plugin-only publishes cannot steal the Releases-page
-  badge during the RC window.
-- **Positive:** npm `latest` and GitHub Latest can be reasoned about
-  separately.
-- **Negative:** Clearing the GitHub prerelease flag means RC tags no
-  longer show as Pre-release in the GitHub UI, even though the SemVer
-  version is still `-rc.n`.
-- **Negative:** After pre mode ends, Latest is not pinned until a
-  follow-up extends the same preference past GA.
+- **Positive:** `/releases/latest` always points to the stable CLI
+  release, and nobody moves the badge by hand.
+- **Positive:** Prereleases show as Pre-release on GitHub.
+- **Negative:** Latest can stay on an older `arkenv` release while core or
+  a plugin ships a newer version. That is expected with independent
+  versions.
+- **Negative:** For a moment after a publish, until the job runs, Latest
+  can be on another package.

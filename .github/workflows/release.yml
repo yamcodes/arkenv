@@ -13,14 +13,6 @@ on:
           trusted publishing. Only while Changesets pre tag is rc.
         type: boolean
         default: false
-      mark_github_pre_as_latest:
-        description: >
-          Mark current workspace SemVer-prerelease GitHub Releases as Latest
-          (clears GitHub prerelease flag; make_latest on arkenv). Only while
-          Changesets pre mode is active. Must run on the v1 branch. Does not
-          change npm dist-tags.
-        type: boolean
-        default: false
 
 permissions:
   id-token: write # Required for npm OIDC trusted publishing (publish + dist-tag)
@@ -99,7 +91,7 @@ jobs:
       # partial publish and still exit non-zero; without this gate the
       # primary retag is skipped by success() and the published!='true'
       # recovery step is also skipped, leaving latest stale until the
-      # next v1 push. Matches Mark GitHub prereleases as Latest.
+      # next v1 push.
       - name: Point latest at published RC
         if: >
           !cancelled() &&
@@ -115,7 +107,7 @@ jobs:
       # Intentional RC-window scope: while pre.json is pre/rc, this also
       # runs on ordinary v1 pushes that did not publish (keeps latest
       # pinned to @rc without waiting for workflow_dispatch). Same
-      # failure-tolerant gate as the Mark-workspace sibling so a failed
+      # failure-tolerant gate as the publish step above so a failed
       # Changesets step can still recover latest on that run.
       - name: Point latest at current @rc
         if: >
@@ -124,45 +116,6 @@ jobs:
           steps.changesets.outputs.published != 'true' &&
           github.ref_name == 'v1'
         run: node scripts/point-latest-at-rc.js --from-rc
-
-      # Product RC path: GitHub Releases UI should show the current RC as
-      # Latest. changesets/action creates releases with
-      # prerelease: version.includes("-") and does not set make_latest.
-      # GitHub forbids Latest on prereleases, so we PATCH each published
-      # SemVer-prerelease release to prerelease=false and set
-      # make_latest=true on arkenv (else @arkenv/core; if neither is in
-      # the publish set, clear prerelease only — do not move Latest). Gate:
-      # .changeset/pre.json mode === "pre"; v1 only so a future `dev`
-      # alpha publish cannot steal Latest from the RC line. Does not
-      # touch npm dist-tags. See scripts/mark-github-releases-latest.js.
-      # Runs even if the dist-tag step failed so a shim/token issue does
-      # not leave Releases stuck as Pre-release.
-      - name: Mark GitHub prereleases as Latest
-        if: >
-          !cancelled() &&
-          (success() || failure()) &&
-          steps.changesets.outputs.published == 'true' &&
-          github.ref_name == 'v1'
-        env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: >
-          node scripts/mark-github-releases-latest.js
-          --packages '${{ steps.changesets.outputs.published-packages }}'
-
-      # Same recovery path as Point latest at current @rc: finish Latest
-      # after a prior publish when this push did not publish again.
-      # Same intentional RC-window every-v1-push scope (see sibling).
-      - name: Mark workspace GitHub prereleases as Latest
-        if: >
-          !cancelled() &&
-          (success() || failure()) &&
-          steps.changesets.outputs.published != 'true' &&
-          github.ref_name == 'v1'
-        env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/mark-github-releases-latest.js --from-workspace
 
       - name: Sync main branch
         if: steps.changesets.outputs.published == 'true' && github.ref_name == 'dev'
@@ -173,6 +126,30 @@ jobs:
           git checkout main
           git merge dev --ff-only
           git push origin main
+
+  # GitHub gives Latest to the last release created, which is usually a
+  # plugin, and changesets/action has no option for it. A separate job, so it
+  # can be re-run and a failure doesn't hold up the others.
+  # See docs/adr/0036-github-releases-latest.md.
+  github-latest:
+    name: Keep GitHub Latest on arkenv
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # GitHub never marks a prerelease as Latest, so those publishes skip this.
+      - name: Mark the current arkenv release as Latest
+        if: hashFiles('.changeset/pre.json') == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "arkenv@$(jq -r .version packages/arkenv/package.json)" --latest
 
   # After a successful publish, generated examples still pin the previous
   # dist-tags until someone re-runs sync:examples. Version Packages and
@@ -309,36 +286,3 @@ jobs:
 
       - name: Point latest at current @rc
         run: node scripts/point-latest-at-rc.js --from-rc
-
-  # One-shot: clear GitHub Pre-release + set Latest on workspace pre tags
-  # (e.g. after landing this automation, or if a publish step was skipped).
-  mark-github-pre-latest:
-    name: Mark GitHub pre as Latest
-    if: >
-      github.event_name == 'workflow_dispatch' &&
-      inputs.mark_github_pre_as_latest &&
-      github.ref_name == 'v1'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Generate GitHub App Token
-        id: generate-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-      - name: Checkout Repo
-        uses: actions/checkout@v7
-        with:
-          token: ${{ steps.generate-token.outputs.token }}
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-
-      - name: Mark workspace prerelease GitHub Releases as Latest
-        env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/mark-github-releases-latest.js --from-workspace
