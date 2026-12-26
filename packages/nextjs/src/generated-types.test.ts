@@ -106,11 +106,17 @@ it("types the generated ArkType factory as validated output", () => {
 		`import arkenv from "./env.gen";
 
 const env = arkenv({
-	PORT: "number = 3000",
+	COUNT: "number = 1",
+	HOST: "string.host",
+	PORT: "number.port = 3000",
+	MODE: "'a' | 'b'",
+	TAGS: "string[]",
+	LIMITS: { max: "number.port" },
+	"OPTIONAL?": "string",
 	NEXT_PUBLIC_API_URL: "string",
 });
 ${expectEnv(
-	"{ readonly PORT: number; readonly NEXT_PUBLIC_API_URL: string }",
+	"{ readonly COUNT: number; readonly HOST: string; readonly PORT: number; readonly MODE: 'a' | 'b'; readonly TAGS: string[]; readonly LIMITS: { max: number }; readonly NEXT_PUBLIC_API_URL: string; readonly OPTIONAL?: string }",
 )}`,
 	);
 

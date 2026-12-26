@@ -24,6 +24,11 @@ export {
 	recordSchemaCapture,
 } from "./schema-capture";
 export {
+	getArkTypeExpected,
+	getArkTypeMeta,
+	mapArkTypeCode,
+} from "./utils/arktype-issues";
+export {
 	ARKENV_ERROR_NAME,
 	boundaryAccessErrorMessage,
 } from "./utils/boundary-access-error";

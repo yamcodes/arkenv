@@ -23,11 +23,11 @@ export type EnvIssueCode =
 	 */
 	| "VALUE_TOO_LARGE"
 	/**
-	 * The variable value did not match the specified regular expression (regex) pattern constraint.
+	 * The variable value did not match a regular expression (regex) written in the schema.
 	 */
 	| "PATTERN_MISMATCH"
 	/**
-	 * The variable value is not in a valid format (e.g., failed email or UUID format validation).
+	 * The variable value is not in a valid format (e.g., failed host, URL, email or UUID validation).
 	 */
 	| "INVALID_FORMAT"
 	/**
