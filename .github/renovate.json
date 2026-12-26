@@ -127,5 +127,11 @@
 			"automerge": true,
 			"automergeType": "pr",
 		},
+		// SolidStart 2.x still peers on solid-js ^1.9.15. Hold solid-js
+		// majors until a SolidStart release supports Solid 2.
+		{
+			"matchPackageNames": ["solid-js"],
+			"allowedVersions": "<2.0.0",
+		},
 	],
 }
