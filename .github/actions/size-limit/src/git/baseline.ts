@@ -152,8 +152,9 @@ export const getBaselineSizes = async (
 				}
 			}
 		} finally {
-			// Checkout back to current commit
-			const restoreProc = spawn(["git", "checkout", currentCommit], {
+			// Discard tracked build side effects on the base branch (e.g. regenerated
+			// hosted add-on assets) before restoring the PR commit.
+			const restoreProc = spawn(["git", "checkout", "--force", currentCommit], {
 				stdout: "pipe",
 				stderr: "pipe",
 			});
