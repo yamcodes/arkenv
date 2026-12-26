@@ -31,6 +31,14 @@ describe("SiteNavAurora", () => {
 		).not.toBeInTheDocument();
 	});
 
+	it("leaves the roadmap out of the primary links", () => {
+		render(<SiteNavAurora releaseTag="" />);
+
+		expect(
+			screen.queryByRole("link", { name: "Roadmap" }),
+		).not.toBeInTheDocument();
+	});
+
 	it("shows Search on the roadmap, matching the blog", () => {
 		pathnameRef.current = "/roadmap";
 		render(<SiteNavAurora releaseTag="" />);
