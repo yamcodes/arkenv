@@ -3,7 +3,7 @@ name: autofix.ci # needed to securely identify the workflow
 on:
   pull_request:
   push:
-    branches: ["dev", "v1", "main"]
+    branches: ["v1", "main"]
 permissions:
   contents: read
 
@@ -21,7 +21,7 @@ jobs:
     # by that guard — zero publishes. Removing either guard reopens a race
     # (stranding or double-publish). Autofix on those commits has no value
     # anyway (already autofixed on the changeset-release/* PR).
-    # See docs/adr/0006-branching-and-release-flow.md.
+    # See docs/adr/0037-main-and-release-branches.md.
     if: |
       github.event_name == 'pull_request' ||
       (github.event_name == 'push' && github.event.sender.type != 'Bot' && github.event.head_commit != null && !contains(github.event.head_commit.message, 'Version Packages'))
@@ -52,9 +52,9 @@ jobs:
         run: |
           SKIP_MANYPKG=false
 
-          # Skip manypkg for Changesets PRs and automated Sync PRs
+          # Skip manypkg for Changesets PRs
           if [ "${{ github.event_name }}" = "pull_request" ] && \
-             ([ "$HEAD_REF" = "changeset-release/dev" ] || [ "$HEAD_REF" = "dev" ] || [ "$HEAD_REF" = "changeset-release/v1" ] || [ "$HEAD_REF" = "v1" ] || [ "$HEAD_REF" = "changeset-release/main" ]); then
+             ([ "$HEAD_REF" = "changeset-release/v1" ] || [ "$HEAD_REF" = "changeset-release/main" ]); then
             SKIP_MANYPKG=true
           fi
 

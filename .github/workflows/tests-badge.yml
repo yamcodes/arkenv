@@ -8,7 +8,7 @@
 # and must omit `?branch=` so the image follows the repository default branch.
 # The link can still open `test.yml` filtered to `v1`.
 # `head_branch` follows `repository.default_branch` so a default-branch rename
-# (main → dev → v1) does not freeze the badge on a branch we no longer push to.
+# (v1 → main) does not freeze the badge on a branch we no longer push to.
 
 name: tests # `name` is what appears in the badge
 

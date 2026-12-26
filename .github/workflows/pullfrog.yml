@@ -70,8 +70,8 @@ jobs:
             }
 
             const botLogins = new Set(["arkenv-bot", "arkenv-bot[bot]"]);
-            // Also skip the automated Sync PRs and changeset release PRs for dev, v1 and main
-            const skipHeadRefs = new Set(["changeset-release/dev", "dev", "changeset-release/v1", "v1", "changeset-release/main"]);
+            // Also skip the changeset release PRs for v1 and main
+            const skipHeadRefs = new Set(["changeset-release/v1", "changeset-release/main"]);
             const shouldSkip = Boolean(
               (headRef && skipHeadRefs.has(headRef)) ||
               (author && botLogins.has(author))

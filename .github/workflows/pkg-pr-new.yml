@@ -2,7 +2,6 @@ name: "pkg.pr.new"
 on:
   pull_request:
     branches:
-      - dev
       - v1
       - main
     paths:
@@ -10,7 +9,6 @@ on:
       - ".github/workflows/pkg-pr-new.yml"
   push:
     branches:
-      - dev
       - v1
       - main
     paths:

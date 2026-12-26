@@ -5,10 +5,12 @@ env:
 on:
   push:
     branches:
-      # v1 owns Production / arkenv.js.org until it is renamed to main.
+      # release owns Production / arkenv.js.org. release.yml moves it to each
+      # published commit and copy-docs-fix.yml adds docs fixes. v1 owns it until
+      # it is renamed to main.
       # v0 is the archive on arkenv-v0.vercel.app (not --prod).
       - v1
-      - main
+      - release
       - v0
     paths:
       - "apps/www/**"
@@ -52,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           case "${{ github.ref_name }}" in
-            v1 | main)
+            v1 | release)
               echo "environment=production" >> "$GITHUB_OUTPUT"
               echo "prod=true" >> "$GITHUB_OUTPUT"
               echo "alias=arkenv-v1.vercel.app" >> "$GITHUB_OUTPUT"
@@ -78,6 +80,8 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           PROD: ${{ steps.mode.outputs.prod }}
+          # "Edit this page" links must open main, not the deployed branch.
+          NEXT_PUBLIC_GITHUB_BRANCH: ${{ github.ref_name == 'release' && 'main' || github.ref_name }}
         run: |
           if [ "$PROD" = "true" ]; then
             node scripts/vercel-wrapper.cjs build --prod --token="$VERCEL_TOKEN"

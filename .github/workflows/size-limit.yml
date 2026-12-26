@@ -2,7 +2,6 @@ name: "size-limit"
 on:
   pull_request:
     branches:
-      - dev
       - v1
       - main
     paths:

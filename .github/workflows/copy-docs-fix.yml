@@ -1,0 +1,57 @@
+name: Copy docs fix to release
+
+# Puts a site-only commit from main on arkenv.js.org without a package release.
+# Merge the fix to main first: the next release moves release to a commit
+# from main, which drops anything that is only on release.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on main to copy. It may only change files in apps/www.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-branch
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          ref: release
+          fetch-depth: 0
+      - name: Copy the commit
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          sha="$(git rev-parse --verify --end-of-options "$INPUT_SHA^{commit}")"
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$sha is not on main. Merge the fix to main first."
+            exit 1
+          fi
+          other="$(git diff-tree --no-commit-id --name-only -r "$sha" | grep -v '^apps/www/' || true)"
+          if [ -n "$other" ]; then
+            echo "::error::Only changes in apps/www can go live without a release. Also changed: $(echo "$other" | tr '\n' ' ')"
+            exit 1
+          fi
+          git config user.name "arkenv-bot[bot]"
+          git config user.email "237618717+arkenv-bot[bot]@users.noreply.github.com"
+          git cherry-pick -x "$sha"
+          git push origin HEAD:release
