@@ -1,4 +1,5 @@
 import path from "node:path";
+import { shake } from "radashi";
 import { describe, expect, it } from "vitest";
 import type { CollectedState } from "./plan";
 import { createPlan } from "./planner";
@@ -208,6 +209,88 @@ describe("Planner", () => {
 			expect(plan.install?.dependencies).not.toContain("arktype");
 			expect(plan.install?.dependencies).not.toContain("@arkenv/core");
 		}
+	});
+
+	describe("ArkType version on Next.js", () => {
+		const planDependencies = (
+			state: Partial<CollectedState>,
+			options: Partial<CollectedState["options"]> = {},
+		) =>
+			createPlan({
+				...defaultState,
+				...state,
+				options: { ...defaultState.options, framework: "nextjs", ...options },
+			}).install?.dependencies;
+
+		it.each([
+			"13.4.9",
+			"13.5.11",
+			"14.0.0",
+			"14.1.4",
+			"14.2.0",
+			"14.2.4",
+			"14.2.5-canary.1",
+		])("installs ArkType 2 on Next.js %s", (nextVersion) => {
+			const deps = planDependencies({ nextVersion });
+			expect(deps).toContain("arktype@2");
+			expect(deps).not.toContain("arktype");
+		});
+
+		it.each([
+			"14.2.5",
+			"14.2.35",
+			"15.0.0",
+			"16.0.0",
+			"^14.2.0",
+			"14.2",
+			"14",
+			"latest",
+			"workspace:*",
+			undefined,
+		])("installs the latest ArkType on Next.js %s", (nextVersion) => {
+			const deps = planDependencies(shake({ nextVersion }));
+			expect(deps).toContain("arktype");
+			expect(deps).not.toContain("arktype@2");
+		});
+
+		it.each([
+			"2.1.20",
+			"^2.1.0",
+			"~2.1.0",
+			"2",
+		])("stays on ArkType 2 when the app has arktype %s", (arktypeVersion) => {
+			expect(
+				planDependencies({ nextVersion: "14.2.4", arktypeVersion }),
+			).toContain("arktype@2");
+		});
+
+		it.each([
+			"3.0.0",
+			"^3.0.0",
+			"latest",
+			"catalog:",
+		])("does not downgrade an app that has arktype %s", (arktypeVersion) => {
+			const deps = planDependencies({
+				nextVersion: "14.2.4",
+				arktypeVersion,
+			});
+			expect(deps).toContain("arktype");
+			expect(deps).not.toContain("arktype@2");
+		});
+
+		it("ignores the Next.js version for other validators and frameworks", () => {
+			const nextVersion = "14.2.4";
+			for (const options of [
+				{ validator: "zod" },
+				{ validator: "valibot" },
+				{ framework: "vite" },
+				{ framework: "vanilla" },
+			] as const) {
+				expect(planDependencies({ nextVersion }, options)).toEqual(
+					planDependencies({}, options),
+				);
+			}
+		});
 	});
 
 	it("does not install arktype for Zod or Valibot", () => {
