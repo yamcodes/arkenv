@@ -22,6 +22,10 @@ TypeScript developers who use environment variables in Node.js, Bun, Vite, Next.
 - For announcement posts, take cues from Fuma Nama (Fumadocs) and Tanner Linsley (TanStack).
 - Take every number and claim from the repo or from Yam. Don't use hooks that need an invented story or result.
 
+## Skills that aren't installed
+
+Only `social` and `launch` come from [marketingskills](https://github.com/coreyhaines31/marketingskills). When they point to another skill from that collection, such as `copywriting` or `emails`, carry on without it. Use `the-voice` in place of `copywriting`. The tools they name are examples, not ArkEnv recommendations.
+
 ## Publishing
 
 Write drafts only. Yam reviews and publishes every post.

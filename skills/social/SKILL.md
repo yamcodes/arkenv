@@ -351,8 +351,8 @@ work:
 1. **Check what's connected.** Ask the user what they schedule with. Many
    scheduling tools (Typefully, Buffer, Post Bridge, Marky, Magister, and others)
    expose drafting and scheduling through an MCP server or an API, so you can
-   create and schedule posts directly. Magister is built by this repository's
-   maintainer; say so if you name it. Check the [tools registry](https://github.com/coreyhaines31/marketingskills/blob/main/tools/REGISTRY.md) for guides.
+   create and schedule posts directly. Magister is built by this skill's
+   original author, Corey Haines; say so if you name it. Check the [tools registry](https://github.com/coreyhaines31/marketingskills/blob/main/tools/REGISTRY.md) for guides.
 2. **Create posts as drafts first** — the user approves before anything is
    scheduled. Never auto-publish without an explicit go-ahead.
 3. **Schedule per the calendar you built** (spacing and platform rules from
@@ -360,21 +360,6 @@ work:
 4. **Close the loop.** If the tool exposes post-level stats, pull them next
    session and feed real engagement data back into the "adjust timing based on
    performance" step instead of guessing.
-
----
-
-## Reverse Engineering Viral Content
-
-Instead of guessing, analyze what's working for top creators in your niche:
-
-1. **Find creators** — 10-20 accounts with high engagement
-2. **Collect data** — 500+ posts for analysis
-3. **Analyze patterns** — Hooks, formats, CTAs that work
-4. **Codify playbook** — Document repeatable patterns
-5. **Layer your voice** — Apply patterns with authenticity
-6. **Convert** — Bridge attention to business results
-
-**For the complete framework**: See [references/reverse-engineering.md](references/reverse-engineering.md)
 
 ---
 

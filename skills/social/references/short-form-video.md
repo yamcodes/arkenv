@@ -240,7 +240,7 @@ Warm up one new account at a time per device and platform. Don't buy aged accoun
 
 A **format** is the repeatable shape of a video: the hook style, the structure, the visual pattern, and how the product shows up. Finding the one that works for your product can take dozens to hundreds of posts, and it's different for every product.
 
-1. **Start from proof.** Remake formats from the swipe file that already work in your niche, with your own idea, footage, and words. Never reuse their footage or script (see [reverse-engineering.md](reverse-engineering.md)).
+1. **Start from proof.** Remake formats from the swipe file that already work in your niche, with your own idea, footage, and words. Never reuse their footage or script.
 2. **Tie every post to the product.** The hook, caption, or end card should make the product the natural next step. Views that don't lead anywhere don't count.
 3. **Log each test** in one sheet: date, account, format, hook, views at 48 hours, watch time, comments, link clicks, and signups or installs that day.
 4. **Call a winner on outcomes, not views.** A winning format clears the view floor repeatedly and moves signups or installs. A format that goes viral and moves nothing is a top-of-funnel format, not your winner.
@@ -250,7 +250,7 @@ Measure what the views produce: a tracked link in bio (UTM tags), App Store camp
 
 ### Post Once, Publish Everywhere
 
-Make each video once and send it to TikTok, Reels, Shorts, and the other short-form feeds. A scheduler that posts to several accounts and platforms through one API or MCP (Buffer, Post Bridge, and others in `tools/REGISTRY.md`) keeps the routine to about an hour a day.
+Make each video once and send it to TikTok, Reels, Shorts, and the other short-form feeds. A scheduler that posts to several accounts and platforms through one API or MCP (Buffer, Post Bridge, and others in the [tools registry](https://github.com/coreyhaines31/marketingskills/blob/main/tools/REGISTRY.md)) keeps the routine to about an hour a day.
 
 ### Batch Creation Workflow
 
