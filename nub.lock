@@ -1246,6 +1246,9 @@ importers:
       '@repo/types':
         specifier: workspace:*
         version: link:../types
+      arktype:
+        specifier: 'catalog:'
+        version: 3.0.6
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)

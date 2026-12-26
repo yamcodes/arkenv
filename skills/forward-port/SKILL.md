@@ -24,7 +24,7 @@ gh pr view <number> --json title,mergeCommit,files
 git fetch origin v1 && git checkout -b forward-port/<name> origin/v1
 # adapt changes (workflow below)
 nub run typecheck && nub run test
-gh pr create --base v1 --title "fix: Forward-port <summary> from dev"
+gh pr create --base v1 --title "Forward-port <summary> from dev"
 ```
 
 ## Workflow

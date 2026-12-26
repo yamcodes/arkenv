@@ -33,7 +33,7 @@ A changeset is a markdown file in the `.changeset/` directory that describes:
 
 ## Changeset types
 
-| Type    | When to Use in v0 (Current)               | When to Use in v1+                       |
+| Type    | When to Use in v0 (Legacy)                | When to Use in v1+ (Current)             |
 | ------- | ----------------------------------------- | ----------------------------------------- |
 | `patch` | Any non-breaking change (fixes, features) | Non-breaking bug fixes                    |
 | `minor` | **Breaking changes**                      | Non-breaking new features                 |
