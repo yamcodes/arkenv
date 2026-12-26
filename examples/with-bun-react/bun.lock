@@ -6,7 +6,7 @@
       "name": "arkenv-example-with-bun-react",
       "dependencies": {
         "@arkenv/bun-plugin": "^1.0.0",
-        "@arkenv/core": "^1.0.0",
+        "@arkenv/core": "^1.0.1",
         "arktype": "^3.0.6",
         "react": "^19.2.5",
         "react-dom": "^19.2.5",
@@ -24,7 +24,7 @@
 
     "@arkenv/bun-plugin": ["@arkenv/bun-plugin@1.0.0", "", { "dependencies": { "@arkenv/build": "1.0.0", "jiti": "2.7.0" }, "peerDependencies": { "@arkenv/core": "^1.0.0-0", "@arkenv/standard": "^1.0.0-0", "arktype": "^2.1.22 || ^3.0.0", "bun": "^1.0.0" }, "optionalPeers": ["@arkenv/core", "@arkenv/standard", "arktype", "bun"] }, "sha512-G4+6cA1Q8SJDUnvrl6iJnK6VjEM1wa59q5Uw3sw/Ke73B6vjSb+eaTgPkBEsjy2QGX7emPrcHP23PE19bWKMdA=="],
 
-    "@arkenv/core": ["@arkenv/core@1.0.0", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-3WVwmN21RjaJwG6++18belzQajCoF3Vajev8gKzWBV4qzRebrmp45CBZw5WVN79Ig7G+PRbn609NubPM6KGn9A=="],
+    "@arkenv/core": ["@arkenv/core@1.0.1", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-GhqQzXFIzCPxvzvOXfudfPO/vt1dog3oUW0YdCJMyqJK4YQ9vZjVxzCp7bfrmFTjVwE7dhcTDz6hb2gb/sV2tA=="],
 
     "@types/bun": ["@types/bun@1.3.13", "", { "dependencies": { "bun-types": "1.3.13" } }, "sha512-9fqXWk5YIHGGnUau9TEi+qdlTYDAnOj+xLCmSTwXfAIqXr2x4tytJb43E9uCvt09zJURKXwAtkoH4nLQfzeTXw=="],
 
