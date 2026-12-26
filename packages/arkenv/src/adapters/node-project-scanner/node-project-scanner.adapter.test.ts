@@ -246,40 +246,56 @@ API_KEY=
 			expect(pkgCheck?.status).toBe("warn");
 		});
 
-		it("fails when typescript version is too low", async () => {
+		const checkTypescript = async (typescript: string) => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "4.9.5" } }),
+				JSON.stringify({ devDependencies: { typescript } }),
 			);
 			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+			return results.find((r) => r.requirement === "TypeScript Version")
+				?.status;
+		};
+
+		it.each([
+			"^5",
+			"5",
+			"~5",
+			"5.x",
+			"^5.0.0",
+			"^5.1.0",
+			"~5.1",
+			"5.9.3",
+			"^7.0.2",
+			"*",
+			">=4.7",
+			">=5 <7",
+			"4.9 - 5.4",
+			"^4.9.0 || ^5.0.0",
+			"5.2.0-beta",
+		])("passes when typescript %s allows a supported version", async (range) => {
+			expect(await checkTypescript(range)).toBe("pass");
 		});
 
-		it("fails when typescript range cannot satisfy the minimum version", async () => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "<=5.0.0" } }),
-			);
-			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+		it.each([
+			"4.9.5",
+			"^4.9.0",
+			"5.0.4",
+			"~5.0",
+			"~5.0.0",
+			"<=5.0.0",
+			">=4.7 <5.1",
+			"^3 || ^4",
+		])("fails when typescript %s only allows unsupported versions", async (range) => {
+			expect(await checkTypescript(range)).toBe("fail");
 		});
 
-		it("fails when typescript range is unrecognized", async () => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "latest" } }),
-			);
-			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+		it.each([
+			"latest",
+			"catalog:",
+			"workspace:*",
+			"npm:typescript@^5",
+		])("warns when typescript %s isn't a version range", async (specifier) => {
+			expect(await checkTypescript(specifier)).toBe("warn");
 		});
 
 		it("fails when strict mode is disabled", async () => {
