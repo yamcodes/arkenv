@@ -32,6 +32,8 @@ jobs:
           bun-version: 1.4.5
       - name: Install dependencies
         run: nub install
+      - name: Check TanStack add-on sync
+        run: nub run --no-check --filter=@arkenv/tanstack-addon check:sync
       - name: Build packages
         run: nub run --no-check build --filter=./packages/*
       - run: nub run --no-check test

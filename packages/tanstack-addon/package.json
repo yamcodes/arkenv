@@ -12,6 +12,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "nub scripts/build.ts",
+		"check:sync": "nub scripts/build.ts --check",
 		"typecheck": "tsc --noEmit",
 		"clean": "rimraf dist node_modules",
 		"test": "vitest run",

@@ -13,6 +13,15 @@
 			"env": ["SENTRY_*"],
 			"passThroughEnv": ["SENTRY_AUTH_TOKEN"]
 		},
+		"@arkenv/tanstack-addon#build": {
+			"cache": false,
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/package.json",
+				"!**/*.test.ts"
+			],
+			"outputs": ["dist/**"]
+		},
 		// Development task
 		// See:
 		// https://turborepo.com/docs/crafting-your-repository/developing-applications#configuring-development-tasks

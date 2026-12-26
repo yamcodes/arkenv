@@ -8,6 +8,8 @@ on:
       - "package.json"
       - "scripts/sync-examples.js"
       - "scripts/sync-lib/**"
+      - "packages/tanstack-addon/**"
+      - "apps/www/public/tanstack/**"
   push:
     branches: ["dev", "v1"]
     paths:
@@ -16,6 +18,8 @@ on:
       - "package.json"
       - "scripts/sync-examples.js"
       - "scripts/sync-lib/**"
+      - "packages/tanstack-addon/**"
+      - "apps/www/public/tanstack/**"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +41,9 @@ jobs:
 
       - name: Install dependencies
         run: nub install
+
+      - name: Check TanStack add-on sync
+        run: nub run --no-check --filter=@arkenv/tanstack-addon check:sync
 
       - name: Build packages
         run: nub run --no-check build:packages
@@ -69,19 +76,31 @@ jobs:
 
       - run: nub install
       - run: nub run --no-check build:packages
+      - run: nubx biome format --write apps/www/public/tanstack
       - run: nub run --no-check sync:examples
 
-      - name: Commit example updates
+      - name: Commit synced updates
         run: |
           git config --global user.email "237618717+arkenv-bot[bot]@users.noreply.github.com"
           git config --global user.name "arkenv-bot[bot]"
+          committed=false
           if [ -n "$(git status --porcelain examples .github/renovate.json)" ]; then
             git add examples .github/renovate.json
             git commit -m "chore(examples): sync generated examples"
-            git push origin HEAD || {
-              echo "❌ Failed to push example sync changes. Please re-run the workflow."
-              exit 1
-            }
+            committed=true
           else
             echo "✓ No changes in examples to sync"
+          fi
+          if [ -n "$(git status --porcelain apps/www/public/tanstack)" ]; then
+            git add apps/www/public/tanstack
+            git commit -m "chore(tanstack): sync hosted add-on bundle"
+            committed=true
+          else
+            echo "✓ No changes in hosted TanStack add-on bundle to sync"
+          fi
+          if [ "$committed" = true ]; then
+            git push origin HEAD || {
+              echo "❌ Failed to push sync changes. Please re-run the workflow."
+              exit 1
+            }
           fi
