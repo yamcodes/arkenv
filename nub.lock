@@ -128,7 +128,7 @@ importers:
         version: 4.1.11(vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)))
       '@vitest/ui':
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
+        version: 4.1.5(vitest@4.1.5)
       all-contributors-cli:
         specifier: ^7.0.0
         version: 7.0.4(@types/node@26.6.5)
@@ -808,8 +808,8 @@ importers:
         specifier: 1.372.9
         version: 1.372.9
       posthog-node:
-        specifier: 5.32.0
-        version: 5.32.0
+        specifier: 6.9.0
+        version: 6.9.0
       react:
         specifier: 19.2.5
         version: 19.2.5
@@ -869,8 +869,8 @@ importers:
         specifier: 10.4.1
         version: 10.4.1
       '@testing-library/jest-dom':
-        specifier: 7.0.1
-        version: 7.0.1(@testing-library/dom@10.4.1)(vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))
+        specifier: 8.0.0
+        version: 8.0.0(@testing-library/dom@10.4.1)
       '@testing-library/react':
         specifier: 16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
@@ -4460,17 +4460,17 @@ packages:
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
 
-  '@posthog/core@1.27.9':
-    resolution: {integrity: sha512-7FFWWYWvRFxQqDXYzv8klCjk0Pox1IpuPr61eeOCBsKkmt6xvvHwH0jc3ObvwDXZj2NSAWg+V9N2E2F1ul2CRQ==}
-
   '@posthog/core@1.28.3':
     resolution: {integrity: sha512-SOy0aphKawZzp8jxfeOpTcXPwi6ii0I2V6tX8YXnM+WbxKKR/R+BXLK0jS6LV8kZtW3H5YxmPAfuIbUP1UnGTw==}
 
-  '@posthog/types@1.372.5':
-    resolution: {integrity: sha512-6sYOISiHjfr50FNlFcd8Zw/zCDJzxRCdC7aZzwTCvJABEOLWf41kcsiozi2c3q1cNXYL018X7DAGkUukrNLVIw==}
+  '@posthog/core@1.74.5':
+    resolution: {integrity: sha512-B7tID2oO24Vk/+dhlDCx+JFOuDyWXynmkCroeH8XK5We/ONJrQxE7yniGHhpNtq/S+iIHSd7WI0RqYrFqvDkeg==}
 
   '@posthog/types@1.372.9':
     resolution: {integrity: sha512-B7k9S+H9WUKHXxe1HOkQWbpWtMcrBvsodm5stZaLQ3pYxf9TowtwssdzTtX4hHjzSYqgrS1IpNnJX4vs1KgBzA==}
+
+  '@posthog/types@1.430.2':
+    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
   '@prettier/sync@0.6.1':
     resolution: {integrity: sha512-yF9G8vK/LYUTF3Cijd7VC9La3b20F20/J/fgoR4H0B8JGOWnZVZX6+I6+vODPosjmMcpdlUV+gUqJQZp3kLOcw==}
@@ -7380,13 +7380,13 @@ packages:
     resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
     engines: {node: '>=18'}
 
-  '@testing-library/jest-dom@7.0.1':
-    resolution: {integrity: sha512-oMDTC3oA+6CXSO2JZnvOI7CA6oVub6kij5ggk9ohwye5slmkwxYDXcPOVxgMw/RQlticjtO0C1RZkR97HgrWMw==}
+  '@testing-library/jest-dom@8.0.0':
+    resolution: {integrity: sha512-Nu45KEeFgP/ydCMipnisMblq6YHViqEFi3fKN0a40s+zdKDDD7vEPCEavS0i7i4RxmclcEIL8q2o42pu+WgNgg==}
     engines: {node: '>=22', npm: '>=6', yarn: '>=1'}
     peerDependencies:
       '@jest/globals': '*'
       '@testing-library/dom': '>=10 <11'
-      vitest: '>= 0.32'
+      vitest: '>=5 <6'
     peerDependenciesMeta:
       '@jest/globals':
         optional: true
@@ -11991,13 +11991,19 @@ packages:
   posthog-js@1.372.9:
     resolution: {integrity: sha512-qFhTxxrONCO4YBubuEp6/f3beRPku8OqgfHwpSro/XcDU0oPXMVyvsXGUnxhjaq4PvQb79PwvquAX0/HIGcnWg==}
 
-  posthog-node@5.32.0:
-    resolution: {integrity: sha512-kEsQFrpQrrrXQlVzXF5yTyHfnKAP/37W6ta9cFHh8ISlKtyYEKuLGTc5ssfpn4RrRS6r0xsJSK94ScFTQTSEOg==}
-    engines: {node: ^20.20.0 || >=22.22.0}
+  posthog-node@6.9.0:
+    resolution: {integrity: sha512-I8q83yJofzI/dRCEO02T4oW6OTYGBfDi3psjTKOfupHzH7CaSD27oaw0Rk9BIw8d2J3U3Z0zef4xtODDZWSYZQ==}
+    engines: {node: '>=22.22.0'}
     peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
       express: '*'
       rxjs: ^7.0.0
     peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
       express:
         optional: true
       rxjs:
@@ -17331,17 +17337,17 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@posthog/core@1.27.9':
-    dependencies:
-      '@posthog/types': 1.372.5
-
   '@posthog/core@1.28.3':
     dependencies:
       '@posthog/types': 1.372.9
 
-  '@posthog/types@1.372.5': {}
+  '@posthog/core@1.74.5':
+    dependencies:
+      '@posthog/types': 1.430.2
 
   '@posthog/types@1.372.9': {}
+
+  '@posthog/types@1.430.2': {}
 
   '@prettier/sync@0.6.1(prettier@3.6.2)':
     dependencies:
@@ -19947,7 +19953,7 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.1)(vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))':
+  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.1)':
     dependencies:
       '@adobe/css-tools': 4.5.0
       '@testing-library/dom': 10.4.1
@@ -19956,7 +19962,6 @@ snapshots:
       dom-accessibility-api: 0.6.3
       picocolors: 1.1.1
       redent: 3.0.0
-      vitest: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
 
   '@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))':
     dependencies:
@@ -20870,7 +20875,7 @@ snapshots:
 
   '@vitest/spy@4.1.5': {}
 
-  '@vitest/ui@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)':
+  '@vitest/ui@4.1.5(vitest@4.1.5)':
     dependencies:
       '@vitest/utils': 4.1.5
       fflate: 0.8.3
@@ -25708,9 +25713,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  posthog-node@5.32.0:
+  posthog-node@6.9.0:
     dependencies:
-      '@posthog/core': 1.27.9
+      '@posthog/core': 1.74.5
 
   powershell-utils@0.1.0: {}
 
@@ -27936,7 +27941,7 @@ snapshots:
       '@vitest/runner': 4.1.5
       '@vitest/snapshot': 4.1.5
       '@vitest/spy': 4.1.5
-      '@vitest/ui': 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
+      '@vitest/ui': 4.1.5(vitest@4.1.5)
       '@vitest/utils': 4.1.5
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -27964,7 +27969,7 @@ snapshots:
       '@vitest/runner': 4.1.5
       '@vitest/snapshot': 4.1.5
       '@vitest/spy': 4.1.5
-      '@vitest/ui': 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
+      '@vitest/ui': 4.1.5(vitest@4.1.5)
       '@vitest/utils': 4.1.5
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -27992,7 +27997,7 @@ snapshots:
       '@vitest/runner': 4.1.5
       '@vitest/snapshot': 4.1.5
       '@vitest/spy': 4.1.5
-      '@vitest/ui': 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
+      '@vitest/ui': 4.1.5(vitest@4.1.5)
       '@vitest/utils': 4.1.5
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
