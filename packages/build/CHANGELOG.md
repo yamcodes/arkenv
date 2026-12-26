@@ -1,5 +1,15 @@
 # @arkenv/build
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- Initial stable `1.0.0` release of the shared build, schema-loading, and codegen utilities powering [`@arkenv/nextjs`](https://arkenv.js.org/docs/reference/nextjs), [`@arkenv/nuxt`](https://arkenv.js.org/docs/reference/nuxt), [`@arkenv/vite-plugin`](https://arkenv.js.org/docs/reference/vite-plugin), [`@arkenv/bun-plugin`](https://arkenv.js.org/docs/reference/bun-plugin), and [`@arkenv/rsbuild-plugin`](https://arkenv.js.org/docs/reference/rsbuild-plugin).
+- Consolidates bundler transform plumbing, [client/server secret boundary errors](https://arkenv.js.org/docs/core-concepts/error-reporting#framework-boundary-errors), [missing-schema diagnostics](https://github.com/yamcodes/arkenv/pull/1495), and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
+
 ## 1.0.0-rc.4
 
 ### Major Changes

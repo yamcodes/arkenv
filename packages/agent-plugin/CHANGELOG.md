@@ -1,5 +1,15 @@
 # @arkenv/agent-plugin
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- Initial stable `1.0.0` release of the ArkEnv [coding-agent MCP plugin](https://arkenv.js.org/docs/reference/agent-plugin) (`arkenv-agent-plugin`).
+- Exposes [MCP `init` and AST-based `audit` tools](https://arkenv.js.org/docs/reference/agent-plugin#commands) (powered by the [stable TypeScript 7.1 API](https://github.com/yamcodes/arkenv/pull/2123)) to scaffold ArkEnv and detect unvalidated `process.env` and `import.meta.env` usage across platforms, including [Windows paths](https://github.com/yamcodes/arkenv/pull/2124).
+- Pure ESM only (`type: "module"`).
+
 ## 1.0.0-rc.3
 
 ### Patch Changes

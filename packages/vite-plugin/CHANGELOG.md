@@ -1,5 +1,19 @@
 # @arkenv/vite-plugin
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- [`env.ts` module transform plugin](https://arkenv.js.org/docs/frameworks/vite) (`arkenvPlugin` from `@arkenv/vite-plugin` or `@arkenv/vite-plugin/standard`) that inlines public keys and [stubs server-only env vars](https://arkenv.js.org/docs/core-concepts/client-vs-server) in client bundles.
+- Supports Vite 4 through 8 (including the Vite 6+ Environment API SSR guard), [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129), and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+
+### Breaking changes from v0
+
+- [Transform-only mode](https://arkenv.js.org/docs/guides/migrating-to-v1#vite): the schema/define plugin API and ambient `ImportMetaEnvAugmented` types were removed. Export `env` from `env.ts` and register `arkenvPlugin()` with no schema argument.
+- Exported solely as `arkenvPlugin` (default and named export), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
+
 ## 1.0.0-rc.6
 
 ### Patch Changes

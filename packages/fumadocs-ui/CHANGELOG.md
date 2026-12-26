@@ -1,5 +1,19 @@
 # @arkenv/fumadocs-ui
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- First `1.0.0` release of ArkEnv's Fumadocs UI components and MDX utilities (`./components`, `./mdx`, `./utils`, `./css/*`).
+- Includes the drill-in sidebar, previous/next pager, Copy page actions, shared code-block Copy button, [`TypeTable`, and `Collapsible` components](https://github.com/yamcodes/arkenv/pull/1415).
+
+### Breaking changes from v0
+
+- [Requires `fumadocs-core` and `fumadocs-ui` `^17.0.0`](https://github.com/yamcodes/arkenv/pull/2130), React 19, Next.js 16+, and Tailwind CSS 4.
+- Removed the `Header` component and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
+
 ## 1.0.0-rc.2
 
 ### Major Changes

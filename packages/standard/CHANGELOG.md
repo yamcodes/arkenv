@@ -1,5 +1,31 @@
 # @arkenv/standard
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- Initial stable `1.0.0` release of ArkEnv's [Standard Schema runtime](https://arkenv.js.org/docs/reference/standard) for [Zod](https://arkenv.js.org/docs/validators/zod), [Valibot](https://arkenv.js.org/docs/validators/valibot), and other Standard Schema validators with zero runtime dependencies.
+- [Dedicated subpaths](https://arkenv.js.org/docs/reference/standard#exports): `@arkenv/standard`, `@arkenv/standard/safe`, `@arkenv/standard/issues`, `@arkenv/standard/valibot`, and `@arkenv/standard/zod-mini`.
+- [Automatic env var coercion](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing) via Standard JSON Schema (with an optional [`toJsonSchema` callback escape hatch](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing#valibot-tojsonschema)) and [unified `ArkEnvError` formatting](https://arkenv.js.org/docs/core-concepts/error-reporting).
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
+
+### Breaking changes since 1.0.0-rc.5
+
+If your code reads `code` from issues, check it against the [issue codes](https://arkenv.js.org/docs/core-concepts/error-reporting#issue-codes):
+
+- A failed URL, email, UUID, IP address, or other built-in format is now `INVALID_FORMAT` instead of `INVALID_TYPE` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- A failed custom check, such as a Zod `refine` or a Valibot `check`, is now `CUSTOM` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- A failed regex is now always `PATTERN_MISMATCH`. It used to be `INVALID_FORMAT` with Zod 3, and could be `INVALID_TYPE` with Valibot or with a custom Zod 4 message ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Valibot minimum and maximum limits, such as `minLength` or `maxValue`, are now `VALUE_TOO_SMALL` or `VALUE_TOO_LARGE` instead of `INVALID_TYPE`, with the limit in `meta`. Exact sizes, such as `length(2)`, are now `INVALID_FORMAT`, with both `min` and `max` in `meta` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+
+### Fixes since 1.0.0-rc.5
+
+- `@arkenv/standard` and `@arkenv/standard/safe` now accept validators that are functions with a `~standard` property, such as ArkType 3 `type(...)` instances, instead of rejecting them with `INVALID_SCHEMA` ([#2174](https://github.com/yamcodes/arkenv/pull/2174)).
+- With some ArkType 2 versions, a custom check that calls `ctx.reject({ message: "..." })` no longer crashes with a `TypeError`. It now reports your message in an `ArkEnvError` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Fixed secrets still showing when a validator writes the received value into its own error message, as Valibot does. They are now redacted ([#2174](https://github.com/yamcodes/arkenv/pull/2174), [#2190](https://github.com/yamcodes/arkenv/pull/2190)).
+
 ## 1.0.0-rc.5
 
 No changes in this release.

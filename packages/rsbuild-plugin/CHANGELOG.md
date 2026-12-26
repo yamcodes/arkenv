@@ -1,5 +1,15 @@
 # @arkenv/rsbuild-plugin
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- Initial stable `1.0.0` release of the [Rsbuild integration](https://arkenv.js.org/docs/reference/rsbuild-plugin) (`arkenvPlugin` from `@arkenv/rsbuild-plugin` or `@arkenv/rsbuild-plugin/standard`).
+- Transforms `env.ts` for client bundles by inlining public keys and [blocking client access to server-only env vars](https://arkenv.js.org/docs/core-concepts/client-vs-server).
+- Supports `@rsbuild/core` 1 or 2, [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129), and pure ESM output.
+
 ## 1.0.0-rc.6
 
 ### Patch Changes
