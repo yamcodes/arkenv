@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -173,6 +173,38 @@ describe("Distribution Built Outputs", () => {
 					PORT: "number.port",
 				});
 			}).toThrow(ArkEnvError);
+		});
+	});
+
+	describe("Uncaught validation errors", () => {
+		const run = (code: string, env: Record<string, string> = {}) =>
+			spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+				cwd: join(__dirname, ".."),
+				env: { ...process.env, DB_PASSWORD: "hunter2-secret", ...env },
+				encoding: "utf8",
+			});
+		const core = `import arkenv from "./dist/index.js";
+			arkenv({ DB_PASSWORD: "string >= 20" });`;
+		const standard = `import arkenv from "../standard/dist/index.js";
+			import * as z from "zod";
+			arkenv({ DB_PASSWORD: z.string().min(20) });`;
+
+		it.each([
+			["@arkenv/core", core],
+			["@arkenv/standard", standard],
+		])("keeps a sensitive value out of the crash output of %s", (_, code) => {
+			const { status, stdout, stderr } = run(code);
+
+			expect(status).toBe(1);
+			expect(stderr).toContain("DB_PASSWORD");
+			expect(stderr).toContain("[REDACTED]");
+			expect(stdout + stderr).not.toContain("hunter2-secret");
+		});
+
+		it("prints the value when debugging secrets", () => {
+			const { stderr } = run(core, { ARKENV_DEBUG_SECRETS: "true" });
+
+			expect(stderr).toContain("received: 'hunter2-secret'");
 		});
 	});
 

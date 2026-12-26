@@ -55,6 +55,7 @@ export {
 } from "./utils/nested-bag-migration-error";
 export {
 	isDebugSecrets,
+	isRedacted,
 	redactValues,
 	safeStringify,
 	shouldRedact,

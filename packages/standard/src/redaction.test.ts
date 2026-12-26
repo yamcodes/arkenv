@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { inspect } from "node:util";
+import { type } from "arktype";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import * as z from "zod";
@@ -133,5 +136,63 @@ describe("redaction of values in validator messages", () => {
 
 		expect(messageFor("API_URL")).toContain('Received "hunter2"');
 		expect(messageFor("API_TOKEN", true)).toContain('Received "hunter2"');
+	});
+});
+
+describe("redaction of the received value", () => {
+	const issuesFor = (key: string, debugSecrets = false) => {
+		const result = arkenvSafe(
+			{ [key]: z.string().min(20) },
+			{ env: { [key]: "hunter2" }, debugSecrets },
+		);
+		if (result.success) throw new Error("Expected validation to fail");
+		return result.issues;
+	};
+
+	it.each([
+		["inspecting", (value: unknown) => inspect(value, { depth: null })],
+		[
+			"inspecting hidden properties of",
+			(value: unknown) => inspect(value, { depth: null, showHidden: true }),
+		],
+		["serializing", (value: unknown) => JSON.stringify(value)],
+		["cloning", (value: unknown) => inspect(structuredClone(value))],
+	])("leaves a sensitive value out when %s issues", (_, print) => {
+		expect(print(issuesFor("API_TOKEN"))).not.toContain("hunter2");
+		expect(print(issuesFor("API_NAME"))).toContain("hunter2");
+		expect(print(issuesFor("API_TOKEN", true))).toContain("hunter2");
+	});
+
+	it("leaves a sensitive value out of copied issues", () => {
+		const { issues } = fail(() =>
+			arkenv({ API_TOKEN: url }, { env: { API_TOKEN: "hunter2" } }),
+		);
+
+		expect({ ...issues[0] }).not.toHaveProperty("received");
+	});
+
+	it("still lets code read and replace the value", () => {
+		const issue = issuesFor("API_TOKEN")[0];
+		if (!issue) throw new Error("Expected an issue");
+
+		expect(issue.received).toBe("hunter2");
+		issue.received = undefined;
+		expect(issue.received).toBeUndefined();
+	});
+
+	it("redacts a value a schema writes into its description", () => {
+		const error = fail(() =>
+			arkenv(
+				{
+					API_TOKEN: type("string").narrow((value, ctx) =>
+						ctx.reject({ expected: `other than ${value}` }),
+					),
+				},
+				{ env: { API_TOKEN: "hunter2" } },
+			),
+		);
+
+		expect(error.issues[0]?.expected).toBe("other than [REDACTED]");
+		expect(inspect(error, { depth: null })).not.toContain("hunter2");
 	});
 });

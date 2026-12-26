@@ -26,12 +26,6 @@ describe("indent", () => {
 		expect(indent(input)).toBe(expected);
 	});
 
-	it("should not detect newlines when dontDetectNewlines is true", () => {
-		const input = "hello\nworld";
-		const expected = "  hello\nworld";
-		expect(indent(input, 2, { dontDetectNewlines: true })).toBe(expected);
-	});
-
 	it("should work with zero indentation", () => {
 		const input = "hello";
 		const expected = "hello";

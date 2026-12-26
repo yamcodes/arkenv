@@ -10,7 +10,7 @@ import {
 	getArkTypeMeta,
 	mapArkTypeCode,
 } from "./arktype-issues";
-import { isDebugSecrets, safeStringify, shouldRedact } from "./redact";
+import { isRedacted, safeStringify } from "./redact";
 import { styleText } from "./style-text";
 
 /**
@@ -153,7 +153,8 @@ export function safeExecute<T>(parseFn: () => T): SafeArkEnvResult<T> {
  * @param code The normalized classification code for the issue
  * @param meta Additional validation metadata and engine codes
  * @param expected The expected type or value shape description
- * @param received The raw value received (redacted in string formatting if sensitive)
+ * @param received The raw value received, not enumerable if the path is sensitive
+ * @param debugSecrets Programmatic override option for debugging secrets
  * @returns A fully populated EnvIssue
  * @internal
  */
@@ -164,10 +165,24 @@ export function buildEnvIssue(
 	meta?: EnvIssueMeta,
 	expected?: string,
 	received?: unknown,
+	debugSecrets?: boolean,
 ): EnvIssue {
 	const issue: EnvIssue = { path, message, code, meta: meta ?? {} };
 	if (expected) issue.expected = expected;
-	if (received !== undefined) issue.received = received;
+	if (received !== undefined) {
+		if (isRedacted(path, debugSecrets)) {
+			// Node prints an uncaught error's enumerable properties, and loggers copy
+			// them. Bun also prints hidden values, but doesn't call getters
+			let current = received;
+			Object.defineProperty(issue, "received", {
+				get: () => current,
+				set: (value) => {
+					current = value;
+				},
+				configurable: true,
+			});
+		} else issue.received = received;
+	}
 	return issue;
 }
 
@@ -196,7 +211,7 @@ export function formatStandardIssueMessage(
 		return expected ? `must be ${expected} (was missing)` : "is required";
 	}
 
-	const redact = !isDebugSecrets(config?.debugSecrets) && shouldRedact(path);
+	const redact = isRedacted(path, config?.debugSecrets);
 
 	// Some validators (e.g. ArkType 2) already write the raw value as "(was …)"
 	if (baseMessage.includes("(was ")) {

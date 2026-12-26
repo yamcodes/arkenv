@@ -44,6 +44,16 @@ export function shouldRedact(path: string): boolean {
 }
 
 /**
+ * Check if the value at a path has to be kept out of errors and logs.
+ *
+ * @param path The environment variable name/path under validation
+ * @param debugSecrets Programmatic override option for debugging secrets
+ * @returns Whether the path is sensitive and debug secrets mode is off
+ */
+export const isRedacted = (path: string, debugSecrets?: boolean): boolean =>
+	!isDebugSecrets(debugSecrets) && shouldRedact(path);
+
+/**
  * Remove a sensitive value from a validator's own message.
  *
  * Some validators write the value into the message, such as Valibot's
@@ -65,7 +75,7 @@ export function redactValues(
 	values: readonly unknown[],
 	debugSecrets?: boolean,
 ): string {
-	if (isDebugSecrets(debugSecrets) || !shouldRedact(path)) return message;
+	if (!isRedacted(path, debugSecrets)) return message;
 
 	const pattern = values
 		.filter((v) => typeof v !== "object" && v !== undefined)

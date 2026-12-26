@@ -7,10 +7,9 @@ import {
 	type EnvIssue,
 	getArkTypeExpected,
 	getArkTypeMeta,
-	isDebugSecrets,
+	isRedacted,
 	mapArkTypeCode,
 	redactValues,
-	shouldRedact,
 	styleText,
 } from "@repo/utils";
 import type { ArkError, distill } from "arktype";
@@ -30,19 +29,14 @@ function redactMessageWasValue(
 	path: string,
 	debugSecrets?: boolean,
 ): string {
-	const valueMatch = message.match(/\(was (.*)\)/);
-	if (!valueMatch?.[1]) return message;
-
-	const value = valueMatch[1];
-	const debug = isDebugSecrets(debugSecrets);
-	const displayedValue = !debug && shouldRedact(path) ? "[REDACTED]" : value;
-
-	if (displayedValue.includes("\x1b[")) return message;
-
-	return message.replace(
-		`(was ${value})`,
-		`(was ${styleText("cyan", displayedValue)})`,
-	);
+	return message.replace(/\(was (.+)\)/, (match, value) => {
+		const displayedValue = isRedacted(path, debugSecrets)
+			? "[REDACTED]"
+			: value;
+		return displayedValue.includes("\x1b[")
+			? match
+			: `(was ${styleText("cyan", displayedValue)})`;
+	});
 }
 
 /**
@@ -123,8 +117,10 @@ function arkErrorsToIssues(
 			message = stripSeparator(trimmed.slice(path.length));
 		}
 
-		// A schema's own message can include the value
-		message = redactValues(message, path, [error.data], config?.debugSecrets);
+		// A schema's own message or description can include the value
+		const redact = (text: string) =>
+			redactValues(text, path, [error.data], config?.debugSecrets);
+		message = redact(message);
 
 		// ArkType 3 leaves the value out of messages. Write it as ArkType 2 did
 		// so it's shown, or redacted, the same on both
@@ -144,8 +140,9 @@ function arkErrorsToIssues(
 			message,
 			code,
 			meta,
-			getArkTypeExpected(error),
+			redact(getArkTypeExpected(error) ?? ""),
 			error.code === "required" ? undefined : error.data,
+			config?.debugSecrets,
 		);
 	});
 }
