@@ -365,7 +365,7 @@ export function pointLatestAtRc(options = {}) {
 		// Local writes need a TTY for npm's otplease OTP prompt when no
 		// --otp / NPM_CONFIG_OTP is set (EOTP otherwise on auth-and-writes).
 		// With a shared OTP, inherit is still fine but no longer required.
-		// CI uses a token (usually Bypass 2FA) and does not inherit.
+		// CI uses OIDC trusted publishing (or a fallback token) and does not inherit.
 		execNpm(args, { inherit: local });
 	}
 
@@ -455,7 +455,7 @@ function main() {
 		local: args.local,
 		otp: args.otp,
 	});
-	// skipped (no token / not rc) exits 0 so a missing secret does not
+	// skipped (no auth / not rc) exits 0 so missing CI auth does not
 	// fail the release job after packages already published.
 	// Failures throw from pointLatestAtRc / execNpm and are caught below.
 }
