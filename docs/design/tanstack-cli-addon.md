@@ -444,7 +444,7 @@ pnpm --filter @arkenv/tanstack-addon test
     "valibot": "^1.0.0"
 <% } else { -%>
     "@arkenv/core": "^1.0.0-alpha.1",
-    "arktype": "^3.0.6"
+    "arktype": "^2.1.22 || ^3.0.0"
 <% } -%>
   },
   "devDependencies": {
