@@ -1,5 +1,23 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import arkenv, { type } from "@";
+
+function resolvedArktypeMajor(): number {
+	const require = createRequire(import.meta.url);
+	let dir = dirname(require.resolve("arktype"));
+	while (dir !== dirname(dir)) {
+		try {
+			const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+			if (pkg.name === "arktype") {
+				return Number(String(pkg.version).split(".")[0]);
+			}
+		} catch {}
+		dir = dirname(dir);
+	}
+	throw new Error("Could not resolve arktype version");
+}
 
 describe("arkenv array defaults", () => {
 	it("should work with arrow function array defaults", () => {
@@ -26,6 +44,23 @@ describe("arkenv array defaults", () => {
 		expect(env.ALLOWED_HOSTS).toEqual(["localhost", "127.0.0.1"]);
 		expect(env.FEATURE_FLAGS).toEqual([]);
 		expect(env.PORTS).toEqual([3000, 8080]);
+	});
+
+	it("accepts non-empty array defaults in string syntax on ArkType 3", () => {
+		if (resolvedArktypeMajor() < 3) {
+			expect(() =>
+				arkenv({
+					ALLOWED_HOSTS: "string[] = ['localhost']",
+				}),
+			).toThrow();
+			return;
+		}
+
+		const env = arkenv({
+			ALLOWED_HOSTS: "string[] = ['localhost']",
+		});
+
+		expect(env.ALLOWED_HOSTS).toEqual(["localhost"]);
 	});
 
 	it("accepts empty array and object defaults in string syntax", () => {
