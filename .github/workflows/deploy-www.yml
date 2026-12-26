@@ -23,6 +23,7 @@ on:
       - "packages/fumadocs-ui/**"
       - "packages/internal/**"
       - ".github/workflows/deploy-www.yml"
+      - "scripts/normalize-mdx-code-indent.js"
       - "scripts/vercel-wrapper.cjs"
       - "nub.lock"
 

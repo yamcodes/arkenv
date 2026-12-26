@@ -309,9 +309,9 @@ The CI pipeline runs:
 Pull requests skip the jobs their files cannot affect. The `changes` job in
 `.github/workflows/test.yml` sorts the files:
 
-- Only contributor or agent docs (`docs/`, `skills/`, `.changeset/`, root
-  Markdown files): every test job is skipped. Skipped jobs count as passed for
-  the required checks.
+- Only contributor or agent docs (`docs/`, `skills/`, `.agents/`, `.claude/`,
+  `.changeset/`, root Markdown files): every test job is skipped. Skipped jobs
+  count as passed for the required checks.
 - Only `apps/www`, `apps/playwright-www`, `apps/dash`, or `examples`: the Vite
   and ArkType compatibility jobs are skipped.
 - Playwright runs only when `www` is affected and Turborepo has no cached pass.
