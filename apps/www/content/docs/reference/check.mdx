@@ -104,6 +104,9 @@ npx arkenv@latest check --verify-example
 npx arkenv@latest check --verify-example .env.example.production
 ```
 
+`NODE_ENV` is not required in the example file, because runtimes and bundlers
+set it themselves.
+
 When all schema keys exist in the example file, `check` exits with `0`. When
 keys are missing, `check` outputs the missing keys and exits with code `4`.
 This mode specifically verifies example file parity against declared schema keys

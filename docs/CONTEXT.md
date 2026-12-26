@@ -56,7 +56,7 @@ Archived RFC ([Discussion #1710](https://github.com/yamcodes/arkenv/discussions/
 *Avoid*: adding custom AST parsers or file lint rules to `arkenv check`; implementing `arkenv lint` on v1
 
 **Verify example** (CLI check flag):
-CLI check flag `arkenv check --verify-example [file]` that strictly verifies all keys declared in the schema are present in `.env.example` (or a custom example file) without writing or mutating files on disk (same schema loader as Check). Read-only drift prevention enforcer for CI and pre-commit hooks.
+CLI check flag `arkenv check --verify-example [file]` that strictly verifies all keys declared in the schema are present in `.env.example` (or a custom example file) without writing or mutating files on disk (same schema loader as Check). `NODE_ENV` is exempt, because runtimes and bundlers set it. Read-only drift prevention enforcer for CI and pre-commit hooks.
 *Avoid*: mutating or rewriting `.env.example`; static-parsing `env.ts`; writing `.env` with real secrets; invoking a standalone `arkenv example` command (removed in #1727)
 
 **Schema inspect** (CLI loader):

@@ -33,6 +33,9 @@ export const valibotDialect: Dialect = {
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
 		return keys
 			.map((key) => {
+				if (key === "NODE_ENV") {
+					return `\t\t${valibotDialect.formatCodegenField(key, "shared")}`;
+				}
 				const preset = tryFormatPresetFieldValue(
 					valibotDialect,
 					key,
