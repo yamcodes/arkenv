@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	createTempNpmrcPath,
 	distTagAddArgs,
+	hasOidcAuth,
 	listPublishablePackageNames,
 	parseArgs,
 	parsePublishedPackages,
@@ -127,6 +128,28 @@ describe("resolveAuthToken", () => {
 		);
 		expect(resolveAuthToken({ NPM_TOKEN: "b" })).toBe("b");
 		expect(resolveAuthToken({})).toBe("");
+	});
+});
+
+describe("hasOidcAuth", () => {
+	it("requires both GitHub Actions OIDC env vars", () => {
+		expect(
+			hasOidcAuth({
+				ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.test/oidc",
+				ACTIONS_ID_TOKEN_REQUEST_TOKEN: "req_token",
+			}),
+		).toBe(true);
+		expect(
+			hasOidcAuth({
+				ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.test/oidc",
+			}),
+		).toBe(false);
+		expect(
+			hasOidcAuth({
+				ACTIONS_ID_TOKEN_REQUEST_TOKEN: "req_token",
+			}),
+		).toBe(false);
+		expect(hasOidcAuth({})).toBe(false);
 	});
 });
 
@@ -410,7 +433,7 @@ describe("pointLatestAtRc", () => {
 		expect(result.reason).toMatch(/mode is "exit"/);
 	});
 
-	it("skips soft when auth token is missing (OIDC cannot dist-tag)", () => {
+	it("skips soft when neither OIDC env nor auth token is available", () => {
 		const { root, npmrcPath } = makeRoot({ mode: "pre", tag: "rc" }, "");
 		const warn = vi.fn();
 		const result = pointLatestAtRc({
@@ -424,10 +447,39 @@ describe("pointLatestAtRc", () => {
 			},
 		});
 		expect(result.status).toBe("skipped");
-		expect(result.reason).toMatch(/NPM_TOKEN/);
 		expect(result.reason).toMatch(/OIDC/);
+		expect(result.reason).toMatch(/NPM_TOKEN/);
 		expect(result.reason).toMatch(/nub run point-latest-at-rc/);
 		expect(warn).toHaveBeenCalled();
+	});
+
+	it("CI OIDC path runs dist-tag without NPM_TOKEN or temp npmrc", () => {
+		const { root } = makeRoot({ mode: "pre", tag: "rc" }, "");
+		/** @type {{ args: string[]; opts?: { inherit?: boolean } }[]} */
+		const calls = [];
+		const log = vi.fn();
+		const result = pointLatestAtRc({
+			rootDir: root,
+			packagesJson: '[{"name":"arkenv","version":"1.0.0-rc.2"}]',
+			env: {
+				ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.test/oidc",
+				ACTIONS_ID_TOKEN_REQUEST_TOKEN: "req_token",
+			},
+			log,
+			execNpm: (args, opts) => {
+				calls.push({ args, opts });
+				return "ok";
+			},
+		});
+		expect(result.status).toBe("ok");
+		expect(result.npmrcPath).toBeUndefined();
+		expect(calls).toEqual([
+			{
+				args: ["dist-tag", "add", "arkenv@1.0.0-rc.2", "latest"],
+				opts: { inherit: false },
+			},
+		]);
+		expect(log.mock.calls.flat().join("\n")).toMatch(/OIDC trusted publishing/);
 	});
 
 	it("local mode uses ambient npm auth without NPM_TOKEN or temp npmrc", () => {
