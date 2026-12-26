@@ -142,13 +142,21 @@ export function formatStandardIssueMessage(
 		return expected ? `must be ${expected} (was missing)` : "is required";
 	}
 
-	if (baseMessage.includes("(was ")) return baseMessage;
+	const redact = !isDebugSecrets(config?.debugSecrets) && shouldRedact(path);
 
-	const debug = isDebugSecrets(config?.debugSecrets);
-	const displayVal =
-		!debug && shouldRedact(path)
-			? "[REDACTED]"
-			: safeStringify(receivedVal, path, config);
+	// Some validators (e.g. ArkType 2) already write the raw value as "(was …)"
+	if (baseMessage.includes("(was ")) {
+		return redact
+			? baseMessage.replace(
+					/\(was [\s\S]*\)/,
+					`(was ${styleText("cyan", "[REDACTED]")})`,
+				)
+			: baseMessage;
+	}
+
+	const displayVal = redact
+		? "[REDACTED]"
+		: safeStringify(receivedVal, path, config);
 	const suffix = `(was ${styleText("cyan", displayVal)})`;
 
 	return expected && !baseMessage.includes("Expected")
