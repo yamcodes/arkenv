@@ -12,38 +12,52 @@ const require = createRequire(import.meta.url);
 const cliPath = path.resolve(__dirname, "../bin.mjs");
 const esmIndexPath = path.resolve(__dirname, "../dist/index.js");
 
+const MIGRATION_GUIDE_URL = "https://arkenv.js.org/docs/guides/migrating-to-v1";
+
 describe("library import guard", () => {
 	it("importing ESM entry throws migration error", async () => {
-		await expect(import(pathToFileURL(esmIndexPath).href)).rejects.toThrow(
+		const error = await import(pathToFileURL(esmIndexPath).href).catch(
+			(err: unknown) => err,
+		);
+		expect(error).toBeInstanceOf(Error);
+		expect((error as Error).message).toContain(
 			"You imported the 'arkenv' package as a library",
 		);
+		expect((error as Error).message).toContain(MIGRATION_GUIDE_URL);
 	});
 
 	it("requiring the ESM entry via native require(esm) throws migration error", () => {
 		expect(() => require(esmIndexPath)).toThrow(
 			"You imported the 'arkenv' package as a library",
 		);
+		expect(() => require(esmIndexPath)).toThrow(MIGRATION_GUIDE_URL);
 	});
 
 	it("running node with ESM import throws migration error", async () => {
-		await expect(
-			exec(
-				`node --input-type=module -e "import '${pathToFileURL(esmIndexPath).href}'"`,
-			),
-		).rejects.toMatchObject({
+		const result = await exec(
+			`node --input-type=module -e "import '${pathToFileURL(esmIndexPath).href}'"`,
+		).catch((err: unknown) => err);
+		expect(result).toMatchObject({
 			stderr: expect.stringContaining(
 				"You imported the 'arkenv' package as a library",
 			),
 		});
+		expect(result).toMatchObject({
+			stderr: expect.stringContaining(MIGRATION_GUIDE_URL),
+		});
 	});
 
 	it("running node with CJS require throws migration error", async () => {
-		await expect(
-			exec(`node -e "require('${esmIndexPath.replace(/\\/g, "\\\\")}')"`),
-		).rejects.toMatchObject({
+		const result = await exec(
+			`node -e "require('${esmIndexPath.replace(/\\/g, "\\\\")}')"`,
+		).catch((err: unknown) => err);
+		expect(result).toMatchObject({
 			stderr: expect.stringContaining(
 				"You imported the 'arkenv' package as a library",
 			),
+		});
+		expect(result).toMatchObject({
+			stderr: expect.stringContaining(MIGRATION_GUIDE_URL),
 		});
 	});
 });

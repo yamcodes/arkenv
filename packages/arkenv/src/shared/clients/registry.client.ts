@@ -10,11 +10,11 @@ export type ExampleRegistry = {
 };
 
 const REGISTRY_URL =
-	"https://raw.githubusercontent.com/yamcodes/arkenv/v1/examples/registry.json";
+	"https://raw.githubusercontent.com/yamcodes/arkenv/HEAD/examples/registry.json";
 
 export class RegistryClient {
 	/**
-	 * Fetches the published example example registry, falling back to bundled defaults offline.
+	 * Fetches the published example registry, falling back to bundled defaults offline.
 	 */
 	async fetchRegistry(): Promise<ExampleRegistry> {
 		try {
