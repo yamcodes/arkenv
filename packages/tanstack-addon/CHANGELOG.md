@@ -1,5 +1,33 @@
 # @arkenv/tanstack-addon
 
+## 1.0.0-rc.4
+
+### Patch Changes
+
+- #### Scaffold ArkType 3 in the TanStack add-on _[`#2149`](https://github.com/yamcodes/arkenv/pull/2149) [`bbebdf6`](https://github.com/yamcodes/arkenv/commit/bbebdf6f00a3f9c564782208ad117411f23a336c) [@renovate](https://github.com/apps/renovate)_
+
+	
+	The TanStack CLI add-on now writes `arktype@^3.0.6` into generated
+	`package.json` files.
+- #### Sync TanStack add-on validator ranges with the workspace catalog and update Zod scaffold to v4 _[`#2164`](https://github.com/yamcodes/arkenv/pull/2164) [`3bdb999`](https://github.com/yamcodes/arkenv/commit/3bdb99976cd303a3b191e600d9a49d42fe8374ae) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Generated `package.json` files now install `arktype`, `zod`, and `valibot` ranges derived from the workspace catalog (`^<version>` for stable releases and exact pins for prereleases), keeping scaffolds aligned with current validator majors.
+	
+	Choosing Zod now generates a Zod 4 schema using the v1 ArkEnv style without `z.coerce`:
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import * as z from "zod";
+	
+	export const env = arkenv({
+	  PORT: z.int().min(1).max(65535).default(3000),
+	  VITE_API_URL: z.url().default("https://api.example.com"),
+	  DATABASE_URL: z.url().default("postgresql://postgres:postgres@localhost:5432/db"),
+	  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+	});
+	```
+
 ## 1.0.0-rc.3
 
 ### Patch Changes
