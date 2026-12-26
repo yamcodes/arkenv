@@ -88,7 +88,7 @@ export const ROADMAP_EXTRAS: readonly RoadmapExtra[] = [
 	{
 		id: "v1-announcement",
 		title: "Document v1 announcement",
-		done: false,
+		done: true,
 		topic: "Docs",
 	},
 ];

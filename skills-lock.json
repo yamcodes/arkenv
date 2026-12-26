@@ -19,6 +19,12 @@
 			"skillPath": "skills/docs-writer/SKILL.md",
 			"computedHash": "e583fa0953d35fe1fe3960d08b4d791f4e74cddd0842cb3a4e6eba64167f8f3d"
 		},
+		"gh": {
+			"source": "cli/cli",
+			"sourceType": "github",
+			"skillPath": "skills/gh/SKILL.md",
+			"computedHash": "f495b1a1581400f185e05dd26f53584c0e98dc4cdb129bc307bd4815193dc072"
+		},
 		"github-actions-hardening": {
 			"source": "github/awesome-copilot",
 			"sourceType": "github",
@@ -67,11 +73,11 @@
 			"skillPath": "skills/turborepo/SKILL.md",
 			"computedHash": "b7c3165ae67a2892d6195a5b2cba15c8d96341f5c64ddd0d3ce4225c94a2ae83"
 		},
-		"write-a-skill": {
+		"writing-for-agents": {
 			"source": "mattpocock/skills",
 			"sourceType": "github",
-			"skillPath": "skills/productivity/write-a-skill/SKILL.md",
-			"computedHash": "b44d8aab2ead83c716e01af4c9a24ccc4575ce70ad58ec4f1749fb88c9cc82ba"
+			"skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+			"computedHash": "95da47fc97af998e85b7d7e6d57b3ac76727c1e290cfe9ea09005aacb826959f"
 		}
 	}
 }

@@ -132,57 +132,12 @@ Export the schema once, then call `arkenv()` (or the framework/plugin entry) whe
 
 TypeScript keeps full inference on every call site.
 
-## Extending schemas in frameworks
+## Separate client and server modules \[#extending-schemas-in-frameworks]
 
-Compose two modules with `extends` when you need the optional
-[two-module recipe](/docs/core-concepts/client-vs-server#advanced-two-module-recipe):
-
-<Tabs items={["ArkType", "Zod", "Valibot"]}>
-  <Tab value="ArkType">
-    ```ts title="./env/server.ts"
-    import "server-only";
-    import arkenv from "@arkenv/core";
-    import { env as clientEnv } from "./client";
-
-    export const env = arkenv(
-    	{ DATABASE_URL: "string" },
-    	{ extends: [clientEnv] },
-    );
-    ```
-  </Tab>
-
-  <Tab value="Zod">
-    ```ts title="./env/server.ts"
-    import "server-only";
-    import arkenv from "@arkenv/standard";
-    import * as z from "zod";
-    import { env as clientEnv } from "./client";
-
-    export const env = arkenv(
-    	{ DATABASE_URL: z.url() },
-    	{ extends: [clientEnv] },
-    );
-    ```
-  </Tab>
-
-  <Tab value="Valibot">
-    ```ts title="./env/server.ts"
-    import "server-only";
-    import { arkenv } from "@arkenv/standard/valibot";
-    import * as v from "valibot";
-    import { env as clientEnv } from "./client";
-
-    export const env = arkenv(
-    	{ DATABASE_URL: v.pipe(v.string(), v.url()) },
-    	{ extends: [clientEnv] },
-    );
-    ```
-  </Tab>
-</Tabs>
-
-`extends` merges the client env into the server env object. On Nuxt, use
-`@arkenv/nuxt` for the client module and never import the server module
-from client code. See [client vs. server](/docs/core-concepts/client-vs-server#advanced-two-module-recipe).
+To keep secret names out of client types, split the schema into a client
+module and a server module. Server code that needs both imports from
+each one. See the
+[two-module recipe](/docs/core-concepts/client-vs-server#advanced-two-module-recipe).
 
 ## Monorepo packages
 

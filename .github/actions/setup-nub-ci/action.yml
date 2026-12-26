@@ -17,3 +17,5 @@ runs:
         nub-version: "0.9.3"
         node-version: ${{ inputs.node-version }}
         node-version-file: .node-version
+        # Restoring the 1.5 GB store takes longer than a clean install.
+        cache: false
