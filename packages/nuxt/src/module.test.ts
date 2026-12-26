@@ -85,6 +85,7 @@ describe("Nuxt module integration", () => {
 			expect(mockNuxt.options.runtimeConfig.public.NODE_ENV).toBeDefined();
 			expect(mockNuxt.options.runtimeConfig.arkenvGate).toEqual({
 				engine: "arktype",
+				unsetKeys: ["DATABASE_URL", "NUXT_PUBLIC_API_URL"],
 			});
 			expect(
 				mockNuxt.options.runtimeConfig.arkenvGate.schemaPath,

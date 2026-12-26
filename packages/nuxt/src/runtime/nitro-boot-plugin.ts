@@ -4,6 +4,7 @@ import {
 	applyCoercedToRuntimeConfig,
 	type BootGateRuntimeConfig,
 	cloneRuntimeConfig,
+	dropUnsetPlaceholders,
 	projectPublicProcessEnv,
 	runBundledBootGate,
 } from "../boot-gate-apply";
@@ -15,6 +16,7 @@ const liveConfig = cloneRuntimeConfig(
 	useRuntimeConfig() as BootGateRuntimeConfig,
 );
 projectPublicProcessEnv(liveConfig, publicKeys);
+dropUnsetPlaceholders(liveConfig, publicKeys);
 runBundledBootGate(bundled, liveConfig);
 
 const coerced = getBootGateResult();
@@ -30,6 +32,7 @@ export default defineNitroPlugin((nitroApp) => {
 
 	nitroApp.hooks.hook("request", (event) => {
 		const runtimeConfig = useRuntimeConfig(event) as BootGateRuntimeConfig;
+		dropUnsetPlaceholders(runtimeConfig, publicKeys);
 		applyCoercedToRuntimeConfig(runtimeConfig, coerced, publicKeys);
 	});
 });

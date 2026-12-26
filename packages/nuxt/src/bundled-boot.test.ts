@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	cloneRuntimeConfig,
+	dropUnsetPlaceholders,
 	projectPublicProcessEnv,
 	runBundledBootGate,
 } from "./boot-gate-apply";
@@ -19,6 +20,8 @@ afterEach(() => {
 	vi.restoreAllMocks();
 	delete process.env.NUXT_PUBLIC_PORT;
 	delete process.env.NUXT_PUBLIC_LABEL;
+	delete process.env.NUXT_DATABASE_URL;
+	delete process.env.MYAPP_DATABASE_URL;
 	delete (globalThis as { _importMeta_?: unknown })._importMeta_;
 });
 
@@ -141,6 +144,59 @@ describe("bundled boot gate", () => {
 
 		expect(runtimeConfig.public?.NUXT_PUBLIC_LABEL).toBe("");
 		expect(runtimeConfig.public?.NUXT_PUBLIC_PORT).toBe("4000");
+	});
+
+	it("drops placeholders of unset keys and keeps every other value", () => {
+		const runtimeConfig = {
+			DATABASE_URL: "",
+			WORKERS: "3",
+			USER_SET: "",
+			public: { NUXT_PUBLIC_PORT: "", NUXT_PUBLIC_LABEL: "from-config" },
+			arkenvGate: {
+				unsetKeys: [
+					"DATABASE_URL",
+					"WORKERS",
+					"NUXT_PUBLIC_PORT",
+					"NUXT_PUBLIC_LABEL",
+				],
+			},
+		};
+
+		dropUnsetPlaceholders(
+			runtimeConfig,
+			new Set(["NUXT_PUBLIC_PORT", "NUXT_PUBLIC_LABEL"]),
+		);
+
+		expect(runtimeConfig).toEqual({
+			WORKERS: "3",
+			USER_SET: "",
+			public: { NUXT_PUBLIC_LABEL: "from-config" },
+			arkenvGate: runtimeConfig.arkenvGate,
+		});
+	});
+
+	it.each([
+		["NUXT_PUBLIC_LABEL", undefined],
+		["NUXT_DATABASE_URL", undefined],
+		["MYAPP_DATABASE_URL", "MYAPP_"],
+	])("keeps an empty string set through %s", (name, envPrefix) => {
+		process.env[name] = "";
+		const key = name.replace(/^(NUXT|MYAPP)_DATABASE/, "DATABASE");
+		const isPublic = key === "NUXT_PUBLIC_LABEL";
+		const values = { [key]: "" };
+		const runtimeConfig = {
+			...(isPublic ? {} : values),
+			public: isPublic ? values : {},
+			arkenvGate: { unsetKeys: [key] },
+			nitro: { envPrefix },
+		};
+
+		dropUnsetPlaceholders(runtimeConfig, new Set(["NUXT_PUBLIC_LABEL"]));
+
+		expect({ ...runtimeConfig, ...runtimeConfig.public }).toHaveProperty(
+			key,
+			"",
+		);
 	});
 
 	it("does not read a schema file or jiti from the runtime boot modules", () => {
