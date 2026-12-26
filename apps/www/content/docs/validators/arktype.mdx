@@ -85,6 +85,217 @@ For specialized validators like `string.host` and `number.port`, see
 [Keywords](/docs/reference/keywords). To build complex custom schemas or morphs,
 see [Defining types](/docs/core-concepts/defining-your-schema).
 
+## ArkType v3 keywords
+
+A bare `string` accepts almost anything, so a misconfigured deployment
+can still pass validation. ArkType v3 adds two keywords that catch common
+mistakes in environment variables:
+
+| Keyword           | What it rejects                                                                                |
+| :---------------- | :--------------------------------------------------------------------------------------------- |
+| `string.url.http` | URLs that aren't HTTP or HTTPS, such as `mailto:` and `javascript:`, which `string.url` allows |
+| `string.nonblank` | Empty values and values that contain only whitespace                                           |
+
+```ts title="./env.ts" twoslash
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  PUBLIC_SITE_URL: "string.url.http",
+  API_KEY: "string.nonblank",
+});
+```
+
+<Callout type="info" title="ArkType v3 only">
+  `@arkenv/core` also supports ArkType v2, which doesn't have these two
+  keywords. Install `arktype` 3 or later to use them.
+</Callout>
+
+## Precompiled mode
+
+ArkType normally parses your definitions and compiles validators while
+your app runs. ArkType v3's
+[`@ark/aot`](https://arktype.io/docs/precompile) plugin moves that work
+to build time, so the parser stays out of your bundle and nothing
+generates code at runtime.
+
+`@arkenv/core` parses DSL strings when `arkenv()` runs, so it needs the
+parser. For precompiled env validation, use `@arkenv/standard` instead
+and pass it one `type()` per key. `@ark/aot` replaces each `type()` with
+a standalone validator, and ArkEnv validates with the result.
+
+This setup works with:
+
+- Next.js with Turbopack, and Bun's runtime plugin
+- `preset: "smallest"`
+- Cloudflare Workers and a strict Content Security Policy (CSP)
+
+### Set up `@arkenv/standard`
+
+Install `@arkenv/standard` and `arktype`, then add `@ark/aot` as a dev
+dependency. Keep `arktype` and `@ark/aot` on the same version.
+
+```package-install
+npm install @arkenv/standard arktype
+npm install -D @ark/aot
+```
+
+Import `type` from `arktype` and wrap each key:
+
+```ts title="./env.ts" twoslash
+import arkenv from "@arkenv/standard";
+import { type } from "arktype";
+
+export const env = arkenv({
+  DATABASE_URL: type("string.nonblank"),
+  HOST: type("string.ip | 'localhost'"),
+  PORT: type("0 <= number.integer <= 65535"),
+  DEBUG: type("boolean | undefined").pipe((debug) => debug ?? false),
+});
+```
+
+Coercion works without extra setup, because ArkType v3 types expose
+Standard JSON Schema. `PORT` and `DEBUG` are still a `number` and a
+`boolean` in application code.
+
+Two things differ from the `@arkenv/core` DSL:
+
+- **Keywords:** `string.host` and `number.port` belong to `@arkenv/core`.
+  Write `"string.ip | 'localhost'"` and `"0 <= number.integer <= 65535"`
+  instead.
+- **Defaults:** ArkType accepts `= value` only on object properties, so
+  `type("boolean = false")` throws. Allow `undefined` and fill in the
+  default with `.pipe()`, as `DEBUG` does.
+
+### Add the `@ark/aot` plugin
+
+Register `@ark/aot` with your bundler. If you also use an ArkEnv plugin,
+import it from its `/standard` subpath and list it **first**. ArkEnv then
+replaces `env.ts` with its public values before `@ark/aot` reads it, so
+browser bundles contain no validators.
+
+<Tabs items={["Vite", "Rsbuild", "Bun"]}>
+  <Tab value="Vite">
+    ```ts title="./vite.config.ts"
+    import { precompile } from "@ark/aot/unplugin";
+    import arkenvPlugin from "@arkenv/vite-plugin/standard";
+    import { defineConfig } from "vite";
+
+    export default defineConfig({
+    	plugins: [arkenvPlugin(), precompile.vite()],
+    });
+    ```
+  </Tab>
+
+  <Tab value="Rsbuild">
+    ```ts title="./rsbuild.config.ts"
+    import { precompile } from "@ark/aot/unplugin";
+    import arkenvPlugin from "@arkenv/rsbuild-plugin/standard";
+    import { defineConfig } from "@rsbuild/core";
+
+    export default defineConfig({
+    	plugins: [arkenvPlugin(), precompile.rsbuild()],
+    });
+    ```
+  </Tab>
+
+  <Tab value="Bun">
+    ```ts title="./build.ts"
+    import { precompile } from "@ark/aot/unplugin";
+    import arkenvPlugin from "@arkenv/bun-plugin/standard";
+
+    await Bun.build({
+    	entrypoints: ["./src/index.tsx"],
+    	outdir: "./dist",
+    	plugins: [arkenvPlugin(), precompile.bun()],
+    });
+    ```
+  </Tab>
+</Tabs>
+
+For Next.js, Bun's runtime plugin, and other bundlers, follow
+[ArkType's setup guide](https://arktype.io/docs/precompile/setup).
+
+### Keep `@arkenv/core`
+
+If the rest of your app uses `@ark/aot` and you want to keep DSL strings
+in `env.ts`, tell `@ark/aot` to run `@arkenv/core` on regular ArkType.
+Without this setting, a build that includes `@arkenv/core` fails.
+
+```json title="./ark.json"
+{
+  "precompile": {
+    "dependencies": {
+      "@arkenv/core": "arktype"
+    }
+  }
+}
+```
+
+The same plugin order applies here, with ArkEnv's plugin first. Browser
+bundles then contain neither `@arkenv/core` nor `arktype`.
+
+<Callout type="warn" title="Limits of this setup">
+  - Server bundles still include ArkType's parser, so precompiling doesn't
+    make them smaller.
+  - The build fails with `preset: "smallest"`, `optimizeErrors: "size"`,
+    or `errors: "none"`.
+  - Next.js with Turbopack and Bun's runtime plugin don't support it.
+  - Don't pass a `type()` imported from `arktype` to `@arkenv/core`. Once
+    precompiled, a field no longer coerces, and a full schema throws. Use
+    DSL strings, or import `type` from `@arkenv/core`.
+</Callout>
+
+## Strict CSP and Cloudflare Workers
+
+ArkType compiles validators with `new Function`. Where the runtime blocks
+that call, ArkType validates without compiling. Your schema behaves the
+same, but each validation is slower. The
+[`@arkenv/standard` setup](#set-up-arkenvstandard) avoids `new Function`
+altogether.
+
+### Strict CSP
+
+ArkType checks whether `new Function` is available, and a strict CSP
+reports that check as a violation. With `@arkenv/core`, set `jitless` to
+skip it.
+
+Global configuration has to run before the first type exists, and
+importing `@arkenv/core` creates types for `string.host` and
+`number.port`. Put `configure()` in its own file:
+
+```ts title="./arktype.config.ts" twoslash
+import { configure } from "arktype/config";
+
+configure({ jitless: true });
+```
+
+Then import that file before `@arkenv/core`:
+
+```ts title="./env.ts"
+import "./arktype.config";
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  PORT: "number.port = 3000",
+});
+```
+
+The same order applies to any other `configure()` option. If
+`@arkenv/core` or `./env` loads first, `configure()` throws.
+
+### Cloudflare Workers
+
+Workers allow `new Function` only while the Worker loads. Where you call
+`arkenv()` decides what that means for you:
+
+- **At module load:** `arkenv()` runs once as the Worker starts, when
+  compiling is still allowed.
+- **Per request:** `arkenv(schema, { env })` with
+  [request bindings](/docs/core-concepts/defining-your-schema#custom-env-source)
+  validates without compiling, on every request. Use the
+  [`@arkenv/standard` setup](#set-up-arkenvstandard) to run precompiled
+  validators instead.
+
 ## Next steps
 
 <Cards>
