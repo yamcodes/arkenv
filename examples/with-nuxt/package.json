@@ -10,8 +10,8 @@
 		"postinstall": "nuxt prepare"
 	},
 	"dependencies": {
-		"@arkenv/core": "^1.0.0",
-		"@arkenv/nuxt": "^1.0.0",
+		"@arkenv/core": "^1.0.1",
+		"@arkenv/nuxt": "^1.0.1",
 		"arktype": "^3.0.6",
 		"nuxt": "4.6.4"
 	},
