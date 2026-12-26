@@ -6,9 +6,9 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- Initial stable `1.0.0` release of the shared build, schema-loading, and codegen utilities powering `@arkenv/nextjs`, `@arkenv/nuxt`, `@arkenv/vite-plugin`, `@arkenv/bun-plugin`, and `@arkenv/rsbuild-plugin`.
-- Consolidates bundler transform plumbing, client/server secret boundary errors, missing-schema diagnostics, and configurable build logging.
-- Pure ESM only (`type: "module"`).
+- Initial stable `1.0.0` release of the shared build, schema-loading, and codegen utilities powering [`@arkenv/nextjs`](https://arkenv.js.org/docs/reference/nextjs), [`@arkenv/nuxt`](https://arkenv.js.org/docs/reference/nuxt), [`@arkenv/vite-plugin`](https://arkenv.js.org/docs/reference/vite-plugin), [`@arkenv/bun-plugin`](https://arkenv.js.org/docs/reference/bun-plugin), and [`@arkenv/rsbuild-plugin`](https://arkenv.js.org/docs/reference/rsbuild-plugin).
+- Consolidates bundler transform plumbing, [client/server secret boundary errors](https://arkenv.js.org/docs/core-concepts/error-reporting#framework-boundary-errors), [missing-schema diagnostics](https://github.com/yamcodes/arkenv/pull/1495), and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
 
 ## 1.0.0-rc.4
 

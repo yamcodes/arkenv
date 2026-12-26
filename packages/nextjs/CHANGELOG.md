@@ -6,15 +6,15 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- `withArkEnv` config wrapper (`@arkenv/nextjs/config` and `@arkenv/nextjs/standard/config`) supporting object and function-form `next.config` files, virtual `.arkenv/` codegen, and configurable build logging.
-- ArkType (`@arkenv/nextjs`) and Standard Schema (`@arkenv/nextjs/standard`) runtimes with `react-server` boundary protection and clear client secret leak errors.
-- Supports Next.js 16+, React 18 or 19, and ArkType 2 or 3.
+- [`withArkEnv` config wrapper](https://arkenv.js.org/docs/frameworks/nextjs#configuration) (`@arkenv/nextjs/config` and `@arkenv/nextjs/standard/config`) supporting object and function-form `next.config` files, virtual `.arkenv/` codegen, and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+- ArkType (`@arkenv/nextjs`) and [Standard Schema](https://arkenv.js.org/docs/frameworks/nextjs#standard-schema) (`@arkenv/nextjs/standard`) runtimes with [`react-server` boundary protection](https://arkenv.js.org/docs/core-concepts/client-vs-server#nextjs-runtime-protection) and [clear client secret leak errors](https://arkenv.js.org/docs/core-concepts/error-reporting#framework-boundary-errors).
+- Supports Next.js 16+, React 18 or 19, and [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129).
 
 ### Breaking changes from v0
 
-- Flat `arkenv(schema, { exposeToClient, runtimeEnv })` is now the only supported schema shape; nested `{ server, client, shared }` bags and `expose`/`shared` aliases were removed.
-- Removed `<ArkEnvScript />` and `globalThis.__arkenv_env__`.
-- Renamed `createEnv` to `arkenv`, moved `@arkenv/core` and `@arkenv/standard` to peer dependencies, stopped re-exporting `type` and `Infer`, and switched to pure ESM only.
+- Flat `arkenv(schema, { exposeToClient, runtimeEnv })` is now the only supported schema shape; nested `{ server, client, shared }` bags and `expose`/`shared` aliases [were removed](https://arkenv.js.org/docs/guides/migrating-to-v1#removed-in-v1).
+- [Removed `<ArkEnvScript />`](https://arkenv.js.org/docs/guides/migrating-to-v1#nextjs-arkenvscript-removed) and `globalThis.__arkenv_env__`.
+- [Renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), stopped re-exporting `type` and `Infer`, and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
 
 ### Fixes since 1.0.0-rc.6
 

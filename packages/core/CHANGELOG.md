@@ -12,16 +12,16 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- Core ArkType runtime for Typesafe environment variables with zero runtime dependencies (peer dependency on `arktype` `^2.1.22 || ^3.0.0`).
-- Replaces the v0 `arkenv` library package while the `arkenv` npm name becomes the CLI.
-- Dedicated subpaths: `@arkenv/core` (throwing default), `@arkenv/core/safe` (non-throwing result), and `@arkenv/core/issues` (`formatIssues`, `getSchemaKeys`, `EnvIssue`).
-- Unified coercion, normalized `ArkEnvError` diagnostics, and browser/edge-safe color detection.
+- [Core ArkType runtime](https://arkenv.js.org/docs/reference/core) for Typesafe environment variables with zero runtime dependencies (peer dependency on `arktype` `^2.1.22 || ^3.0.0`).
+- [Replaces the v0 `arkenv` library package](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names) while the `arkenv` npm name becomes the CLI.
+- [Dedicated subpaths](https://arkenv.js.org/docs/reference/core#exports): `@arkenv/core` (throwing default), `@arkenv/core/safe` (non-throwing result), and `@arkenv/core/issues` (`formatIssues`, `getSchemaKeys`, `EnvIssue`).
+- [Unified coercion](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing), [normalized `ArkEnvError` diagnostics](https://arkenv.js.org/docs/core-concepts/error-reporting), and [browser/edge-safe color detection](https://github.com/yamcodes/arkenv/pull/1939).
 
 ### Breaking changes from v0
 
-- Moved from `arkenv` to `@arkenv/core`, and renamed `createEnv` to `arkenv`.
+- [Moved from `arkenv` to `@arkenv/core`](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names), and [renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203).
 - The default entry throws on invalid env vars; safe parsing moved to `@arkenv/core/safe` and issue helpers moved to `@arkenv/core/issues`.
-- Pure ESM only (`type: "module"`).
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
 
 ### Fixes since 1.0.0-rc.5
 

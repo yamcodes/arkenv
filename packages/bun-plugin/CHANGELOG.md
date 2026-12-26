@@ -6,13 +6,13 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- `env.ts` module transform plugin (`arkenvPlugin` from `@arkenv/bun-plugin` or `@arkenv/bun-plugin/standard`) for Bun fullstack builds, inlining public keys and blocking client reads of server secrets.
-- Supports Bun 1+, ArkType 2 or 3, and configurable build logging.
+- [`env.ts` module transform plugin](https://arkenv.js.org/docs/frameworks/bun) (`arkenvPlugin` from `@arkenv/bun-plugin` or `@arkenv/bun-plugin/standard`) for Bun fullstack builds, inlining public keys and [blocking client reads of server secrets](https://arkenv.js.org/docs/core-concepts/client-vs-server).
+- Supports Bun 1+, [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129), and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
 
 ### Breaking changes from v0
 
-- Transform-only mode: the schema/define plugin API and ambient `ProcessEnvAugmented` types were removed. Export `env` from `env.ts` and register `arkenvPlugin()` with no schema argument.
-- Exported solely as `arkenvPlugin` (default and named export), moved `@arkenv/core` and `@arkenv/standard` to peer dependencies, and switched to pure ESM only.
+- [Transform-only mode](https://arkenv.js.org/docs/guides/migrating-to-v1#bun): the schema/define plugin API and ambient `ProcessEnvAugmented` types were removed. Export `env` from `env.ts` and register `arkenvPlugin()` with no schema argument.
+- Exported solely as `arkenvPlugin` (default and named export), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
 
 ## 1.0.0-rc.6
 

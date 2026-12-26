@@ -6,10 +6,10 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- Initial stable `1.0.0` release of ArkEnv's Standard Schema runtime for Zod, Valibot, and other Standard Schema validators with zero runtime dependencies.
-- Dedicated subpaths: `@arkenv/standard`, `@arkenv/standard/safe`, `@arkenv/standard/issues`, `@arkenv/standard/valibot`, and `@arkenv/standard/zod-mini`.
-- Automatic env var coercion via Standard JSON Schema (with an optional `toJsonSchema` callback escape hatch) and unified `ArkEnvError` formatting.
-- Pure ESM only (`type: "module"`).
+- Initial stable `1.0.0` release of ArkEnv's [Standard Schema runtime](https://arkenv.js.org/docs/reference/standard) for [Zod](https://arkenv.js.org/docs/validators/zod), [Valibot](https://arkenv.js.org/docs/validators/valibot), and other Standard Schema validators with zero runtime dependencies.
+- [Dedicated subpaths](https://arkenv.js.org/docs/reference/standard#exports): `@arkenv/standard`, `@arkenv/standard/safe`, `@arkenv/standard/issues`, `@arkenv/standard/valibot`, and `@arkenv/standard/zod-mini`.
+- [Automatic env var coercion](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing) via Standard JSON Schema (with an optional [`toJsonSchema` callback escape hatch](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing#valibot-tojsonschema)) and [unified `ArkEnvError` formatting](https://arkenv.js.org/docs/core-concepts/error-reporting).
+- [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
 
 ### Fixes since 1.0.0-rc.5
 

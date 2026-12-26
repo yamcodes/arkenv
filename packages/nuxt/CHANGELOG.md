@@ -6,15 +6,15 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- Nuxt 3 and 4 module (`@arkenv/nuxt/module` and `@arkenv/nuxt/standard/module`) with `@nuxt/schema` type augmentation for `arkenv` in `nuxt.config.ts`, Nitro server bundling, and configurable build logging.
-- Coerced public env values with client/server secret boundary enforcement across `@arkenv/nuxt` and `@arkenv/nuxt/standard`.
-- Supports Nuxt 3 or 4, Nitropack 2, and ArkType 2 or 3.
+- [Nuxt 3 and 4 module](https://arkenv.js.org/docs/frameworks/nuxt) (`@arkenv/nuxt/module` and `@arkenv/nuxt/standard/module`) with [`@nuxt/schema` type augmentation](https://github.com/yamcodes/arkenv/pull/1385) for `arkenv` in `nuxt.config.ts`, Nitro server bundling, and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+- Coerced public env values with [client/server secret boundary enforcement](https://arkenv.js.org/docs/core-concepts/client-vs-server) across `@arkenv/nuxt` and `@arkenv/nuxt/standard`.
+- Supports Nuxt 3 or 4, Nitropack 2, and [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129).
 
 ### Breaking changes from v0
 
-- Flat `arkenv(schema, { exposeToClient, runtimeEnv })` is now the only supported schema shape; nested `{ server, client, shared }` bags and `expose`/`shared` aliases were removed.
-- Module setup now throws when no schema file can be resolved.
-- Renamed `createEnv` to `arkenv`, moved `@arkenv/core` and `@arkenv/standard` to peer dependencies, stopped re-exporting `type` and `Infer`, and switched to pure ESM only.
+- Flat `arkenv(schema, { exposeToClient, runtimeEnv })` is now the only supported schema shape; nested `{ server, client, shared }` bags and `expose`/`shared` aliases [were removed](https://arkenv.js.org/docs/guides/migrating-to-v1#removed-in-v1).
+- Module setup [now throws](https://github.com/yamcodes/arkenv/pull/1473) when no schema file can be resolved.
+- [Renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), stopped re-exporting `type` and `Infer`, and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
 
 ## 1.0.0-rc.6
 

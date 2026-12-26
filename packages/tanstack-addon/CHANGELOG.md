@@ -6,9 +6,9 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Highlights
 
-- Initial stable `1.0.0` release of the official TanStack CLI add-on (`npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.json`).
-- Supports ArkType (default, including ArkType 3), Zod (v4), and Valibot validators.
-- Scaffolds `src/env.ts`, wires `arkenvPlugin()` in `vite.config.ts`, pins `^1.0.0` ArkEnv dependencies, and adds a `/demo/arkenv` route demonstrating server secret isolation.
+- Initial stable `1.0.0` release of the official [TanStack CLI add-on](https://arkenv.js.org/docs/frameworks/tanstack-start#quickstart) (`npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.json`).
+- Supports [ArkType](https://arkenv.js.org/docs/validators/arktype) (default, including ArkType 3), [Zod](https://arkenv.js.org/docs/validators/zod) (v4), and [Valibot](https://arkenv.js.org/docs/validators/valibot) validators.
+- Scaffolds `src/env.ts`, wires `arkenvPlugin()` in `vite.config.ts`, pins `^1.0.0` ArkEnv dependencies, and adds a `/demo/arkenv` route demonstrating [server secret isolation](https://arkenv.js.org/docs/frameworks/tanstack-start#ssr-and-the-client-boundary).
 
 ## 1.0.0-rc.4
 

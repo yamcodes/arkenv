@@ -23,18 +23,18 @@ npx arkenv init
 
 ### Highlights
 
-- **CLI and runtime split:** `arkenv` is now the interactive CLI (`arkenv init`, `arkenv check`, including `--verify-example`), while runtime validation lives in `@arkenv/core` (ArkType) and `@arkenv/standard` (Standard Schema).
-- **Bring your own validator:** Validate with ArkType 2 or 3 via `@arkenv/core`, or Zod (including Zod Mini) and Valibot via `@arkenv/standard`, both with zero runtime dependencies.
-- **One canonical `env` module:** Define your schema in `env.ts` and `import { env } from "./env"` across Node.js, Next.js, Nuxt, Vite, Bun, Rsbuild, and TanStack Start.
-- **Full-stack secret isolation:** Framework integrations inline public keys and block client access to server-only env vars.
-- **Hosting presets and agent tooling:** Scaffold hosting presets (Vercel, Cloudflare, Railway, Render, Fly.io) with `arkenv init --preset`, or run MCP `init` and AST `audit` via `@arkenv/agent-plugin`.
+- **[CLI and runtime split](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names):** `arkenv` is now the interactive CLI ([`arkenv init`](https://arkenv.js.org/docs/reference/init), [`arkenv check`](https://arkenv.js.org/docs/reference/check), including `--verify-example`), while runtime validation lives in [`@arkenv/core`](https://arkenv.js.org/docs/reference/core) (ArkType) and [`@arkenv/standard`](https://arkenv.js.org/docs/reference/standard) (Standard Schema).
+- **[Bring your own validator](https://arkenv.js.org/docs/validators):** Validate with ArkType 2 or 3 via `@arkenv/core`, or Zod (including Zod Mini) and Valibot via `@arkenv/standard`, both with zero runtime dependencies.
+- **[One canonical `env` module](https://arkenv.js.org/docs/core-concepts/defining-your-schema):** Define your schema in `env.ts` and `import { env } from "./env"` across Node.js, Next.js, Nuxt, Vite, Bun, Rsbuild, and TanStack Start.
+- **[Full-stack secret isolation](https://arkenv.js.org/docs/core-concepts/client-vs-server):** Framework integrations inline public keys and block client access to server-only env vars.
+- **Hosting presets and agent tooling:** Scaffold [hosting presets](https://arkenv.js.org/docs/core-concepts/hosting-presets) (Vercel, Cloudflare, Railway, Render, Fly.io) with `arkenv init --preset`, or run MCP `init` and AST `audit` via [`@arkenv/agent-plugin`](https://arkenv.js.org/docs/reference/agent-plugin).
 
 ### Breaking changes from v0
 
-- `arkenv` is now the CLI (replacing `@arkenv/cli`). Importing `arkenv` as a library throws with a migration pointer to `@arkenv/core`.
+- [`arkenv` is now the CLI](https://arkenv.js.org/docs/guides/migrating-to-v1#package-names) (replacing `@arkenv/cli`). Importing `arkenv` as a library throws with a migration pointer to `@arkenv/core`.
 - Runtime validation moved from `arkenv` to `@arkenv/core` (ArkType) and `@arkenv/standard` (Standard Schema).
-- `createEnv` was renamed to `arkenv`, and `@arkenv/vite-plugin` and `@arkenv/bun-plugin` are now transform-only plugins (no schema argument or ambient `.d.ts` merges).
-- All packages now ship pure ESM only (`moduleResolution: "bundler"`, `"node16"`, or `"nodenext"`).
+- `createEnv` was [renamed to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), and `@arkenv/vite-plugin` and `@arkenv/bun-plugin` are now [transform-only plugins](https://arkenv.js.org/docs/guides/migrating-to-v1#canonical-env-object) (no schema argument or ambient `.d.ts` merges).
+- All packages now ship [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`moduleResolution: "bundler"`, `"node16"`, or `"nodenext"`).
 - See the [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) guide for full upgrade steps.
 
 ### Packages in 1.0.0
