@@ -1,5 +1,6 @@
 ---
 "@arkenv/core": patch
+"@arkenv/standard": patch
 ---
 
 #### Fix a crash when a custom check only sets a message

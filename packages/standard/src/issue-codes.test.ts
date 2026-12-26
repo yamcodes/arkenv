@@ -154,4 +154,23 @@ describe("issue codes", () => {
 	])("reports the limit of %s", (_name, validator, value, code, meta) => {
 		expect(issueFor(validator, value)).toEqual({ code, meta });
 	});
+
+	// Some ArkType 2 versions do this for a custom check that only sets a message
+	it("reports an issue whose `expected` getter throws", () => {
+		const issue = {
+			code: "predicate",
+			message: "is not allowed",
+			get expected() {
+				throw new TypeError("Cannot read properties of undefined");
+			},
+		};
+		const validator: StandardSchemaV1 = {
+			"~standard": {
+				version: 1,
+				vendor: "arktype",
+				validate: () => ({ issues: [issue] }),
+			},
+		};
+		expect(issueFor(validator, "b").code).toBe("CUSTOM");
+	});
 });
