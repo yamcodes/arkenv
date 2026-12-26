@@ -1,9 +1,8 @@
 name: Preview www (Label Triggered)
 
 on:
-  # pull_request_target so fork PRs receive repository secrets when a maintainer applies `preview`.
   # No base-branch filter — same as preview-www-default (collective targets included).
-  pull_request_target:
+  pull_request:
     types: [labeled]
 
 concurrency:
@@ -12,7 +11,10 @@ concurrency:
 
 jobs:
   Deploy-Preview:
-    if: github.event.label.name == 'preview'
+    # Fork PRs are skipped: `pull_request` runs from forks receive no repository secrets.
+    if: >-
+      github.event.label.name == 'preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       pull-requests: write
