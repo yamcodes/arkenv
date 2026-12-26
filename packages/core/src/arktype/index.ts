@@ -35,7 +35,7 @@ const ARKTYPE_CODE_MAP = {
 	// ArkType 3's codes. The index signature admits each major's codes the
 	// other lacks, like ArkType 2's `intersection`
 	discriminant: "INVALID_TYPE",
-	undeclared: "CUSTOM",
+	undeclared: "UNDECLARED_KEY",
 	notEqual: "INVALID_FORMAT",
 	notEqualLength: "INVALID_FORMAT",
 } satisfies Record<ArkError["code"], EnvIssueCode> &
