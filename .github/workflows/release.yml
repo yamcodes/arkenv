@@ -83,6 +83,7 @@ jobs:
     permissions: {}
     concurrency:
       group: release-branch
+      queue: max
       cancel-in-progress: false
     steps:
       - name: Generate GitHub App Token
