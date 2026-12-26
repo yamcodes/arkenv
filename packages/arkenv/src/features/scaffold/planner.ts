@@ -303,17 +303,13 @@ export function createExistingProjectPlan(
 	planEnvFiles(state, plan);
 	planGitignoreFiles(state, plan);
 
-	// Next.js and Nuxt ArkType scaffolds import the framework package, which
-	// peers `@arkenv/core`. Every other scaffold installs its engine directly.
-	// Zod and Valibot always install `@arkenv/standard`, including on Next and Nuxt.
-	const frameworkPeersArkTypeEngine =
-		(options.framework === "nextjs" || options.framework === "nuxt") &&
-		options.validator === "arktype";
+	// Framework packages mark the engine as an optional peer dependency, which
+	// package managers don't install, so every scaffold installs it directly.
 	const enginePkg =
 		options.validator === "arktype" ? "@arkenv/core" : "@arkenv/standard";
 
 	const deps = [
-		...(frameworkPeersArkTypeEngine ? [] : [enginePkg]),
+		enginePkg,
 		options.validator,
 		...(options.validator === "valibot" ? ["@valibot/to-json-schema"] : []),
 		...frameworkStrategy.getDependencies(options),
