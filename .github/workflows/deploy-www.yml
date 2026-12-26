@@ -113,7 +113,7 @@ jobs:
             -m githubCommitAuthorLogin="$GIT_ACTOR"
           )
           if [ "$PROD" = "true" ]; then
-            # --prod assigns Production domains (arkenv.js.org / arkenv.vercel.app).
+            # --prod assigns the Production domain (arkenv.js.org).
             node scripts/vercel-wrapper.cjs deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN" \
               "${META_ARGS[@]}"
             echo "Deployed $GIT_SHA to production (arkenv.js.org)."
