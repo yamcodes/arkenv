@@ -151,7 +151,14 @@ Don't open pull requests against `release` or push to it. After each stable publ
 1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label.
 2. Merge it. `copy-docs-fix.yml` copies that one commit to `release`, which deploys the live docs.
 
-Only that commit goes live, so this is safe when `main` has unreleased changes. Don't label docs for a feature that isn't on npm yet: the workflow can't tell. If it reports a conflict, an unreleased change touched the same lines, and the fix goes live with the next release. If you add the label after merging, run **Actions → Copy docs fix to release** with the commit's SHA.
+Only that commit goes live, so this is safe when `main` has unreleased changes. Don't label docs for a feature that isn't on npm yet: the workflow can't tell. Agents follow the [`publish-docs`](../skills/publish-docs/SKILL.md) skill.
+
+Escape hatches:
+
+- **The label was added after the merge, or a release dropped the fix**: run **Actions → Copy docs fix to release** with the commit's SHA on `main`. A fix is dropped when it merges while a release is still publishing, because `release` then moves to the older published commit.
+- **The copy reports a conflict**: an unreleased change touched the same lines. The fix goes live with the next release.
+- **The fix was wrong**: revert it on `main` in a pull request with the `publish docs` label.
+- **The live site is broken and can't wait**: run **Actions → Deploy www (manual SHA)** with the last good commit on `release` and the target `arkenv.js.org`. Don't use a commit from `main`, which can include unreleased docs. This doesn't move `release`, so also revert the bad change on `main` as above, or the next deploy brings it back.
 
 #### Use Case 4: Publishing Prereleases
 

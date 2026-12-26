@@ -29,6 +29,7 @@ These skills are intended for users of ArkEnv to improve their development exper
   - [**changeset**](./changeset/SKILL.md): Creates changesets for semantic versioning, version bumps, and package releases.
   - [**gh**](./gh/SKILL.md): GitHub's own guide to the GitHub CLI (`gh`): JSON output, search, `gh api`, and pull request events.
   - [**github-actions-hardening**](./github-actions-hardening/SKILL.md): Security review of workflows and actions: script injection, privileged triggers, token permissions, and action pinning.
+  - [**publish-docs**](./publish-docs/SKILL.md): Puts a docs fix on arkenv.js.org without a package release, and undoes one.
   - [**tackle-issue**](./tackle-issue/SKILL.md): Standardized workflow for managing issues from start to Pull Request.
 
   ### Marketing
