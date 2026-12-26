@@ -97,7 +97,7 @@ describe("Template Rendering", () => {
 			const parsed = JSON.parse(rendered);
 
 			expect(parsed.dependencies["@arkenv/core"]).toBeDefined();
-			expect(parsed.dependencies.arktype).toBe("^2.1.22 || ^3.0.0");
+			expect(parsed.dependencies.arktype).toBe("^3.0.6");
 			expect(parsed.dependencies["@arkenv/standard"]).toBeUndefined();
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
 			expect(parsed.dependencies["@arkenv/core"]).toBe(ARKENV_RANGE);
