@@ -25,4 +25,12 @@ describe("ReleaseChannelBadge", () => {
 		const { container } = render(<ReleaseChannelBadge />);
 		expect(container).toBeEmptyDOMElement();
 	});
+
+	it("renders nothing by default for GA", async () => {
+		vi.stubEnv("NEXT_PUBLIC_ARKENV_RELEASE_TAG", "");
+		vi.stubEnv("ARKENV_RELEASE_TAG", "");
+		const { ReleaseChannelBadge } = await import("./release-channel-badge");
+		const { container } = render(<ReleaseChannelBadge />);
+		expect(container).toBeEmptyDOMElement();
+	});
 });
