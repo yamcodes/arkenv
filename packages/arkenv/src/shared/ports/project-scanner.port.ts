@@ -77,6 +77,16 @@ export type ProjectScannerPort = {
 		"vite" | "bun-fullstack" | "vanilla" | "nextjs" | "nuxt" | "rsbuild"
 	>;
 	/**
+	 * Finds the version of a package that the project depends on.
+	 *
+	 * Falls back to the declared specifier (such as `^14.2.0`) when the exact
+	 * version is unknown, and to null when the project doesn't list the package.
+	 */
+	getDependencyVersion(
+		packageName: string,
+		cwd?: string,
+	): Promise<string | null>;
+	/**
 	 * Detects which Bun browser bundling entry points are present.
 	 */
 	detectBunFeatures(

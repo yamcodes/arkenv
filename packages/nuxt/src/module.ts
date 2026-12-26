@@ -110,7 +110,6 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 			const config = nitroConfig as typeof nitroConfig & {
 				alias?: Record<string, string>;
 				rollupConfig?: { plugins?: unknown[] };
-				externals?: { traceInclude?: string[] };
 			};
 			config.alias = config.alias || {};
 			config.alias["#arkenv/server-boot"] = realServerBoot;
@@ -153,14 +152,6 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 				);
 			}
 			config.rollupConfig.plugins = rollupPlugins;
-
-			const enginePackage =
-				engine === "standard" ? "@arkenv/standard" : "@arkenv/core";
-			config.externals = config.externals || {};
-			const traceInclude = config.externals.traceInclude ?? [];
-			if (!traceInclude.includes(enginePackage)) {
-				config.externals.traceInclude = [...traceInclude, enginePackage];
-			}
 
 			config.plugins = config.plugins || [];
 			config.plugins = config.plugins.filter((plugin) => !isBootPlugin(plugin));

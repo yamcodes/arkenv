@@ -72,6 +72,70 @@ API_KEY=
 		});
 	});
 
+	describe("getDependencyVersion", () => {
+		const writeJson = async (file: string, value: unknown) => {
+			const target = path.join(tempDir, file);
+			await fsp.mkdir(path.dirname(target), { recursive: true });
+			await fsp.writeFile(target, JSON.stringify(value));
+		};
+
+		it.each([
+			"dependencies",
+			"devDependencies",
+		])("reads an exact version from %s", async (field) => {
+			await writeJson("package.json", { [field]: { next: "14.2.4" } });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"14.2.4",
+			);
+		});
+
+		it("prefers an exact declared version over a stale install", async () => {
+			await writeJson("package.json", { dependencies: { next: "14.2.35" } });
+			await writeJson("node_modules/next/package.json", { version: "14.2.4" });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"14.2.35",
+			);
+		});
+
+		it("resolves a range from a hoisted install", async () => {
+			await writeJson("node_modules/next/package.json", { version: "14.2.4" });
+			await writeJson("apps/web/package.json", {
+				dependencies: { next: "^14.2.0" },
+			});
+			expect(
+				await scanner.getDependencyVersion(
+					"next",
+					path.join(tempDir, "apps/web"),
+				),
+			).toBe("14.2.4");
+		});
+
+		it("returns the declared range when the installed major is stale", async () => {
+			await writeJson("package.json", { dependencies: { arktype: "^3.0.0" } });
+			await writeJson("node_modules/arktype/package.json", {
+				version: "2.1.20",
+			});
+			expect(await scanner.getDependencyVersion("arktype", tempDir)).toBe(
+				"^3.0.0",
+			);
+		});
+
+		it("returns the declared range when nothing is installed", async () => {
+			await writeJson("package.json", { dependencies: { next: "^14.2.0" } });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+				"^14.2.0",
+			);
+		});
+
+		it("returns null when the package isn't listed or package.json is unreadable", async () => {
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+			await writeJson("package.json", { dependencies: {} });
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+			await fsp.writeFile(path.join(tempDir, "package.json"), "{");
+			expect(await scanner.getDependencyVersion("next", tempDir)).toBeNull();
+		});
+	});
+
 	describe("detectFramework", () => {
 		it("defaults to vanilla when no signals are found", async () => {
 			const result = await scanner.detectFramework(tempDir);
@@ -246,40 +310,56 @@ API_KEY=
 			expect(pkgCheck?.status).toBe("warn");
 		});
 
-		it("fails when typescript version is too low", async () => {
+		const checkTypescript = async (typescript: string) => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "4.9.5" } }),
+				JSON.stringify({ devDependencies: { typescript } }),
 			);
 			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+			return results.find((r) => r.requirement === "TypeScript Version")
+				?.status;
+		};
+
+		it.each([
+			"^5",
+			"5",
+			"~5",
+			"5.x",
+			"^5.0.0",
+			"^5.1.0",
+			"~5.1",
+			"5.9.3",
+			"^7.0.2",
+			"*",
+			">=4.7",
+			">=5 <7",
+			"4.9 - 5.4",
+			"^4.9.0 || ^5.0.0",
+			"5.2.0-beta",
+		])("passes when typescript %s allows a supported version", async (range) => {
+			expect(await checkTypescript(range)).toBe("pass");
 		});
 
-		it("fails when typescript range cannot satisfy the minimum version", async () => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "<=5.0.0" } }),
-			);
-			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+		it.each([
+			"4.9.5",
+			"^4.9.0",
+			"5.0.4",
+			"~5.0",
+			"~5.0.0",
+			"<=5.0.0",
+			">=4.7 <5.1",
+			"^3 || ^4",
+		])("fails when typescript %s only allows unsupported versions", async (range) => {
+			expect(await checkTypescript(range)).toBe("fail");
 		});
 
-		it("fails when typescript range is unrecognized", async () => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { typescript: "latest" } }),
-			);
-			const results = await scanner.checkRequirements(tempDir);
-			const tsCheck = results.find(
-				(r) => r.requirement === "TypeScript Version",
-			);
-			expect(tsCheck?.status).toBe("fail");
+		it.each([
+			"latest",
+			"catalog:",
+			"workspace:*",
+			"npm:typescript@^5",
+		])("warns when typescript %s isn't a version range", async (specifier) => {
+			expect(await checkTypescript(specifier)).toBe("warn");
 		});
 
 		it("fails when strict mode is disabled", async () => {

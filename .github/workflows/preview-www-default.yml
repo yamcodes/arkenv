@@ -8,9 +8,9 @@ on:
   push:
     branches:
       # Rolling branch preview for arkenv-dev.vercel.app only.
-      # v1 production + arkenv-v1.vercel.app are owned by deploy-www.yml.
-      # main → arkenv-v0.vercel.app is also owned by deploy-www.yml.
-      - dev
+      # arkenv.js.org + arkenv-v1.vercel.app are owned by deploy-www.yml.
+      # v0 → arkenv-v0.vercel.app is also owned by deploy-www.yml.
+      - main
 
 concurrency:
   group: preview-www-${{ github.event.pull_request.number || github.ref_name }}
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   Deploy-Preview:
-    # Branch preview (push to dev) always deploys. PR previews are opt-in:
+    # Branch preview (push to main) always deploys. PR previews are opt-in:
     # they only deploy when the PR carries the `preview` label, regardless of draft state
     # or which branch the PR targets.
     # Fork PRs are skipped: `pull_request` runs from forks receive no repository secrets.

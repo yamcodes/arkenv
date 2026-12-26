@@ -11,7 +11,7 @@ on:
       - "packages/tanstack-addon/**"
       - "apps/www/public/tanstack/**"
   push:
-    branches: ["dev", "v1"]
+    branches: ["v1", "main"]
     paths:
       - "apps/playgrounds/**"
       - "examples/**"

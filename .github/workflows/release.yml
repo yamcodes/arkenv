@@ -3,8 +3,8 @@ name: release
 on:
   push:
     branches:
-      - dev
       - v1
+      - main
   workflow_dispatch:
     inputs:
       promote_rc_to_latest:
@@ -17,8 +17,7 @@ on:
         description: >
           Mark current workspace SemVer-prerelease GitHub Releases as Latest
           (clears GitHub prerelease flag; make_latest on arkenv). Only while
-          Changesets pre mode is active. Must run on the v1 branch. Does not
-          change npm dist-tags.
+          Changesets pre mode is active. Does not change npm dist-tags.
         type: boolean
         default: false
 
@@ -34,7 +33,7 @@ jobs:
     # from cancelling an in-flight release; this guard stops a re-triggered
     # release on an autofix fixup from double-publishing. Removing either
     # guard reopens a race (stranding or double-publish).
-    # See docs/adr/0006-branching-and-release-flow.md.
+    # See docs/adr/0037-main-and-release-branches.md.
     if: github.event_name == 'push' && github.event.sender.login != 'autofix-ci[bot]'
     runs-on: ubuntu-latest
     outputs:
@@ -121,8 +120,7 @@ jobs:
         if: >
           !cancelled() &&
           (success() || failure()) &&
-          steps.changesets.outputs.published != 'true' &&
-          github.ref_name == 'v1'
+          steps.changesets.outputs.published != 'true'
         run: node scripts/point-latest-at-rc.js --from-rc
 
       # Product RC path: GitHub Releases UI should show the current RC as
@@ -132,17 +130,15 @@ jobs:
       # SemVer-prerelease release to prerelease=false and set
       # make_latest=true on arkenv (else @arkenv/core; if neither is in
       # the publish set, clear prerelease only — do not move Latest). Gate:
-      # .changeset/pre.json mode === "pre"; v1 only so a future `dev`
-      # alpha publish cannot steal Latest from the RC line. Does not
-      # touch npm dist-tags. See scripts/mark-github-releases-latest.js.
+      # .changeset/pre.json mode === "pre". Does not touch npm dist-tags.
+      # See scripts/mark-github-releases-latest.js.
       # Runs even if the dist-tag step failed so a shim/token issue does
       # not leave Releases stuck as Pre-release.
       - name: Mark GitHub prereleases as Latest
         if: >
           !cancelled() &&
           (success() || failure()) &&
-          steps.changesets.outputs.published == 'true' &&
-          github.ref_name == 'v1'
+          steps.changesets.outputs.published == 'true'
         env:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -157,22 +153,47 @@ jobs:
         if: >
           !cancelled() &&
           (success() || failure()) &&
-          steps.changesets.outputs.published != 'true' &&
-          github.ref_name == 'v1'
+          steps.changesets.outputs.published != 'true'
         env:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/mark-github-releases-latest.js --from-workspace
 
-      - name: Sync main branch
-        if: steps.changesets.outputs.published == 'true' && github.ref_name == 'dev'
+  # The live docs deploy from `release`, so they only describe what is on npm.
+  # Usually a fast-forward. Force covers the case where copy-docs-fix.yml put
+  # a copied commit on `release` that `main` has under another hash. The app
+  # token makes the push start deploy-www.yml, which GITHUB_TOKEN would not.
+  # Failure-tolerant like sync-examples: `release` can publish and still fail.
+  # See docs/adr/0037-main-and-release-branches.md.
+  move-release:
+    name: Move release to the published commit
+    needs: release
+    if: >
+      !cancelled() &&
+      github.ref_name == 'main' &&
+      needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    concurrency:
+      group: release-branch
+      cancel-in-progress: false
+    steps:
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - name: Move release
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          git merge dev --ff-only
-          git push origin main
+          if gh api "repos/$GITHUB_REPOSITORY/contents/.changeset/pre.json?ref=$GITHUB_SHA" --silent 2>/dev/null; then
+            echo "Prerelease publish: the live docs stay on the last stable release."
+            exit 0
+          fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/release" \
+            -f sha="$GITHUB_SHA" -F force=true
 
   # After a successful publish, generated examples still pin the previous
   # dist-tags until someone re-runs sync:examples. Version Packages and
@@ -180,7 +201,7 @@ jobs:
   # a later PR happens to trip the path filter. Wait until the new
   # versions resolve on npm, then open or update a bot PR against the
   # branch that just published. A human merges that PR. Do not auto-merge
-  # or push the sync commit straight to dev/v1.
+  # or push the sync commit straight to the publishing branch.
   #
   # Failure-tolerant like the post-publish retag steps: changesets/action
   # can set published=true and still exit non-zero. `needs` would skip
@@ -191,7 +212,6 @@ jobs:
     if: >
       !cancelled() &&
       github.event_name == 'push' &&
-      (github.ref_name == 'dev' || github.ref_name == 'v1') &&
       needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     concurrency:
@@ -316,8 +336,7 @@ jobs:
     name: Mark GitHub pre as Latest
     if: >
       github.event_name == 'workflow_dispatch' &&
-      inputs.mark_github_pre_as_latest &&
-      github.ref_name == 'v1'
+      inputs.mark_github_pre_as_latest
     runs-on: ubuntu-latest
     steps:
       - name: Generate GitHub App Token

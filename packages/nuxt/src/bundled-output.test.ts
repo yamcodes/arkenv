@@ -62,9 +62,9 @@ describe("Nitro output boots from the bundled schema", () => {
 		expect(bundledSource).not.toContain(path.join(FIXTURE, "env.ts"));
 		expect(bundledSource).toContain("loadBundledSchema");
 		expect(bundledSource).toContain("beginBundledCapture");
-		expect(
-			fs.existsSync(path.join(outputDir, "server", "node_modules", "jiti")),
-		).toBe(false);
+		const tracedModules = path.join(outputDir, "server", "node_modules");
+		expect(fs.existsSync(path.join(tracedModules, "jiti"))).toBe(false);
+		expect(fs.existsSync(path.join(tracedModules, "@arkenv/core"))).toBe(true);
 
 		fs.rmSync(path.join(FIXTURE, "env.ts"));
 		fs.rmSync(path.join(FIXTURE, "shared.ts"));
@@ -171,6 +171,19 @@ function writeFixture(): void {
 	fs.rmSync(FIXTURE, { recursive: true, force: true });
 	fs.mkdirSync(path.join(FIXTURE, "server", "api"), { recursive: true });
 	fs.mkdirSync(path.join(FIXTURE, "app"), { recursive: true });
+
+	// A real install, not a workspace link, so Nitro externalizes and traces the
+	// engine the way it does in a user's app.
+	const coreDir = path.join(__dirname, "../../core");
+	const installedCore = path.join(FIXTURE, "node_modules/@arkenv/core");
+	fs.mkdirSync(installedCore, { recursive: true });
+	fs.copyFileSync(
+		path.join(coreDir, "package.json"),
+		path.join(installedCore, "package.json"),
+	);
+	fs.cpSync(path.join(coreDir, "dist"), path.join(installedCore, "dist"), {
+		recursive: true,
+	});
 
 	const moduleEntry = path.join(__dirname, "../dist/module.js");
 	const nuxtEntry = path.join(__dirname, "../dist/index.js");
