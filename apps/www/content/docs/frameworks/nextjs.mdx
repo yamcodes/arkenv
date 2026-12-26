@@ -21,12 +21,6 @@ gitignores `.arkenv/`, and writes a schema that imports from
 npx arkenv init
 ```
 
-<Callout type="info" title="Using ArkType on Next.js 14.2.4 or earlier?">
-  Run `npm install arktype@2` after `arkenv init`, or when you install by
-  hand. These Next.js versions can't bundle ArkType 3, which is what
-  `init` installs.
-</Callout>
-
 ## Manual installation
 
 <Callout type="info" title="Already ran init?">
@@ -45,6 +39,11 @@ Install `@arkenv/core` and its peer dependency `arktype`:
 ```package-install
 npm install @arkenv/core @arkenv/nextjs arktype
 ```
+
+<Callout type="info" title="Installing by hand on Next.js 14.2.4 or earlier?">
+  Install `arktype@2` instead of `arktype`. These Next.js versions can't
+  bundle ArkType 3.
+</Callout>
 
 ### Standard Schema engine
 

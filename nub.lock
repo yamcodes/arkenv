@@ -13,8 +13,8 @@ catalogs:
       specifier: 4.11.3
       version: 4.11.3
     '@nubjs/nub':
-      specifier: 0.9.3
-      version: 0.9.3
+      specifier: 0.11.8
+      version: 0.11.8
     '@size-limit/esbuild-why':
       specifier: 12.1.0
       version: 12.1.0
@@ -116,7 +116,7 @@ importers:
         version: 0.25.1
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -195,7 +195,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
@@ -371,7 +371,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -390,7 +390,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -446,7 +446,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
@@ -859,7 +859,7 @@ importers:
         version: 1.10.7
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       '@repo/scope':
         specifier: workspace:*
         version: link:../../packages/internal/scope
@@ -1506,7 +1506,7 @@ importers:
         version: link:../vite-plugin
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.11.8
       '@tanstack/create':
         specifier: 0.71.15
         version: 0.71.15
@@ -3285,52 +3285,52 @@ packages:
     resolution: {integrity: sha512-xhfYPXoV5Dy4UkY0D+v2KkwvnDfiA/8Mt3sWCGI/hM03NsYIH8ZaG6QzS9x7pje5vHZBZJ2v6VRFVTWACnqcmQ==}
     engines: {node: ^16.14.0 || >=18.0.0}
 
-  '@nubjs/nub-darwin-arm64@0.9.3':
-    resolution: {integrity: sha512-cKEt0WUuV9OdyKhDl/VRc/k/QdfVgERT/P/3K1PxkCKiRl2/qveH5+1YKaGGWPGjGTyUvIeHQ5i1TxjuDYHXOg==}
+  '@nubjs/nub-darwin-arm64@0.11.8':
+    resolution: {integrity: sha512-c/ax71ilA/f1sVsPQSUtv2Q0C5/3hbJY3K38J+IUm9JHbvllXprN9krf+lOqpQqGNIZ2pjljgXOQg0w+3n3dXw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@nubjs/nub-darwin-x64@0.9.3':
-    resolution: {integrity: sha512-0fAQKb0/ImavRecYA7x9CGNIqZRPtUBxy82M7qgpo2ujqrB88iiTeDIUlCcYj4VfC1Fk3InCy2w7g7Nzbg7RaQ==}
+  '@nubjs/nub-darwin-x64@0.11.8':
+    resolution: {integrity: sha512-fB21Fx1Bj0v3wwRcnQJBXEQPDLimiLQG6jYMN4iQutJI31j7GzRdUYn4R4XESZ9cckdf34w/rcEyACGCmz9Fqw==}
     cpu: [x64]
     os: [darwin]
 
-  '@nubjs/nub-linux-arm64-musl@0.9.3':
-    resolution: {integrity: sha512-13uUxr7/XsDXOTJ5S9YfwYZSCDYHbb7F1hfDfBrB7QJC57jCWqsBxgu9wyDR2VDG2kWwWMwUlehuwceoL8MK6g==}
+  '@nubjs/nub-linux-arm64-musl@0.11.8':
+    resolution: {integrity: sha512-iArtI0wWHtvGy//P1N2DUswb7q8pPrso8Y0ZqN2dpVMkwD3lSaaFwUX2+Hsar9By7zZ271xjJby2qUD6xGCmpg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@nubjs/nub-linux-arm64@0.9.3':
-    resolution: {integrity: sha512-9NmcdYUTE7P/6fM3i5k//UtM/Kh9+51FygHF120UGDsG5uBBT+yDmwrccWGtvkq/9NHDqgDD0JA+SxppDovuDQ==}
+  '@nubjs/nub-linux-arm64@0.11.8':
+    resolution: {integrity: sha512-OWSgODuosit9y3LwMHGakUVe5xVbcV2ve0QN8e1d6VezjGaY3bysK8XR420tz6pz1iyqljuMA6oabkcZD3di/w==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@nubjs/nub-linux-x64-musl@0.9.3':
-    resolution: {integrity: sha512-pUOMm4IRS5McEhuZB7t2VfDi6snqMTtDG5Q1I6bZVFxFo02DjUEWo0xJ+8MKlkXFYbJS+tXcTb0M4RWTIy46iw==}
+  '@nubjs/nub-linux-x64-musl@0.11.8':
+    resolution: {integrity: sha512-7ZWL4QIX0Dhw9VM3wn+qODhfkzwkoDiWjn/1l8bM6C+zQ/BgMzfypSJOYlu04RSDVLfucmLT44R/uVAH+9WDww==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@nubjs/nub-linux-x64@0.9.3':
-    resolution: {integrity: sha512-jwLQZkA2YFQ8QDGocZQxOTEdYM1o4ESom/YB+iYujI12gs1STjeSCl8Wfz2piKR9jMcNpg+rRP05hpLQ3KJNMA==}
+  '@nubjs/nub-linux-x64@0.11.8':
+    resolution: {integrity: sha512-dHvI6QGVkROcv2MBvD3hqOIta6quR5OpQmcQYZa1IgLFf3CrKzIT5CX4twpCC2RkETiQgOLB8pBRJoQBgrcjcA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@nubjs/nub-win32-arm64@0.9.3':
-    resolution: {integrity: sha512-il4iILGLMX/aYGFTLAw8LcV0Kn7eYVZP+GGjBbdTUPq6TuRC1GhkitVJUvIk9WwxVbFstJmpZfceNLpSRAEgFw==}
+  '@nubjs/nub-win32-arm64@0.11.8':
+    resolution: {integrity: sha512-rzMj6Ch1q812hG4MeDCKrOUifYskkeaUAzK5SL+ks4sM0q3cNuVsD+bWefOZQCDytun2Wy+NwxEzmj3wk0YWKA==}
     cpu: [arm64]
     os: [win32]
 
-  '@nubjs/nub-win32-x64@0.9.3':
-    resolution: {integrity: sha512-e/hiFZ9m37QH0ti8ktDkh4poH+HCe8K/3NljUvCg9j2r5MEaKUqGPxbmuQ928U5XgyUcJOd2/AbWmrCn8KEmZQ==}
+  '@nubjs/nub-win32-x64@0.11.8':
+    resolution: {integrity: sha512-vXqeVbV57zFxjeZXYW+S3Vv7+m10r+5G0t9IoGhIPEP6eBuPKkUWA2JKtAuAhGjUXaWLsN2sWerSwOVKfzru3w==}
     cpu: [x64]
     os: [win32]
 
-  '@nubjs/nub@0.9.3':
-    resolution: {integrity: sha512-y+7iFyRFRaTmHXJeQXvnkutfhCH2D7f0WHIhbC/h9O911cp9VaPShxc/dIKL4bY6SBBGPIa9R6CcpFrURkKr7A==}
+  '@nubjs/nub@0.11.8':
+    resolution: {integrity: sha512-yzJbmylkmumL14IdQm4IeHyioB11BwR1d0hjrmntA/nhx3EH8lrDVkCWFONHSKhYPktlYofrjWR1EtX+tfP3OQ==}
     engines: {node: '>=18.19.0'}
     hasBin: true
 
@@ -15825,40 +15825,40 @@ snapshots:
     dependencies:
       which: 4.0.0
 
-  '@nubjs/nub-darwin-arm64@0.9.3':
+  '@nubjs/nub-darwin-arm64@0.11.8':
     optional: true
 
-  '@nubjs/nub-darwin-x64@0.9.3':
+  '@nubjs/nub-darwin-x64@0.11.8':
     optional: true
 
-  '@nubjs/nub-linux-arm64-musl@0.9.3':
+  '@nubjs/nub-linux-arm64-musl@0.11.8':
     optional: true
 
-  '@nubjs/nub-linux-arm64@0.9.3':
+  '@nubjs/nub-linux-arm64@0.11.8':
     optional: true
 
-  '@nubjs/nub-linux-x64-musl@0.9.3':
+  '@nubjs/nub-linux-x64-musl@0.11.8':
     optional: true
 
-  '@nubjs/nub-linux-x64@0.9.3':
+  '@nubjs/nub-linux-x64@0.11.8':
     optional: true
 
-  '@nubjs/nub-win32-arm64@0.9.3':
+  '@nubjs/nub-win32-arm64@0.11.8':
     optional: true
 
-  '@nubjs/nub-win32-x64@0.9.3':
+  '@nubjs/nub-win32-x64@0.11.8':
     optional: true
 
-  '@nubjs/nub@0.9.3':
+  '@nubjs/nub@0.11.8':
     optionalDependencies:
-      '@nubjs/nub-darwin-arm64': 0.9.3
-      '@nubjs/nub-darwin-x64': 0.9.3
-      '@nubjs/nub-linux-arm64': 0.9.3
-      '@nubjs/nub-linux-arm64-musl': 0.9.3
-      '@nubjs/nub-linux-x64': 0.9.3
-      '@nubjs/nub-linux-x64-musl': 0.9.3
-      '@nubjs/nub-win32-arm64': 0.9.3
-      '@nubjs/nub-win32-x64': 0.9.3
+      '@nubjs/nub-darwin-arm64': 0.11.8
+      '@nubjs/nub-darwin-x64': 0.11.8
+      '@nubjs/nub-linux-arm64': 0.11.8
+      '@nubjs/nub-linux-arm64-musl': 0.11.8
+      '@nubjs/nub-linux-x64': 0.11.8
+      '@nubjs/nub-linux-x64-musl': 0.11.8
+      '@nubjs/nub-win32-arm64': 0.11.8
+      '@nubjs/nub-win32-x64': 0.11.8
 
   '@nuxt/cli@4.0.1(@babel/types@7.29.8)(@nuxt/schema@4.6.4(c4199caee89e3ec5f345dbc41441369f))(@rsbuild/core@2.2.3)(@types/node@26.6.5)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.2.16)(rollup@4.63.5)(typescript@7.1.2)(undici@8.12.3)(unplugin@3.7.0(esbuild@0.28.0)(rolldown@1.2.16)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)))(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))':
     dependencies:

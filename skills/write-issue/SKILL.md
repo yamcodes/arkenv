@@ -24,11 +24,10 @@ Before asking any questions, you MUST examine the codebase to understand the dom
 
 ### 2. Grilling / requirement clarification (if needed)
 
-If the user's initial description is vague or lacks concrete acceptance criteria, conduct a rigorous interview session with the user (following the principles of `/grill-with-docs`):
+If the user's initial description is vague or lacks concrete acceptance criteria, interview the user before writing the issue. Call the Skill tool twice, for `grilling` and `domain-modeling`:
 
-1. **Ask One Question at a Time**: Interview the user relentlessly about every aspect of the new issue until reaching a shared understanding.
-2. **Wait for Feedback**: Present your recommended answer/approach for each question and wait for the user's confirmation before proceeding to the next question.
-3. **Probe Specifics**: Challenge fuzzy language, establish clear boundaries between domain concepts, and explore concrete edge cases, error conditions, and out-of-scope items.
+1. **Work in Rounds**: Follow `grilling` for how to ask, recommend answers, and wait for the user.
+2. **Probe Specifics**: Challenge fuzzy language, establish clear boundaries between domain concepts, and explore concrete edge cases, error conditions, and out-of-scope items.
 
 ### 3. Fleshing out the issue & creating it on GitHub
 

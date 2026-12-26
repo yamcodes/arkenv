@@ -144,6 +144,16 @@ export type CollectedState = {
 	detectedFramework: Framework;
 	detectedBunFeatures?: ("serve" | "build")[];
 	packageManager: PackageManager;
+	/**
+	 * Version or specifier of the app's `next` dependency. Only collected for
+	 * Next.js apps that use ArkType.
+	 */
+	nextVersion?: string;
+	/**
+	 * Version or specifier of the app's `arktype` dependency. Only collected for
+	 * Next.js apps that use ArkType.
+	 */
+	arktypeVersion?: string;
 	tsConfig: {
 		status: "strict" | "not_strict" | "not_found";
 		file?: string;
