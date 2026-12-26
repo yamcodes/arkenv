@@ -172,8 +172,7 @@ To publish prerelease packages from `main` without affecting the npm `latest` ta
   unavailable, retag locally with
   `nub run point-latest-at-rc -- --otp <code>` after `npm login` (or
   `NPM_CONFIG_OTP=<code> nub run point-latest-at-rc`; see
-  [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and
-  [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)).
+  [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C).
   Retag stops after `changeset pre exit` (sets `pre.json` mode to
   `"exit"`; the file is deleted later by `changeset version`). After a
   successful publish, the release workflow also waits for the new
