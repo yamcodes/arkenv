@@ -110,8 +110,9 @@ We **do not use Conventional Commits** (`feat:`, `fix:`, `chore:`, etc.). Instea
 
 ## Imports and comments
 
-- Use relative paths for files in the same directory or below it (`./core`, `./utils/errors`), and the package's path alias instead of `../` (`@/core`).
-- Leave `index` out of import paths (`@/coercion`, not `@/coercion/index`).
+- In new code, use relative paths for files in the same directory or below it (`./core`, `./utils/errors`). In a package that defines a path alias, use the alias instead of `../` (`@/core`).
+- Leave `index` out of new directory imports (`@/coercion`, not `@/coercion/index`). A file that imports its own directory's index can keep `./index`.
+- Leave existing imports as they are unless you are already changing them.
 - Write maintainer notes above an export as `/* ... */` or `//`, not `/** ... */`. JSDoc comments end up in the published `.d.ts` files and show in users' editors.
 
 ## Branching & Release Workflow
