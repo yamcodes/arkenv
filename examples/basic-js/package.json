@@ -12,7 +12,7 @@
 		"arktype": "^3.0.6"
 	},
 	"devDependencies": {
-		"@nubjs/nub": "^0.9.3",
+		"@nubjs/nub": "^0.11.8",
 		"rimraf": "^6.1.3"
 	},
 	"engines": {

@@ -88,8 +88,8 @@ The primary site-wide navigation chrome for [www](http://www). One header everyw
 *Avoid*: Header (when meaning the whole site chrome); separate home vs docs chrome families; centered content-sized pill; publishing Site Nav as `@arkenv/fumadocs-ui` API; search on home
 
 **Nav core**:
-The shared **Site Nav** contents on every surface and breakpoint: primary links **Docs**, **Playground** (StackBlitz, external, with an up-right icon), and **Roadmap** (external, with an up-right icon), centered in the bar; plus theme and GitHub on the right. On small screens the primary links live in a hamburger menu.
-*Avoid*: Demo as an in-page `#demo` section; Why ArkEnv? / Presets as core links; Get started or Search as core links; “Documentation” as a separate label from **Docs**; Roadmap or Playground without an external-link affordance
+The shared **Site Nav** contents on every surface and breakpoint: primary links **Docs**, **Blog**, and **Playground** (StackBlitz, external, with an up-right icon), centered in the bar; plus theme and GitHub on the right. On small screens the primary links live in a hamburger menu.
+*Avoid*: Demo as an in-page `#demo` section; Why ArkEnv? / Presets as core links; Get started or Search as core links; “Documentation” as a separate label from **Docs**; Roadmap as a core link; Playground without an external-link affordance
 
 **Action pill**:
 The shared rightmost control slot in **Site Nav** — identical height, min-width, padding, and capsule radius. Home/orphan fills it with **Get started**; docs fills it with **Search**. Not both.
@@ -113,7 +113,7 @@ A scroll-driven increase in **Glass material** opacity/blur so content sliding u
 - **Logo top-left**; **Nav core** links centered; theme + GitHub then the **action pill** on the right
 - Home/orphan **action pill** = **Get started**; docs **action pill** = **Search** (same footprint)
 - Docs still mounts a mobile sidebar trigger (tree access) without changing the shared chrome layout
-- **Roadmap** is part of **Nav core** (external link with icon)
+- **Roadmap** is not in **Nav core**; the `/roadmap` page stays reachable by URL
 - **Glass densify** applies on every surface
 - The hamburger **menu panel** is a solid full-viewport sheet
 - **Site Nav** is www-owned; package `Header` is removed when it ships
@@ -134,7 +134,7 @@ A scroll-driven increase in **Glass material** opacity/blur so content sliding u
 > **Domain expert:** "No — one **Site Nav**. Logo left, links centered, GitHub right. The last control is an **action pill**: Get started on home, Search on docs — same size."
 >
 > **Dev:** "Where does Roadmap go?"
-> **Domain expert:** "In **Nav core**, with an external icon — same on every surface."
+> **Domain expert:** "Not in the **Site Nav**. The v1 milestone is closed, so the page only stays up for existing links."
 
 ## Tech stack
 

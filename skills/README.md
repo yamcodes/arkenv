@@ -32,6 +32,23 @@ These skills are intended for users of ArkEnv to improve their development exper
   - [**github-actions-hardening**](./github-actions-hardening/SKILL.md): Security review of workflows and actions: script injection, privileged triggers, token permissions, and action pinning.
   - [**point-latest-at-rc**](./point-latest-at-rc/SKILL.md): Point npm `latest` at current `@rc` using local npm auth (break-glass fallback when CI OIDC is unavailable).
   - [**tackle-issue**](./tackle-issue/SKILL.md): Standardized workflow for managing issues from start to Pull Request.
+
+  ### Marketing
+
+  Both read [`.agents/product-marketing.md`](../.agents/product-marketing.md) first, which points to ArkEnv's own docs and voice.
+
+  - [**launch**](./launch/SKILL.md): Plans release announcements: which channels, what to prepare, and what to check on the day.
+  - [**social**](./social/SKILL.md): Drafts posts for X, Reddit, LinkedIn, and similar sites, including posts from the commit log.
+
+  ### Updating community skills
+
+  `skills-lock.json` lists the skills that come from other repositories. The `skills` CLI overwrites local edits when it updates one, so reapply these afterwards:
+
+  - The `metadata` block that the skill's `SKILL.md` had before the update.
+  - **improve-codebase-architecture**: `securityLevel: "strict"` in `HTML-REPORT.md`. Upstream uses `"loose"`, which lets text from the repo render as HTML in the report.
+  - **launch**: remove `evals/`. In `references/site-launch-qa.md`, the Verified Partner note names the upstream repository instead of "this repository".
+  - **social**: remove `evals/`, `references/reverse-engineering.md`, and the Telegram section of `references/platforms.md` (skills.sh flags its links as phishing), plus every mention of them. In `SKILL.md`, the Magister note names Corey Haines. Links to `tools/` are full upstream URLs.
+  - **triage**: never replace it with the upstream version. It has ArkEnv rules for `blocked`, `meta`, and rejections in `docs/adr/`.
 </details>
 
 ## Installation
