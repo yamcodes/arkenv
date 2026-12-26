@@ -164,14 +164,11 @@ function withProgress(
 ): RoadmapData {
 	const totalCount = items.length;
 	const doneCount = items.filter((item) => item.done).length;
-	const percent =
-		totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
 	return {
 		milestone,
 		items: sortItems(items),
 		doneCount,
 		totalCount,
-		percent,
 		stale,
 	};
 }
