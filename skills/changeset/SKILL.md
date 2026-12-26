@@ -242,7 +242,7 @@ ls .changeset/*.md
 
 ## Related skills
 
-- **GitHub CLI**: See [gh-cli](../gh-cli/SKILL.md) for GitHub-related tasks.
+- **GitHub CLI**: See [gh](../gh/SKILL.md) for GitHub-related tasks.
 - **Tackle Issue**: See [tackle-issue](../tackle-issue/SKILL.md) for the workflow of addressing issues.
 
 ## Credits
