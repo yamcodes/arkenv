@@ -7,10 +7,10 @@ import { NewBadge } from "./ui/new-badge";
 export function AnnouncementBadge({
 	arrow = true,
 	new: newBadge = false,
+	external,
 	href,
 	children,
 }: PropsWithChildren<{
-	// TODO: we can detect the arrow kind (right facing, or top right facing) based on whether `href` is internal or external
 	/**
 	 * Show an arrow next to the badge
 	 */
@@ -20,11 +20,15 @@ export function AnnouncementBadge({
 	 */
 	new?: boolean;
 	/**
+	 * Force external link behavior (opens in a new tab with external arrow)
+	 */
+	external?: boolean;
+	/**
 	 * The link to navigate to when clicking the badge.
 	 */
 	href: ArkenvUrl;
 }>) {
-	const isExternal = isExternalUrl(href);
+	const isExternal = external ?? isExternalUrl(href);
 
 	return (
 		<Link
@@ -43,7 +47,7 @@ export function AnnouncementBadge({
 				{children}
 				{arrow &&
 					href &&
-					(isExternalUrl(href) ? (
+					(isExternal ? (
 						<ArrowUpRight className="h-4 w-4 opacity-40 transition-all group-hover:opacity-100" />
 					) : (
 						<ArrowRight className="h-4 w-4 mr-0.5 opacity-40 transition-all group-hover:opacity-100 group-hover:translate-x-0.5" />
