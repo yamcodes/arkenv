@@ -9,8 +9,8 @@ on:
     inputs:
       promote_rc_to_latest:
         description: >
-          Point npm latest at current @rc versions (no publish). Requires the
-          NPM_TOKEN secret. Only while Changesets pre tag is rc.
+          Point npm latest at current @rc versions (no publish) via OIDC
+          trusted publishing. Only while Changesets pre tag is rc.
         type: boolean
         default: false
       mark_github_pre_as_latest:
@@ -23,7 +23,7 @@ on:
         default: false
 
 permissions:
-  id-token: write # Required for OIDC (npm publish only — not dist-tag)
+  id-token: write # Required for npm OIDC trusted publishing (publish + dist-tag)
   contents: read
 
 jobs:
@@ -85,12 +85,11 @@ jobs:
 
       # Product RC path: also point npm `latest` at the just-published
       # versions so bare `npx arkenv` resolves to RC. Changesets pre mode
-      # only updates the `rc` dist-tag. Publish stays on OIDC; the npm CLI
-      # has no OIDC exchange for `dist-tag`, so secrets.NPM_TOKEN (granular
-      # stage-only token — dist-tag, not publish) is the supported path.
-      # Prefer "Read and write (stage only)", bypass 2FA, @arkenv + arkenv
-      # only, no org write; rotate ~90 days. Missing token skips soft
-      # (warns) so publish itself is not failed. Gate: .changeset/pre.json
+      # only updates the `rc` dist-tag. Both publish and `npm dist-tag`
+      # authenticate via OIDC trusted publishing (`id-token: write` +
+      # "Allow npm dist-tag" on each package's trusted publisher; requires
+      # npm >=11.21.0 / >=12.2.0, bundled with Node 26.15.1+). No
+      # NPM_TOKEN secret is required. Gate: .changeset/pre.json
       # mode === "pre" && tag === "rc". `changeset pre exit` sets mode to
       # "exit" (file deleted later by `changeset version`) and stops this.
       # Uses resolveSystemNpmInvocation so Nub PATH shims cannot block
@@ -106,8 +105,6 @@ jobs:
           !cancelled() &&
           (success() || failure()) &&
           steps.changesets.outputs.published == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: >
           node scripts/point-latest-at-rc.js
           --packages '${{ steps.changesets.outputs.published-packages }}'
@@ -126,8 +123,6 @@ jobs:
           (success() || failure()) &&
           steps.changesets.outputs.published != 'true' &&
           github.ref_name == 'v1'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node scripts/point-latest-at-rc.js --from-rc
 
       # Product RC path: GitHub Releases UI should show the current RC as
@@ -297,7 +292,8 @@ jobs:
           )"
 
   # One-shot: promote current @rc → latest without waiting for the next
-  # publish (e.g. after adding NPM_TOKEN, or if a publish retag was skipped).
+  # publish (e.g. if a publish retag failed or was skipped). Uses OIDC
+  # trusted publishing (`id-token: write` + "Allow npm dist-tag").
   promote-rc-latest:
     name: Promote @rc → latest
     if: github.event_name == 'workflow_dispatch' && inputs.promote_rc_to_latest
@@ -310,11 +306,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          registry-url: https://registry.npmjs.org
 
       - name: Point latest at current @rc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node scripts/point-latest-at-rc.js --from-rc
 
   # One-shot: clear GitHub Pre-release + set Latest on workspace pre tags

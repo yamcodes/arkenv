@@ -255,30 +255,22 @@ output and sets `latest` on each published package.
   `resolveSystemNpmInvocation` (Node-adjacent `npm-cli.js`, then PATH
   skipping `nub/shims`). Bare `npm` is intercepted by `nub pm shim` in
   this repo and refuses to run.
-- **Auth:** Publish stays on OIDC trusted publishing. `npm dist-tag` is
-  not covered by OIDC (the npm CLI still has no OIDC exchange for
-  dist-tag), so the CI path is a granular access token in the
-  **`NPM_TOKEN`** repository secret (`NODE_AUTH_TOKEN` in the job).
-  Preferred token setup:
-  - Permissions: **Read and write (stage only)** — can move dist-tags,
-    cannot publish. Do not require a full publish-capable
-    "Read and write" token for this secret.
-  - Bypass 2FA: yes (required for CI).
-  - Packages: `@arkenv` scope + unscoped `arkenv` only.
-  - No organization write access.
-  - Rotate about every 90 days (token expiry).
-    If the secret is missing, the step warns and skips (publish still
-    succeeds). CI needs `NPM_TOKEN`; the local path below does not.
+- **Auth:** Both publish and `npm dist-tag` use OIDC trusted
+  publishing (`permissions: id-token: write` in `release.yml`, with
+  **Allow npm dist-tag** enabled on each package's trusted publisher
+  configuration on npmjs.com; requires npm CLI `>=11.21.0` or
+  `>=12.2.0`, bundled with Node `26.15.1+`). No `NPM_TOKEN` secret is
+  required. If neither OIDC env nor a fallback token is present, the
+  step warns and skips (publish still succeeds).
 - **One-shot promote (CI):** Actions → **release** → **Run workflow** →
   enable **promote_rc_to_latest** (points `latest` at current `@rc`
-  without publishing). Same gate + `NPM_TOKEN` requirement. On `v1`,
-  ordinary pushes also run `--from-rc` / `--from-workspace` recovery
-  when the Changesets step did not publish (finishes a prior partial
-  release without a manual dispatch). That every-push retag while
-  `pre.json` is `pre`/`rc` is intentional: idempotent, keeps `latest`
-  pinned to `@rc`, and soft-skips outside RC pre mode. Prefer a healthy
-  stage-only `NPM_TOKEN` (expired/underscoped tokens fail the job on
-  those pushes; a missing token still soft-skips). Both the primary
+  without publishing). Uses the same pre.json gate and OIDC trusted
+  publishing (`Allow npm dist-tag`). On `v1`, ordinary pushes also run
+  `--from-rc` / `--from-workspace` recovery when the Changesets step
+  did not publish (finishes a prior partial release without a manual
+  dispatch). That every-push retag while `pre.json` is `pre`/`rc` is
+  intentional: idempotent, keeps `latest` pinned to `@rc`, and
+  soft-skips outside RC pre mode. Both the primary
   (`published == 'true'`, including partial publish) and recovery
   (`published != 'true'`) retag steps use
   `!cancelled() && (success() || failure())` so a failed Changesets
@@ -288,12 +280,11 @@ output and sets `latest` on each published package.
   examples to those dist-tags, and opens or updates a bot PR against
   the branch that just published. Merge that PR yourself; it is not
   auto-merged.
-- **Local break-glass (no `NPM_TOKEN`):** after `npm login`, from the
-  repo root:
+- **Local break-glass:** after `npm login`, from the repo root:
 
   ```bash
-  pnpm point-latest-at-rc -- --otp <code-from-authenticator>
-  # or: NPM_CONFIG_OTP=<code> pnpm point-latest-at-rc
+  nub run point-latest-at-rc -- --otp <code-from-authenticator>
+  # or: NPM_CONFIG_OTP=<code> nub run point-latest-at-rc
   ```
 
   Runs `node scripts/point-latest-at-rc.js --from-rc --local`. Uses your
@@ -301,14 +292,14 @@ output and sets `latest` on each published package.
   package (npm otherwise prompts once per `dist-tag add`). Without a
   shared OTP, `dist-tag` writes inherit the TTY for interactive prompts
   (real terminal only). Same pre.json gate. Prefer CI
-  **promote_rc_to_latest** when the secret works; this is escape-hatch
-  only. Agent walkthrough:
+  **promote_rc_to_latest**; this is escape-hatch only. Agent
+  walkthrough:
   [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md).
-- **Local dry-run:** `pnpm point-latest-at-rc --dry-run`
+- **Local dry-run:** `nub run point-latest-at-rc -- --dry-run`
 
 `1.0.0-rc.1` may still need a one-time retag if automation lands after
-that publish: CI **promote_rc_to_latest** first (needs `NPM_TOKEN`), or
-local break-glass `pnpm point-latest-at-rc`.
+that publish: CI **promote_rc_to_latest** first, or local break-glass
+`nub run point-latest-at-rc`.
 
 ### GitHub Releases Latest (RC / v1 pre)
 
@@ -354,7 +345,7 @@ and [ADR 0036](./adr/0036-github-releases-latest.md).
 
 - [ ] Publish `1.0.0-rc.n` for the publishable packages in section B
 - [ ] Confirm dist-tags: `@rc` → `1.0.0-rc.n`, and **`latest` → `1.0.0-rc.n`**
-  (product path; automated on publish when `NPM_TOKEN` is set)
+  (product path; automated on publish via OIDC trusted publishing)
 - [ ] Confirm Releases page **Latest**:
   - `arkenv@<version published in this cut>` when the CLI shipped
   - otherwise `@arkenv/core@<version>` when only core shipped

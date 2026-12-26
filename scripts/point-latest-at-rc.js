@@ -11,17 +11,19 @@
  *   `changeset pre exit` sets `"mode": "exit"` (the file is deleted later
  *   by `changeset version`), so GA naturally disables this.
  * - Auth (one of):
- *   - CI: granular npm token in `NODE_AUTH_TOKEN` or `NPM_TOKEN` with
- *     **Read and write (stage only)** (dist-tag moves; not publish).
- *     Publish stays on OIDC trusted publishing. The npm CLI has no OIDC
- *     exchange for `dist-tag`, so the repo secret is the CI path.
+ *   - CI (OIDC — preferred): GitHub Actions OIDC trusted publishing
+ *     (`permissions: id-token: write`, `ACTIONS_ID_TOKEN_REQUEST_URL` +
+ *     `ACTIONS_ID_TOKEN_REQUEST_TOKEN`) with **Allow npm dist-tag**
+ *     enabled on each package's trusted publisher config (requires npm
+ *     CLI >=11.21.0 or >=12.2.0; no `NPM_TOKEN` needed).
+ *   - CI (token fallback): granular npm token in `NODE_AUTH_TOKEN` or
+ *     `NPM_TOKEN` when OIDC is unavailable.
  *   - Local: `--local` after `npm login` (uses your user npmrc; no
  *     `NPM_TOKEN`). Write commands (`dist-tag add`) use `stdio: "inherit"`
  *     so npm can prompt for OTP when 2FA is on auth-and-writes. Prefer
  *     `--otp <code>` or `NPM_CONFIG_OTP` so one OTP covers every package
  *     (otherwise npm prompts once per `dist-tag add` process). Prefer
- *     this when package Publishing access disallows tokens or the CI
- *     secret is not worth fighting.
+ *     this when CI OIDC is unavailable or as an emergency retag.
  *
  * Usage:
  *   node scripts/point-latest-at-rc.js --packages '[{"name":"pkg","version":"1.0.0-rc.2"}]'
@@ -173,6 +175,19 @@ export function resolveAuthToken(env = process.env) {
 }
 
 /**
+ * Detect GitHub Actions OIDC trusted publishing environment (`id-token: write`).
+ * npm CLI >=11.21.0 / >=12.2.0 exchanges this automatically for `npm dist-tag`
+ * when the package's trusted publisher enables "Allow npm dist-tag".
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {boolean}
+ */
+export function hasOidcAuth(env = process.env) {
+	return Boolean(
+		env.ACTIONS_ID_TOKEN_REQUEST_URL && env.ACTIONS_ID_TOKEN_REQUEST_TOKEN,
+	);
+}
+
+/**
  * Prefer an explicit `--otp` / options.otp; else honor `NPM_CONFIG_OTP`
  * (npm's config env for the same value).
  * @param {{ otp?: string; env?: NodeJS.ProcessEnv }} [options]
@@ -186,10 +201,11 @@ export function resolveOtp(options = {}) {
 }
 
 /**
- * Write an npmrc auth line so `npm dist-tag` can authenticate.
- * Publish uses OIDC; dist-tag uses the NPM_TOKEN secret (no CLI OIDC
- * exchange for dist-tag). Callers pass this path via `--userconfig` so
- * we never overwrite the developer's real `~/.npmrc`.
+ * Write an npmrc auth line when using token fallback for `npm dist-tag`.
+ * Primary CI auth uses OIDC trusted publishing (npm >=11.21.0 / >=12.2.0
+ * with "Allow npm dist-tag" enabled) and does not write a temp npmrc.
+ * Callers pass this path via `--userconfig` so we never overwrite the
+ * developer's real `~/.npmrc`.
  *
  * @param {string} token
  * @param {string} npmrcPath
@@ -264,11 +280,16 @@ export function pointLatestAtRc(options = {}) {
 	}
 
 	const token = resolveAuthToken(env);
-	if (!token && !options.dryRun && !local) {
+	const oidc = hasOidcAuth(env);
+	if (!token && !oidc && !options.dryRun && !local) {
 		const reason =
-			"NPM_TOKEN / NODE_AUTH_TOKEN is not set. OIDC does not cover npm dist-tag (no CLI OIDC exchange). Set the NPM_TOKEN repo secret to a granular stage-only token (dist-tag; not publish), then re-run or use workflow_dispatch → promote_rc_to_latest. Or run locally: nub run point-latest-at-rc (after npm login).";
+			"No npm auth available (neither GitHub Actions OIDC env nor NPM_TOKEN / NODE_AUTH_TOKEN). Grant id-token: write and enable Allow npm dist-tag on each package's trusted publisher (npm >=11.21.0 / >=12.2.0), or run locally: nub run point-latest-at-rc (after npm login).";
 		warn(`::warning::${reason}`);
 		return { status: "skipped", reason, commands: [] };
+	}
+
+	if (!local && !token && oidc && !options.dryRun) {
+		log("Using npm OIDC trusted publishing for dist-tag");
 	}
 
 	if (local && !options.dryRun) {
@@ -315,11 +336,10 @@ export function pointLatestAtRc(options = {}) {
 
 	/** @type {string | undefined} */
 	let npmrcPath;
-	if (local) {
-		// Ambient user npmrc (~/.npmrc or project .npmrc). Do not write a
-		// temp --userconfig (that would ignore interactive login). Write
-		// commands also pass inherit:true so stdin+stdout stay TTYs for OTP.
-		npmrcPath = undefined;
+	if (local || !token) {
+		// Local mode uses ambient ~/.npmrc; OIDC mode (no token) lets npm
+		// authenticate via GitHub Actions OIDC without a temp --userconfig.
+		npmrcPath = local ? undefined : options.npmrcPath;
 	} else {
 		npmrcPath =
 			options.npmrcPath ?? (options.dryRun ? undefined : createTempNpmrcPath());
@@ -345,7 +365,7 @@ export function pointLatestAtRc(options = {}) {
 		// Local writes need a TTY for npm's otplease OTP prompt when no
 		// --otp / NPM_CONFIG_OTP is set (EOTP otherwise on auth-and-writes).
 		// With a shared OTP, inherit is still fine but no longer required.
-		// CI uses a token (usually Bypass 2FA) and does not inherit.
+		// CI uses OIDC trusted publishing (or a fallback token) and does not inherit.
 		execNpm(args, { inherit: local });
 	}
 
@@ -409,16 +429,17 @@ Only runs while .changeset/pre.json has mode "pre" and tag "rc"
 (changeset pre exit sets mode "exit"; file deleted later by version).
 
 Auth:
-  CI:    NPM_TOKEN or NODE_AUTH_TOKEN (granular stage-only dist-tag
-         token; OIDC covers publish only — no CLI OIDC exchange for
-         dist-tag). Soft-skips if the secret is missing.
+  CI:    GitHub Actions OIDC trusted publishing (id-token: write +
+         "Allow npm dist-tag" on npmjs.com; requires npm >=11.21.0 or
+         >=12.2.0; no NPM_TOKEN needed). Falls back to NPM_TOKEN /
+         NODE_AUTH_TOKEN when set, or soft-skips if neither is present.
   Local: nub run point-latest-at-rc (wraps --from-rc --local after npm
          login; uses your user npmrc; no NPM_TOKEN). dist-tag writes
          inherit the TTY so OTP works. Prefer --otp <code> or
          NPM_CONFIG_OTP so one OTP covers all packages (else npm
          prompts once per package). Break-glass only — prefer
-         workflow_dispatch → promote_rc_to_latest when the secret
-         works. See skills/point-latest-at-rc/SKILL.md.`);
+         workflow_dispatch → promote_rc_to_latest. See
+         skills/point-latest-at-rc/SKILL.md.`);
 }
 
 function main() {
@@ -434,7 +455,7 @@ function main() {
 		local: args.local,
 		otp: args.otp,
 	});
-	// skipped (no token / not rc) exits 0 so a missing secret does not
+	// skipped (no auth / not rc) exits 0 so missing CI auth does not
 	// fail the release job after packages already published.
 	// Failures throw from pointLatestAtRc / execNpm and are caught below.
 }

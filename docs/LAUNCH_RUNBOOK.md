@@ -299,9 +299,9 @@ Follow these steps to execute Option B on Day 2:
 4. **Preserve archive and aliases**: Don't open a `js.org` subdomain PR,
    and don't delete `arkenv-v0.vercel.app`, `arkenv-v1.vercel.app`, or
    `arkenv-dev.vercel.app`.
-5. **Optional security cleanup**: Remove the `NPM_TOKEN` repository
-   secret if it existed only for RC `dist-tag` retagging (package
-   publishing stays on npm OIDC).
+5. **Optional security cleanup**: Confirm no legacy `NPM_TOKEN`
+   repository secret remains (both publishing and RC `dist-tag`
+   retagging run on npm OIDC trusted publishing with `Allow npm dist-tag`).
 
 See also [CONTRIBUTING.md](./CONTRIBUTING.md) (Preview deployments) and
 [RC_CHECKLIST.md](./RC_CHECKLIST.md) §E.

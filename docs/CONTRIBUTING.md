@@ -204,11 +204,13 @@ When working on a massive marketing push, docs facelift, or breaking API changes
      product decision to also point `latest` at `1.0.0-rc.n`):
      [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the
      release workflow also points npm `latest` at each just-published
-     version. That retag uses the `NPM_TOKEN` secret (granular
-     **stage-only** token for dist-tags; publish stays on OIDC — the npm
-     CLI has no OIDC exchange for `dist-tag`). If CI auth is unavailable,
-     retag locally with `pnpm point-latest-at-rc -- --otp <code>` after
-     `npm login` (or `NPM_CONFIG_OTP=<code> pnpm point-latest-at-rc`; see
+     version. That retag uses npm OIDC trusted publishing
+     (`id-token: write` + **Allow npm dist-tag** on each package's
+     trusted publisher configuration, requiring npm `>=11.21.0` /
+     `>=12.2.0`; no `NPM_TOKEN` secret is needed). If CI auth is
+     unavailable, retag locally with
+     `nub run point-latest-at-rc -- --otp <code>` after `npm login` (or
+     `NPM_CONFIG_OTP=<code> nub run point-latest-at-rc`; see
      [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C and
      [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md)).
      Retag stops after `changeset pre exit` (sets `pre.json` mode to
