@@ -59,8 +59,8 @@ jobs:
           team: ${{ vars.TURBO_TEAM }}
 
       - name: Set up Nub
-        # Pin is `.node-version` (26.13.0; changesets needs >=24.18.0).
-        # see: https://github.com/changesets/changesets/issues/2123#issuecomment-4814124084
+        # Node comes from `.node-version`. Changesets needs >=24.18.0:
+        # https://github.com/changesets/changesets/issues/2123#issuecomment-4814124084
         uses: ./.github/actions/setup-nub-ci
 
       - name: Install Dependencies
