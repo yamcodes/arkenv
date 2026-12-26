@@ -25,19 +25,20 @@ production branch:
 
 - **`main`** is the default branch. Every pull request targets it, and
   packages are published from it.
-- **`release`** only points at the commit <https://arkenv.js.org> deploys
+- **`release`** only points at the commit [arkenv.js.org](https://arkenv.js.org) deploys
   from. No packages are published from it, and nobody commits to it. After each stable publish, `release.yml` moves it to
   the published commit. Prerelease publishes don't move it.
 
 The old v0 line is parked on **`v0`**, which deploys only to
-<https://arkenv-v0.vercel.app>.
+[arkenv-v0.vercel.app](https://arkenv-v0.vercel.app).
 
 ### Docs fixes without a release
 
-Merge the fix to `main`, then run **Actions → Copy docs fix to release**
-with its commit SHA. The workflow cherry-picks that one commit onto
-`release` and refuses commits that aren't on `main` or that change
-anything outside `apps/www`.
+Add the `publish docs` label to the pull request and merge it to `main`.
+`copy-docs-fix.yml` then cherry-picks that one commit onto `release`. It
+refuses commits that aren't on `main` or that change anything outside
+`apps/www`. If the label was added after the merge, a maintainer runs the
+workflow by hand with the commit SHA.
 
 This also works when `main` already has unreleased changes, because only
 the chosen commit is copied. If an unreleased change touched the same
@@ -61,10 +62,10 @@ by force. Nothing is lost, because every copied fix is already on `main`.
 ## Consequences
 
 - Contributors only need to know `main`.
-- Every docs change waits for the next release unless a maintainer copies
-  it. That includes blog posts.
+- Every docs change waits for the next release unless its pull request has
+  the label. That includes blog posts.
 - The workflow can't tell a typo fix from docs for an unreleased feature
-  that only touch `apps/www`. The maintainer who runs it decides.
+  that only touch `apps/www`. Whoever adds the label decides.
 - The rules for `release` must let the ArkEnv bot force-push.
 
 ### Autofix and release safeguards

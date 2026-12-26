@@ -1,9 +1,13 @@
 name: Copy docs fix to release
 
 # Puts a site-only commit from main on arkenv.js.org without a package release.
-# Merge the fix to main first: the next release moves release to a commit
-# from main, which drops anything that is only on release.
+# Runs for merged pull requests with the `publish docs` label. Run it by hand if
+# the label was added after the merge.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/www/**"
   workflow_dispatch:
     inputs:
       sha:
@@ -13,15 +17,36 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: release-branch
-  cancel-in-progress: false
+  pull-requests: read
 
 jobs:
-  copy:
+  check:
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
+    outputs:
+      copy: ${{ steps.label.outputs.copy }}
+    steps:
+      - name: Look for the label
+        id: label
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            copy=true
+          else
+            copy="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              --jq 'any(.[]; .merged_at != null and any(.labels[]; .name == "publish docs"))')"
+          fi
+          echo "copy=$copy" >> "$GITHUB_OUTPUT"
+
+  copy:
+    needs: check
+    if: needs.check.outputs.copy == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-branch
+      cancel-in-progress: false
     steps:
       - name: Generate GitHub App Token
         id: generate-token
@@ -37,7 +62,7 @@ jobs:
           fetch-depth: 0
       - name: Copy the commit
         env:
-          INPUT_SHA: ${{ inputs.sha }}
+          INPUT_SHA: ${{ inputs.sha || github.sha }}
         run: |
           set -euo pipefail
           git fetch origin main
