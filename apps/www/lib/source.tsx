@@ -12,7 +12,6 @@ import { icons } from "lucide-react";
 import { createElement } from "react";
 import { z } from "zod";
 import { NewBadge, UpdatedBadge } from "~/components/ui/new-badge";
-import { resolveBlogPostDate } from "./blog-date";
 import { isPublishedBlogPage } from "./blog-published";
 
 export type IconName = keyof typeof icons | "New" | "Updated";
@@ -49,19 +48,13 @@ const blogPosts = defineCollections({
 	type: "doc",
 	dir: "content/blog",
 	async: false,
-	schema: ({ path: filePath }) =>
-		pageSchema
-			.extend({
-				author: z.string(),
-				authorGithub: z.string().optional(),
-				/** Optional override; defaults to the file's git commit date. */
-				date: z.string().date().or(z.date()).optional(),
-				draft: z.boolean().optional(),
-			})
-			.transform((data) => ({
-				...data,
-				date: resolveBlogPostDate(data.date, filePath),
-			})),
+	schema: pageSchema.extend({
+		author: z.string(),
+		authorGithub: z.string().optional(),
+		/** Required, drafts included: a post without a date fails the build. */
+		date: z.string().date().or(z.date()),
+		draft: z.boolean().optional(),
+	}),
 });
 
 export const source = loader(
