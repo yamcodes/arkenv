@@ -17,7 +17,7 @@ import {
 } from "@icons-pack/react-simple-icons";
 import type { JSX } from "react";
 import { ArkTypeIcon } from "~/components/icons/arktype-icon";
-import { SolidStartIcon } from "~/components/icons/solid-start-icon";
+import { SolidIcon } from "~/components/icons/solid-icon";
 import { ValibotIcon } from "~/components/icons/valibot-icon";
 import { VsCodeIcon } from "~/components/icons/vscode-icon";
 
@@ -63,8 +63,8 @@ const worksWith: LogoItem[] = [
 		icon: ({ className }) => <SiNuxt className={className} />,
 	},
 	{
-		name: "SolidStart",
-		icon: ({ className }) => <SolidStartIcon className={className} />,
+		name: "Solid",
+		icon: ({ className }) => <SolidIcon className={className} />,
 	},
 	{
 		name: "Vercel",

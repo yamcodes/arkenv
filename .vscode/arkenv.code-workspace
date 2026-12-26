@@ -151,8 +151,8 @@
 			"name": "🛝 bun"
 		},
 		{
-			"path": "../apps/playgrounds/solid-start",
-			"name": "🛝 solid-start"
+			"path": "../apps/playgrounds/solid",
+			"name": "🛝 solid"
 		},
 		{
 			"path": "../apps/playgrounds/tanstack-start",
@@ -223,8 +223,8 @@
 			"name": "💡 with-bun-react"
 		},
 		{
-			"path": "../examples/with-solid-start",
-			"name": "💡 with-solid-start"
+			"path": "../examples/with-solid",
+			"name": "💡 with-solid"
 		},
 		{
 			"path": "../examples/with-tanstack-start",

@@ -113,7 +113,7 @@ export const env = arkenv({
 - No boilerplate
 - Automatic coercion
 - Fail-fast startup errors with redacted values
-- One `env` object: [Next.js](https://arkenv.js.org/docs/frameworks/nextjs), [Nuxt](https://arkenv.js.org/docs/frameworks/nuxt), [Vite](https://arkenv.js.org/docs/frameworks/vite), [TanStack Start](https://arkenv.js.org/docs/frameworks/tanstack-start), [SolidStart](https://github.com/yamcodes/arkenv/tree/v1/examples/with-solid-start), and [Bun](https://arkenv.js.org/docs/frameworks/bun)
+- One `env` object: [Next.js](https://arkenv.js.org/docs/frameworks/nextjs), [Nuxt](https://arkenv.js.org/docs/frameworks/nuxt), [Vite](https://arkenv.js.org/docs/frameworks/vite), [TanStack Start](https://arkenv.js.org/docs/frameworks/tanstack-start), [Solid](https://github.com/yamcodes/arkenv/tree/v1/examples/with-solid), and [Bun](https://arkenv.js.org/docs/frameworks/bun)
 
 <br/>
 
