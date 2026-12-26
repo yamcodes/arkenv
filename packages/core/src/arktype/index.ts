@@ -8,6 +8,7 @@ import {
 	type EnvIssueCode,
 	type EnvIssueMeta,
 	isDebugSecrets,
+	redactValues,
 	shouldRedact,
 	styleText,
 } from "@repo/utils";
@@ -172,6 +173,9 @@ function arkErrorsToIssues(
 			}
 			message = rest.trimStart();
 		}
+
+		// A schema's own message can include the value
+		message = redactValues(message, path, [error.data], config?.debugSecrets);
 
 		// ArkType 3 leaves the value out of messages. Write it as ArkType 2 did
 		// so it's shown, or redacted, the same on both
