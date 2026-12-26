@@ -6,7 +6,7 @@
 #
 # README images must use this file (`tests-badge.yml/badge.svg`), not `test.yml`,
 # and must omit `?branch=` so the image follows the repository default branch.
-# The link can still open `test.yml` filtered to `v1`.
+# The link can still open `test.yml` filtered to `main`.
 # `head_branch` follows `repository.default_branch` so a default-branch rename
 # (v1 → main) does not freeze the badge on a branch we no longer push to.
 

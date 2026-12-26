@@ -123,7 +123,7 @@ if (!result.success) {
 
 ### Pending vs `.changeset/pre/` (hard rule)
 
-On `v1` (and any branch in Changesets **pre mode**), two folders look similar but mean opposite things:
+On a branch in Changesets **pre mode**, two folders look similar but mean opposite things:
 
 | Path | Role | Who writes here |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ This publishes the bumped packages to npm.
 
 For managing alpha, beta, and release candidate (rc) pre-releases, we follow a strict versioning policy using the `alpha` ➔ `beta` ➔ `rc` progression.
 
-The commands and naming rules are in the [Contributing Guide](../../docs/CONTRIBUTING.md#use-case-4-coordinating-a-major-version-eg-v1).
+The commands and naming rules are in the [Contributing Guide](../../docs/CONTRIBUTING.md#use-case-4-publishing-prereleases).
 
 ## Checking status
 

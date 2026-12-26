@@ -146,7 +146,7 @@ export function SiteFooter({
 				<span>
 					Free and open-source under the{" "}
 					<a
-						href={`${githubRepoUrl}/blob/v1/LICENSE`}
+						href={`${githubRepoUrl}/blob/main/LICENSE`}
 						target="_blank"
 						rel="noopener noreferrer"
 					>

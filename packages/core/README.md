@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/yamcodes/arkenv/blob/v1/apps/www/public/assets/icon-v1.svg"><img alt="ArkEnv Logo" src="https://arkenv.js.org/assets/icon-v1.svg" width="160px" align="center"/></a>
+  <a href="https://github.com/yamcodes/arkenv/blob/main/apps/www/public/assets/icon-v1.svg"><img alt="ArkEnv Logo" src="https://arkenv.js.org/assets/icon-v1.svg" width="160px" align="center"/></a>
   <h1 align="center">ArkEnv</h1>
   <p align="center">
     Typesafe environment variables with ArkType, Zod, or Valibot.
@@ -8,11 +8,11 @@
 <br/>
 
 <p align="center">
-  <!-- Badge image: tests-badge.yml, no ?branch= (follows the default branch). Link: test.yml on v1. -->
-  <a href="https://github.com/yamcodes/arkenv/actions/workflows/test.yml?query=branch%3Av1"><img alt="Test Status" src="https://github.com/yamcodes/arkenv/actions/workflows/tests-badge.yml/badge.svg"></a>
+  <!-- Badge image: tests-badge.yml, no ?branch= (follows the default branch). Link: test.yml on main. -->
+  <a href="https://github.com/yamcodes/arkenv/actions/workflows/test.yml?query=branch%3Amain"><img alt="Test Status" src="https://github.com/yamcodes/arkenv/actions/workflows/tests-badge.yml/badge.svg"></a>
   <a href="https://arktype.io/docs/ecosystem#arkenv"><img alt="ArkType Ecosystem" src="https://custom-icon-badges.demolab.com/badge/ArkType%20Ecosystem-0d1526?logo=arktype2&logoColor=e9eef9"></a>
   <a href="https://pullfrog.com"><img alt="Pullfrog" src="https://custom-icon-badges.demolab.com/badge/Reviewed%20by%20Pullfrog-2f4032?logo=pullfrog-white"></a>
-  <a href="https://github.com/yamcodes/arkenv/blob/v1/LICENSE"><img alt="License" src="https://img.shields.io/github/license/yamcodes/arkenv?"></a>
+  <a href="https://github.com/yamcodes/arkenv/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/yamcodes/arkenv?"></a>
   <a href="https://github.com/yamcodes/arkenv/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/yamcodes/arkenv"></a>
 </p>
 
@@ -21,7 +21,7 @@
   <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
   <a href="https://x.com/_yamcodes">𝕏</a>
   <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-  <a href="https://stackblitz.com/github/yamcodes/arkenv/tree/v1/examples/stackblitz?file=index.ts">StackBlitz</a>
+  <a href="https://stackblitz.com/github/yamcodes/arkenv/tree/main/examples/stackblitz?file=index.ts">StackBlitz</a>
   <br />
 </div>
 
@@ -106,7 +106,7 @@ export const env = arkenv({
 - No boilerplate
 - Automatic coercion
 - Fail-fast startup errors with redacted values
-- One `env` object: [Next.js](https://arkenv.js.org/docs/frameworks/nextjs), [Nuxt](https://arkenv.js.org/docs/frameworks/nuxt), [Vite](https://arkenv.js.org/docs/frameworks/vite), [TanStack Start](https://arkenv.js.org/docs/frameworks/tanstack-start), [Solid](https://github.com/yamcodes/arkenv/tree/v1/examples/with-solid), and [Bun](https://arkenv.js.org/docs/frameworks/bun)
+- One `env` object: [Next.js](https://arkenv.js.org/docs/frameworks/nextjs), [Nuxt](https://arkenv.js.org/docs/frameworks/nuxt), [Vite](https://arkenv.js.org/docs/frameworks/vite), [TanStack Start](https://arkenv.js.org/docs/frameworks/tanstack-start), [Solid](https://github.com/yamcodes/arkenv/tree/main/examples/with-solid), and [Bun](https://arkenv.js.org/docs/frameworks/bun)
 
 <br/>
 
@@ -124,7 +124,7 @@ The CLI walks you through setup for an existing project, or starts a new one fro
 
 If you love ArkEnv, you can support the project by **starring it on GitHub**!
 
-You are also welcome to [contribute to the project](https://github.com/yamcodes/arkenv/blob/v1/docs/CONTRIBUTING.md) and join the wonderful people who have contributed:
+You are also welcome to [contribute to the project](https://github.com/yamcodes/arkenv/blob/main/docs/CONTRIBUTING.md) and join the wonderful people who have contributed:
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -148,4 +148,4 @@ You are also welcome to [contribute to the project](https://github.com/yamcodes/
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
-We [acknowledge](https://github.com/yamcodes/arkenv/blob/v1/docs/ACKNOWLEDGEMENTS.md) the various projects and people that inspired ArkEnv.
+We [acknowledge](https://github.com/yamcodes/arkenv/blob/main/docs/ACKNOWLEDGEMENTS.md) the various projects and people that inspired ArkEnv.

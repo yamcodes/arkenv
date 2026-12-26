@@ -92,7 +92,7 @@ test.describe("Homepage Interactivity", () => {
 		await expect(playground).toBeVisible();
 		await expect(playground).toHaveAttribute(
 			"href",
-			/stackblitz\.com\/github\/yamcodes\/arkenv\/tree\/v1\/examples\/stackblitz/,
+			/stackblitz\.com\/github\/yamcodes\/arkenv\/tree\/main\/examples\/stackblitz/,
 		);
 		await expect(playground).toHaveAttribute("target", "_blank");
 		const rel = await playground.getAttribute("rel");

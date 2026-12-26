@@ -280,26 +280,15 @@ nub run test:e2e                         # E2E tests
 
 ### Git workflow
 
-**Branching (RC Option A docs topology):**
+**Branching ([ADR 0037](./adr/0037-main-and-release-branches.md)):**
 
-- Repo default branch is **`v1`**
-- Create feature branches from `v1` for the live product / docs line
-- **Base Branch & Comparisons**: Prefer `origin/v1` for v1-line
-  `git diff` checks, branch bases, and code comparisons unless you are
-  deliberately working the v0 archive on `main`
-- **PR Target Branch**: Open PRs against `v1` unless you are specifically
-  changing the legacy v0 archive on `main`
-- Production / `arkenv.js.org` tracks **`v1`** (`deploy-www.yml` +
-  `vercel --prod`). The same deploy also keeps
-  `https://arkenv-v1.vercel.app` current
-- `main` is the **v0 docs archive** (`https://arkenv-v0.vercel.app`),
-  updated after v0 publishes — it must **not** take Production
-- Live v1 typo / cosmetic doc fixes go through **`v1`**, not `main`.
-  `sync-main` only refreshes the v0 archive
-- Leave `https://arkenv-dev.vercel.app` in place when present
-- **GA later (Option B):** rename so the v1 line becomes `main`/`dev`
-  and the old line becomes `v0`, then leave `--prod` on `main` again —
-  out of scope for the RC Actions retarget
+- `main` is the default branch. Branch from it, compare against
+  `origin/main`, and open pull requests against it
+- `release` is what `arkenv.js.org` deploys from. Never commit to it or
+  target it: `release.yml` moves it to each stable published commit
+- Docs merged to `main` go live with the next release. To publish a typo
+  fix sooner, add the `publish docs` label to its pull request
+- `v0` is the v0 docs archive (`https://arkenv-v0.vercel.app`)
 - Use descriptive branch names
 
 **Versioning:**
