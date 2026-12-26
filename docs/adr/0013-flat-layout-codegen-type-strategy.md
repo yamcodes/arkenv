@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted — amended 2026-08-28 by [ADR 0020](./0020-strict-layout-complexity-budget.md) ([#1634](https://github.com/yamcodes/arkenv/issues/1634))
+Accepted — amended 2026-08-28 by [ADR 0020](./0020-strict-layout-complexity-budget.md) ([#1634](https://github.com/yamcodes/arkenv/issues/1634)).
+Amended 2026-12-26: the generated factory uses `Infer` from `@arkenv/core`.
 
 ## Context
 
@@ -20,7 +21,7 @@ The breaking constraint: TypeScript does **not** apply the `react-server` export
 
 Two implementation paths were considered:
 
-- **Path A - Generic wrapper (chosen).** Generate a generic `createEnv` factory whose return type is inferred from the caller's schema via `distill.Out<at.infer<TSchema>>`, annotated explicitly so it exposes the full schema. The runtime `Proxy` from `@arkenv/nextjs` enforces the security boundary by throwing when a server-only variable is read on the client. This mirrors the "trust the proxy" approach used by `@t3-oss/env-nextjs`.
+- **Path A - Generic wrapper (chosen).** Generate a generic `createEnv` factory whose return type is inferred from the caller's schema via `Infer<TSchema>`, annotated explicitly so it exposes the full schema. The runtime `Proxy` from `@arkenv/nextjs` enforces the security boundary by throwing when a server-only variable is read on the client. This mirrors the "trust the proxy" approach used by `@t3-oss/env-nextjs`.
 - **Path B - Static compiled object.** Have the CLI statically evaluate the ArkType schema at build time and emit a hardcoded `export const env: { DATABASE_URL: string; ... }` with zero generic overhead and perfectly human-readable types.
 
 Path B is attractive but, for the flat layout, conflicts with its own design: the concrete `env` lives in the user's `env.ts`, not in `env.gen.ts`. Delivering Path B would require the CLI to take ownership of the `env` declaration and act as a mini ArkType compiler - statically parsing arbitrary ArkType syntax (morphs, narrows, unions, defaults, `.to()`, etc.) into TypeScript literal types. That re-couples codegen to schema contents (regenerating on every edit), is high-maintenance, and silently drifts from ArkType as its grammar evolves.
@@ -29,10 +30,10 @@ Path B is attractive but, for the flat layout, conflicts with its own design: th
 
 We adopt **Path A** for the flat layout.
 
-1. **Explicit full-type annotation.** `generateFlatFactoryCode` emits the factory with an explicit return type of `Readonly<distill.Out<at.infer<TSchema>>>`, exposing the full schema regardless of how `@arkenv/nextjs` resolves. This bypasses the `react-server` TypeScript wall with zero user `tsconfig` changes.
+1. **Explicit full-type annotation.** `generateFlatFactoryCode` emits the factory with an explicit return type of `Readonly<Infer<TSchema>>`, exposing the full schema regardless of how `@arkenv/nextjs` resolves. This bypasses the `react-server` TypeScript wall with zero user `tsconfig` changes.
 2. **Runtime Proxy is the security boundary.** Types protect the happy path; the existing `Proxy` in `@arkenv/nextjs` throws on client access to server-only keys. Compile-time client filtering is intentionally not provided in the flat layout.
-3. **Accepted limitations of the wrapper.** The generated code uses bare `at.infer<TSchema>` (not `at.infer<TSchema, $>`) and omits `MergeExtends`, because the arkenv scope (`$` from `@repo/scope`) and `MergeExtends` (`./types`) are internal and not part of the public `@arkenv/nextjs` surface, so they cannot be referenced from user-land generated code. Flat-layout usage does not rely on custom scope keywords or `extends`.
-4. **No new inference overhead.** `distill.Out<at.infer<...>>` is the same pattern used by every existing entry point (`index`, `server`, `client`, `shared`, `react-server`), so Path A matches the package baseline rather than introducing a new hotspot.
+3. **`Infer` comes from `@arkenv/core`.** ArkType setups always install that package, so user-land generated code can import from it. `Infer` resolves ArkEnv's scope keywords, such as `number.port` and `string.host`. This decision first used bare `at.infer<TSchema>`, because the scope (`$` from `@repo/scope`) is internal, and wrongly assumed that flat-layout schemas don't use those keywords. They were typed as `never`.
+4. **`MergeExtends` stays out.** It is internal to `@arkenv/nextjs`, so generated code can't reference it. Flat-layout usage does not rely on `extends`.
 5. **Strict layout is withdrawn** ([ADR 0020](./0020-strict-layout-complexity-budget.md)). Projects that want name/type isolation use the documented two-module recipe, not dedicated `/client` `/server` entries.
 
 ## Consequences

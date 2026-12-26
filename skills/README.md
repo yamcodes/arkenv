@@ -29,6 +29,7 @@ These skills are intended for users of ArkEnv to improve their development exper
   - [**changeset**](./changeset/SKILL.md): Creates changesets for semantic versioning, version bumps, and package releases.
   - [**forward-port**](./forward-port/SKILL.md): Ports merged `dev` (v0) changes onto `v1`, adapting paths and changeset names.
   - [**gh**](./gh/SKILL.md): GitHub's own guide to the GitHub CLI (`gh`): JSON output, search, `gh api`, and pull request events.
+  - [**github-actions-hardening**](./github-actions-hardening/SKILL.md): Security review of workflows and actions: script injection, privileged triggers, token permissions, and action pinning.
   - [**groom-issue**](./groom-issue/SKILL.md): Interactive grilling session to clarify and flesh out poorly written issues.
   - [**point-latest-at-rc**](./point-latest-at-rc/SKILL.md): Point npm `latest` at current `@rc` using local npm auth (break-glass fallback when CI OIDC is unavailable).
   - [**tackle-issue**](./tackle-issue/SKILL.md): Standardized workflow for managing issues from start to Pull Request.

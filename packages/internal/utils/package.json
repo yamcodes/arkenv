@@ -38,6 +38,7 @@
 	"devDependencies": {
 		"@repo/log": "workspace:*",
 		"@repo/types": "workspace:*",
+		"arktype": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

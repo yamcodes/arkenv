@@ -43,6 +43,12 @@
 			"skillPath": "skills/gh/SKILL.md",
 			"computedHash": "f495b1a1581400f185e05dd26f53584c0e98dc4cdb129bc307bd4815193dc072"
 		},
+		"github-actions-hardening": {
+			"source": "github/awesome-copilot",
+			"sourceType": "github",
+			"skillPath": "skills/github-actions-hardening/SKILL.md",
+			"computedHash": "10e35ff70fcf42e09295ffad0ac3203e4d6b6f74557cc3fa1654112b89e0eea2"
+		},
 		"grill-me": {
 			"source": "mattpocock/skills",
 			"sourceType": "github",

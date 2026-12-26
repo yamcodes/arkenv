@@ -75,6 +75,19 @@ describe("@arkenv/nuxt type regression", () => {
 		);
 	});
 
+	it("infers the types of ArkEnv keywords", () => {
+		const env = arkenv(
+			{
+				NUXT_PUBLIC_HOST: "string.host",
+				NUXT_PUBLIC_PORT: "number.port = 3000",
+			},
+			{ runtimeEnv: { NUXT_PUBLIC_HOST: "localhost" } },
+		);
+
+		expectTypeOf(env.NUXT_PUBLIC_HOST).toEqualTypeOf<string>();
+		expectTypeOf(env.NUXT_PUBLIC_PORT).toEqualTypeOf<number>();
+	});
+
 	it("rejects invalid ArkType schema strings in flat layout", () => {
 		arkenv(
 			{
