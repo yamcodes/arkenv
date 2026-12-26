@@ -14,7 +14,7 @@ on:
         required: true
         type: choice
         options:
-          - arkenv-dev.vercel.app
+          - arkenv-main.vercel.app
           - arkenv-v0.vercel.app
           - arkenv-v1.vercel.app
           - arkenv.js.org
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$TARGET" in
-            arkenv-dev.vercel.app) echo "git_ref=main" >> "$GITHUB_OUTPUT" ;;
+            arkenv-main.vercel.app) echo "git_ref=main" >> "$GITHUB_OUTPUT" ;;
             arkenv-v0.vercel.app) echo "git_ref=v0" >> "$GITHUB_OUTPUT" ;;
             arkenv-v1.vercel.app) echo "git_ref=release" >> "$GITHUB_OUTPUT" ;;
             # Dashboard label only. The deployed tree is the chosen SHA.

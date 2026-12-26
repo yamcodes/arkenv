@@ -129,7 +129,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           case "$BRANCH" in
-            main) DOMAIN="arkenv-dev.vercel.app" ;;
+            main) DOMAIN="arkenv-main.vercel.app" ;;
             *)
               echo "No branch domain mapping for $BRANCH; skipping alias."
               exit 0
