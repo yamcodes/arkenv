@@ -141,6 +141,33 @@ API_KEY=
 			});
 		});
 
+		it.each([
+			"^5",
+			"^7.0.0",
+		])("accepts Node module modes on TypeScript %s", async (typescript) => {
+			for (const module of ["node16", "node18", "node20", "nodenext"]) {
+				expect
+					.soft(
+						await check(typescript, {
+							"tsconfig.json": { compilerOptions: { strict: true, module } },
+						}),
+						module,
+					)
+					.toEqual({ failed: [], status: "strict" });
+			}
+		});
+
+		it("keeps the root options when the referenced config is missing", async () => {
+			expect(
+				await check("^5", {
+					"tsconfig.json": {
+						...nuxtRoot,
+						compilerOptions: { strict: true, moduleResolution: "bundler" },
+					},
+				}),
+			).toEqual({ failed: [], status: "strict" });
+		});
+
 		it("reads the referenced app config of a Nuxt app", async () => {
 			expect(
 				await check(undefined, {

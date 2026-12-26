@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parse } from "jsonc-parser";
+import { shake } from "radashi";
 import { gte, minVersion, validRange } from "semver";
 import type { ParsedTsConfig } from "@/shared/ports";
 
@@ -121,6 +122,16 @@ export async function loadTsConfig(
 }
 
 /**
+ * Report whether a `module` setting implies a Node.js `moduleResolution`.
+ *
+ * @param module The `module` compiler option.
+ * @returns Whether TypeScript picks `node16` or `nodenext` by itself.
+ */
+export function impliesNodeResolution(module: string | undefined): boolean {
+	return /^node(16|18|20|next)$/i.test(module ?? "");
+}
+
+/**
  * Read the TypeScript specifier declared in the package.json of a directory.
  *
  * @param cwd Directory that contains the package.json.
@@ -166,7 +177,7 @@ async function withEffectiveOptions(
 		);
 		// Other options, such as `paths`, are relative to the referenced file.
 		const { strict, module, moduleResolution } = referenced.compilerOptions;
-		Object.assign(compilerOptions, { strict, module, moduleResolution });
+		Object.assign(compilerOptions, shake({ strict, module, moduleResolution }));
 	}
 
 	const lowest =
@@ -175,7 +186,7 @@ async function withEffectiveOptions(
 			: null;
 	if (lowest && gte(lowest, "6.0.0-0")) {
 		compilerOptions.strict ??= true;
-		if (!/^node(16|next)$/i.test(compilerOptions.module ?? "")) {
+		if (!impliesNodeResolution(compilerOptions.module)) {
 			compilerOptions.moduleResolution ??= "bundler";
 		}
 	}
