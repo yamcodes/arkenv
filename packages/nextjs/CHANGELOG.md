@@ -16,6 +16,10 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - Removed `<ArkEnvScript />` and `globalThis.__arkenv_env__`.
 - Renamed `createEnv` to `arkenv`, moved `@arkenv/core` and `@arkenv/standard` to peer dependencies, stopped re-exporting `type` and `Infer`, and switched to pure ESM only.
 
+### Fixes since 1.0.0-rc.6
+
+- With `withArkEnv` from `@arkenv/nextjs/standard/config`, `env` values now have their validated output type (such as `number`) instead of the schema type, which made `next build` fail type checking in Zod and Valibot apps. The generated `.arkenv/env.gen.ts` updates the next time you run `next dev` or `next build` ([#2179](https://github.com/yamcodes/arkenv/pull/2179)).
+
 ## 1.0.0-rc.6
 
 ### Patch Changes
