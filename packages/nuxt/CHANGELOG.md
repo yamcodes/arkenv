@@ -1,5 +1,40 @@
 # @arkenv/nuxt
 
+## 1.0.0-rc.7
+
+### Patch Changes
+
+- #### Type server keys in Nuxt apps that use Zod or Valibot _[`#2199`](https://github.com/yamcodes/arkenv/pull/2199) [`49af030`](https://github.com/yamcodes/arkenv/commit/49af030c8dd4e5ee27eead4fcadd2693a051930e) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With `@arkenv/nuxt/standard`, `env` only had types for keys that client code can read, so using a server key in a server route was a type error. Every key in the schema is now typed as its validated output:
+	
+	```ts
+	import arkenv from "@arkenv/nuxt/standard";
+	import * as z from "zod";
+	
+	export const env = arkenv({
+	  DATABASE_URL: z.url(),
+	  NUXT_PUBLIC_API_URL: z.url(),
+	});
+	
+	env.DATABASE_URL; // string, previously a type error
+	```
+	
+	Reading a server key in client code still throws at runtime.
+<details><summary>Updated 2 dependencies</summary>
+
+<small>
+
+[`9a8f9b7`](https://github.com/yamcodes/arkenv/commit/9a8f9b744ae090abeffa833700de6ba7f08e5347) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [`780a2e9`](https://github.com/yamcodes/arkenv/commit/780a2e9601f7ab9c405bada58a502d0c968bf1cb) [`4951087`](https://github.com/yamcodes/arkenv/commit/4951087391b8f33cb5b64cd83d3ad979802b5906)
+
+</small>
+
+- `@arkenv/standard@1.0.0-rc.6`
+- `@arkenv/core@1.0.0-rc.6`
+
+</details>
+
 ## 1.0.0-rc.6
 
 ### Patch Changes

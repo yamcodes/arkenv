@@ -1,5 +1,67 @@
 # @arkenv/nextjs
 
+## 1.0.0-rc.7
+
+### Patch Changes
+
+- #### Fix `env` types in Next.js apps that use Zod or Valibot _[`#2179`](https://github.com/yamcodes/arkenv/pull/2179) [`9dc8f21`](https://github.com/yamcodes/arkenv/commit/9dc8f21a315a9f950af3a3fc4ea3c761cf962879) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With `withArkEnv` from `@arkenv/nextjs/standard/config`, `env` values were typed as the schema instead of its output, and `next build` failed type checking. They now have the validated type:
+	
+	```ts
+	import arkenv from "@/.arkenv";
+	import * as z from "zod";
+	
+	export const env = arkenv({
+	  PORT: z.number().default(3000),
+	});
+	
+	env.PORT; // number, previously ZodDefault<ZodNumber>
+	```
+	
+	The generated `.arkenv/env.gen.ts` updates the next time you run `next dev` or `next build`.
+- #### Allow Next.js 13.4.9 and later again _[`#2183`](https://github.com/yamcodes/arkenv/pull/2183) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Recent release candidates only accepted Next.js 16.3.8 and later, so npm refused to install `@arkenv/nextjs` in apps on older versions. That limit was a mistake: our dependency bot applied a Next.js security update and raised the supported range along with the version we develop against. ArkEnv doesn't need anything from 16.3.8.
+	
+	The supported range is now `^13.4.9 || ^14.0.0 || ^15.0.0 || ^16.0.0-0`:
+	
+	- Next.js 13.4.0 to 13.4.8 are no longer included, because builds with Zod fail there.
+	- ArkType 3 needs Next.js 14.2.5 or later. Older versions can't bundle it, so use ArkType 2 there.
+	
+	The security update is still worth having. It fixes problems in Next.js itself, so keep your app on a patched Next.js release.
+- #### Fix `number.port` and `string.host` types in Next.js apps _[`#2183`](https://github.com/yamcodes/arkenv/pull/2183) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	In Next.js apps using ArkType, `env` values declared with ArkEnv's own keywords were typed as `never`. They now have the validated type:
+	
+	```ts
+	import arkenv from "@/.arkenv";
+	
+	export const env = arkenv({
+	  HOST: "string.host",
+	  PORT: "number.port = 3000",
+	});
+	
+	env.PORT; // number, previously never
+	```
+	
+	The generated `.arkenv/env.gen.ts` updates the next time you run `next dev` or `next build`.
+<details><summary>Updated 2 dependencies</summary>
+
+<small>
+
+[`9a8f9b7`](https://github.com/yamcodes/arkenv/commit/9a8f9b744ae090abeffa833700de6ba7f08e5347) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [`780a2e9`](https://github.com/yamcodes/arkenv/commit/780a2e9601f7ab9c405bada58a502d0c968bf1cb) [`4951087`](https://github.com/yamcodes/arkenv/commit/4951087391b8f33cb5b64cd83d3ad979802b5906)
+
+</small>
+
+- `@arkenv/standard@1.0.0-rc.6`
+- `@arkenv/core@1.0.0-rc.6`
+
+</details>
+
 ## 1.0.0-rc.6
 
 ### Patch Changes

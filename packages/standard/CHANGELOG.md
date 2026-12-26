@@ -1,5 +1,75 @@
 # @arkenv/standard
 
+## 1.0.0-rc.6
+
+### Major Changes
+
+- #### Report the documented issue codes and limits _[`#2183`](https://github.com/yamcodes/arkenv/pull/2183) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Issues in `ArkEnvError` and `/safe` results now have the `code` the docs describe, whichever validator you use:
+	
+	- A failed host, IP address, URL, email, UUID, or other built-in format is `INVALID_FORMAT`. It used to be `INVALID_TYPE`, `PATTERN_MISMATCH`, or `CUSTOM`, depending on the format and validator.
+	- A failed regex is `PATTERN_MISMATCH`, and a failed custom check, such as a Zod `refine`, is `CUSTOM`.
+	- Valibot length and value limits are `VALUE_TOO_SMALL` or `VALUE_TOO_LARGE`.
+	
+	Upper limits are now in `meta.max`. `@arkenv/core` used to put them in `meta.min`.
+	
+	```ts
+	import arkenv from "@arkenv/core/safe";
+	
+	const result = arkenv(
+	  { API_URL: "string.url", PORT: "number.port" },
+	  { env: { API_URL: "nope", PORT: "70000" } },
+	);
+	
+	if (!result.success) {
+	  result.issues[0].code; // "INVALID_FORMAT", previously "CUSTOM"
+	  result.issues[1].meta; // { max: 65535 }, previously { min: 65535 }
+	}
+	```
+	
+	**BREAKING CHANGE**: Some failures have a different `code`, and `@arkenv/core` reports upper limits in `meta.max` instead of `meta.min`. Update code that branches on either:
+	
+	```diff
+	- if (issue.code === "CUSTOM") showFormatHelp(issue.path);
+	+ if (issue.code === "INVALID_FORMAT") showFormatHelp(issue.path);
+	```
+
+### Patch Changes
+
+- #### Accept callable Standard Schema validators _[`#2174`](https://github.com/yamcodes/arkenv/pull/2174) [`9a8f9b7`](https://github.com/yamcodes/arkenv/commit/9a8f9b744ae090abeffa833700de6ba7f08e5347) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`@arkenv/standard` and `@arkenv/standard/safe` now accept validators that are functions carrying a `~standard` property, such as ArkType 3 `type(...)` instances. They were previously rejected with `INVALID_SCHEMA`.
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import { type } from "arktype";
+	
+	export const env = arkenv({
+	  PORT: type("0 <= number.integer <= 65535"),
+	  API_URL: type("string.url"),
+	});
+	```
+	
+	Values of sensitive keys are now also redacted when a validator writes the received value into its own error message.
+- #### Fix a crash when a custom check only sets a message _[`#2183`](https://github.com/yamcodes/arkenv/pull/2183) [`ee88f55`](https://github.com/yamcodes/arkenv/commit/ee88f55c1f98e37c9ca3e8337b351bf135e5f40a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With some ArkType 2 versions, such as 2.2.5, a custom check that called `ctx.reject({ message: "..." })` crashed with a `TypeError`. It now reports your message in an `ArkEnvError`, as it does on ArkType 3.
+- #### Redact sensitive values inside validator messages _[`#2190`](https://github.com/yamcodes/arkenv/pull/2190) [`780a2e9`](https://github.com/yamcodes/arkenv/commit/780a2e9601f7ab9c405bada58a502d0c968bf1cb) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Validators such as Valibot write the received value into their own error message. For sensitive keys like `DATABASE_URL`, ArkEnv redacted its `(was …)` text but left the value in the rest of the message. Now both are redacted:
+	
+	```diff
+	- DATABASE_URL Invalid URL: Received "postgres//admin:hunter2@db" (was [REDACTED])
+	+ DATABASE_URL Invalid URL: Received "[REDACTED]" (was [REDACTED])
+	```
+	
+	Zod 3 enums and custom messages that include the value are redacted too, also when the value is trimmed, in another case, or written as JSON. `debugSecrets` still shows the values.
+
 ## 1.0.0-rc.5
 
 No changes in this release.
