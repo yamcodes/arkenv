@@ -1,7 +1,7 @@
 const rawTag =
 	process.env.NEXT_PUBLIC_ARKENV_RELEASE_TAG ??
 	process.env.ARKENV_RELEASE_TAG ??
-	"rc";
+	"";
 
 /**
  * The active release channel tag for ArkEnv (e.g. "alpha", "rc", or "" for GA).
@@ -12,9 +12,8 @@ export const RELEASE_TAG = rawTag.trim();
 /**
  * npm dist-tag used in user-facing install / init copy.
  * Empty for bare CTAs (`npx arkenv init`, `pnpm add @arkenv/core`).
- * Independent of {@link RELEASE_TAG} so the Release Candidate badge can stay
- * on while install copy assumes product `latest` → RC. Do not ship this to a
- * public surface until that dist-tag (and the apex docs cutover) land.
+ * Independent of {@link RELEASE_TAG} so channel labeling can change without
+ * tagging install copy.
  */
 export const INSTALL_TAG = "";
 

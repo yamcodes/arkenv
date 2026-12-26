@@ -8,17 +8,17 @@
 {
   "dependencies": {
 <% if (validator === 'zod') { -%>
-    "@arkenv/standard": "^1.0.0-rc.2",
+    "@arkenv/standard": "^1.0.0",
     "zod": "^3.24.2"
 <% } else if (validator === 'valibot') { -%>
-    "@arkenv/standard": "^1.0.0-rc.2",
+    "@arkenv/standard": "^1.0.0",
     "valibot": "^1.0.0"
 <% } else { -%>
-    "@arkenv/core": "^1.0.0-rc.2",
+    "@arkenv/core": "^1.0.0",
     "arktype": "^2.2.0"
 <% } -%>
   },
   "devDependencies": {
-    "@arkenv/vite-plugin": "^1.0.0-rc.2"
+    "@arkenv/vite-plugin": "^1.0.0"
   }
 }

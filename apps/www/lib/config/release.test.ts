@@ -23,8 +23,8 @@ describe("release config", () => {
 		vi.unstubAllEnvs();
 	});
 
-	it("defaults RELEASE_TAG to rc and INSTALL_TAG to bare", () => {
-		expect(RELEASE_TAG).toBe("rc");
+	it("defaults RELEASE_TAG and INSTALL_TAG to empty for GA", () => {
+		expect(RELEASE_TAG).toBe("");
 		expect(INSTALL_TAG).toBe("");
 	});
 
@@ -76,9 +76,9 @@ describe("release config", () => {
 		);
 	});
 
-	it("exports standard RELEASE_CONFIG with bare install and RC channel", () => {
-		expect(RELEASE_CONFIG.channel).toBe("rc");
-		expect(RELEASE_CONFIG.tag).toBe("rc");
+	it("exports standard RELEASE_CONFIG with bare install and GA channel", () => {
+		expect(RELEASE_CONFIG.channel).toBe("");
+		expect(RELEASE_CONFIG.tag).toBe("");
 		expect(RELEASE_CONFIG.packageSpecifier).toBe("arkenv");
 		expect(RELEASE_CONFIG.initCommand).toBe("npx arkenv init");
 		expect(RELEASE_CONFIG.agentPrompt).toContain("npx arkenv init --agent");

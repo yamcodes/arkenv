@@ -22,7 +22,7 @@ const demoRouteTemplate = readFileSync(
 );
 
 /** Range emitted for `@arkenv/core`, `@arkenv/standard`, and `@arkenv/vite-plugin`. */
-const ARKENV_RANGE = "^1.0.0-rc.2";
+const ARKENV_RANGE = "^1.0.0";
 
 describe("Template Rendering", () => {
 	describe("src/env.ts.ejs", () => {
