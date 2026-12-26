@@ -1,6 +1,6 @@
 ---
-"@arkenv/core": patch
-"@arkenv/standard": patch
+"@arkenv/core": major
+"@arkenv/standard": major
 ---
 
 #### Report the documented issue codes and limits
@@ -25,4 +25,11 @@ if (!result.success) {
   result.issues[0].code; // "INVALID_FORMAT", previously "CUSTOM"
   result.issues[1].meta; // { max: 65535 }, previously { min: 65535 }
 }
+```
+
+**BREAKING CHANGE**: Some failures have a different `code`, and `@arkenv/core` reports upper limits in `meta.max` instead of `meta.min`. Update code that branches on either:
+
+```diff
+- if (issue.code === "CUSTOM") showFormatHelp(issue.path);
++ if (issue.code === "INVALID_FORMAT") showFormatHelp(issue.path);
 ```

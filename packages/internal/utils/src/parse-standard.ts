@@ -247,6 +247,7 @@ export function parseStandard(
 					receivedVal = (issue as any).received;
 				}
 
+				const msg = issue.message || "";
 				const code = mapStandardCode(issue, receivedVal);
 
 				const expected = getArkTypeExpected(issue);
@@ -260,7 +261,7 @@ export function parseStandard(
 				if (traversalError !== undefined) meta.traversalError = traversalError;
 
 				let message = formatStandardIssueMessage(
-					issue.message || "",
+					msg,
 					code,
 					expected,
 					receivedVal,
