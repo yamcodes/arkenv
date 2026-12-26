@@ -16,8 +16,9 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 If your code reads `code` from issues, check it against the [issue codes](https://arkenv.js.org/docs/core-concepts/error-reporting#issue-codes):
 
 - A failed URL, email, UUID, IP address, or other built-in format is now `INVALID_FORMAT` instead of `INVALID_TYPE` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
-- A failed custom check, such as a Zod `refine` or a Valibot `check`, is now `CUSTOM`. A failed Valibot `regex` is now `PATTERN_MISMATCH` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
-- Valibot length and value limits are now `VALUE_TOO_SMALL` or `VALUE_TOO_LARGE` instead of `INVALID_TYPE`, with the limit in `meta` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- A failed custom check, such as a Zod `refine` or a Valibot `check`, is now `CUSTOM` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- A failed regex is now always `PATTERN_MISMATCH`. It used to be `INVALID_FORMAT` with Zod 3, and could be `INVALID_TYPE` with Valibot or with a custom Zod 4 message ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Valibot minimum and maximum limits, such as `minLength` or `maxValue`, are now `VALUE_TOO_SMALL` or `VALUE_TOO_LARGE` instead of `INVALID_TYPE`, with the limit in `meta`. Exact sizes, such as `length(2)`, are now `INVALID_FORMAT`, with both `min` and `max` in `meta` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
 
 ### Fixes since 1.0.0-rc.5
 
