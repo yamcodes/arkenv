@@ -42,7 +42,7 @@ describe("inspectPublishedPackage", () => {
 		});
 	});
 
-	it("treats a stable version as ready when that exact version exists", () => {
+	it("treats a stable version as ready when latest points at it", () => {
 		const execNpm = vi.fn(() => "1.0.0");
 		expect(
 			inspectPublishedPackage({ name: "arkenv", version: "1.0.0" }, execNpm),
@@ -50,9 +50,21 @@ describe("inspectPublishedPackage", () => {
 			ready: true,
 			actual: "1.0.0",
 			expected: "1.0.0",
-			tag: null,
+			tag: "latest",
 		});
-		expect(execNpm).toHaveBeenCalledWith(["view", "arkenv@1.0.0", "version"]);
+		expect(execNpm).toHaveBeenCalledWith([
+			"view",
+			"arkenv",
+			"version",
+			"--tag=latest",
+		]);
+	});
+
+	it("treats a stable version as not ready while latest is still the previous one", () => {
+		const execNpm = vi.fn(() => "1.0.0");
+		expect(
+			inspectPublishedPackage({ name: "arkenv", version: "1.0.1" }, execNpm),
+		).toMatchObject({ ready: false, actual: "1.0.0", tag: "latest" });
 	});
 
 	it("treats a missing stable version as not ready", () => {
@@ -65,7 +77,7 @@ describe("inspectPublishedPackage", () => {
 			ready: false,
 			actual: null,
 			expected: "1.0.0",
-			tag: null,
+			tag: "latest",
 		});
 	});
 });

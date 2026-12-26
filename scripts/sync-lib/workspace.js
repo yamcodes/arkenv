@@ -52,7 +52,7 @@ export function getWorkspacePackageVersion(packageName) {
 export class PublishedLookupError extends Error {
 	/**
 	 * @param packageName Package whose dist-tag could not be resolved
-	 * @param tag Dist-tag such as `rc`, `alpha`, or `beta`
+	 * @param tag Dist-tag such as `latest`, `rc`, or `beta`
 	 * @param cause Optional underlying error
 	 */
 	constructor(packageName, tag, cause) {
@@ -70,13 +70,12 @@ export class PublishedLookupError extends Error {
  * Resolve the version currently published to an npm dist-tag.
  *
  * Examples are standalone npm projects, so they must pin a version that
- * exists on the registry. Workspace prereleases (for example `1.0.0-rc.0`
- * after a numbering reset) may not.
+ * exists on the registry. Workspace versions may not be published yet.
  *
  * Failed lookups are not cached, so a later retry can succeed.
  *
  * @param packageName Package to look up
- * @param tag Dist-tag such as `rc`, `alpha`, or `beta`
+ * @param tag Dist-tag such as `latest`, `rc`, or `beta`
  * @returns Published version
  * @throws {PublishedLookupError} When the registry lookup fails
  */

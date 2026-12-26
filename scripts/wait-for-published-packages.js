@@ -1,8 +1,7 @@
 /**
  * Wait until just-published package versions resolve on npm.
  *
- * Generated examples pin the currently published dist-tag for each
- * prerelease channel. After a Changesets publish, the registry can lag
+ * Examples pin the version published under each package's dist-tag. After a Changesets publish, the registry can lag
  * for a short time, so the post-publish example sync must wait until
  * those versions are visible before rewriting pins and lockfiles.
  *
@@ -37,33 +36,22 @@ function defaultSleep(ms) {
 /**
  * Look up whether a published package is visible on npm yet.
  *
- * Prereleases wait until the channel dist-tag (`rc`, `alpha`, …) equals
- * the just-published version — the same value `sync-examples` resolves.
- * Stable releases wait until `name@version` exists so generated
- * lockfiles can install it.
+ * Waits until the dist-tag (`latest`, or the prerelease channel) equals the
+ * just-published version, because that is the value `sync-examples` resolves.
  *
  * @param pkg Published package name and version
  * @param execNpm npm runner that returns trimmed stdout
  * @returns Readiness snapshot with expected vs actual values
  */
 export function inspectPublishedPackage(pkg, execNpm) {
-	const tag = prereleaseChannel(pkg.version);
+	const tag = prereleaseChannel(pkg.version) ?? "latest";
 	try {
-		if (tag) {
-			const actual = execNpm(["view", pkg.name, "version", `--tag=${tag}`]);
-			return {
-				ready: actual === pkg.version,
-				actual: actual || null,
-				expected: pkg.version,
-				tag,
-			};
-		}
-		const actual = execNpm(["view", `${pkg.name}@${pkg.version}`, "version"]);
+		const actual = execNpm(["view", pkg.name, "version", `--tag=${tag}`]);
 		return {
 			ready: actual === pkg.version,
 			actual: actual || null,
 			expected: pkg.version,
-			tag: null,
+			tag,
 		};
 	} catch {
 		return {
@@ -84,10 +72,7 @@ export function inspectPublishedPackage(pkg, execNpm) {
  */
 export function formatPendingPackage(pkg, snapshot) {
 	const got = snapshot.actual ?? "(not found)";
-	if (snapshot.tag) {
-		return `${pkg.name}@${snapshot.tag}: expected ${snapshot.expected}, got ${got}`;
-	}
-	return `${pkg.name}@${snapshot.expected}: expected version to exist on npm, got ${got}`;
+	return `${pkg.name}@${snapshot.tag}: expected ${snapshot.expected}, got ${got}`;
 }
 
 /**
@@ -196,8 +181,8 @@ function printHelp() {
 	console.log(`Usage:
   node scripts/wait-for-published-packages.js --packages '[{"name":"arkenv","version":"1.0.0-rc.2"}]'
 
-Polls npm until each published version is resolvable. Prereleases wait
-for the channel dist-tag; stable versions wait until name@version exists.
+Polls npm until each package's dist-tag (latest, or the prerelease
+channel) points at the published version.
 Exits 0 immediately when the published list is empty.`);
 }
 

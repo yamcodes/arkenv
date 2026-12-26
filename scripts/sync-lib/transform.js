@@ -20,10 +20,11 @@ export function prereleaseChannel(version) {
 /**
  * Pin a workspace package for a standalone example.
  *
- * Stable versions get a caret. Prereleases stay exact and, when the
- * workspace version is not on npm yet, use the last published dist-tag
- * for that channel (`@rc`, `@alpha`, `@beta`). Examples resolve published
- * packages, not unpublished in-repo staging numbers.
+ * Uses the version published under the matching dist-tag: `latest` for a
+ * stable workspace version, or the prerelease channel (`rc`, `alpha`,
+ * `beta`). The workspace version itself may not be on npm yet, as on a
+ * Version Packages pull request. Published stable versions get a caret,
+ * and prereleases stay exact.
  *
  * @param packageName Workspace package name
  * @param workspaceVersion Version from the package's `package.json`
@@ -34,16 +35,12 @@ export function exampleVersionSpec(
 	workspaceVersion,
 	lookupPublished = lookupPublishedNpmVersion,
 ) {
-	const channel = prereleaseChannel(workspaceVersion);
-	if (!channel) {
-		return `^${workspaceVersion}`;
-	}
-
-	const published = lookupPublished(packageName, channel);
+	const tag = prereleaseChannel(workspaceVersion) ?? "latest";
+	const published = lookupPublished(packageName, tag);
 	if (!published) {
-		throw new PublishedLookupError(packageName, channel);
+		throw new PublishedLookupError(packageName, tag);
 	}
-	return published;
+	return prereleaseChannel(published) ? published : `^${published}`;
 }
 
 /**
