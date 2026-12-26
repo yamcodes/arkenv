@@ -39,7 +39,6 @@ export type RoadmapData = {
 	items: RoadmapItem[];
 	doneCount: number;
 	totalCount: number;
-	percent: number;
 	/**
 	 * True when GitHub could not be reached; extras-only fallback may apply.
 	 */

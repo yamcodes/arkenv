@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 /**
  * Blog article frame. Docs page slots, without the pager or TOC extras
- * (scroll, edit, feedback, star, roadmap). The rail is headings only.
+ * (scroll, edit, feedback, star). The rail is headings only.
  */
 export function BlogDocsPage({
 	toc,

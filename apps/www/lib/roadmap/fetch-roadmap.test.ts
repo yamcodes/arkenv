@@ -101,7 +101,6 @@ describe("fetchRoadmap", () => {
 		expect(roadmap.totalCount).toBe(5); // 2 issues + 3 extras (meta, PR, sub-issue skipped)
 		expect(roadmap.items.map((item) => item.id)).not.toContain("issue:1259");
 		expect(roadmap.doneCount).toBe(2);
-		expect(roadmap.percent).toBe(40);
 		// Open issues first, then extras in config order (not alphabetical).
 		expect(roadmap.items.map((item) => item.id)).toEqual([
 			"issue:10",
