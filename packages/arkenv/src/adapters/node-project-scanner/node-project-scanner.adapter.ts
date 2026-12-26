@@ -14,6 +14,7 @@ import {
 	suggestDefaultEnvPath,
 } from "./utils/detector";
 import { getEnvExampleKeys } from "./utils/env-scanner";
+import { getDependencyVersion } from "./utils/package-version";
 import { checkRequirements } from "./utils/requirements";
 import { checkTsConfig, findTsConfig, loadTsConfig } from "./utils/tsconfig";
 
@@ -114,6 +115,16 @@ export class NodeProjectScannerAdapter implements ProjectScannerPort {
 		"vite" | "bun-fullstack" | "vanilla" | "nextjs" | "nuxt" | "rsbuild"
 	> {
 		return detectFramework(cwd, tsConfig);
+	}
+
+	/**
+	 * Finds the version of a package that the project depends on.
+	 */
+	async getDependencyVersion(
+		packageName: string,
+		cwd = process.cwd(),
+	): Promise<string | null> {
+		return getDependencyVersion(packageName, cwd);
 	}
 
 	/**

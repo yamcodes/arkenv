@@ -59,6 +59,7 @@ describe("InitUseCase", () => {
 			checkRequirements: vi.fn().mockResolvedValue([]),
 			checkTsConfig: vi.fn().mockResolvedValue({ status: "strict" }),
 			detectFramework: vi.fn().mockResolvedValue("vanilla"),
+			getDependencyVersion: vi.fn().mockResolvedValue(null),
 			suggestDefaultEnvPath: vi.fn().mockResolvedValue("./env.ts"),
 			getEnvExampleKeys: vi.fn().mockResolvedValue(null),
 			detectPackageManager: vi.fn().mockResolvedValue("pnpm"),
@@ -110,6 +111,43 @@ describe("InitUseCase", () => {
 			}),
 			false,
 		);
+	});
+
+	it("collects the next and arktype versions for Next.js apps using ArkType", async () => {
+		const versions: Record<string, string> = {
+			next: "14.2.4",
+			arktype: "^2.1.0",
+		};
+		vi.mocked(scanner.getDependencyVersion).mockImplementation(
+			async (name) => versions[name] ?? null,
+		);
+		const options = {
+			mode: "existing",
+			path: "./env.ts",
+			validator: "arktype",
+			framework: "nextjs",
+			language: "ts",
+			overwriteEnvSchemaFile: true,
+		} as const;
+		const input = {
+			isYes: true,
+			isForce: false,
+			isQuiet: false,
+			isAgent: false,
+		};
+
+		vi.mocked(prompt.runWizard).mockResolvedValue({ ...options });
+		const arktype = await (useCase as any).collect(input);
+		expect(arktype.nextVersion).toBe("14.2.4");
+		expect(arktype.arktypeVersion).toBe("^2.1.0");
+
+		vi.mocked(prompt.runWizard).mockResolvedValue({
+			...options,
+			validator: "zod",
+		});
+		const zod = await (useCase as any).collect(input);
+		expect(zod).not.toHaveProperty("nextVersion");
+		expect(zod).not.toHaveProperty("arktypeVersion");
 	});
 
 	it("should error if no package.json and not empty directory and not forced", async () => {

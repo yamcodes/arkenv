@@ -1,5 +1,6 @@
 import path from "node:path";
 import { shake } from "radashi";
+import { compareSemver } from "@/shared/semver";
 import { FRAMEWORKS } from "./frameworks";
 import { getEnvDefaultsForExample } from "./frameworks/example-env-defaults";
 import {
@@ -257,6 +258,33 @@ export function createNewProjectPlan(state: CollectedState): ScaffoldingPlan {
 	return plan;
 }
 
+/** The first Next.js version that can bundle ArkType 3. */
+const FIRST_NEXT_WITH_ARKTYPE_3 = "14.2.5";
+
+/**
+ * Choose the validator package to install, pinning ArkType 2 for Next.js
+ * versions that can't bundle ArkType 3.
+ *
+ * An app that already lists ArkType 3 or later is not downgraded.
+ *
+ * @param state Collected workspace state.
+ * @returns The package specifier to install.
+ */
+function getValidatorDependency(state: CollectedState): string {
+	const { options, nextVersion, arktypeVersion } = state;
+	const isAffected =
+		options.framework === "nextjs" &&
+		options.validator === "arktype" &&
+		nextVersion !== undefined &&
+		// A partial version such as `14.2` is a range, so it can't be compared.
+		/^\d+\.\d+\.\d+/.test(nextVersion) &&
+		compareSemver(nextVersion, FIRST_NEXT_WITH_ARKTYPE_3) < 0;
+	const canInstallArkType2 =
+		arktypeVersion === undefined || /^[\^~]?2(?:\.|$)/.test(arktypeVersion);
+
+	return isAffected && canInstallArkType2 ? "arktype@2" : options.validator;
+}
+
 /**
  * Build a scaffolding plan for an existing project.
  *
@@ -310,7 +338,7 @@ export function createExistingProjectPlan(
 
 	const deps = [
 		enginePkg,
-		options.validator,
+		getValidatorDependency(state),
 		...(options.validator === "valibot" ? ["@valibot/to-json-schema"] : []),
 		...frameworkStrategy.getDependencies(options),
 	];
