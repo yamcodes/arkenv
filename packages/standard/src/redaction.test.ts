@@ -1,0 +1,108 @@
+import * as v from "valibot";
+import { describe, expect, it } from "vitest";
+import * as z from "zod";
+import * as z3 from "zod/v3";
+import arkenv, { ArkEnvError } from "./index";
+import arkenvSafe from "./safe";
+import { arkenv as arkenvValibot } from "./valibot";
+
+const fail = (parse: () => unknown) => {
+	try {
+		parse();
+	} catch (error) {
+		if (error instanceof ArkEnvError) return error;
+		throw error;
+	}
+	throw new Error("Expected validation to fail");
+};
+
+const url = v.pipe(v.string(), v.url());
+
+describe("redaction of values in validator messages", () => {
+	it.each([
+		["url", url, "hunter2"],
+		["picklist", v.picklist(["production"]), "hunter2"],
+		["number", v.number(), "hunter2"],
+		["coerced number", v.pipe(v.number(), v.maxValue(5)), "0987654"],
+		["value with special characters", url, 'hunter2 $& "(a)"\nb\\c'],
+		["array item", v.array(url), "https://a.dev,hunter2"],
+		["object property", v.object({ a: url }), '{"a":"hunter2"}'],
+	])("redacts a Valibot %s", (_, schema, value) => {
+		const { message } = fail(() =>
+			arkenvValibot({ API_TOKEN: schema }, { env: { API_TOKEN: value } }),
+		);
+
+		expect(message).toContain("[REDACTED]");
+		expect(message).not.toMatch(/hunter2|987654|\(a\)|c"/);
+	});
+
+	it("redacts a value the schema changed before the check", () => {
+		const { message } = fail(() =>
+			arkenv(
+				{ API_TOKEN: v.pipe(v.string(), v.trim(), v.url()) },
+				{ env: { API_TOKEN: "  hunter2  " } },
+			),
+		);
+
+		expect(message).not.toContain("hunter2");
+	});
+
+	it("redacts Zod 3 enums and custom messages", () => {
+		const { message } = fail(() =>
+			arkenv(
+				{
+					API_TOKEN: z3.enum(["production"]),
+					API_SECRET: z.string().refine(() => false, {
+						error: (issue) => `${issue.input} is not allowed`,
+					}),
+				},
+				{ env: { API_TOKEN: "hunter2", API_SECRET: "hunter3" } },
+			),
+		);
+
+		expect(message).not.toMatch(/hunter\d/);
+	});
+
+	it("redacts messages from the safe entry", () => {
+		const result = arkenvSafe(
+			{ API_TOKEN: url },
+			{ env: { API_TOKEN: "hunter2" } },
+		);
+
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.issues[0]?.message).not.toContain("hunter2");
+		}
+	});
+
+	it("leaves the JSON error out of the metadata of a sensitive key", () => {
+		const metaFor = (key: string) =>
+			fail(() =>
+				arkenvValibot({ [key]: v.array(url) }, { env: { [key]: "[hunter2" } }),
+			).issues[0]?.meta?.traversalError;
+
+		expect(metaFor("API_TOKEN")).toBe("[Unparseable JSON]");
+		expect(metaFor("API_LIST")).toContain("hunter2");
+	});
+
+	it("keeps the rest of the message when the value is short", () => {
+		const { message } = fail(() =>
+			arkenvValibot({ API_TOKEN: url }, { env: { API_TOKEN: "e" } }),
+		);
+
+		expect(message).toContain('Received "[REDACTED]"');
+	});
+
+	it("shows the value of other keys, and of all keys with debugSecrets", () => {
+		const messageFor = (key: string, debugSecrets = false) =>
+			fail(() =>
+				arkenvValibot(
+					{ [key]: url },
+					{ env: { [key]: "hunter2" }, debugSecrets },
+				),
+			).message;
+
+		expect(messageFor("API_URL")).toContain('Received "hunter2"');
+		expect(messageFor("API_TOKEN", true)).toContain('Received "hunter2"');
+	});
+});

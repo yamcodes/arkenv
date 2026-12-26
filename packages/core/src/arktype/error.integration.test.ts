@@ -201,6 +201,19 @@ describe("arkenv + type + errors + utils integration", () => {
 			}
 		});
 
+		it("redacts sensitive values a schema writes into its own message", () => {
+			const schema = type("string").narrow((value, ctx) =>
+				ctx.reject({ message: `${value} is not allowed` }),
+			);
+
+			expect(() =>
+				arkenv({ API_KEY: schema }, { env: { API_KEY: "hunter2" } }),
+			).toThrow(/\[REDACTED\] is not allowed/);
+			expect(() =>
+				arkenv({ API_NAME: schema }, { env: { API_NAME: "hunter2" } }),
+			).toThrow(/hunter2 is not allowed/);
+		});
+
 		it("redacts sensitive values inside the appended (was ...) fragment", () => {
 			try {
 				arkenv(
