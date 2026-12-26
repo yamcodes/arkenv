@@ -20,8 +20,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          # pull_request_target defaults to the base ref; use the base repo's pull head
-          # ref so fork commits resolve and base history remains available for turbo.
+          # pull_request defaults to the merge commit; build the PR head so the deployment
+          # matches the commit it is attributed to.
           ref: ${{ github.event.pull_request.number && format('refs/pull/{0}/head', github.event.pull_request.number) || github.sha }}
           persist-credentials: false
       - name: Set up Turborepo Remote Cache
