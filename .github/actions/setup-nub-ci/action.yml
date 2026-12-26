@@ -1,28 +1,15 @@
 name: Set up Nub (CI)
 description: >
-  Install Nub and Node from the committed `.node-version` pin. Pass
-  node-version only for a matrix job that must run a different major;
-  setup-nub binds PATH and later `nub` invocations to that Node via
-  NODE_EXECUTABLE. The committed pin file is never rewritten.
+  Install Nub and Node from the committed `.node-version` pin.
 inputs:
   node-version:
-    description: Optional major override when a job must run a different major than the pin. Omit to use `.node-version`.
+    description: Optional Node version override. Omit to use `.node-version`.
     required: false
     default: ""
 runs:
   using: composite
   steps:
-    # Keep the CLI on the same Nub as packageManager / catalog (@nubjs/nub
-    # 0.9.3). setup-nub defaults to `latest`; after 0.9.5 shipped, CI installed
-    # 0.9.5 while package scripts still ran the 0.9.3 binary from node_modules,
-    # stacking both preload hooks and crashing tsdown with:
-    #   ENOENT open 'data:text/javascript,…globalThis.Temporal…'
-    # Pin until we deliberately bump packageManager + catalog together.
-    #
-    # When both node-version and node-version-file are set, setup-nub prefers
-    # node-version. setup-nub keys the cache on that requested Node, so a
-    # major override does not need cache-key-prefix. The committed pin file
-    # is never rewritten.
+    # Keep CI on the same Nub as packageManager / catalog.
     - name: Set up Nub
       uses: nubjs/setup-nub@v0
       with:
