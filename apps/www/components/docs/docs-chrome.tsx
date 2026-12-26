@@ -10,7 +10,6 @@ import { DocsSidebarTrigger } from "~/components/docs/sidebar-trigger";
 import { SiteFooter } from "~/components/site-footer";
 import "~/components/site-footer.css";
 import { SiteNavDocs } from "~/components/site-nav";
-import { RELEASE_TAG } from "~/lib/config/release";
 import "~/app/docs/docs-chrome.css";
 
 /**
@@ -48,7 +47,6 @@ export function DocsChrome({
 			<div id="docs-chrome-shell" data-sidebar={sidebar ? "on" : "off"}>
 				<SiteNavDocs
 					sidebarTrigger={sidebar ? <DocsSidebarTrigger /> : undefined}
-					releaseTag={RELEASE_TAG}
 				/>
 				<DocsLayout
 					tree={tree}

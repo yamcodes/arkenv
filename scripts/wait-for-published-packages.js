@@ -12,7 +12,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runNpm } from "./npm-invocation.js";
-import { parsePublishedPackages } from "./point-latest-at-rc.js";
 import { prereleaseChannel } from "./sync-lib/transform.js";
 
 /** Default time to keep polling npm after a publish. */
@@ -20,6 +19,41 @@ export const DEFAULT_WAIT_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Default interval between npm lookups while waiting. */
 export const DEFAULT_WAIT_INTERVAL_MS = 5_000;
+
+/**
+ * Parse the `published-packages` output of changesets/action.
+ *
+ * @param {string} raw
+ * @returns {{ name: string; version: string }[]}
+ */
+export function parsePublishedPackages(raw) {
+	const trimmed = String(raw ?? "").trim();
+	if (!trimmed || trimmed === "[]") return [];
+	const parsed = JSON.parse(trimmed);
+	if (!Array.isArray(parsed)) {
+		throw new Error(
+			`published packages must be a JSON array, got ${typeof parsed}`,
+		);
+	}
+	/** @type {{ name: string; version: string }[]} */
+	const packages = [];
+	for (const entry of parsed) {
+		if (
+			!entry ||
+			typeof entry !== "object" ||
+			typeof entry.name !== "string" ||
+			typeof entry.version !== "string" ||
+			!entry.name ||
+			!entry.version
+		) {
+			throw new Error(
+				`invalid published package entry: ${JSON.stringify(entry)}`,
+			);
+		}
+		packages.push({ name: entry.name, version: entry.version });
+	}
+	return packages;
+}
 
 /**
  * Sleep for the given duration.

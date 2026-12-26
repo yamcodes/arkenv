@@ -84,7 +84,7 @@ For all work transitioning or porting features from the `v0` branch to `main`, f
    - `packages/cli/CHANGELOG.md` maps to `packages/arkenv/CHANGELOG.md`.
    - `packages/arkenv/CHANGELOG.md` (the old core) maps to `packages/core/CHANGELOG.md`.
 
-3. **Changelog Epoch Warnings** (shipped for RC on `latest`, not held for `1.0.0`):
+3. **Changelog Epoch Warnings**:
    - `packages/arkenv/CHANGELOG.md` warns that `arkenv` is the CLI, not the library.
    - `packages/core/CHANGELOG.md` welcomes readers to the runtime that moved from `arkenv` to `@arkenv/core`.
    - Both banners sit in an `<!-- arkenv-epoch -->` block directly under the heading and link to the v1 migration guide. `changeset version` inserts the next release under the heading, so `scripts/changeset-version.js` hoists that block back to the top.
@@ -95,7 +95,7 @@ For all work transitioning or porting features from the `v0` branch to `main`, f
 5. **Release Channel vs Install CTAs (`RELEASE_TAG` / `INSTALL_TAG`)**:
    - Channel labeling (`"alpha"`, `"rc"`, `""` for GA) is controlled by `RELEASE_TAG` in `apps/www/lib/config/release.ts`. It drives the homepage announcement badge and channel copy — not install CTAs.
    - User-facing install / init / MDX `package-install` tabs use `INSTALL_TAG` (via `getPackageSpecifier`, `getInitCommand`, and `normalizePackageManagerCommand`). Empty `INSTALL_TAG` yields bare commands (`npx arkenv init`, `pnpm add @arkenv/core`).
-   - Keep them independent when you want an RC badge while advertising bare installs (after product `latest` → RC and the apex docs cutover). Flip `RELEASE_TAG` alone when graduating the badge/channel; flip `INSTALL_TAG` alone when you need tagged install copy again.
+   - Keep them independent. Flip `RELEASE_TAG` alone when graduating the badge/channel; flip `INSTALL_TAG` alone when you need tagged install copy again.
 
 6. **Pending changesets vs `.changeset/pre/`** (hard rule on any pre-mode branch):
    - Write new changesets only as `.changeset/<name>.md`.

@@ -3,24 +3,16 @@ import { cn } from "~/lib/utils";
 import "./logo.css";
 
 /**
- * Brand mark — helm icon, optional “ArkEnv” wordmark, and optional RC chip.
+ * Brand mark — helm icon and optional “ArkEnv” wordmark.
  * Prefer `LogoLink` for the home hit target so nav and footer share one wrapper.
  */
 export function Logo({
 	className,
 	wordmark = true,
-	releaseTag,
 }: {
 	className?: string;
 	wordmark?: boolean;
-	/**
-	 * Channel tag from `RELEASE_TAG` (pass from the server into client trees).
-	 * When `"rc"`, shows a non-interactive RC chip next to the wordmark.
-	 */
-	releaseTag?: string;
 }) {
-	const showRc = wordmark && releaseTag === "rc";
-
 	return (
 		<div className={cn("logo", className)}>
 			<svg
@@ -55,38 +47,23 @@ export function Logo({
 					d="M6 5.102a.899.899 0 1 0 0 1.797.899.899 0 0 0 0-1.797Z"
 				/>
 			</svg>
-			{wordmark ? (
-				<span className="logo__wordmark">
-					<span className="logo__name">ArkEnv</span>
-					{showRc ? (
-						<span className="logo__rc" aria-hidden="true">
-							RC
-						</span>
-					) : null}
-				</span>
-			) : null}
+			{wordmark ? <span className="logo__name">ArkEnv</span> : null}
 		</div>
 	);
 }
 
 /**
  * Home link around {@link Logo} — shared by Site Nav and Site Footer so the
- * brand unit (icon + wordmark + RC) is one hit target with one weight.
+ * brand unit (icon + wordmark) is one hit target with one weight.
  */
-export function LogoLink({
-	className,
-	releaseTag,
-}: {
-	className?: string;
-	releaseTag?: string;
-}) {
+export function LogoLink({ className }: { className?: string }) {
 	return (
 		<Link
 			href="/"
 			className={cn("logo-link", className)}
 			aria-label="ArkEnv home"
 		>
-			<Logo releaseTag={releaseTag} />
+			<Logo />
 		</Link>
 	);
 }

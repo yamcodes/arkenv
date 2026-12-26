@@ -20,7 +20,7 @@ describe("SiteNavAurora", () => {
 	});
 
 	it("shows Get started on the homepage", () => {
-		render(<SiteNavAurora releaseTag="" />);
+		render(<SiteNavAurora />);
 
 		expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute(
 			"href",
@@ -32,7 +32,7 @@ describe("SiteNavAurora", () => {
 	});
 
 	it("leaves the roadmap out of the primary links", () => {
-		render(<SiteNavAurora releaseTag="" />);
+		render(<SiteNavAurora />);
 
 		expect(
 			screen.queryByRole("link", { name: "Roadmap" }),
@@ -41,7 +41,7 @@ describe("SiteNavAurora", () => {
 
 	it("shows Search on the roadmap, matching the blog", () => {
 		pathnameRef.current = "/roadmap";
-		render(<SiteNavAurora releaseTag="" />);
+		render(<SiteNavAurora />);
 
 		expect(
 			screen.getByRole("button", { name: "Open Search" }),
@@ -56,7 +56,7 @@ describe("SiteNavAurora", () => {
 describe("SiteNavHome", () => {
 	it("keeps Get started on orphan pages", () => {
 		pathnameRef.current = "/roadmap";
-		render(<SiteNavHome releaseTag="" />);
+		render(<SiteNavHome />);
 
 		expect(
 			screen.getByRole("link", { name: "Get started" }),

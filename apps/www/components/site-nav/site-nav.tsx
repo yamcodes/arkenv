@@ -133,18 +133,12 @@ export type SiteNavProps = {
 	 * Docs mobile only — sidebar tree toggle.
 	 */
 	sidebarTrigger?: ReactNode;
-	/**
-	 * Channel tag from `RELEASE_TAG` (resolved on the server). Required so the
-	 * RC badge does not re-read env in this client component.
-	 */
-	releaseTag: string;
 };
 
 export function SiteNav({
 	showGetStarted = false,
 	showSearch = false,
 	sidebarTrigger,
-	releaseTag,
 }: SiteNavProps) {
 	const pathname = usePathname();
 	const themeToggleEnabled = useFeatureFlag(FeatureFlag.THEME_TOGGLE);
@@ -181,10 +175,7 @@ export function SiteNav({
 									{sidebarTrigger}
 								</div>
 							) : null}
-							<LogoLink
-								className="site-nav__wordmark"
-								releaseTag={releaseTag}
-							/>
+							<LogoLink className="site-nav__wordmark" />
 						</div>
 
 						<nav className="site-nav__links" aria-label="Primary">
@@ -282,8 +273,8 @@ export function SiteNav({
 	);
 }
 
-export function SiteNavHome({ releaseTag }: { releaseTag: string }) {
-	return <SiteNav showGetStarted releaseTag={releaseTag} />;
+export function SiteNavHome() {
+	return <SiteNav showGetStarted />;
 }
 
 function isRoadmapPath(pathname: string): boolean {
@@ -294,17 +285,11 @@ function isRoadmapPath(pathname: string): boolean {
  * Aurora shell (home and roadmap). Home keeps Get started; roadmap uses
  * Search in that same slot, matching the blog.
  */
-export function SiteNavAurora({ releaseTag }: { releaseTag: string }) {
+export function SiteNavAurora() {
 	const pathname = usePathname();
 	const showSearch = isRoadmapPath(pathname);
 
-	return (
-		<SiteNav
-			showGetStarted={!showSearch}
-			showSearch={showSearch}
-			releaseTag={releaseTag}
-		/>
-	);
+	return <SiteNav showGetStarted={!showSearch} showSearch={showSearch} />;
 }
 
 /**
@@ -313,16 +298,8 @@ export function SiteNavAurora({ releaseTag }: { releaseTag: string }) {
  */
 export function SiteNavDocs({
 	sidebarTrigger,
-	releaseTag,
 }: {
 	sidebarTrigger?: ReactNode;
-	releaseTag: string;
 }) {
-	return (
-		<SiteNav
-			showSearch
-			sidebarTrigger={sidebarTrigger}
-			releaseTag={releaseTag}
-		/>
-	);
+	return <SiteNav showSearch sidebarTrigger={sidebarTrigger} />;
 }

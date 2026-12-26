@@ -5,11 +5,8 @@ ArkEnv `v1.0.0` GA from `v1` without disrupting existing users. Publish
 `1.0.0` from `v1` on Day 1 using the proven release pipeline, then run GA
 announcement comms and the Option B branch cutover on Day 2.
 
-For the earlier **Release Candidate** cut (`1.0.0-rc.n`, channel flip,
-install smoke tests, Discussions scan), use
-[RC_CHECKLIST.md](./RC_CHECKLIST.md). Don't treat this GA runbook as the
-RC checklist, and don't treat the RC checklist as a substitute for these
-`1.0.0` steps.
+`1.0.0` was published on December 26, 2026, so this runbook is a record
+of that launch, not a guide for the next release.
 
 ---
 
@@ -127,9 +124,7 @@ Use Nub and the repo wrapper scripts rather than `pnpm` or raw
    ```
 
    This sets `.changeset/pre.json` `"mode"` to `"exit"` (it doesn't
-   delete the file yet). The RC-only post-publish script
-   (`scripts/point-latest-at-rc.js`) checks `mode === "pre"`, so it
-   no-ops automatically without a separate flag.
+   delete the file yet).
 
 2. Generate the `1.0.0` package versions and changelogs with the repo
    wrapper script:
@@ -199,8 +194,7 @@ opens a bot PR (`chore(examples): sync generated examples`) updating
 
 All 35 published versions (`0.0.1`–`0.5.4` and `1.0.0-alpha.0`) of
 `@arkenv/cli` are already deprecated on npm. Keep the command below as
-the canonical record of the deprecation wording referenced by
-[RC_CHECKLIST.md](./RC_CHECKLIST.md) §D.
+the canonical record of the deprecation wording.
 
 - [x] Deprecate `@arkenv/cli` on npm:
 
