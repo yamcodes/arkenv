@@ -132,8 +132,9 @@ This setup works with:
 ### Set up `@arkenv/standard`
 
 Install `@arkenv/standard` and `arktype`, then add `@ark/aot` as a dev
-dependency. This setup needs `@arkenv/standard` 1.0.0 or later. Keep
-`arktype` and `@ark/aot` on the same version.
+dependency. Keep `arktype` and `@ark/aot` on the same version. If you're
+on `@arkenv/standard` 1.0.0-rc.5 or earlier, upgrade it first, because
+those versions reject ArkType v3 types.
 
 ```package-install
 npm install @arkenv/standard arktype
