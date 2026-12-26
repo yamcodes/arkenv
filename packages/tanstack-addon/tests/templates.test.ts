@@ -3,6 +3,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ejs from "ejs";
 import { describe, expect, it } from "vitest";
+import {
+	compileAddon,
+	readWorkspaceCatalog,
+	resolveValidatorRanges,
+} from "../scripts/build";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -12,10 +17,9 @@ const envTemplate = readFileSync(
 	resolve(packageRoot, ".add-on/assets/src/env.ts.ejs"),
 	"utf-8",
 );
-const packageTemplate = readFileSync(
-	resolve(packageRoot, ".add-on/package.json.ejs"),
-	"utf-8",
-);
+const compiledAddon = compileAddon();
+const packageTemplate = compiledAddon.packageTemplate;
+const expectedValidatorRanges = resolveValidatorRanges(readWorkspaceCatalog());
 const demoRouteTemplate = readFileSync(
 	resolve(packageRoot, ".add-on/assets/src/routes/demo/arkenv.tsx.ejs"),
 	"utf-8",
@@ -44,15 +48,26 @@ describe("Template Rendering", () => {
 			expect(rendered).toContain('PORT: "number.port = 3000"');
 		});
 
-		it("renders Zod syntax when validator is zod", () => {
+		it("renders Zod 4 syntax in v1 docs style when validator is zod", () => {
 			const rendered = ejs.render(envTemplate, {
 				addOnOption: { arkenv: { validator: "zod" } },
 			});
 			expect(rendered).toContain('import arkenv from "@arkenv/standard";');
-			expect(rendered).toContain('import { z } from "zod";');
+			expect(rendered).toContain('import * as z from "zod";');
 			expect(rendered).toContain(
-				"z.coerce.number().int().min(1).max(65535).default(3000)",
+				"PORT: z.int().min(1).max(65535).default(3000),",
 			);
+			expect(rendered).toContain(
+				'VITE_API_URL: z.url().default("https://api.example.com"),',
+			);
+			expect(rendered).toContain(
+				'DATABASE_URL: z.url().default("postgresql://postgres:postgres@localhost:5432/db"),',
+			);
+			expect(rendered).toContain(
+				'NODE_ENV: z.enum(["development", "production", "test"]).default("development"),',
+			);
+			expect(rendered).not.toContain("z.coerce");
+			expect(rendered).not.toContain("z.string().url()");
 			expect(rendered).not.toContain("@arkenv/core");
 		});
 
@@ -75,7 +90,7 @@ describe("Template Rendering", () => {
 				},
 			});
 			expect(rendered).toContain('import arkenv from "@arkenv/standard";');
-			expect(rendered).toContain('import { z } from "zod";');
+			expect(rendered).toContain('import * as z from "zod";');
 		});
 
 		it("handles preview URL add-on ID fallback correctly", () => {
@@ -92,37 +107,36 @@ describe("Template Rendering", () => {
 	});
 
 	describe("package.json.ejs", () => {
-		it("renders valid JSON with ArkType dependencies by default", () => {
+		it("renders valid JSON with catalog-derived ArkType dependencies by default", () => {
 			const rendered = ejs.render(packageTemplate, { addOnOption: {} });
 			const parsed = JSON.parse(rendered);
 
-			expect(parsed.dependencies["@arkenv/core"]).toBeDefined();
-			expect(parsed.dependencies.arktype).toBe("^3.0.6");
+			expect(parsed.dependencies["@arkenv/core"]).toBe(ARKENV_RANGE);
+			expect(parsed.dependencies.arktype).toBe(expectedValidatorRanges.arktype);
 			expect(parsed.dependencies["@arkenv/standard"]).toBeUndefined();
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
-			expect(parsed.dependencies["@arkenv/core"]).toBe(ARKENV_RANGE);
 		});
 
-		it("renders valid JSON with Zod dependencies", () => {
+		it("renders valid JSON with catalog-derived Zod dependencies", () => {
 			const rendered = ejs.render(packageTemplate, {
 				addOnOption: { arkenv: { validator: "zod" } },
 			});
 			const parsed = JSON.parse(rendered);
 
 			expect(parsed.dependencies["@arkenv/standard"]).toBe(ARKENV_RANGE);
-			expect(parsed.dependencies.zod).toBeDefined();
+			expect(parsed.dependencies.zod).toBe(expectedValidatorRanges.zod);
 			expect(parsed.dependencies["@arkenv/core"]).toBeUndefined();
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
 		});
 
-		it("renders valid JSON with Valibot dependencies", () => {
+		it("renders valid JSON with catalog-derived Valibot dependencies", () => {
 			const rendered = ejs.render(packageTemplate, {
 				addOnOption: { arkenv: { validator: "valibot" } },
 			});
 			const parsed = JSON.parse(rendered);
 
 			expect(parsed.dependencies["@arkenv/standard"]).toBe(ARKENV_RANGE);
-			expect(parsed.dependencies.valibot).toBeDefined();
+			expect(parsed.dependencies.valibot).toBe(expectedValidatorRanges.valibot);
 			expect(parsed.dependencies["@arkenv/core"]).toBeUndefined();
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
 		});
@@ -136,7 +150,7 @@ describe("Template Rendering", () => {
 			const parsed = JSON.parse(rendered);
 
 			expect(parsed.dependencies["@arkenv/standard"]).toBe(ARKENV_RANGE);
-			expect(parsed.dependencies.zod).toBeDefined();
+			expect(parsed.dependencies.zod).toBe(expectedValidatorRanges.zod);
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
 		});
 	});
