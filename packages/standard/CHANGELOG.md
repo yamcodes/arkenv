@@ -11,10 +11,19 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - [Automatic env var coercion](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing) via Standard JSON Schema (with an optional [`toJsonSchema` callback escape hatch](https://arkenv.js.org/docs/core-concepts/coercion-and-parsing#valibot-tojsonschema)) and [unified `ArkEnvError` formatting](https://arkenv.js.org/docs/core-concepts/error-reporting).
 - [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
 
+### Breaking changes since 1.0.0-rc.5
+
+If your code reads `code` from issues, check it against the [issue codes](https://arkenv.js.org/docs/core-concepts/error-reporting#issue-codes):
+
+- A failed URL, email, UUID, IP address, or other built-in format is now `INVALID_FORMAT` instead of `INVALID_TYPE` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- A failed custom check, such as a Zod `refine` or a Valibot `check`, is now `CUSTOM`. A failed Valibot `regex` is now `PATTERN_MISMATCH` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Valibot length and value limits are now `VALUE_TOO_SMALL` or `VALUE_TOO_LARGE` instead of `INVALID_TYPE`, with the limit in `meta` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+
 ### Fixes since 1.0.0-rc.5
 
 - `@arkenv/standard` and `@arkenv/standard/safe` now accept validators that are functions with a `~standard` property, such as ArkType 3 `type(...)` instances, instead of rejecting them with `INVALID_SCHEMA` ([#2174](https://github.com/yamcodes/arkenv/pull/2174)).
-- Values of sensitive keys are now also redacted when a validator writes the received value into its own error message ([#2174](https://github.com/yamcodes/arkenv/pull/2174)).
+- With some ArkType 2 versions, a custom check that calls `ctx.reject({ message: "..." })` no longer crashes with a `TypeError`. It now reports your message in an `ArkEnvError` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Fixed secrets still showing when a validator writes the received value into its own error message, as Valibot does. They are now redacted ([#2174](https://github.com/yamcodes/arkenv/pull/2174), [#2190](https://github.com/yamcodes/arkenv/pull/2190)).
 
 ## 1.0.0-rc.5
 

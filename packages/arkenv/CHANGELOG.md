@@ -37,6 +37,10 @@ npx arkenv init
 - All packages now ship [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`moduleResolution: "bundler"`, `"node16"`, or `"nodenext"`).
 - See the [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) guide for full upgrade steps.
 
+### Upgrading from a release candidate
+
+Some issue codes changed after `1.0.0-rc.5`. If your code reads `code` or `meta` from `ArkEnvError` issues, see the breaking changes in [`@arkenv/core`](https://github.com/yamcodes/arkenv/releases/tag/%40arkenv%2Fcore%401.0.0) and [`@arkenv/standard`](https://github.com/yamcodes/arkenv/releases/tag/%40arkenv%2Fstandard%401.0.0).
+
 ### Packages in 1.0.0
 
 | Package | Role | Changelog |

@@ -16,6 +16,10 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - Module setup [now throws](https://github.com/yamcodes/arkenv/pull/1473) when no schema file can be resolved.
 - [Renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), stopped re-exporting `type` and `Infer`, and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
 
+### Fixes since 1.0.0-rc.6
+
+- With `@arkenv/nuxt/standard`, every key in the schema is now typed as its validated output. Server keys used to be missing from the type of `env`, so using one in a server route was a type error in Zod and Valibot apps. Reading a server key in client code still throws at runtime ([#2199](https://github.com/yamcodes/arkenv/pull/2199)).
+
 ## 1.0.0-rc.6
 
 ### Patch Changes

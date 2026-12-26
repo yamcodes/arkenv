@@ -23,9 +23,18 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 - The default entry throws on invalid env vars; safe parsing moved to `@arkenv/core/safe` and issue helpers moved to `@arkenv/core/issues`.
 - [Pure ESM only](https://github.com/yamcodes/arkenv/pull/1754) (`type: "module"`).
 
+### Breaking changes since 1.0.0-rc.5
+
+If your code reads `code` or `meta` from issues, check it against the [issue codes](https://arkenv.js.org/docs/core-concepts/error-reporting#issue-codes):
+
+- A failed host, IP address, URL, email, UUID, or other built-in format is now `INVALID_FORMAT`. It used to be `INVALID_TYPE`, `PATTERN_MISMATCH`, or `CUSTOM`, depending on the format ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Upper limits are now in `meta.max`. They used to be in `meta.min` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- With ArkType 3 and `onUndeclaredKey: "reject"`, undeclared env vars are now `UNDECLARED_KEY` instead of `CUSTOM`. ArkType 2 has no dedicated error code for undeclared keys, so it still reports `CUSTOM` ([#2173](https://github.com/yamcodes/arkenv/pull/2173)).
+
 ### Fixes since 1.0.0-rc.5
 
-- With ArkType 3 and `onUndeclaredKey: "reject"`, issues for undeclared env vars now have the documented `UNDECLARED_KEY` code instead of `CUSTOM`. ArkType 2 has no dedicated error code for undeclared keys, so it still reports `CUSTOM` ([#2173](https://github.com/yamcodes/arkenv/pull/2173)).
+- With some ArkType 2 versions, a custom check that calls `ctx.reject({ message: "..." })` no longer crashes with a `TypeError`. It now reports your message in an `ArkEnvError` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- Fixed secrets still showing in custom error messages that include the value. They are now redacted ([#2190](https://github.com/yamcodes/arkenv/pull/2190)).
 
 ## 1.0.0-rc.5
 

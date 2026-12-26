@@ -8,7 +8,7 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 - [`withArkEnv` config wrapper](https://arkenv.js.org/docs/frameworks/nextjs#configuration) (`@arkenv/nextjs/config` and `@arkenv/nextjs/standard/config`) supporting object and function-form `next.config` files, virtual `.arkenv/` codegen, and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
 - ArkType (`@arkenv/nextjs`) and [Standard Schema](https://arkenv.js.org/docs/frameworks/nextjs#standard-schema) (`@arkenv/nextjs/standard`) runtimes with [`react-server` boundary protection](https://arkenv.js.org/docs/core-concepts/client-vs-server#nextjs-runtime-protection) and [clear client secret leak errors](https://arkenv.js.org/docs/core-concepts/error-reporting#framework-boundary-errors).
-- Supports Next.js 16+, React 18 or 19, and [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129).
+- Supports Next.js 13.4.9 and later (14.2.5 and later with ArkType 3), React 18 or 19, and [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129).
 
 ### Breaking changes from v0
 
@@ -18,6 +18,8 @@ Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arken
 
 ### Fixes since 1.0.0-rc.6
 
+- Next.js 13.4.9 and later is supported again. Recent release candidates only accepted 16.3.8 and later, so npm refused to install the package in older apps. That limit was a mistake: our dependency bot applied a Next.js security update and raised the supported range along with the version we develop against. ArkEnv doesn't need anything from 16.3.8, but keep your app on a patched Next.js release ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
+- In apps using ArkType, `env` values declared with ArkEnv keywords such as `number.port` and `string.host` now have their validated type instead of `never` ([#2183](https://github.com/yamcodes/arkenv/pull/2183)).
 - With `withArkEnv` from `@arkenv/nextjs/standard/config`, `env` values now have their validated output type (such as `number`) instead of the schema type, which made `next build` fail type checking in Zod and Valibot apps. The generated `.arkenv/env.gen.ts` updates the next time you run `next dev` or `next build` ([#2179](https://github.com/yamcodes/arkenv/pull/2179)).
 
 ## 1.0.0-rc.6
