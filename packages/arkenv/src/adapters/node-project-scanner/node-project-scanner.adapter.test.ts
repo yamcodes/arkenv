@@ -72,6 +72,101 @@ API_KEY=
 		});
 	});
 
+	describe("tsconfig requirements of new apps", () => {
+		const check = async (
+			typescript: string | undefined,
+			files: Record<string, unknown>,
+		) => {
+			const manifest = { devDependencies: { typescript } };
+			for (const [name, content] of Object.entries({
+				"package.json": manifest,
+				...files,
+			})) {
+				const file = path.join(tempDir, name);
+				await fsp.mkdir(path.dirname(file), { recursive: true });
+				await fsp.writeFile(file, JSON.stringify(content));
+			}
+			const results = await scanner.checkRequirements(tempDir);
+			return {
+				failed: results
+					.filter((r) => r.status === "fail")
+					.map((r) => r.requirement),
+				status: (await scanner.checkTsConfig(tempDir)).status,
+			};
+		};
+		const nuxtRoot = {
+			files: [],
+			references: [
+				{ path: "./.nuxt/tsconfig.app.json" },
+				{ path: "./.nuxt/tsconfig.node.json" },
+			],
+		};
+
+		it.each([
+			"^7.0.2",
+			"~7.1.2",
+			"^6",
+			">=6.0.0",
+		])("relies on the TypeScript %s defaults", async (typescript) => {
+			expect(
+				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
+			).toEqual({ failed: [], status: "strict" });
+		});
+
+		it.each([
+			"^5",
+			">=5.1.0",
+			"^5 || ^6",
+			"latest",
+			undefined,
+		])("requires both options on TypeScript %s", async (typescript) => {
+			expect(
+				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
+			).toEqual({
+				failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
+				status: "not_strict",
+			});
+		});
+
+		it("refuses explicit unsupported options on TypeScript 7", async () => {
+			expect(
+				await check("^7.0.0", {
+					"tsconfig.json": {
+						compilerOptions: { strict: false, moduleResolution: "classic" },
+					},
+				}),
+			).toEqual({
+				failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
+				status: "not_strict",
+			});
+		});
+
+		it("reads the referenced app config of a Nuxt app", async () => {
+			expect(
+				await check(undefined, {
+					"tsconfig.json": nuxtRoot,
+					".nuxt/tsconfig.app.json": {
+						compilerOptions: { strict: true, moduleResolution: "Bundler" },
+					},
+				}),
+			).toEqual({ failed: [], status: "strict" });
+		});
+
+		it("refuses a referenced app config that turns strict off", async () => {
+			expect(
+				await check("^7.0.0", {
+					"tsconfig.json": nuxtRoot,
+					".nuxt/tsconfig.app.json": {
+						compilerOptions: { strict: false, moduleResolution: "Bundler" },
+					},
+				}),
+			).toEqual({
+				failed: ["TypeScript Strict Mode"],
+				status: "not_strict",
+			});
+		});
+	});
+
 	describe("detectFramework", () => {
 		it("defaults to vanilla when no signals are found", async () => {
 			const result = await scanner.detectFramework(tempDir);

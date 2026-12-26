@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parse } from "jsonc-parser";
+import { gte, minVersion, validRange } from "semver";
 import type { ParsedTsConfig } from "@/shared/ports";
 
 const requireResolve = createRequire(import.meta.url).resolve;
@@ -119,6 +120,69 @@ export async function loadTsConfig(
 	};
 }
 
+/**
+ * Read the TypeScript specifier declared in the package.json of a directory.
+ *
+ * @param cwd Directory that contains the package.json.
+ * @returns The specifier, or undefined when TypeScript isn't listed.
+ */
+async function readTypescriptSpecifier(
+	cwd: string,
+): Promise<string | undefined> {
+	try {
+		const content = await fsp.readFile(path.join(cwd, "package.json"), "utf-8");
+		const pkg = JSON.parse(content);
+		return { ...pkg.dependencies, ...pkg.devDependencies }.typescript;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Fill in the options the requirements depend on when the root config leaves
+ * them out.
+ *
+ * A config that only lists `references` (Nuxt) takes them from the first
+ * referenced config. TypeScript 6 and later turn `strict` on and resolve
+ * modules as `bundler` by default.
+ *
+ * @param config The loaded root config.
+ * @param typescript The TypeScript specifier from package.json.
+ * @returns The config with its effective compiler options.
+ */
+async function withEffectiveOptions(
+	config: ParsedTsConfig,
+	typescript: string | undefined,
+): Promise<ParsedTsConfig> {
+	const compilerOptions = { ...config.compilerOptions };
+
+	const isSolutionConfig =
+		Array.isArray(config.files) && config.files.length === 0 && !config.include;
+	const reference = isSolutionConfig ? config.references?.[0]?.path : undefined;
+	if (typeof reference === "string") {
+		const target = path.resolve(path.dirname(config.path), reference);
+		const referenced = await loadTsConfig(
+			target.endsWith(".json") ? target : path.join(target, "tsconfig.json"),
+		);
+		// Other options, such as `paths`, are relative to the referenced file.
+		const { strict, module, moduleResolution } = referenced.compilerOptions;
+		Object.assign(compilerOptions, { strict, module, moduleResolution });
+	}
+
+	const lowest =
+		typescript !== undefined && validRange(typescript) !== null
+			? minVersion(typescript)
+			: null;
+	if (lowest && gte(lowest, "6.0.0-0")) {
+		compilerOptions.strict ??= true;
+		if (!/^node(16|next)$/i.test(compilerOptions.module ?? "")) {
+			compilerOptions.moduleResolution ??= "bundler";
+		}
+	}
+
+	return { ...config, compilerOptions };
+}
+
 export async function checkTsConfig(cwd = process.cwd()): Promise<{
 	status: "strict" | "not_strict" | "not_found";
 	file?: string;
@@ -129,7 +193,10 @@ export async function checkTsConfig(cwd = process.cwd()): Promise<{
 	const fileName = path.basename(tsConfigPath);
 
 	try {
-		const parsed = await loadTsConfig(tsConfigPath);
+		const parsed = await withEffectiveOptions(
+			await loadTsConfig(tsConfigPath),
+			await readTypescriptSpecifier(cwd),
+		);
 		if (parsed?.compilerOptions?.strict === true) {
 			return { status: "strict", file: fileName, parsed };
 		}
