@@ -1,12 +1,12 @@
 /**
  * Rewrite the workspace catalog pin for `arktype`.
  *
- * CI uses this to run `@arkenv/core` against ArkType 3 without changing the
- * default ArkType 2 catalog. Pass a version or range, or `--restore` to put
+ * CI uses this to run `@arkenv/core` against ArkType 2 without changing the
+ * default ArkType 3 catalog. Pass a version or range, or `--restore` to put
  * the pin back from git HEAD.
  *
  * Usage:
- *   node scripts/override-arktype.js "^3.0.0"
+ *   node scripts/override-arktype.js "2.2.5"
  *   node scripts/override-arktype.js --restore
  */
 

@@ -6,6 +6,7 @@ on:
       - v1
     paths:
       - "packages/**"
+      - ".github/workflows/pkg-pr-new.yml"
   push:
     branches:
       - dev
@@ -49,4 +50,20 @@ jobs:
         # --node: pkg-pr-new ships a broken tsconfig; skip Nub's TS project load.
         # Default npm pack (not --pnpm): packageManager is nub@…, so nub's pnpm
         # shim has no lockfile pin and fails to install a usable pnpm binary.
-        run: nubx --node -y pkg-pr-new publish --compact './packages/*'
+        # pkg.pr.new 0.0.96 stores a commit preview once. A 500 after that store
+        # makes the CLI retry into 404, and a job rerun then fails with 409.
+        run: |
+          log="$(mktemp)"
+          set +e
+          nubx --node -y pkg-pr-new publish --compact './packages/*' >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          if grep -Eq 'already published|Package already exists|Commit previews are immutable' "$log"; then
+            echo "pkg.pr.new already has preview packages for this commit."
+            exit 0
+          fi
+          exit "$status"

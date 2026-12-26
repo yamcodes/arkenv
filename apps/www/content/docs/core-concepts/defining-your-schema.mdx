@@ -186,9 +186,9 @@ declaring the shape.
     still counts as present unless you set
     [`emptyAsUndefined`](/docs/reference/options).
 
-    Empty collections are defaults in the same string. ArkType 2.2.5
-    accepts `= []` and `= {}`, and each missing value gets a fresh array
-    or object:
+    Empty collections are defaults in the same string. ArkType accepts
+    `= []` and `= {}`, and each missing value gets a fresh array or
+    object:
 
     ```ts title="./env.ts" twoslash
     import arkenv from "@arkenv/core";
@@ -199,10 +199,22 @@ declaring the shape.
     });
     ```
 
-    On ArkType older than 2.2.5, that string fails to parse. Use
-    `type("string[]").default(() => [])` there. Non-empty lists still
-    need that function form, because `= ["localhost"]` is not valid
-    string syntax.
+    ArkType 3 also accepts a non-empty list in that string:
+
+    ```ts title="./env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv({
+    	ALLOWED_HOSTS: "string[] = ['localhost']",
+    });
+    ```
+
+    <Callout type="info" title="On ArkType 2?">
+      `= ['localhost']` is not valid string syntax there. Use
+      `type("string[]").default(() => ["localhost"])` instead. ArkType
+      older than 2.2.5 also rejects `= []` and `= {}`; use the function
+      form for those empty defaults too.
+    </Callout>
   </Tab>
 
   <Tab value="Zod">

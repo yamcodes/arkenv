@@ -100,7 +100,7 @@ jobs:
       - name: Build vite-legacy playground
         run: nub run --no-check --node build --filter=vite-legacy-playground
 
-  test-arktype-3:
+  test-arktype-2:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -110,14 +110,14 @@ jobs:
           team: ${{ vars.TURBO_TEAM }}
       - uses: ./.github/actions/setup-nub-ci
       - run: nub install
-      - name: Override catalog pin to ArkType 3
-        run: node scripts/override-arktype.js "^3.0.0"
+      - name: Override catalog pin to ArkType 2
+        run: node scripts/override-arktype.js "2.2.5"
       # Prefer-frozen keeps unrelated locked versions and re-resolves the
       # catalog change. `--no-frozen-lockfile` would refresh every range and
       # can abort on a transitive published in the last 24 hours.
-      - name: Reinstall dependencies with ArkType 3
+      - name: Reinstall dependencies with ArkType 2
         run: nub install --prefer-frozen-lockfile
-      - name: Verify ArkType 3 resolved
+      - name: Verify ArkType 2 resolved
         run: |
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
@@ -136,8 +136,8 @@ jobs:
               } catch {}
               dir = dirname(dir);
             }
-            if (!version?.startsWith("3.")) {
-              console.error(`Expected arktype 3.x, resolved ${version ?? "unknown"}`);
+            if (!version?.startsWith("2.")) {
+              console.error(`Expected arktype 2.x, resolved ${version ?? "unknown"}`);
               process.exit(1);
             }
             console.log(`Resolved arktype ${version}`);
