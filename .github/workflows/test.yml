@@ -192,36 +192,14 @@ jobs:
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
       - name: Set up Turborepo Remote Cache
         uses: ./.github/actions/setup-turbo-remote-cache
         with:
           team: ${{ vars.TURBO_TEAM }}
-      - name: Set Turbo base/head for PRs
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          echo "TURBO_SCM_BASE=${{ github.event.pull_request.base.sha || github.event.before }}" >> $GITHUB_ENV
-          echo "TURBO_SCM_HEAD=${{ github.sha }}" >> $GITHUB_ENV
       - uses: ./.github/actions/setup-nub-ci
       - run: nub install
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ubuntu-latest-pw-${{ hashFiles('nub.lock') }}
-          restore-keys: |
-            ubuntu-latest-pw-
-      - name: Install Playwright browsers
-        # Chromium + Firefox only — matches playwright-www projects on Linux (webkit is macOS-only)
-        run: nubx playwright install --with-deps chromium firefox
-      - name: Build www and dependencies
-        run: nub run --no-check build --filter=www...
-      - name: Run e2e tests (PR)
-        if: ${{ github.event_name == 'pull_request' }}
-        run: nub run --no-check test:e2e --affected --log-order=stream
-      - name: Run e2e tests (dev/workflow_dispatch)
-        if: ${{ github.event_name != 'pull_request' }}
-        run: nub run --no-check test:e2e --log-order=stream --filter="@repo/playwright-*"
+      - name: Run e2e tests
+        run: nubx turbo run test:e2e:ci --filter=@repo/playwright-www
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
