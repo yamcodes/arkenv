@@ -1,6 +1,7 @@
 tmp
 tooling/playwright-www
 .agents
+.claude
 .changeset
 .gemini
 .github

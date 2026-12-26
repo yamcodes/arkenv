@@ -44,7 +44,7 @@ A changeset is a markdown file in the `.changeset/` directory that describes:
 
 ## Decision guide
 
-> **Current Status:** The ArkEnv monorepo is in **v1 prerelease mode** (alpha). All packages follow **standard SemVer (v1+ rules)**.
+> **Current Status:** The ArkEnv monorepo is on **v1**. It is in prerelease mode only while `.changeset/pre.json` exists. All packages follow **standard SemVer (v1+ rules)**.
 
 ### Use `patch` for:
 
@@ -127,7 +127,7 @@ Always include usage examples or code snippets when adding new features or fixin
 ### Interactive method
 
 ```bash
-pnpm changeset
+nub run changeset
 ```
 
 Follow the prompts:
@@ -234,7 +234,7 @@ Include:
 
 ```bash
 # Create
-pnpm changeset
+nub run changeset
 
 # Or modify manually
 # Edit .changeset/<name>.md directly
