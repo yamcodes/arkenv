@@ -20,6 +20,10 @@ Instructional documentation for automated skills, located in `.agents/docs/`:
 - **`docs/triage-labels.md`**: Mapping of canonical triage roles (e.g., `needs-triage`) to this repo's specific GitHub labels.
 - **`docs/domain.md`**: Rules for consuming and contributing to the project's domain documentation (`docs/CONTEXT.md` and ADRs).
 
+### Marketing context
+
+- **`product-marketing.md`**: Where the `social` and `launch` skills find ArkEnv's facts, audience, and voice. It links to existing docs, so update those instead of copying facts into it.
+
 ### Archived platforms (`/platforms`)
 
 Configuration for other AI platforms that are not currently the primary agent. To use these, move them to the root as described in their metadata:

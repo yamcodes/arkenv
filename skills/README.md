@@ -32,6 +32,13 @@ These skills are intended for users of ArkEnv to improve their development exper
   - [**github-actions-hardening**](./github-actions-hardening/SKILL.md): Security review of workflows and actions: script injection, privileged triggers, token permissions, and action pinning.
   - [**point-latest-at-rc**](./point-latest-at-rc/SKILL.md): Point npm `latest` at current `@rc` using local npm auth (break-glass fallback when CI OIDC is unavailable).
   - [**tackle-issue**](./tackle-issue/SKILL.md): Standardized workflow for managing issues from start to Pull Request.
+
+  ### Marketing
+
+  Both read [`.agents/product-marketing.md`](../.agents/product-marketing.md) first, which points to ArkEnv's own docs and voice.
+
+  - [**launch**](./launch/SKILL.md): Plans release announcements: which channels, what to prepare, and what to check on the day.
+  - [**social**](./social/SKILL.md): Drafts posts for X, Reddit, LinkedIn, and similar sites, including posts from the commit log.
 </details>
 
 ## Installation

@@ -55,6 +55,18 @@
 			"skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
 			"computedHash": "c77b86b4332919499608f9af1880074e1fec65a59b95c70c27a9f39cd137865e"
 		},
+		"launch": {
+			"source": "coreyhaines31/marketingskills",
+			"sourceType": "github",
+			"skillPath": "skills/launch/SKILL.md",
+			"computedHash": "80e1bbf108234d6d194c2fa0281902badf13055ba191cab59e189063eb648e4f"
+		},
+		"social": {
+			"source": "coreyhaines31/marketingskills",
+			"sourceType": "github",
+			"skillPath": "skills/social/SKILL.md",
+			"computedHash": "a1d097ba1cab219ebf706b66c1358d21e28abf497d22d3129e82f3029992e021"
+		},
 		"tdd": {
 			"source": "mattpocock/skills",
 			"sourceType": "github",
