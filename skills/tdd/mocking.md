@@ -1,4 +1,4 @@
-# When to mock
+# When to Mock
 
 Mock at **system boundaries** only:
 
@@ -13,7 +13,7 @@ Don't mock:
 - Internal collaborators
 - Anything you control
 
-## Designing for mockability
+## Designing for Mockability
 
 At system boundaries, design interfaces that are easy to mock:
 
@@ -53,7 +53,6 @@ const api = {
 ```
 
 The SDK approach means:
-
 - Each mock returns one specific shape
 - No conditional logic in test setup
 - Easier to see which endpoints a test exercises

@@ -63,6 +63,13 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 
 Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more info`). See `.agents/docs/triage-labels.md`.
 
+### Domain docs
+
+Skills from `mattpocock/skills` name files that live elsewhere in this repo:
+
+- `GLOSSARY.md` means `docs/CONTEXT.md`. Read and update that file, and never create a root `GLOSSARY.md` or `GLOSSARY-MAP.md`.
+- For ADRs, follow `docs/adr/README.md` and the headings that existing ADRs use, not the skill's template. Mark a replaced ADR as superseded and keep it, instead of deleting it.
+
 ### v1 Roadmap package migration rules
 
 For all work transitioning or porting features from the `v0` (dev) branch to the `v1` branch, follow these policies:
