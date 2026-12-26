@@ -261,7 +261,7 @@ export function parseStandard(
 						config.debugSecrets,
 					);
 				// A schema's own description can include the value
-				const expected = redact(getArkTypeExpected(issue) ?? "");
+				const expected = redact(getArkTypeExpected(issue));
 				if (iss.validation !== undefined) meta.validation = iss.validation;
 				if (traversalError !== undefined) {
 					// A JSON parse error quotes part of the value

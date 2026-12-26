@@ -171,6 +171,17 @@ describe("redaction of the received value", () => {
 		expect({ ...issues[0] }).not.toHaveProperty("received");
 	});
 
+	it.each([
+		["an object", v.object({ url }), '{"url":"hunter2"}'],
+		["an array", v.array(url), "hunter2"],
+	])("leaves out a value nested in %s", (_, schema, value) => {
+		const error = fail(() =>
+			arkenvValibot({ API_KEY: schema }, { env: { API_KEY: value } }),
+		);
+
+		expect(inspect(error, { depth: null })).not.toContain("hunter2");
+	});
+
 	it("still lets code read and replace the value", () => {
 		const issue = issuesFor("API_TOKEN")[0];
 		if (!issue) throw new Error("Expected an issue");

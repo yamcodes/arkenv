@@ -140,7 +140,7 @@ function arkErrorsToIssues(
 			message,
 			code,
 			meta,
-			redact(getArkTypeExpected(error) ?? ""),
+			redact(getArkTypeExpected(error)),
 			error.code === "required" ? undefined : error.data,
 			config?.debugSecrets,
 		);

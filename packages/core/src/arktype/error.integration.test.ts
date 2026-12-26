@@ -253,6 +253,19 @@ describe("arkenv + type + errors + utils integration", () => {
 			}
 		});
 
+		it.each([
+			["an object", { url: "string.url" }, '{"url":"hunter2"}'],
+			["an array", "string.url[]", "hunter2"],
+		] as const)("keeps values nested in %s out of errors", (_, schema, value) => {
+			try {
+				arkenv({ API_KEY: schema }, { env: { API_KEY: value } });
+				expect.fail("Should have thrown");
+			} catch (error) {
+				expect((error as Error).name).toBe("ArkEnvError");
+				expect(inspect(error, { depth: null })).not.toContain("hunter2");
+			}
+		});
+
 		it("should propagate errors from custom types correctly", () => {
 			vi.stubEnv("HOST", "invalid");
 			vi.stubEnv("PORT", "99999");

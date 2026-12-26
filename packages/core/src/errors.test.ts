@@ -19,6 +19,15 @@ describe("shouldRedact", () => {
 		expect(shouldRedact("PUBLIC_URL")).toBe(false);
 	});
 
+	it.each([
+		"API_KEY.url",
+		"DB_PASSWORD[0]",
+		"DB.password",
+		"DB_PASSWORD.publicUrl",
+	])("should detect sensitive keys in the nested path %s", (path) => {
+		expect(shouldRedact(path)).toBe(true);
+	});
+
 	it("should redact keys matching specific sensitive patterns", () => {
 		expect(shouldRedact("auth")).toBe(true);
 		expect(shouldRedact("password")).toBe(true);
