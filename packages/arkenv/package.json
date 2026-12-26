@@ -56,12 +56,14 @@
 		"magicast": "^0.5.2",
 		"picocolors": "^1.1.1",
 		"radashi": "^13.0.0",
+		"semver": "^7.8.6",
 		"yaml": "^2.4.5"
 	},
 	"devDependencies": {
 		"@repo/log": "workspace:*",
 		"@repo/utils": "workspace:*",
 		"@types/node": "catalog:",
+		"@types/semver": "^7.8.0",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
