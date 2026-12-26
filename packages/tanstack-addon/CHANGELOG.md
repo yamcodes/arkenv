@@ -1,5 +1,14 @@
 # @arkenv/tanstack-addon
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Leave `NODE_ENV` out of `.env.example` _[`#2232`](https://github.com/yamcodes/arkenv/pull/2232) [`4df7771`](https://github.com/yamcodes/arkenv/commit/4df7771cfeca42b71014ae096db4ad9ca6f18f14) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The add-on no longer adds `NODE_ENV=development` to `.env.example`. Copied to `.env`, that value made Vite production builds ship the development version of React.
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.

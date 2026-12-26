@@ -1,6 +1,6 @@
 {
 	"name": "@arkenv/tanstack-addon",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"author": "Yam Borodetsky <yam@yam.codes>",
 	"repository": {
 		"type": "git",

@@ -1,5 +1,41 @@
 # @arkenv/nuxt
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Fix production builds on Nuxt _[`#2222`](https://github.com/yamcodes/arkenv/pull/2222) [`d0f6603`](https://github.com/yamcodes/arkenv/commit/d0f6603ab1a2e3f8deed8309157cb0eabb4e487a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`nuxt build` no longer fails with `File <your app>/@arkenv/core does not exist` or `File <your app>/@arkenv/standard does not exist`.
+- #### Fix defaults and unset variables on built Nuxt servers _[`#2233`](https://github.com/yamcodes/arkenv/pull/2233) [`274a811`](https://github.com/yamcodes/arkenv/commit/274a81144a9c154261b7ffaf6ea84adf6f9d9173) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	A variable that was unset at build time reached validation as an empty string, so defaults were ignored and number or boolean defaults stopped the server from starting. Unset variables now use their default, and a required variable that is unset is reported as missing:
+	
+	```ts
+	export const env = arkenv({
+	  WORKERS: "number = 4",
+	  NUXT_PUBLIC_PORT: "number = 3000",
+	  NUXT_PUBLIC_FEATURE_FLAG: "boolean = false",
+	});
+	```
+	
+	- Server-only variables can now be set under their own name when the server starts, such as `DATABASE_URL`. Before, only `NUXT_DATABASE_URL` had an effect.
+	- `env` now returns the validated values while Vue pages render on the server. Before, pages got the raw strings and no defaults.
+<details><summary>Updated 2 dependencies</summary>
+
+<small>
+
+[`a934952`](https://github.com/yamcodes/arkenv/commit/a934952a40b5232a7cf6bfc2d1cefe07501e471d)
+
+</small>
+
+- `@arkenv/core@1.0.1`
+- `@arkenv/standard@1.0.1`
+
+</details>
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
