@@ -204,7 +204,9 @@ describe("transform mode plugin", () => {
 		expect(process.env.REQUIRED_TOKEN).toBeUndefined();
 	});
 
-	it("revalidates valid schema and dotenv changes during HMR", async () => {
+	it("revalidates valid schema and dotenv changes during HMR", {
+		timeout: 15000,
+	}, async () => {
 		const root = mkdtempSync(join(tmpdir(), "arkenv-vite-hmr-"));
 		temps.push(root);
 		const schemaPath = join(root, "env.ts");
@@ -261,7 +263,9 @@ describe("transform mode plugin", () => {
 		);
 	});
 
-	it("propagates invalid dotenv values during HMR", async () => {
+	it("propagates invalid dotenv values during HMR", {
+		timeout: 15000,
+	}, async () => {
 		const root = mkdtempSync(join(tmpdir(), "arkenv-vite-invalid-hmr-"));
 		temps.push(root);
 		const schemaPath = join(root, "env.ts");

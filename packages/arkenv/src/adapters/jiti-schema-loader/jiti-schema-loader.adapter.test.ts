@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import fsp from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -18,12 +19,107 @@ const requireFromStandard = createRequire(
 	path.join(packagesDir, "standard/package.json"),
 );
 
+/**
+ * Resolve a package directory for Jiti aliases.
+ *
+ * ArkType 3 does not export `./package.json`, and aliasing the resolved
+ * entry file makes Jiti rewrite subpath imports such as
+ * `arktype/schema/runtime` onto that file.
+ *
+ * @param requireFrom Require context that can resolve the package
+ * @param packageName Package whose directory should be aliased
+ * @returns Absolute path to the package root
+ */
+function resolvePackageDir(
+	requireFrom: NodeRequire,
+	packageName: string,
+): string {
+	let dir = path.dirname(requireFrom.resolve(packageName));
+	while (true) {
+		const pkgPath = path.join(dir, "package.json");
+		if (fs.existsSync(pkgPath)) {
+			const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
+				name?: string;
+			};
+			if (pkg.name === packageName) {
+				return dir;
+			}
+		}
+		const parent = path.dirname(dir);
+		if (parent === dir) {
+			throw new Error(`Could not resolve package directory for ${packageName}`);
+		}
+		dir = parent;
+	}
+}
+
+/**
+ * Pick a Jiti-loadable file from a package export target.
+ *
+ * @param target Export map value
+ * @returns Relative file path, if one is declared
+ */
+function exportTargetPath(target: unknown): string | undefined {
+	if (typeof target === "string") {
+		return target;
+	}
+	if (!target || typeof target !== "object") {
+		return undefined;
+	}
+	const conditions = target as Record<string, unknown>;
+	return (
+		exportTargetPath(conditions.default) ??
+		exportTargetPath(conditions.import) ??
+		exportTargetPath(conditions.require)
+	);
+}
+
+/**
+ * Build Jiti aliases for a package and its export subpaths.
+ *
+ * @param requireFrom Require context that can resolve the package
+ * @param packageName Package to alias
+ * @returns Alias map covering the package root and export subpaths
+ */
+function packageAliases(
+	requireFrom: NodeRequire,
+	packageName: string,
+): Record<string, string> {
+	const dir = resolvePackageDir(requireFrom, packageName);
+	const pkg = JSON.parse(
+		fs.readFileSync(path.join(dir, "package.json"), "utf8"),
+	) as {
+		exports?: Record<string, unknown>;
+		main?: string;
+	};
+	const aliases: Record<string, string> = {};
+	const rootTarget =
+		exportTargetPath(pkg.exports?.["."]) ?? pkg.main ?? "./index.js";
+	aliases[packageName] = path.join(dir, rootTarget);
+
+	for (const [exportKey, target] of Object.entries(pkg.exports ?? {})) {
+		if (exportKey === "." || exportKey.includes("*")) {
+			continue;
+		}
+		const relative = exportTargetPath(target);
+		if (!relative) {
+			continue;
+		}
+		aliases[`${packageName}/${exportKey.replace(/^\.\//, "")}`] = path.join(
+			dir,
+			relative,
+		);
+	}
+
+	return aliases;
+}
+
 const jitiAliases = {
 	"@arkenv/core": path.join(packagesDir, "core/src/index.ts"),
 	"@arkenv/core/issues": path.join(packagesDir, "core/src/issues.ts"),
 	"@arkenv/standard": path.join(packagesDir, "standard/src/index.ts"),
 	"@repo/utils": path.join(packagesDir, "internal/utils/src/index.ts"),
-	arktype: requireFromCore.resolve("arktype"),
+	...packageAliases(requireFromCore, "arktype"),
 	zod: requireFromCore.resolve("zod"),
 	valibot: requireFromStandard.resolve("valibot"),
 };

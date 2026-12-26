@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@ark/attest':
-      specifier: 0.58.1
-      version: 0.58.1
+      specifier: 0.59.7
+      version: 0.59.7
     '@axe-core/playwright':
       specifier: 4.11.3
       version: 4.11.3
@@ -43,8 +43,8 @@ catalogs:
       specifier: 4.1.5
       version: 4.1.5
     arktype:
-      specifier: 2.2.5
-      version: 2.2.5
+      specifier: 3.0.6
+      version: 3.0.6
     bun:
       specifier: 1.3.13
       version: 1.3.13
@@ -185,7 +185,7 @@ importers:
         version: 0.3.1(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(arktype@2.2.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -231,7 +231,7 @@ importers:
         version: link:../../../packages/vite-plugin
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 19.2.5
         version: 19.2.5
@@ -301,7 +301,7 @@ importers:
         version: link:../../../packages/core
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
     devDependencies:
       '@types/bun':
         specifier: 'catalog:'
@@ -323,7 +323,7 @@ importers:
         version: link:../../../packages/core
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -351,7 +351,7 @@ importers:
         version: link:../../../packages/core
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
     devDependencies:
       esbuild:
         specifier: 'catalog:'
@@ -367,7 +367,7 @@ importers:
         version: link:../../../packages/core
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
@@ -408,7 +408,7 @@ importers:
         version: link:../../../packages/nextjs
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       next:
         specifier: 'catalog:'
         version: 16.3.6(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
@@ -439,7 +439,7 @@ importers:
         version: link:../../../packages/core
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -467,7 +467,7 @@ importers:
         version: link:../../../packages/nuxt
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       nuxt:
         specifier: 4.6.4
         version: 4.6.4(@babel/types@7.29.8)(@biomejs/biome@2.4.14)(@rsbuild/core@2.2.3)(@types/node@26.6.5)(@vitejs/plugin-vue@6.0.10(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))(vue@3.5.44(typescript@7.1.2)))(db0@0.3.4)(esbuild@0.28.0)(ioredis@5.11.1)(nitropack@2.13.4)(rolldown@1.2.16)(rollup@4.63.5)(srvx@0.11.22)(typescript@7.1.2)(vite@8.3.0(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))
@@ -492,7 +492,7 @@ importers:
         version: 2.0.6(@oxc-parser/binding-wasm32-wasi@0.141.0)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       nitro:
         specifier: 3.0.260903-beta
         version: 3.0.260903-beta(magic-string@1.4.2)(unplugin@3.4.0(@rsbuild/core@2.2.3)(esbuild@0.28.0)(rolldown@1.2.10)(rollup@4.63.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))
@@ -519,7 +519,7 @@ importers:
         version: 1.168.60(@rsbuild/core@2.2.3)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(rolldown@1.2.10)(rollup@4.63.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -565,7 +565,7 @@ importers:
         version: 1.168.60(@rsbuild/core@2.2.3)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(rolldown@1.2.10)(rollup@4.63.5)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -605,7 +605,7 @@ importers:
         version: link:../../../packages/vite-plugin
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -648,7 +648,7 @@ importers:
         version: link:../../../packages/vite-plugin
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       react:
         specifier: 19.2.5
         version: 19.2.5
@@ -1060,7 +1060,7 @@ importers:
         version: 1.3.13
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       bun:
         specifier: 'catalog:'
         version: 1.3.13
@@ -1084,7 +1084,7 @@ importers:
     devDependencies:
       '@ark/attest':
         specifier: 'catalog:'
-        version: 0.58.1(typescript@7.1.2)
+        version: 0.59.7(arktype@3.0.6)(typescript@7.1.2)
       '@arkenv/standard':
         specifier: workspace:*
         version: link:../standard
@@ -1108,7 +1108,7 @@ importers:
         version: 26.6.5
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -1214,7 +1214,7 @@ importers:
     devDependencies:
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)
@@ -1229,7 +1229,7 @@ importers:
     devDependencies:
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1293,7 +1293,7 @@ importers:
         version: 19.2.14
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       next:
         specifier: 'catalog:'
         version: 16.3.6(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(server-only@0.0.1)
@@ -1354,7 +1354,7 @@ importers:
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       esbuild:
         specifier: 'catalog:'
         version: 0.28.0
@@ -1415,7 +1415,7 @@ importers:
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -1502,7 +1502,7 @@ importers:
         version: 26.6.5
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       ejs:
         specifier: 7.0.1
         version: 7.0.1
@@ -1554,7 +1554,7 @@ importers:
         version: 12.1.0(size-limit@12.1.0(jiti@2.7.0))
       arktype:
         specifier: 'catalog:'
-        version: 2.2.5
+        version: 3.0.6
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -1583,24 +1583,24 @@ packages:
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
 
-  '@ark/attest@0.58.1':
-    resolution: {integrity: sha512-PkfpRbFjHIf8gNZJotKtp9s0X9IAp5B6ycyhESa3bnNCBzu5tRTQ3iRKUrI5cCEPXnjxeWFk67egvqa2Q1zFKw==}
+  '@ark/attest@0.59.7':
+    resolution: {integrity: sha512-KTDzGKDqd88JmILYmyJ8wsdk/RyJJgysim0sE13/btzKnQOZXeHA4JGuDhPZjiCcNB8g4djDsTEOgvjEX3ZlMQ==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
+      arktype: 3.0.6
       tsrs: '*'
       typescript: '*'
     peerDependenciesMeta:
       tsrs:
         optional: true
 
-  '@ark/fs@0.56.9':
-    resolution: {integrity: sha512-GPS2mLpsS3qvSPKF8k3Qx6iB557bNNt19J1FcNoCU8M8uq77EjIFFZ7GS4KqslS71XxdfZom/W6s3yotK2OULg==}
+  '@ark/fs@0.57.6':
+    resolution: {integrity: sha512-NeuwvSso19GdU2Eb22pySmDdEyQTfZ8YtYQpYNoA2/JmN4CVuV83d7eNkgNJeepnibJiRRTSB8NWgMwKfkPiSg==}
+    engines: {node: '>=22.12.0'}
 
   '@ark/schema@0.56.4':
     resolution: {integrity: sha512-nd4OqaWdKZJeGF5zNmZysDQO7NyyJ1ycl4S7i16Hj1VxqL+x72Z66lOn7ErpsoMUZtCtslAMHMjqJhuQSxciyw==}
-
-  '@ark/schema@0.56.9':
-    resolution: {integrity: sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw==}
 
   '@ark/util@0.56.4':
     resolution: {integrity: sha512-KKqwGSia44cvuuDY70jGfbiUdG2E8F2cM4npdqvJ22S5a0LknlwG6nIrfQG1nF8fzxpzP30098wp0a8ASs0prQ==}
@@ -8612,12 +8612,6 @@ packages:
   arkregex@0.0.10:
     resolution: {integrity: sha512-+iDWBYBjH8w7wqEv8VY4loBwRldFxX84KNwKbobH3FJPay/18XI9sTesmXYpKyIrgbC5z/s16+vSJYHCC9FEvQ==}
 
-  arkregex@0.0.15:
-    resolution: {integrity: sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw==}
-
-  arktype@2.2.10:
-    resolution: {integrity: sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA==}
-
   arktype@2.2.5:
     resolution: {integrity: sha512-c9oqY1eBab2LceqvpWX50xae2HB8P/nJPxRhuhPVf5lEDi3WQpf7WQflJFMsyCiA3NGh6zENOlse30gWBzlwDg==}
 
@@ -14408,29 +14402,23 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@ark/attest@0.58.1(typescript@7.1.2)':
+  '@ark/attest@0.59.7(arktype@3.0.6)(typescript@7.1.2)':
     dependencies:
-      '@ark/fs': 0.56.9
-      '@ark/schema': 0.56.9
-      '@ark/util': 0.56.9
+      '@ark/fs': 0.57.6
       '@prettier/sync': 0.6.1(prettier@3.6.2)
       '@typescript/analyze-trace': 0.10.1
       '@typescript/vfs': 1.6.1(typescript@7.1.2)
-      arktype: 2.2.10
+      arktype: 3.0.6
       prettier: 3.6.2
       typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
-  '@ark/fs@0.56.9': {}
+  '@ark/fs@0.57.6': {}
 
   '@ark/schema@0.56.4':
     dependencies:
       '@ark/util': 0.56.4
-
-  '@ark/schema@0.56.9':
-    dependencies:
-      '@ark/util': 0.56.9
 
   '@ark/util@0.56.4': {}
 
@@ -21581,16 +21569,6 @@ snapshots:
   arkregex@0.0.10:
     dependencies:
       '@ark/util': 0.56.4
-
-  arkregex@0.0.15:
-    dependencies:
-      '@ark/util': 0.56.9
-
-  arktype@2.2.10:
-    dependencies:
-      '@ark/schema': 0.56.9
-      '@ark/util': 0.56.9
-      arkregex: 0.0.15
 
   arktype@2.2.5:
     dependencies:
