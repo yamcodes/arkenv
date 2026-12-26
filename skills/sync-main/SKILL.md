@@ -62,7 +62,7 @@ Present the user with a clear summary of the unreleased package files that were 
    - Keep the doc changes on `dev` and let them deploy naturally on the next package release.
    - *Recommendation*: Use this if the doc fix is not urgent.
 2. **Option 2: Run a Patch Release**
-   - Release a patch version of the packages (`pnpm changeset` -> trigger release workflow).
+   - Release a patch version of the packages (`nub run changeset` -> trigger release workflow).
    - *Recommendation*: Use this if the doc fix is urgent, and the unreleased library code on `dev` is stable and ready to go live.
 3. **Option 3: Cherry-Pick/Rescue**
    - Cherry-pick only the doc commits onto `main` (if the doc fixes are isolated in their own clean commits).
