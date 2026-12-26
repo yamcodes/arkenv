@@ -24,6 +24,11 @@ export {
 	recordSchemaCapture,
 } from "./schema-capture";
 export {
+	getArkTypeExpected,
+	getArkTypeMeta,
+	mapArkTypeCode,
+} from "./utils/arktype-issues";
+export {
 	ARKENV_ERROR_NAME,
 	boundaryAccessErrorMessage,
 } from "./utils/boundary-access-error";
@@ -48,7 +53,12 @@ export {
 	nestedBagMigrationErrorMessage,
 	removedExposeAliasErrorMessage,
 } from "./utils/nested-bag-migration-error";
-export { isDebugSecrets, safeStringify, shouldRedact } from "./utils/redact";
+export {
+	isDebugSecrets,
+	redactValues,
+	safeStringify,
+	shouldRedact,
+} from "./utils/redact";
 export {
 	extractJsonSchema,
 	formatIssuePath,

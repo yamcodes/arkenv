@@ -80,15 +80,15 @@ When the task is complete and validated:
 1. **Commit and Push**: Stage all changes (including the changeset if created) and push.
    ```bash
    git add .
-   git commit -m "fix: tackle issue #<issue-number>"
+   git commit -m "<title>"
    git push -u origin HEAD
    ```
 2. **Create Pull Request**:
-   - **Title**: Use `fix: <issue-title>` or `feat: <issue-title>`.
+   - **Title**: Say what the change does in plain sentence-case imperative, with no `fix:` or `feat:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`. Use the same style for the commit message.
    - **Body**: MUST include `Fixes #<issue-number>` to link the PR to the issue.
    - **Labels**: Apply relevant labels from the original issue (excluding `ready for agent`).
    ```bash
-   gh pr create --title "fix: <issue-title>" --body "Fixes #<issue-number>\n\n<brief-description-of-changes>" --label "<labels>"
+   gh pr create --title "<title>" --body "Fixes #<issue-number>\n\n<brief-description-of-changes>" --label "<labels>"
    ```
 
 ## Best practices

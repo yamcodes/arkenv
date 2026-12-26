@@ -105,7 +105,7 @@ Dev PRs fixed `.env` generation and pnpm `onlyBuiltDependencies` in `packages/cl
 
 ### Nuxt flat layout (#1248, #1256 → #1298, #1299)
 
-Dev added flat layout to Nuxt. v1 already had partial support; the port adapted module, build layout resolution, CLI wizard, docs, and examples without merging dev wholesale. PR #1299 targeted `v1` with title `fix: Forward-port flat layout from dev to v1 branch`.
+Dev added flat layout to Nuxt. v1 already had partial support; the port adapted module, build layout resolution, CLI wizard, docs, and examples without merging dev wholesale. PR #1299 targeted `v1`.
 
 ## Discover candidates
 

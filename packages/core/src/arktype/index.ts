@@ -5,68 +5,17 @@ import {
 	buildEnvIssue,
 	coerceEnvironment,
 	type EnvIssue,
-	type EnvIssueCode,
-	type EnvIssueMeta,
+	getArkTypeExpected,
+	getArkTypeMeta,
 	isDebugSecrets,
+	mapArkTypeCode,
+	redactValues,
 	shouldRedact,
 	styleText,
 } from "@repo/utils";
 import type { ArkError, distill } from "arktype";
 import { ArkErrors } from "arktype";
 import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
-
-const ARKTYPE_CODE_MAP = {
-	required: "MISSING_VARIABLE",
-	pattern: "PATTERN_MISMATCH",
-	min: "VALUE_TOO_SMALL",
-	minLength: "VALUE_TOO_SMALL",
-	max: "VALUE_TOO_LARGE",
-	maxLength: "VALUE_TOO_LARGE",
-	divisor: "INVALID_TYPE",
-	intersection: "INVALID_TYPE",
-	union: "INVALID_TYPE",
-	unit: "INVALID_TYPE",
-	proto: "INVALID_TYPE",
-	domain: "INVALID_TYPE",
-	exactLength: "INVALID_FORMAT",
-	before: "INVALID_FORMAT",
-	after: "INVALID_FORMAT",
-	predicate: "CUSTOM",
-	// ArkType 3's codes. The index signature admits each major's codes the
-	// other lacks, like ArkType 2's `intersection`
-	discriminant: "INVALID_TYPE",
-	undeclared: "UNDECLARED_KEY",
-	notEqual: "INVALID_FORMAT",
-	notEqualLength: "INVALID_FORMAT",
-} satisfies Record<ArkError["code"], EnvIssueCode> &
-	Record<string, EnvIssueCode>;
-
-/**
- * Map an ArkType error code to an ArkEnv issue code.
- *
- * @param engineCode The ArkType engine error code
- * @returns The corresponding ArkEnv issue code
- */
-function mapArkTypeCode(engineCode: string): EnvIssueCode {
-	return engineCode in ARKTYPE_CODE_MAP
-		? ARKTYPE_CODE_MAP[engineCode as keyof typeof ARKTYPE_CODE_MAP]
-		: "INVALID_FORMAT";
-}
-
-/**
- * Extract numeric bounds from an ArkType error object.
- *
- * @param error The ArkType error object
- * @returns An object containing optional min and max bounds
- */
-function getArkTypeMeta(error: any): { min?: number; max?: number } {
-	const min = error.min ?? error.rule;
-	const max = error.max;
-	return {
-		...(typeof min === "number" ? { min } : {}),
-		...(typeof max === "number" ? { max } : {}),
-	};
-}
 
 /**
  * Redact and colorize the value inside a "(was ...)" message fragment.
@@ -144,6 +93,14 @@ function errorsByPath(errors: ArkErrors): Record<string, ArkError> {
 }
 
 /**
+ * Remove leading whitespace and one `:`, `.`, or `-` around a path in a message.
+ *
+ * @param text The text to strip
+ * @returns The text without the separator
+ */
+const stripSeparator = (text: string) => text.replace(/^\s*([:.-]\s*)?/, "");
+
+/**
  * Convert ArkType's `ArkErrors` (keyed by path) into a flat `EnvIssue[]`
  * suitable for `ArkEnvError`.
  *
@@ -161,17 +118,13 @@ function arkErrorsToIssues(
 		let message = error.message;
 
 		// Strip leading path reference if ArkType included it in the message
-		let trimmed = message.trimStart();
-		if (trimmed.length > 0 && ":.-".includes(trimmed[0])) {
-			trimmed = trimmed.slice(1).trimStart();
-		}
+		const trimmed = stripSeparator(message);
 		if (trimmed.toLowerCase().startsWith(path.toLowerCase())) {
-			let rest = trimmed.slice(path.length).trimStart();
-			if (rest.length > 0 && ":.-".includes(rest[0])) {
-				rest = rest.slice(1);
-			}
-			message = rest.trimStart();
+			message = stripSeparator(trimmed.slice(path.length));
 		}
+
+		// A schema's own message can include the value
+		message = redactValues(message, path, [error.data], config?.debugSecrets);
 
 		// ArkType 3 leaves the value out of messages. Write it as ArkType 2 did
 		// so it's shown, or redacted, the same on both
@@ -183,18 +136,15 @@ function arkErrorsToIssues(
 		message = redactMessageWasValue(message, path, config?.debugSecrets);
 
 		// Map code and metadata using centralized helpers
-		const code = mapArkTypeCode(error.code);
-		const bounds = getArkTypeMeta(error);
-		const meta: EnvIssueMeta = {
-			...bounds,
-		};
+		const code = mapArkTypeCode(error);
+		const meta = getArkTypeMeta(error);
 
 		return buildEnvIssue(
 			path,
 			message,
 			code,
 			meta,
-			error.expected,
+			getArkTypeExpected(error),
 			error.code === "required" ? undefined : error.data,
 		);
 	});

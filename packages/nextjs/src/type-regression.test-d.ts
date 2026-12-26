@@ -84,6 +84,19 @@ describe("@arkenv/nextjs type regression", () => {
 		);
 	});
 
+	it("infers the types of ArkEnv keywords", () => {
+		const env = arkenv(
+			{
+				NEXT_PUBLIC_HOST: "string.host",
+				NEXT_PUBLIC_PORT: "number.port = 3000",
+			},
+			{ runtimeEnv: { NEXT_PUBLIC_HOST: "localhost" } },
+		);
+
+		expectTypeOf(env.NEXT_PUBLIC_HOST).toEqualTypeOf<string>();
+		expectTypeOf(env.NEXT_PUBLIC_PORT).toEqualTypeOf<number>();
+	});
+
 	it("rejects invalid ArkType schema strings in flat layout", () => {
 		arkenv(
 			{
