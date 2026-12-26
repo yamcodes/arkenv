@@ -60,6 +60,8 @@ Use these codes in CI scripts and health checks instead of scraping message text
 
 Values for sensitive keys are redacted in error output by default. Leave that alone in CI and production.
 
+That covers `error.issues` too. For a sensitive key, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
+
 `debugSecrets: true` (or `ARKENV_DEBUG_SECRETS=1`) prints the raw value. Treat it as a local escape hatch only.
 
 <Callout type="warn">

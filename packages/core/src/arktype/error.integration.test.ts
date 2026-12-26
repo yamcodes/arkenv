@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import arkenv, { ArkEnvError, type } from "@";
 import { resolvedArktypeMajor } from "../test-utils/resolved-arktype-major";
@@ -232,6 +233,36 @@ describe("arkenv + type + errors + utils integration", () => {
 				expect(stripAnsi(envError.issues[0]?.message ?? "")).toBe(
 					"must be a URL string (was [REDACTED])",
 				);
+			}
+		});
+
+		it("keeps sensitive values out of printed and serialized errors", () => {
+			const schema = type("string").narrow((value, ctx) =>
+				ctx.reject({ expected: `other than ${value}` }),
+			);
+
+			try {
+				arkenv({ API_KEY: schema }, { env: { API_KEY: "hunter2" } });
+				expect.fail("Should have thrown");
+			} catch (error) {
+				const { issues } = error as ArkEnvError;
+				expect(inspect(error, { depth: null })).not.toContain("hunter2");
+				expect(JSON.stringify(error)).not.toContain("hunter2");
+				expect(issues[0]?.expected).toBe("other than [REDACTED]");
+				expect(issues[0]?.received).toBe("hunter2");
+			}
+		});
+
+		it.each([
+			["an object", { url: "string.url" }, '{"url":"hunter2"}'],
+			["an array", "string.url[]", "hunter2"],
+		] as const)("keeps values nested in %s out of errors", (_, schema, value) => {
+			try {
+				arkenv({ API_KEY: schema }, { env: { API_KEY: value } });
+				expect.fail("Should have thrown");
+			} catch (error) {
+				expect((error as Error).name).toBe("ArkEnvError");
+				expect(inspect(error, { depth: null })).not.toContain("hunter2");
 			}
 		});
 

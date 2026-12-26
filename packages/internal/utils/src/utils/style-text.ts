@@ -33,13 +33,9 @@ function getProcess(): ProcessLike | undefined {
 }
 
 /**
- * Check if we're in a Node environment (not browser)
- * Checked dynamically to allow for testing with mocked globals
- */
-const isNode = (): boolean => Boolean(getProcess()?.versions?.node);
-
-/**
  * Check if colors should be disabled based on environment
+ * Always disabled outside Node, such as in browsers. Checked dynamically to
+ * allow for testing with mocked globals.
  * Respects NO_COLOR, CI environment variables, and TTY detection
  */
 const shouldDisableColors = (): boolean => {
@@ -72,7 +68,7 @@ export const styleText = (
 	text: string,
 ): string => {
 	// Use ANSI colors only in Node environments with colors enabled
-	if (isNode() && !shouldDisableColors()) {
+	if (!shouldDisableColors()) {
 		return `${colors[color]}${text}${colors.reset}`;
 	}
 	// Fall back to plain text in browsers or when colors are disabled

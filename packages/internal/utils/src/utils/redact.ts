@@ -8,7 +8,7 @@
  * @see {@link shouldRedact}
  */
 const SENSITIVE_PATTERN =
-	/secret|(_|^)key(_|$)|token|(_|^)password(_|$)|(_|^)pass(_|$)|(_|^)auth(_|$)|jwt|cert|credential|database_url|db_url/i;
+	/secret|token|(_|^)(key|password|pass|auth)(_|$)|jwt|cert|credential|(database|db)_url/i;
 
 /**
  * Check if debug secrets mode is enabled.
@@ -33,6 +33,8 @@ export function isDebugSecrets(configSecrets?: boolean): boolean {
  * 'token', 'password', 'auth', 'jwt', 'cert', 'credential', 'db_url') are flagged for redaction,
  * unless they are explicitly marked as public (e.g., matching 'public').
  *
+ * Each part of a nested path, such as `API_KEY.url` or `API_KEY[0]`, is checked on its own.
+ *
  * Redaction prevents sensitive values from being logged or printed to the terminal
  * when environment validation fails.
  *
@@ -40,8 +42,20 @@ export function isDebugSecrets(configSecrets?: boolean): boolean {
  * @returns A boolean indicating if the path is sensitive and should be redacted
  */
 export function shouldRedact(path: string): boolean {
-	return SENSITIVE_PATTERN.test(path) && !/public/i.test(path);
+	return path
+		.split(/[.[]/)
+		.some((part) => SENSITIVE_PATTERN.test(part) && !/public/i.test(part));
 }
+
+/**
+ * Check if the value at a path has to be kept out of errors and logs.
+ *
+ * @param path The environment variable name/path under validation
+ * @param debugSecrets Programmatic override option for debugging secrets
+ * @returns Whether the path is sensitive and debug secrets mode is off
+ */
+export const isRedacted = (path: string, debugSecrets?: boolean): boolean =>
+	!isDebugSecrets(debugSecrets) && shouldRedact(path);
 
 /**
  * Remove a sensitive value from a validator's own message.
@@ -65,7 +79,7 @@ export function redactValues(
 	values: readonly unknown[],
 	debugSecrets?: boolean,
 ): string {
-	if (isDebugSecrets(debugSecrets) || !shouldRedact(path)) return message;
+	if (!isRedacted(path, debugSecrets)) return message;
 
 	const pattern = values
 		.filter((v) => typeof v !== "object" && v !== undefined)

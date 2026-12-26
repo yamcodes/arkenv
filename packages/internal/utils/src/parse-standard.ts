@@ -8,7 +8,7 @@ import {
 	getStandardMeta,
 	mapStandardCode,
 } from "./utils/errors";
-import { isDebugSecrets, redactValues, shouldRedact } from "./utils/redact";
+import { isRedacted, redactValues } from "./utils/redact";
 import {
 	extractJsonSchema,
 	formatIssuePath,
@@ -251,25 +251,27 @@ export function parseStandard(
 				const msg = issue.message || "";
 				const code = mapStandardCode(issue, receivedVal);
 
-				const expected = getArkTypeExpected(issue);
 				const meta: EnvIssueMeta = getStandardMeta(issue);
 				const iss = issue as any;
-				if (iss.validation !== undefined) meta.validation = iss.validation;
-				if (traversalError !== undefined) {
-					// A JSON parse error quotes part of the value
-					meta.traversalError =
-						shouldRedact(issuePath) && !isDebugSecrets(config.debugSecrets)
-							? traversalError.replace(/: [\s\S]*\]$/, "]")
-							: traversalError;
-				}
-
-				let message = formatStandardIssueMessage(
+				const redact = (text: string) =>
 					redactValues(
-						msg,
+						text,
 						issuePath,
 						[processedEnv[key], value, receivedVal, iss.input],
 						config.debugSecrets,
-					),
+					);
+				// A schema's own description can include the value
+				const expected = redact(getArkTypeExpected(issue));
+				if (iss.validation !== undefined) meta.validation = iss.validation;
+				if (traversalError !== undefined) {
+					// A JSON parse error quotes part of the value
+					meta.traversalError = isRedacted(issuePath, config.debugSecrets)
+						? traversalError.replace(/: [\s\S]*\]$/, "]")
+						: traversalError;
+				}
+
+				let message = formatStandardIssueMessage(
+					redact(msg),
 					code,
 					expected,
 					receivedVal,
@@ -282,7 +284,15 @@ export function parseStandard(
 				}
 
 				errors.push(
-					buildEnvIssue(issuePath, message, code, meta, expected, receivedVal),
+					buildEnvIssue(
+						issuePath,
+						message,
+						code,
+						meta,
+						expected,
+						receivedVal,
+						config.debugSecrets,
+					),
 				);
 			}
 		} else {

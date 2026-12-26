@@ -48,14 +48,14 @@ const PREDICATE_FORMATS = new Set([
  * a value with only a `message`.
  *
  * @param error The ArkType error
- * @returns The expected description, if ArkType has one
+ * @returns The expected description, or an empty string if there is none
  * @internal
  */
-export function getArkTypeExpected(error: any): string | undefined {
+export function getArkTypeExpected(error: any): string {
 	try {
-		return error.expected;
+		return error.expected ?? "";
 	} catch {
-		return undefined;
+		return "";
 	}
 }
 
@@ -81,7 +81,7 @@ function isFormatKeyword(error: any): boolean {
 			meta?.jsonSchema?.format
 		);
 	}
-	const expected = getArkTypeExpected(error) ?? "";
+	const expected = getArkTypeExpected(error);
 	// A regex without a description of its own is "matched by <regex>"
 	return code === "pattern"
 		? !expected.startsWith("matched by ")

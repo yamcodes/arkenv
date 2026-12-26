@@ -90,7 +90,10 @@ export type EnvIssue = {
 	 */
 	expected?: string;
 	/**
-	 * The raw value received (redacted in string formatting if sensitive)
+	 * The raw value received.
+	 *
+	 * Not enumerable if the variable is sensitive, so that logging or serializing
+	 * the issue leaves it out. Read `issue.received` directly to get it.
 	 */
 	received?: unknown;
 	/**

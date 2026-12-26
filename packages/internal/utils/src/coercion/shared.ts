@@ -176,16 +176,12 @@ export const applyCoercion = <T = unknown>(
 			return coerceDate(val);
 		}
 		if (type === "primitive") {
-			if (Array.isArray(val)) {
-				return val.map((item) => {
-					if (typeof item !== "string") return item;
-					const n = coerceNumber(item);
-					return typeof n === "number" ? n : coerceBoolean(item);
-				});
-			}
-			if (typeof val !== "string") return val;
-			const n = coerceNumber(val);
-			return typeof n === "number" ? n : coerceBoolean(val);
+			// Each returns a value it can't convert unchanged
+			const coercePrimitive = (item: unknown) =>
+				coerceBoolean(coerceNumber(item));
+			return Array.isArray(val)
+				? val.map(coercePrimitive)
+				: coercePrimitive(val);
 		}
 		return val;
 	};
