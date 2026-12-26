@@ -130,8 +130,8 @@ export function getInitCommand(
 }
 
 /**
- * Returns the `skills add` source. Always the short repo form now that `v1`
- * is the GitHub default branch.
+ * Returns the `skills add` source. Always the short repo form, which
+ * reads the GitHub default branch.
  *
  * @returns Source argument for `npx skills add …`.
  */
