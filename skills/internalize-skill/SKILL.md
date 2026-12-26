@@ -21,7 +21,6 @@ This skill automates the process of moving externally installed skills to the pr
 
 2. **Move/Rename to Internal:**
    - Move the identified skill directory to `skills/<new-name>` (where `<new-name>` defaults to the original name if no rename is requested).
-   - Link it for Claude Code: `ln -s ../../skills/<new-name> .claude/skills/<new-name>`.
 
 3. **Update Frontmatter & Metadata:**
    - Update the `name` field in the `SKILL.md` frontmatter to `<new-name>`.

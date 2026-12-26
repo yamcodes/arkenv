@@ -30,12 +30,58 @@ Prefer [Nub](https://nubjs.com/) (`nub run`, `nubx`, `nub install`, `nub` / `nub
 ### Non-obvious caveats
 
 - Changesets / `@manypkg` do not understand Nub identity. `scripts/ensure-manypkg-workspace.js` materializes a gitignored packages-only `pnpm-workspace.yaml` from `package.json` → `workspaces.packages` (postinstall, `nub run check` / `changeset` / `release`, and the Release workflow) so Changesets can discover packages. Do not commit that file or run `pnpm install` because of it. Release publish does not use pnpm: `scripts/changeset-publish.js` rewrites `workspace:` / `catalog:` to concrete versions, forces Changesets onto the npm publish tool, then runs `changeset publish` (avoids Nub’s broken lockfile-less `pnpm@latest` stub).
-- Pending changesets are **only** `.changeset/<name>.md`. Never write new ones under `.changeset/pre/` — that directory is the consumed archive filled by `changeset version` / Version Packages while `v1` is in pre mode. Files that only exist in `pre/` are skipped by release planning and will not version (when nothing else is pending, `changesets/action` logs “No changesets found”). See the changeset skill and `.agents/AGENTS.md` §6.
+- Pending changesets are **only** `.changeset/<name>.md`. Never write new ones under `.changeset/pre/` — that directory is the consumed archive filled by `changeset version` / Version Packages while `v1` is in pre mode. Files that only exist in `pre/` are skipped by release planning and will not version (when nothing else is pending, `changesets/action` logs “No changesets found”). See the changeset skill and item 6 of the v1 migration rules below.
 - Bun is required for `@arkenv/bun-plugin` and some bun playground/example flows, and CI installs the version pinned as `bun-version` in `.github/workflows/test.yml`. Where Bun is installed globally, it is at `~/.bun/bin` (on `PATH` via `~/.bashrc` for login shells); if a session's shell can't find `bun`, run `export PATH="$HOME/.bun/bin:$PATH"`. Bun is not needed for the core build / `nub run test` / running `www`.
 - Node is pinned to an exact patch in `.node-version` (committed). CI jobs read that file; do not hardcode the pin or a Node major in workflows. Playground/example `engines.node` is `>=22`. tsdown warns on Node \< 22.18. Prefer `nub node` over `nvm`. Bare `ni`/`n` still use PATH Node if it is not the Nub shim.
 - E2E must be run the CI way (against a production server), not against `nub run www`. The Playwright config uses `next start` when `CI` is set and `next dev` otherwise; the dev server emits console errors that the smoke test forbids and can be overwhelmed by parallel workers (`ERR_CONNECTION_REFUSED`). Build `www` first (`nub run build --filter=www...`), then run e.g. `CI=1 nubx playwright test --project=chromium` from `apps/playwright-www`. Playwright browsers must be installed once per VM: `nubx playwright install --with-deps chromium firefox` (webkit is macOS-only).
 - The CLI tests print `fatal: not a git repository` / `Using 'master' as the name...` git hints while running — this is expected (they scaffold temp git repos) and does not indicate failure.
 - To run a package that consumes the local (workspace) build, use a workspace playground (e.g. `apps/playgrounds/node`, which depends on `@arkenv/core: workspace:*`). Copy `.env.example` to `.env` first, then `nub run start` (scripts use Nub to run TypeScript and load `.env`). The `examples/*` projects are standalone npm projects that resolve the published packages (e.g. `@arkenv/core`) from npm, not the local build.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub issues tracked via the `gh` CLI. See `.agents/docs/issue-tracker.md`.
+
+### Triage labels
+
+Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more info`). See `.agents/docs/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout with `CONTEXT.md` in the `docs/` directory. See `.agents/docs/domain.md`.
+
+### v1 Roadmap package migration rules
+
+For all work transitioning or porting features from the `v0` (dev) branch to the `v1` branch, follow these policies:
+
+1. **Changeset Translation Matrix (Dual-Tracking)**:
+   - When importing changesets from `v0` to `v1`, you must translate the package names in the YAML frontmatter:
+     - If the change is in the CLI/Scaffolding: `@arkenv/cli` (v0) ➔ `arkenv` (v1)
+     - If the change is in the Core Validation engine: `arkenv` (v0) ➔ `@arkenv/core` (v1)
+
+2. **Changelog Identity Swaps**:
+   - `packages/cli/CHANGELOG.md` maps to `packages/arkenv/CHANGELOG.md`.
+   - `packages/arkenv/CHANGELOG.md` (the old core) maps to `packages/core/CHANGELOG.md`.
+
+3. **Changelog Epoch Warnings** (shipped for RC on `latest`, not held for `1.0.0`):
+   - `packages/arkenv/CHANGELOG.md` warns that `arkenv` is the CLI, not the library.
+   - `packages/core/CHANGELOG.md` welcomes readers to the runtime that moved from `arkenv` to `@arkenv/core`.
+   - Both banners sit in an `<!-- arkenv-epoch -->` block directly under the heading and link to the v1 migration guide. `changeset version` inserts the next release under the heading, so `scripts/changeset-version.js` hoists that block back to the top.
+
+4. **CLI Import Restriction**:
+   - The `arkenv` CLI package (`packages/arkenv`) must throw a clear error at runtime if imported or required as a library (using `require.main !== module`) to prevent accidental usage by users upgrading from `v0`.
+
+5. **Release Channel vs Install CTAs (`RELEASE_TAG` / `INSTALL_TAG`)**:
+   - Channel labeling (`"alpha"`, `"rc"`, `""` for GA) is controlled by `RELEASE_TAG` in `apps/www/lib/config/release.ts`. It drives the Release Candidate badge and channel copy — not install CTAs.
+   - User-facing install / init / MDX `package-install` tabs use `INSTALL_TAG` (via `getPackageSpecifier`, `getInitCommand`, and `normalizePackageManagerCommand`). Empty `INSTALL_TAG` yields bare commands (`npx arkenv init`, `pnpm add @arkenv/core`).
+   - Keep them independent when you want an RC badge while advertising bare installs (after product `latest` → RC and the apex docs cutover). Flip `RELEASE_TAG` alone when graduating the badge/channel; flip `INSTALL_TAG` alone when you need tagged install copy again.
+
+6. **Pending changesets vs `.changeset/pre/`** (hard rule on `v1` / any pre-mode branch):
+   - Write new changesets only as `.changeset/<name>.md`.
+   - **Never** create pending changesets under `.changeset/pre/` — that folder is the consumed archive filled by `changeset version` / Version Packages PRs.
+   - `changesets/action` / `assemble-release-plan` skip `pre/` for pending work, so the package never bumps (missed releases after #2022 / #2013 / #2014).
+   - Follow the changeset skill (`.agents/skills/changeset/SKILL.md`) for voice, bumps, and this path rule. Do not use `pre/` as a deferral holding pen.
 
 ## Learned User Preferences
 

@@ -13,7 +13,7 @@ These skills are intended for users of ArkEnv to improve their development exper
 
   These skills are optimized for contributors and maintainers of this repository. They are marked with `internal: true` in their metadata.
 
-  Internal skills are automatically discovered by agents within this workspace via symlinks in `.agents/`, `.github/`, and `.claude/skills/`. The first two link the whole directory. Claude Code gets one link per skill, so a new skill needs its own: `ln -s ../../skills/<name> .claude/skills/<name>`.
+  Internal skills are automatically discovered by agents within this workspace via symlinks in `.agents/`, `.github/`, and `.claude/`.
 
   ### Design
 

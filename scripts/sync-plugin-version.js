@@ -1,9 +1,8 @@
 /**
  * Copy the `@arkenv/agent-plugin` version into its plugin manifests.
  *
- * Claude Code keeps an installed plugin on its current version until the
- * manifest's `version` changes, so a release that leaves it alone never
- * reaches existing users.
+ * Agents compare this version to decide whether an installed plugin has an
+ * update, so a release that leaves it alone may never reach existing users.
  *
  * Usage:
  *   node scripts/sync-plugin-version.js
