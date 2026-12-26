@@ -5,7 +5,7 @@
  * (`packageManager: nub@…`) that stub refuses to run npm so a competing
  * lockfile is not written. CI jobs install those shims, so bare
  * `execFileSync("npm", …)` fails with "refusing to run npm" even for
- * read-only commands such as `npm view` and `npm dist-tag`.
+ * read-only commands such as `npm view`.
  */
 
 import { execFileSync } from "node:child_process";
@@ -85,29 +85,18 @@ export function resolveSystemNpmInvocation(opts = {}) {
 }
 
 /**
- * Run `npm` with captured stdout (CI / read commands) or inherited
- * stdio (local writes that may need an interactive OTP prompt).
- * Uses {@link resolveSystemNpmInvocation} so Nub PATH shims cannot
- * intercept (see that helper). `execFileSync` returns `null` when
- * stdio is fully inherited — never `.trim()` that return value.
+ * Run `npm` and return its trimmed stdout. Uses
+ * {@link resolveSystemNpmInvocation} so Nub PATH shims cannot intercept.
  *
  * @param {string[]} args
- * @param {{
- *   inherit?: boolean;
- *   npmInvocation?: { command: string; argsPrefix: string[] };
- * }} [opts]
+ * @param {{ npmInvocation?: { command: string; argsPrefix: string[] } }} [opts]
  * @param {typeof execFileSync} [exec]
  * @returns {string}
  */
 export function runNpm(args, opts = {}, exec = execFileSync) {
 	const { command, argsPrefix } =
 		opts.npmInvocation ?? resolveSystemNpmInvocation();
-	const fullArgs = [...argsPrefix, ...args];
-	if (opts.inherit) {
-		exec(command, fullArgs, { stdio: "inherit" });
-		return "";
-	}
-	const out = exec(command, fullArgs, {
+	const out = exec(command, [...argsPrefix, ...args], {
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
 	});

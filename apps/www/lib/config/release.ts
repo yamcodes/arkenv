@@ -21,9 +21,8 @@ export type PackageManager = "npm" | "pnpm" | "bun" | "yarn" | "nub";
 
 /**
  * Default/fallback docs origin.
- * Apex (`https://arkenv.js.org`) serves the v1 / RC site after the domain
- * cutover; keep this as the no-env fallback so agent prompts and install copy
- * match production.
+ * Apex (`https://arkenv.js.org`) serves the live docs. Keep this as the no-env
+ * fallback so agent prompts and install copy match production.
  */
 export const FALLBACK_DOCS_URL = "https://arkenv.js.org";
 
@@ -38,7 +37,6 @@ export const FALLBACK_DOCS_URL = "https://arkenv.js.org";
  *
  * Setting `NEXT_PUBLIC_SITE_URL` or the Vercel production URL makes the homepage
  * agent prompt auto-update when the site moves hosts without hardcoding.
- * Apex is a valid production host during RC (after Yam assigns the domain).
  *
  * @param env - Env bag to read (defaults to `process.env`; injectable for tests).
  * @returns Absolute docs origin with no trailing slash.

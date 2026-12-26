@@ -1,7 +1,6 @@
 import { DiscordListItem } from "~/components/discord-list-item";
 import { LogoLink } from "~/components/page/logo";
 import { env } from "~/env";
-import { RELEASE_TAG } from "~/lib/config/release";
 
 /**
  * Shared site footer used on the home page and docs.
@@ -32,7 +31,7 @@ export function SiteFooter({
 		>
 			<div className="home-aurora__footer-grid">
 				<div className="home-aurora__footer-brand">
-					<LogoLink releaseTag={RELEASE_TAG} />
+					<LogoLink />
 					<p>Typesafe environment variables with ArkType, Zod, or Valibot.</p>
 				</div>
 

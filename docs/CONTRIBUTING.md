@@ -159,30 +159,9 @@ To publish prerelease packages from `main` without affecting the npm `latest` ta
 
 - **Alpha** (Initial unstable integration): `nubx changeset pre enter alpha` (produces `1.0.0-alpha.0`, `1.0.0-alpha.1`, etc. published to `@alpha`)
 - **Beta** (Feature complete, testing needed): `nubx changeset pre enter beta` (produces `1.0.0-beta.0`, `1.0.0-beta.1`, etc. published to `@beta`)
-- **Release Candidate** (API frozen, final validation):
-  `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`,
-  etc. published to `@rc`). Maintainer cut checklist (including the
-  product decision to also point `latest` at `1.0.0-rc.n`):
-  [RC_CHECKLIST.md](./RC_CHECKLIST.md). While pre tag is `rc`, the
-  release workflow also points npm `latest` at each just-published
-  version. That retag uses npm OIDC trusted publishing
-  (`id-token: write` + **Allow npm dist-tag** on each package's
-  trusted publisher configuration, requiring npm `>=11.21.0` /
-  `>=12.2.0`; no `NPM_TOKEN` secret is needed). If CI auth is
-  unavailable, retag locally with
-  `nub run point-latest-at-rc -- --otp <code>` after `npm login` (or
-  `NPM_CONFIG_OTP=<code> nub run point-latest-at-rc`; see
-  [RC_CHECKLIST.md](./RC_CHECKLIST.md) §C).
-  Retag stops after `changeset pre exit` (sets `pre.json` mode to
-  `"exit"`; the file is deleted later by `changeset version`). After a
-  successful publish, the release workflow also waits for the new
-  dist-tags and opens or updates a bot PR that syncs generated
-  examples.
-- **GitHub Releases Latest** is a separate repo-wide badge, not the
-  npm `latest` dist-tag. After every stable publish, the release
-  workflow puts it on the current **`arkenv`** release. Prereleases
-  never get it. See
-  [ADR 0036](./adr/0036-github-releases-latest.md).
+- **Release Candidate** (API frozen, final validation): `nubx changeset pre enter rc` (produces `1.0.0-rc.0`, `1.0.0-rc.1`, etc. published to `@rc`)
+
+GitHub's **Latest** badge is separate from the npm `latest` tag. After every stable publish, the release workflow puts it on the current **`arkenv`** release. Prereleases never get it. See [ADR 0036](./adr/0036-github-releases-latest.md).
 
 > [!IMPORTANT]
 > **SemVer Pre-release Identifiers vs Build Metadata**:

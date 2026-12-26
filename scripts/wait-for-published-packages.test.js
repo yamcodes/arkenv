@@ -2,8 +2,34 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	inspectPublishedPackage,
 	parseArgs,
+	parsePublishedPackages,
 	waitForPublishedPackages,
 } from "./wait-for-published-packages.js";
+
+describe("parsePublishedPackages", () => {
+	it("parses changesets/action published-packages JSON", () => {
+		expect(
+			parsePublishedPackages(
+				'[{"name":"arkenv","version":"1.0.0-rc.2"},{"name":"@arkenv/core","version":"1.0.0-rc.2"}]',
+			),
+		).toEqual([
+			{ name: "arkenv", version: "1.0.0-rc.2" },
+			{ name: "@arkenv/core", version: "1.0.0-rc.2" },
+		]);
+	});
+
+	it("treats empty input as no packages", () => {
+		expect(parsePublishedPackages("")).toEqual([]);
+		expect(parsePublishedPackages("[]")).toEqual([]);
+	});
+
+	it("rejects invalid entries", () => {
+		expect(() => parsePublishedPackages('[{"name":"arkenv"}]')).toThrow(
+			/invalid published package entry/,
+		);
+		expect(() => parsePublishedPackages("{}")).toThrow(/JSON array/);
+	});
+});
 
 describe("inspectPublishedPackage", () => {
 	it("matches a prerelease against the channel dist-tag", () => {
