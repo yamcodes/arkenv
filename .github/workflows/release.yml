@@ -163,11 +163,15 @@ jobs:
   # Usually a fast-forward. Force covers the case where copy-docs-fix.yml put
   # a copied commit on `release` that `main` has under another hash. The app
   # token makes the push start deploy-www.yml, which GITHUB_TOKEN would not.
+  # Failure-tolerant like sync-examples: `release` can publish and still fail.
   # See docs/adr/0037-main-and-release-branches.md.
   move-release:
     name: Move release to the published commit
     needs: release
-    if: github.ref_name == 'main' && needs.release.outputs.published == 'true'
+    if: >
+      !cancelled() &&
+      github.ref_name == 'main' &&
+      needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
     permissions: {}
     concurrency:
