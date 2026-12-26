@@ -84,9 +84,16 @@ const env = arkenv({
 	PORT: schema<number>(),
 	NEXT_PUBLIC_API_URL: schema<string>(),
 	OPTIONAL: schema<string | undefined>(),
+	UNTYPED: {
+		"~standard": {
+			version: 1 as const,
+			vendor: "mock",
+			validate: (value: unknown) => ({ value }),
+		},
+	},
 });
 ${expectEnv(
-	"{ readonly PORT: number; readonly NEXT_PUBLIC_API_URL: string; readonly OPTIONAL: string | undefined }",
+	"{ readonly PORT: number; readonly NEXT_PUBLIC_API_URL: string; readonly OPTIONAL: string | undefined; readonly UNTYPED: unknown }",
 )}`,
 	);
 

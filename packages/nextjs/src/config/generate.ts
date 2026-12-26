@@ -24,7 +24,7 @@ const STANDARD_RETURN_TYPE = `Readonly<{
 		};
 	}
 		? TOutput
-		: never;
+		: unknown;
 }>`;
 
 const ARKTYPE_RETURN_TYPE = "Readonly<distill.Out<at.infer<TSchema>>>";
