@@ -13,8 +13,8 @@ catalogs:
       specifier: 4.11.3
       version: 4.11.3
     '@nubjs/nub':
-      specifier: 0.9.3
-      version: 0.9.3
+      specifier: 0.10.0
+      version: 0.10.0
     '@size-limit/esbuild-why':
       specifier: 12.1.0
       version: 12.1.0
@@ -116,7 +116,7 @@ importers:
         version: 0.25.1
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -125,7 +125,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: 'catalog:'
-        version: 4.1.11(vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 4.1.11(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
       '@vitest/ui':
         specifier: 'catalog:'
         version: 4.1.5(vitest@4.1.5)
@@ -164,7 +164,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   apps/dash:
     dependencies:
@@ -195,7 +195,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
@@ -371,7 +371,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -390,7 +390,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3
@@ -411,7 +411,7 @@ importers:
         version: 3.0.6
       next:
         specifier: 'catalog:'
-        version: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+        version: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -446,7 +446,7 @@ importers:
     devDependencies:
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
@@ -732,7 +732,7 @@ importers:
         version: link:../../packages/vite-plugin
       '@fumadocs/mdx-remote':
         specifier: 1.5.6
-        version: 1.5.6(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(react@19.2.5)
+        version: 1.5.6(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(react@19.2.5)
       '@icons-pack/react-simple-icons':
         specifier: 13.13.0
         version: 13.13.0(react@19.2.5)
@@ -756,13 +756,13 @@ importers:
         version: 1.2.8(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       '@sentry/nextjs':
         specifier: 11.0.0
-        version: 11.0.0(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))
+        version: 11.0.0(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))
       '@vercel/analytics':
         specifier: 2.0.1
-        version: 2.0.1(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)
+        version: 2.0.1(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)
       '@vercel/speed-insights':
         specifier: 2.0.0
-        version: 2.0.0(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)
+        version: 2.0.0(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)
       arkdark:
         specifier: 5.4.2
         version: 5.4.2
@@ -777,22 +777,22 @@ importers:
         version: 2.1.1
       fumadocs-core:
         specifier: 17.0.4
-        version: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+        version: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
       fumadocs-mdx:
         specifier: 16.1.6
-        version: 16.1.6(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
+        version: 16.1.6(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
       fumadocs-twoslash:
         specifier: 4.0.8
-        version: 4.0.8(@types/hast@3.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(fumadocs-ui@17.0.4(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
+        version: 4.0.8(df6c78d7801136aa17ce229e1fc24c6a)
       fumadocs-typescript:
         specifier: 6.0.1
-        version: 6.0.1(85c095cc4d113bbbf72aef9ffc8a82ea)
+        version: 6.0.1(219cac801b747d9e0f9fc9c6d3a1d01e)
       fumadocs-ui:
         specifier: npm:@fumadocs/radix-ui@17.0.4
-        version: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
+        version: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
       geist:
         specifier: 1.7.2
-        version: 1.7.2(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))
+        version: 1.7.2(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))
       import-in-the-middle:
         specifier: 3.5.2
         version: 3.5.2
@@ -801,7 +801,7 @@ importers:
         version: 1.14.0(react@19.2.5)
       next:
         specifier: 'catalog:'
-        version: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+        version: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       next-themes:
         specifier: 0.4.6
         version: 0.4.6(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
@@ -859,7 +859,7 @@ importers:
         version: 1.10.7
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       '@repo/scope':
         specifier: workspace:*
         version: link:../../packages/internal/scope
@@ -874,7 +874,7 @@ importers:
         version: 10.4.1
       '@testing-library/jest-dom':
         specifier: 8.0.0
-        version: 8.0.0(@testing-library/dom@10.4.1)
+        version: 8.0.0(@testing-library/dom@10.4.1)(vitest@4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))
       '@testing-library/react':
         specifier: 16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
@@ -928,7 +928,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
       zod-to-json-schema:
         specifier: 3.25.2
         version: 3.25.2(zod@4.6.6)
@@ -953,7 +953,7 @@ importers:
         version: 0.23.11(typescript@7.1.2)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/arkenv:
     dependencies:
@@ -999,7 +999,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/build:
     dependencies:
@@ -1027,7 +1027,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/bun-plugin:
     dependencies:
@@ -1082,7 +1082,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/core:
     devDependencies:
@@ -1127,7 +1127,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -1164,16 +1164,16 @@ importers:
         version: 19.2.3(@types/react@19.2.14)
       fumadocs-core:
         specifier: 17.0.4
-        version: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+        version: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
       fumadocs-ui:
         specifier: npm:@fumadocs/radix-ui@17.0.4
-        version: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
+        version: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
       lucide-react:
         specifier: 1.14.0
         version: 1.14.0(react@19.2.5)
       next:
         specifier: 'catalog:'
-        version: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+        version: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       react:
         specifier: 19.2.5
         version: 19.2.5
@@ -1197,7 +1197,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/internal/log:
     devDependencies:
@@ -1212,7 +1212,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/internal/scope:
     devDependencies:
@@ -1227,7 +1227,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/internal/types:
     devDependencies:
@@ -1257,7 +1257,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/nextjs:
     dependencies:
@@ -1303,7 +1303,7 @@ importers:
         version: 3.0.6
       next:
         specifier: 'catalog:'
-        version: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(server-only@0.0.1)
+        version: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(server-only@0.0.1)
       react:
         specifier: 'catalog:'
         version: 19.2.5
@@ -1321,7 +1321,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/nuxt:
     dependencies:
@@ -1385,7 +1385,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/rsbuild-plugin:
     dependencies:
@@ -1437,7 +1437,7 @@ importers:
         version: 7.1.2
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/standard:
     devDependencies:
@@ -1479,7 +1479,7 @@ importers:
         version: 1.3.1(typescript@7.1.2)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -1500,7 +1500,7 @@ importers:
         version: link:../vite-plugin
       '@nubjs/nub':
         specifier: 'catalog:'
-        version: 0.9.3
+        version: 0.10.0
       '@tanstack/create':
         specifier: 0.71.15
         version: 0.71.15
@@ -1527,7 +1527,7 @@ importers:
         version: 1.3.1(typescript@7.1.2)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -1582,7 +1582,7 @@ importers:
         version: 8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))
+        version: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))
 
 packages:
 
@@ -3279,52 +3279,52 @@ packages:
     resolution: {integrity: sha512-xhfYPXoV5Dy4UkY0D+v2KkwvnDfiA/8Mt3sWCGI/hM03NsYIH8ZaG6QzS9x7pje5vHZBZJ2v6VRFVTWACnqcmQ==}
     engines: {node: ^16.14.0 || >=18.0.0}
 
-  '@nubjs/nub-darwin-arm64@0.9.3':
-    resolution: {integrity: sha512-cKEt0WUuV9OdyKhDl/VRc/k/QdfVgERT/P/3K1PxkCKiRl2/qveH5+1YKaGGWPGjGTyUvIeHQ5i1TxjuDYHXOg==}
+  '@nubjs/nub-darwin-arm64@0.10.0':
+    resolution: {integrity: sha512-RN9vuHND8MUp5BXFkihBzSU2E8442+z65S4LTdGnwvyjcklmUq2dGqBc8P8pspjdyl4rmQsPHLktL+8naRsD8A==}
     cpu: [arm64]
     os: [darwin]
 
-  '@nubjs/nub-darwin-x64@0.9.3':
-    resolution: {integrity: sha512-0fAQKb0/ImavRecYA7x9CGNIqZRPtUBxy82M7qgpo2ujqrB88iiTeDIUlCcYj4VfC1Fk3InCy2w7g7Nzbg7RaQ==}
+  '@nubjs/nub-darwin-x64@0.10.0':
+    resolution: {integrity: sha512-HLE3WIvf7/HznjvyQcATDLOgpqJvU4qgjiRlXRL75EkCngb3LSyuED1IsJPWgRpaJc4xTLXLPwAWJ1vj0y+TWw==}
     cpu: [x64]
     os: [darwin]
 
-  '@nubjs/nub-linux-arm64-musl@0.9.3':
-    resolution: {integrity: sha512-13uUxr7/XsDXOTJ5S9YfwYZSCDYHbb7F1hfDfBrB7QJC57jCWqsBxgu9wyDR2VDG2kWwWMwUlehuwceoL8MK6g==}
+  '@nubjs/nub-linux-arm64-musl@0.10.0':
+    resolution: {integrity: sha512-gaDFyj9EmpeBPHylIl7+FYliKouL8bglrvbw5pVeqGIWlBY6YAPiE+ETbxaVpJ/GSJQCySUhvPy3aNzRo8v1tg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@nubjs/nub-linux-arm64@0.9.3':
-    resolution: {integrity: sha512-9NmcdYUTE7P/6fM3i5k//UtM/Kh9+51FygHF120UGDsG5uBBT+yDmwrccWGtvkq/9NHDqgDD0JA+SxppDovuDQ==}
+  '@nubjs/nub-linux-arm64@0.10.0':
+    resolution: {integrity: sha512-ZDu9WBIi7YDnM3IzKHvb7HJYJZozrpASlizQSZhO6/i2J/VbzivOoiT923I+GIuPgCA+c2LEhKuqN/5p2TTmUA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@nubjs/nub-linux-x64-musl@0.9.3':
-    resolution: {integrity: sha512-pUOMm4IRS5McEhuZB7t2VfDi6snqMTtDG5Q1I6bZVFxFo02DjUEWo0xJ+8MKlkXFYbJS+tXcTb0M4RWTIy46iw==}
+  '@nubjs/nub-linux-x64-musl@0.10.0':
+    resolution: {integrity: sha512-JDo5vq44M5j7vdsatTP1DBggYAC7H6FGM5aAiGVCK6hjI5E+bicTPFf58oAWq4Ad3Tmadq6PUOhTkMZRgaA+Aw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@nubjs/nub-linux-x64@0.9.3':
-    resolution: {integrity: sha512-jwLQZkA2YFQ8QDGocZQxOTEdYM1o4ESom/YB+iYujI12gs1STjeSCl8Wfz2piKR9jMcNpg+rRP05hpLQ3KJNMA==}
+  '@nubjs/nub-linux-x64@0.10.0':
+    resolution: {integrity: sha512-rdsgulvvPSr3E/flc2Rqa2MsUVXVg5o6gLfi7EX+cC9DwYQ/0QN7S0BLe4BNsEWCSE3S90tHBSGz3d+fZnvbsw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@nubjs/nub-win32-arm64@0.9.3':
-    resolution: {integrity: sha512-il4iILGLMX/aYGFTLAw8LcV0Kn7eYVZP+GGjBbdTUPq6TuRC1GhkitVJUvIk9WwxVbFstJmpZfceNLpSRAEgFw==}
+  '@nubjs/nub-win32-arm64@0.10.0':
+    resolution: {integrity: sha512-Z7IIc+eS9DzNhfmzyS1YUDY4phjFWAkpudYvBZ4ymTEYgQpf5QDHlQpn46Bs6p5P8XcxYeesgib3nI57g2irDQ==}
     cpu: [arm64]
     os: [win32]
 
-  '@nubjs/nub-win32-x64@0.9.3':
-    resolution: {integrity: sha512-e/hiFZ9m37QH0ti8ktDkh4poH+HCe8K/3NljUvCg9j2r5MEaKUqGPxbmuQ928U5XgyUcJOd2/AbWmrCn8KEmZQ==}
+  '@nubjs/nub-win32-x64@0.10.0':
+    resolution: {integrity: sha512-1yFcLHlIvGv0WvCxdW2h1V1FTMq5+5NAzJzIj85/0/CIq07wJFXnJi1fnTl7EG7vX8uqB3/9hFE1qHNY8x2FuA==}
     cpu: [x64]
     os: [win32]
 
-  '@nubjs/nub@0.9.3':
-    resolution: {integrity: sha512-y+7iFyRFRaTmHXJeQXvnkutfhCH2D7f0WHIhbC/h9O911cp9VaPShxc/dIKL4bY6SBBGPIa9R6CcpFrURkKr7A==}
+  '@nubjs/nub@0.10.0':
+    resolution: {integrity: sha512-f2ovx4eAQt7N5aKcQ/pixrDksS5VpDFLX9/qWnPWBsoem7G3BYre2SkpdCyL3AuYnPp7xpHq5G4Rp02mOvWNZA==}
     engines: {node: '>=18.19.0'}
     hasBin: true
 
@@ -14765,10 +14765,12 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/core@2.0.0-beta.2':
+  '@emnapi/core@2.0.0-beta.2(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
       '@emnapi/wasi-threads': 2.2.0
       tslib: 2.8.1
+    optionalDependencies:
+      '@emnapi/runtime': 2.0.0-beta.2
     optional: true
 
   '@emnapi/runtime@1.10.0':
@@ -15081,12 +15083,12 @@ snapshots:
       cac: 7.1.1
       tinyexec: 1.6.0
 
-  '@fumadocs/mdx-remote@1.5.6(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(react@19.2.5)':
+  '@fumadocs/mdx-remote@1.5.6(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(react@19.2.5)':
     dependencies:
       '@mdx-js/mdx': 3.1.1
       '@types/mdx': 2.0.13
       '@types/react': 19.2.14
-      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
       react: 19.2.5
       unified: 11.0.5
       vfile: 6.0.3
@@ -15672,9 +15674,9 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
+  '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2(@emnapi/runtime@2.0.0-beta.2))(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
-      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/core': 2.0.0-beta.2(@emnapi/runtime@2.0.0-beta.2)
       '@emnapi/runtime': 2.0.0-beta.2
       '@tybys/wasm-util': 0.10.4
     optional: true
@@ -15816,40 +15818,40 @@ snapshots:
     dependencies:
       which: 4.0.0
 
-  '@nubjs/nub-darwin-arm64@0.9.3':
+  '@nubjs/nub-darwin-arm64@0.10.0':
     optional: true
 
-  '@nubjs/nub-darwin-x64@0.9.3':
+  '@nubjs/nub-darwin-x64@0.10.0':
     optional: true
 
-  '@nubjs/nub-linux-arm64-musl@0.9.3':
+  '@nubjs/nub-linux-arm64-musl@0.10.0':
     optional: true
 
-  '@nubjs/nub-linux-arm64@0.9.3':
+  '@nubjs/nub-linux-arm64@0.10.0':
     optional: true
 
-  '@nubjs/nub-linux-x64-musl@0.9.3':
+  '@nubjs/nub-linux-x64-musl@0.10.0':
     optional: true
 
-  '@nubjs/nub-linux-x64@0.9.3':
+  '@nubjs/nub-linux-x64@0.10.0':
     optional: true
 
-  '@nubjs/nub-win32-arm64@0.9.3':
+  '@nubjs/nub-win32-arm64@0.10.0':
     optional: true
 
-  '@nubjs/nub-win32-x64@0.9.3':
+  '@nubjs/nub-win32-x64@0.10.0':
     optional: true
 
-  '@nubjs/nub@0.9.3':
+  '@nubjs/nub@0.10.0':
     optionalDependencies:
-      '@nubjs/nub-darwin-arm64': 0.9.3
-      '@nubjs/nub-darwin-x64': 0.9.3
-      '@nubjs/nub-linux-arm64': 0.9.3
-      '@nubjs/nub-linux-arm64-musl': 0.9.3
-      '@nubjs/nub-linux-x64': 0.9.3
-      '@nubjs/nub-linux-x64-musl': 0.9.3
-      '@nubjs/nub-win32-arm64': 0.9.3
-      '@nubjs/nub-win32-x64': 0.9.3
+      '@nubjs/nub-darwin-arm64': 0.10.0
+      '@nubjs/nub-darwin-x64': 0.10.0
+      '@nubjs/nub-linux-arm64': 0.10.0
+      '@nubjs/nub-linux-arm64-musl': 0.10.0
+      '@nubjs/nub-linux-x64': 0.10.0
+      '@nubjs/nub-linux-x64-musl': 0.10.0
+      '@nubjs/nub-win32-arm64': 0.10.0
+      '@nubjs/nub-win32-x64': 0.10.0
 
   '@nuxt/cli@4.0.1(@babel/types@7.29.8)(@nuxt/schema@4.6.4(c4199caee89e3ec5f345dbc41441369f))(@rsbuild/core@2.2.3)(@types/node@26.6.5)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.2.16)(rollup@4.63.5)(typescript@7.1.2)(undici@8.12.3)(unplugin@3.7.0(esbuild@0.28.0)(rolldown@1.2.16)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)))(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))':
     dependencies:
@@ -18561,12 +18563,10 @@ snapshots:
 
   '@rolldown/binding-wasm32-wasi@1.2.19(@oxc-project/types@0.156.0)':
     dependencies:
-      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/core': 2.0.0-beta.2(@emnapi/runtime@2.0.0-beta.2)
       '@emnapi/runtime': 2.0.0-beta.2
-      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
+      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2(@emnapi/runtime@2.0.0-beta.2))(@emnapi/runtime@2.0.0-beta.2)
       '@oxc-project/types': 0.156.0
-    transitivePeerDependencies:
-      - '@emnapi/runtime'
     optional: true
 
   '@rolldown/binding-wasm32-wasi@1.5.1(@oxc-project/types@0.163.0)':
@@ -19043,7 +19043,7 @@ snapshots:
     dependencies:
       '@sentry/core': 11.0.0
 
-  '@sentry/nextjs@11.0.0(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))':
+  '@sentry/nextjs@11.0.0(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@rollup/plugin-commonjs': 28.0.1(rollup@4.63.5)
@@ -19753,7 +19753,7 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.1)':
+  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.1)(vitest@4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))':
     dependencies:
       '@adobe/css-tools': 4.5.0
       '@testing-library/dom': 10.4.1
@@ -19762,6 +19762,8 @@ snapshots:
       dom-accessibility-api: 0.6.3
       picocolors: 1.1.1
       redent: 3.0.0
+    optionalDependencies:
+      vitest: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))
 
   '@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))':
     dependencies:
@@ -20282,9 +20284,9 @@ snapshots:
     dependencies:
       valibot: 1.3.1(typescript@7.1.2)
 
-  '@vercel/analytics@2.0.1(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)':
+  '@vercel/analytics@2.0.1(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)':
     dependencies:
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       react: 19.2.5
 
   '@vercel/nft@1.11.0(rollup@4.63.5)':
@@ -20307,9 +20309,9 @@ snapshots:
       - npm
       - supports-color
 
-  '@vercel/speed-insights@2.0.0(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)':
+  '@vercel/speed-insights@2.0.0(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)':
     dependencies:
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       react: 19.2.5
 
   '@vitejs/plugin-react@6.0.1(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(rolldown@1.2.10)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)))(babel-plugin-react-compiler@1.0.0(@babel/core@7.29.7)(zod@4.6.6))(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0))':
@@ -20610,7 +20612,7 @@ snapshots:
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
 
-  '@vitest/coverage-v8@4.1.11(vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@vitest/coverage-v8@4.1.11(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.11
@@ -20622,7 +20624,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/expect@4.1.5':
     dependencies:
@@ -20678,7 +20680,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vitest: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/utils@4.1.11':
     dependencies:
@@ -20696,14 +20698,15 @@ snapshots:
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))(vue@3.5.44(typescript@7.1.2))
       '@vue/compiler-sfc': 3.5.43(@babel/types@7.29.8)(typescript@7.1.2)
-      ast-kit: 2.2.0
+      ast-kit: 2.2.0(@babel/types@7.29.8)
       local-pkg: 1.2.1
       magic-string-ast: 1.0.3
       unplugin-utils: 0.3.2
       vite: 8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
+    optionalDependencies:
+      '@babel/types': 7.29.8
     transitivePeerDependencies:
-      - '@babel/types'
       - arc-templates
       - atpl
       - babel-core
@@ -20762,14 +20765,15 @@ snapshots:
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.0(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))(vue@3.5.44(typescript@7.1.2))
       '@vue/compiler-sfc': 3.5.43(@babel/types@7.29.8)(typescript@7.1.2)
-      ast-kit: 2.2.0
+      ast-kit: 2.2.0(@babel/types@7.29.8)
       local-pkg: 1.2.1
       magic-string-ast: 1.0.3
       unplugin-utils: 0.3.2
       vite: 8.3.0(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
+    optionalDependencies:
+      '@babel/types': 7.29.8
     transitivePeerDependencies:
-      - '@babel/types'
       - arc-templates
       - atpl
       - babel-core
@@ -20828,14 +20832,15 @@ snapshots:
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))(vue@3.5.44(typescript@7.1.2))
       '@vue/compiler-sfc': 3.5.43(@babel/types@7.29.8)(typescript@7.1.2)
-      ast-kit: 2.2.0
+      ast-kit: 2.2.0(@babel/types@7.29.8)
       local-pkg: 1.2.1
       magic-string-ast: 1.0.3
       unplugin-utils: 0.3.2
       vite: 8.3.4(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
+    optionalDependencies:
+      '@babel/types': 7.29.8
     transitivePeerDependencies:
-      - '@babel/types'
       - arc-templates
       - atpl
       - babel-core
@@ -20894,14 +20899,15 @@ snapshots:
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0))(vue@3.5.44(typescript@7.1.2))
       '@vue/compiler-sfc': 3.5.43(@babel/types@7.29.8)(typescript@7.1.2)
-      ast-kit: 2.2.0
+      ast-kit: 2.2.0(@babel/types@7.29.8)
       local-pkg: 1.2.1
       magic-string-ast: 1.0.3
       unplugin-utils: 0.3.2
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
+    optionalDependencies:
+      '@babel/types': 7.29.8
     transitivePeerDependencies:
-      - '@babel/types'
       - arc-templates
       - atpl
       - babel-core
@@ -21388,10 +21394,12 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  ast-kit@2.2.0:
+  ast-kit@2.2.0(@babel/types@7.29.8):
     dependencies:
       '@babel/parser': 7.29.9
       pathe: 2.0.3
+    optionalDependencies:
+      '@babel/types': 7.29.8
 
   ast-kit@3.0.0(@babel/types@8.0.6):
     dependencies:
@@ -21628,12 +21636,13 @@ snapshots:
       exsolve: 1.1.1
       giget: 3.3.1
       jiti: 2.7.0
-      magicast: 0.5.5
       ohash: 2.0.12
       pathe: 2.0.3
       perfect-debounce: 2.1.0
       pkg-types: 2.3.3
       rc9: 3.1.0
+    optionalDependencies:
+      magicast: 0.5.5
 
   cac@7.0.0: {}
 
@@ -22685,7 +22694,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6):
+  fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6):
     dependencies:
       '@fumari/image-size': 0.1.1
       '@fumari/oxc-wasm': 0.1.0
@@ -22705,7 +22714,7 @@ snapshots:
       mdast-util-mdx: 3.0.0
       micromark: 4.0.3
       micromark-extension-gfm-table: 2.1.2
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       npm-to-yarn: 3.2.0
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
@@ -22724,7 +22733,7 @@ snapshots:
       - supports-color
       - vfile
 
-  fumadocs-mdx@16.1.6(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)):
+  fumadocs-mdx@16.1.6(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)):
     dependencies:
       '@fumari/oxc-wasm': 0.1.0
       '@mdx-js/mdx': 3.1.1
@@ -22735,9 +22744,9 @@ snapshots:
       estree-util-build-jsx: 3.0.1
       estree-util-to-js: 2.0.0
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
       magic-string: 1.4.5
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       picomatch: 4.0.7
       react: 19.2.5
       tinyexec: 1.6.0
@@ -22753,15 +22762,15 @@ snapshots:
       - mdx
       - supports-color
 
-  fumadocs-twoslash@4.0.8(@types/hast@3.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(fumadocs-ui@17.0.4(@types/mdx@2.0.13)(@types/react@19.2.14)(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4):
+  fumadocs-twoslash@4.0.8(df6c78d7801136aa17ce229e1fc24c6a):
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.2.14)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       '@shikijs/types': 4.6.2
       '@types/hast': 3.0.4
       '@types/react': 19.2.14
       cn: 0.5.2
-      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
-      fumadocs-ui: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
+      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+      fumadocs-ui: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
       mdast-util-from-markdown: 2.1.0
       mdast-util-to-hast: 13.2.2
       react: 19.2.5
@@ -22772,14 +22781,14 @@ snapshots:
       - date-fns
       - supports-color
 
-  fumadocs-typescript@6.0.1(85c095cc4d113bbbf72aef9ffc8a82ea):
+  fumadocs-typescript@6.0.1(219cac801b747d9e0f9fc9c6d3a1d01e):
     dependencies:
       '@types/hast': 3.0.4
       '@types/mdast': 4.0.4
       '@types/react': 19.2.14
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
-      fumadocs-ui: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
+      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+      fumadocs-ui: 17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4)
       hast-util-to-estree: 3.1.3
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
@@ -22790,7 +22799,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  fumadocs-ui@17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4):
+  fumadocs-ui@17.0.4(@types/mdx@2.0.13)(@types/node@26.6.5)(@types/react@19.2.14)(@types/react-dom@19.2.3(@types/react@19.2.14))(fumadocs-core@17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(tailwindcss@4.2.4):
     dependencies:
       '@fuma-translate/react': 1.0.2(@types/react@19.2.14)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       '@fumadocs/tailwind': 0.1.5(tailwindcss@4.2.4)
@@ -22807,8 +22816,8 @@ snapshots:
       '@types/react': 19.2.14
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      fumadocs-core: 17.0.4(@fumari/oxc-wasm@0.1.0)(@mdx-js/mdx@3.1.1)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/node@26.6.5)(@types/react@19.2.14)(lucide-react@1.14.0(react@19.2.5))(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)))(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(shiki@4.6.2)(zod@4.6.6)
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       next-themes: 0.4.6(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
@@ -22819,9 +22828,9 @@ snapshots:
 
   fuzzysort@4.0.2: {}
 
-  geist@1.7.2(@types/node@26.6.5)(next@16.5.3(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))):
+  geist@1.7.2(@types/node@26.6.5)(next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))):
     dependencies:
-      next: 16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
+      next: 16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))
 
   gemoji@8.1.0: {}
 
@@ -24419,10 +24428,11 @@ snapshots:
       - '@next/safe-image-optimization-wasm32'
       - babel-plugin-macros
 
-  next@16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5)):
+  next@16.5.3(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(server-only@0.0.1):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
+      '@opentelemetry/api': 1.9.1
       '@playwright/test': 1.65.1
       '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.25
@@ -24440,36 +24450,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.5.3
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
-      sharp: 0.35.6(@types/node@26.6.5)
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@img/sharp-libvips-dev'
-      - '@img/sharp-wasm32'
-      - '@next/safe-image-optimization-wasm32'
-      - babel-plugin-macros
-
-  next@16.5.3(@playwright/test@1.65.1)(@types/node@26.6.5)(react@19.2.5)(react-dom@19.2.5(react@19.2.5))(server-only@0.0.1):
-    dependencies:
-      '@next/env': 16.5.3
-      '@next/safe-image-optimization': 0.0.5
-      '@playwright/test': 1.65.1
-      '@swc/helpers': 0.5.24
-      baseline-browser-mapping: 2.11.25
-      caniuse-lite: 1.0.30001812
-      postcss: 8.5.23
-      react: 19.2.5
-      react-dom: 19.2.5(react@19.2.5)
       server-only: 0.0.1
-      styled-jsx: 5.1.6(react@19.2.5)
-    optionalDependencies:
-      '@next/swc-darwin-arm64': 16.5.3
-      '@next/swc-darwin-x64': 16.5.3
-      '@next/swc-linux-arm64-gnu': 16.5.3
-      '@next/swc-linux-arm64-musl': 16.5.3
-      '@next/swc-linux-x64-gnu': 16.5.3
-      '@next/swc-linux-x64-musl': 16.5.3
-      '@next/swc-win32-arm64-msvc': 16.5.3
-      '@next/swc-win32-x64-msvc': 16.5.3
       sharp: 0.35.6(@types/node@26.6.5)
     transitivePeerDependencies:
       - '@babel/core'
@@ -25841,6 +25822,7 @@ snapshots:
       mdast-util-from-markdown: 2.0.3
       micromark-util-types: 2.0.2
       unified: 11.0.5
+    optionalDependencies:
       vfile: 6.0.3
     transitivePeerDependencies:
       - supports-color
@@ -25864,6 +25846,7 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.1.2
       unified: 11.0.5
+    optionalDependencies:
       vfile: 6.0.3
 
   remark@15.0.1(vfile@6.0.3):
@@ -26037,8 +26020,6 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.2.19(@oxc-project/types@0.156.0)
       '@rolldown/binding-win32-arm64-msvc': 1.2.19
       '@rolldown/binding-win32-x64-msvc': 1.2.19
-    transitivePeerDependencies:
-      - '@emnapi/runtime'
 
   rolldown@1.5.1:
     dependencies:
@@ -26383,11 +26364,12 @@ snapshots:
   size-limit@12.1.0(jiti@2.7.0):
     dependencies:
       bytes-iec: 3.1.1
-      jiti: 2.7.0
       lilconfig: 3.1.3
       nanospinner: 1.2.2
       picocolors: 1.1.1
       tinyglobby: 0.2.17
+    optionalDependencies:
+      jiti: 2.7.0
 
   slash@5.1.0: {}
 
@@ -27470,7 +27452,6 @@ snapshots:
     dependencies:
       '@types/node': 26.6.5
       esbuild: 0.28.0
-      jiti: 2.7.0
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.14
@@ -27478,20 +27459,21 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
+      jiti: 2.7.0
 
   vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@types/node': 26.6.5
       esbuild: 0.28.0
-      jiti: 2.7.0
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.14
       rolldown: 1.0.0-rc.17
       tinyglobby: 0.2.17
-      yaml: 2.9.1
     optionalDependencies:
       fsevents: 2.3.3
+      jiti: 2.7.0
+      yaml: 2.9.1
 
   vite@8.3.0(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0):
     dependencies:
@@ -27543,14 +27525,11 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
-    transitivePeerDependencies:
-      - '@emnapi/runtime'
 
   vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0):
     dependencies:
       '@types/node': 26.6.5
       esbuild: 0.28.0
-      jiti: 2.7.0
       lightningcss: 1.33.0
       picomatch: 4.0.7
       postcss: 8.5.33
@@ -27558,8 +27537,7 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
-    transitivePeerDependencies:
-      - '@emnapi/runtime'
+      jiti: 2.7.0
 
   vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(yaml@2.9.1):
     dependencies:
@@ -27570,11 +27548,9 @@ snapshots:
       postcss: 8.5.33
       rolldown: 1.2.19
       tinyglobby: 0.2.17
-      yaml: 2.9.1
     optionalDependencies:
       fsevents: 2.3.3
-    transitivePeerDependencies:
-      - '@emnapi/runtime'
+      yaml: 2.9.1
 
   vitefu@1.1.3(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)):
     dependencies:
@@ -27584,7 +27560,7 @@ snapshots:
     dependencies:
       vite: 8.3.7(@types/node@26.6.5)(esbuild@0.28.0)
 
-  vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@types/node': 26.6.5
       '@vitest/expect': 4.1.5
@@ -27609,10 +27585,12 @@ snapshots:
       tinyrainbow: 3.1.1
       vite: 8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@vitest/coverage-v8': 4.1.11(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)):
+  vitest@4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)):
     dependencies:
       '@types/node': 26.6.5
       '@vitest/expect': 4.1.5
@@ -27637,10 +27615,12 @@ snapshots:
       tinyrainbow: 3.1.1
       vite: 8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@vitest/coverage-v8': 4.1.11(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)):
+  vitest@4.1.5(@types/node@26.6.5)(@vitest/coverage-v8@4.1.11)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)):
     dependencies:
       '@types/node': 26.6.5
       '@vitest/expect': 4.1.5
@@ -27665,6 +27645,8 @@ snapshots:
       tinyrainbow: 3.1.1
       vite: 8.3.7(@types/node@26.6.5)(esbuild@0.28.0)
       why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@vitest/coverage-v8': 4.1.11(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.5)
     transitivePeerDependencies:
       - msw
 
@@ -27713,7 +27695,6 @@ snapshots:
       vite: 8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
     transitivePeerDependencies:
-      - '@babel/types'
       - '@farmfe/core'
       - '@rspack/core'
       - arc-templates
@@ -27796,7 +27777,6 @@ snapshots:
       vite: 8.3.0(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
     transitivePeerDependencies:
-      - '@babel/types'
       - '@farmfe/core'
       - '@rspack/core'
       - arc-templates
@@ -27879,7 +27859,6 @@ snapshots:
       vite: 8.3.4(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
     transitivePeerDependencies:
-      - '@babel/types'
       - '@farmfe/core'
       - '@rspack/core'
       - arc-templates
@@ -27962,7 +27941,6 @@ snapshots:
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)
       vue: 3.5.44(typescript@7.1.2)
     transitivePeerDependencies:
-      - '@babel/types'
       - '@farmfe/core'
       - '@rspack/core'
       - arc-templates

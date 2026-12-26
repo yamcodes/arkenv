@@ -14,7 +14,7 @@
 		"zod": "^4.4.1"
 	},
 	"devDependencies": {
-		"@nubjs/nub": "^0.9.3",
+		"@nubjs/nub": "^0.10.0",
 		"@types/node": "^26.6.5",
 		"rimraf": "^6.1.3",
 		"typescript": "^7.1.2"
