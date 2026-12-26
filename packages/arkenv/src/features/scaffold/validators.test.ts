@@ -40,7 +40,7 @@ describe("validators templates", () => {
 				shouldInstall: false,
 			};
 			const template = getSimpleTemplate(options);
-			expect(template).toContain('import arkenv, { type } from "@arkenv/core"');
+			expect(template).toContain('import arkenv from "@arkenv/core"');
 			expect(template).toContain(
 				"NODE_ENV: \"'development' | 'production' | 'test' = 'development'\"",
 			);
@@ -226,7 +226,7 @@ describe("validators templates", () => {
 				shouldInstall: false,
 			};
 			const template = getSimpleTemplate(options);
-			expect(template).toContain('import arkenv, { type } from "@arkenv/core"');
+			expect(template).toContain('import arkenv from "@arkenv/core"');
 			expect(template).toContain(
 				"NODE_ENV: \"'development' | 'production' | 'test' = 'development'\"",
 			);
@@ -244,7 +244,7 @@ describe("validators templates", () => {
 				shouldInstall: false,
 			};
 			const template = getSimpleTemplate(options);
-			expect(template).toContain('import arkenv, { type } from "@arkenv/core"');
+			expect(template).toContain('import arkenv from "@arkenv/core"');
 			expect(template).toContain(
 				"NODE_ENV: \"'development' | 'production' | 'test' = 'development'\"",
 			);

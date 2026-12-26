@@ -3,7 +3,7 @@ import path from "node:path";
 import { intersects, validRange } from "semver";
 import type { RequirementCheckResult } from "@/shared/ports";
 import { compareSemver } from "@/shared/semver";
-import { checkTsConfig } from "./tsconfig";
+import { checkTsConfig, impliesNodeResolution } from "./tsconfig";
 
 /**
  * Check whether a declared TypeScript range allows a version that ArkEnv supports.
@@ -139,14 +139,12 @@ export async function checkRequirements(
 
 		// moduleResolution
 		const moduleRes = compilerOptions.moduleResolution?.toLowerCase();
-		const moduleType = compilerOptions.module?.toLowerCase();
 
 		const validResolutions = ["bundler", "node16", "nodenext"];
 		const isValidResolution = validResolutions.includes(moduleRes || "");
 
-		// If module is node16 or nodenext, moduleResolution defaults to that if not specified
 		const isImplicitlyValid =
-			!moduleRes && (moduleType === "node16" || moduleType === "nodenext");
+			!moduleRes && impliesNodeResolution(compilerOptions.module);
 
 		if (isValidResolution || isImplicitlyValid) {
 			results.push({

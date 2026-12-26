@@ -28,7 +28,8 @@ describe("Planner", () => {
 		expect(plan.files[0].path).toBe(path.resolve("/test", "env.ts"));
 		expect(plan.files[0].action).toBe("create");
 		expect(plan.files[0].content).toContain("export");
-		expect(plan.files[0].content).toContain("type");
+		// Strict linting and `noUnusedLocals` reject imports the schema never uses.
+		expect(plan.files[0].content).not.toContain("{ type }");
 		expect(plan.install?.dependencies).toContain("@arkenv/core");
 		expect(plan.install?.dependencies).toContain("arktype");
 	});
@@ -59,9 +60,7 @@ describe("Planner", () => {
 		expect(plan.install?.dependencies).toContain("arktype");
 		expect(plan.bootstrap?.framework).toBe("rsbuild");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
-		expect(envFile?.content).toContain(
-			'import arkenv, { type } from "@arkenv/core";',
-		);
+		expect(envFile?.content).toContain('import arkenv from "@arkenv/core";');
 	});
 
 	it("plans for nextjs framework", () => {

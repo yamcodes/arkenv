@@ -58,7 +58,7 @@ export const arktypeDialect: Dialect = {
 
 	assembleVanilla(schemaFields) {
 		return dedent /* ts */`
-	import arkenv, { type } from "@arkenv/core";
+	import arkenv from "@arkenv/core";
 
 	/**
 	 * Environment variable schema for server-side or runtime-only validation.
