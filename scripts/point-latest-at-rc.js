@@ -438,8 +438,7 @@ Auth:
          inherit the TTY so OTP works. Prefer --otp <code> or
          NPM_CONFIG_OTP so one OTP covers all packages (else npm
          prompts once per package). Break-glass only — prefer
-         workflow_dispatch → promote_rc_to_latest. See
-         skills/point-latest-at-rc/SKILL.md.`);
+         workflow_dispatch → promote_rc_to_latest.`);
 }
 
 function main() {

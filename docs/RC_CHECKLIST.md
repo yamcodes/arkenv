@@ -292,9 +292,7 @@ output and sets `latest` on each published package.
   package (npm otherwise prompts once per `dist-tag add`). Without a
   shared OTP, `dist-tag` writes inherit the TTY for interactive prompts
   (real terminal only). Same pre.json gate. Prefer CI
-  **promote_rc_to_latest**; this is escape-hatch only. Agent
-  walkthrough:
-  [skills/point-latest-at-rc/SKILL.md](../skills/point-latest-at-rc/SKILL.md).
+  **promote_rc_to_latest**; this is escape-hatch only.
 - **Local dry-run:** `nub run point-latest-at-rc -- --dry-run`
 
 `1.0.0-rc.1` may still need a one-time retag if automation lands after
