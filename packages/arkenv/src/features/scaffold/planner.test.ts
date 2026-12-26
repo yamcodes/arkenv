@@ -1,6 +1,7 @@
 import path from "node:path";
 import { shake } from "radashi";
 import { describe, expect, it } from "vitest";
+import { exampleEnvDefaults } from "./frameworks/example-env-defaults";
 import type { CollectedState } from "./plan";
 import { createPlan } from "./planner";
 
@@ -291,6 +292,35 @@ describe("Planner", () => {
 				);
 			}
 		});
+	});
+
+	it.each([
+		"vanilla",
+		"vite",
+		"nextjs",
+		"nuxt",
+		"rsbuild",
+		"bun-fullstack",
+	] as const)("leaves NODE_ENV out of the env files on %s", (framework) => {
+		for (const envKeys of [undefined, ["NODE_ENV", "PORT"]]) {
+			const { files } = createPlan({
+				...defaultState,
+				existingFiles: [],
+				options: shake({ ...defaultState.options, framework, envKeys }),
+				detectedFramework: framework,
+			});
+			for (const name of [".env", ".env.example"]) {
+				const file = files.find((f) => path.basename(f.path) === name);
+				expect.soft(file?.content, name).toMatch(/^[A-Z_]+=/);
+				expect.soft(file?.content, name).not.toContain("NODE_ENV");
+			}
+		}
+	});
+
+	it("leaves NODE_ENV out of the env files of every example", () => {
+		for (const [example, defaults] of Object.entries(exampleEnvDefaults)) {
+			expect.soft(defaults, example).not.toHaveProperty("NODE_ENV");
+		}
 	});
 
 	it("does not install arktype for Zod or Valibot", () => {

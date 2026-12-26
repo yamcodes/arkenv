@@ -11,7 +11,6 @@ import { isCodegenFramework } from "./codegen-config";
 import type { FrameworkGetFilesParams } from "./types";
 
 const ENV_KEY_DEFAULTS: Record<string, string> = {
-	NODE_ENV: "development",
 	PORT: "3000",
 	DATABASE_URL: "postgres://localhost:5432/mydb",
 };
@@ -32,12 +31,16 @@ const SCHEMA_FILE_LABEL = "environment schema";
 /**
  * Build default env var values from explicit keys.
  *
+ * `NODE_ENV` is left out: Vite and Rsbuild read it from `.env` during a build,
+ * so a value there turns production builds into development ones.
+ *
  * @param keys Environment variable keys.
  * @returns A map of env var names to default values.
  */
 export function getEnvDefaultsFromKeys(keys: string[]): Record<string, string> {
 	const defaults: Record<string, string> = {};
 	for (const key of keys) {
+		if (key === "NODE_ENV") continue;
 		defaults[key] = ENV_KEY_DEFAULTS[key] ?? "";
 	}
 	return defaults;

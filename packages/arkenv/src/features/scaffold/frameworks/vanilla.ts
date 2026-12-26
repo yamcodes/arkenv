@@ -11,7 +11,6 @@ export const vanillaStrategy: FrameworkStrategy = {
 		}
 		return {
 			PORT: "3000",
-			NODE_ENV: "development",
 		};
 	},
 
