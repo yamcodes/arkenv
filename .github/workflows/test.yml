@@ -18,7 +18,34 @@ permissions:
   id-token: write
   actions: write
 jobs:
+  # A `paths` filter on the workflow would leave required checks pending, while
+  # a job skipped by `if` counts as passed. The `!= 'false'` conditions below
+  # still run the tests when this job fails or is skipped.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      library: ${{ steps.filter.outputs.library }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code: &code
+              - "**"
+              - "!*.md"
+              - "!{.agents,.changeset,.claude,docs,skills}/**"
+            library:
+              - *code
+              - "!{apps/dash,apps/playwright-www,apps/www,examples}/**"
+
   test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +70,8 @@ jobs:
         run: nub run --no-check test:e2e:package
 
   test-typesafety:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,6 +84,8 @@ jobs:
       - run: nub run --no-check typecheck
 
   test-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,6 +104,8 @@ jobs:
       - run: nub run --no-check --node build
 
   test-vite-compatibility:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.library != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -103,6 +136,8 @@ jobs:
         run: nub run --no-check --node build --filter=vite-legacy-playground
 
   test-arktype-2:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.library != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -150,49 +185,26 @@ jobs:
         run: nub run --no-check --filter=@arkenv/core test:once
 
   test-e2e:
+    name: test-e2e (e2e) # required check; a skipped matrix job would lose this name
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 16
-    strategy:
-      matrix:
-        suite: [e2e]
-      fail-fast: false
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
       - name: Set up Turborepo Remote Cache
         uses: ./.github/actions/setup-turbo-remote-cache
         with:
           team: ${{ vars.TURBO_TEAM }}
-      - name: Set Turbo base/head for PRs
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          echo "TURBO_SCM_BASE=${{ github.event.pull_request.base.sha || github.event.before }}" >> $GITHUB_ENV
-          echo "TURBO_SCM_HEAD=${{ github.sha }}" >> $GITHUB_ENV
       - uses: ./.github/actions/setup-nub-ci
       - run: nub install
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ubuntu-latest-pw-${{ hashFiles('nub.lock') }}
-          restore-keys: |
-            ubuntu-latest-pw-
-      - name: Install Playwright browsers
-        # Chromium + Firefox only — matches playwright-www projects on Linux (webkit is macOS-only)
-        run: nubx playwright install --with-deps chromium firefox
-      - name: Build www and dependencies
-        run: nub run --no-check build --filter=www...
-      - name: Run ${{ matrix.suite }} tests (PR)
-        if: ${{ github.event_name == 'pull_request' }}
-        run: nub run --no-check test:${{ matrix.suite }} --affected --log-order=stream
-      - name: Run ${{ matrix.suite }} tests (dev/workflow_dispatch)
-        if: ${{ github.event_name != 'pull_request' }}
-        run: nub run --no-check test:${{ matrix.suite }} --log-order=stream --filter="@repo/playwright-*"
+      - name: Run e2e tests
+        run: nubx turbo run test:e2e:ci --filter=@repo/playwright-www
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: test-results-${{ matrix.suite }}
-          path: "**/test-results/**"
+          name: test-results-e2e
+          path: apps/playwright-www/test-results/
           retention-days: 30
   test-windows:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.pull_request.labels.*.name, ','), 'windows')
@@ -232,7 +244,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: test-results-windows
-          path: "**/test-results/**"
+          path: apps/playwright-www/test-results/
           retention-days: 30
 
   test-macos:
@@ -273,5 +285,5 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: test-results-macos
-          path: "**/test-results/**"
+          path: apps/playwright-www/test-results/
           retention-days: 30

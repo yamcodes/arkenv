@@ -1,5 +1,25 @@
 # @arkenv/nuxt
 
+## 1.0.0
+
+Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
+
+### Highlights
+
+- [Nuxt 3 and 4 module](https://arkenv.js.org/docs/frameworks/nuxt) (`@arkenv/nuxt/module` and `@arkenv/nuxt/standard/module`) with [`@nuxt/schema` type augmentation](https://github.com/yamcodes/arkenv/pull/1385) for `arkenv` in `nuxt.config.ts`, Nitro server bundling, and [configurable build logging](https://github.com/yamcodes/arkenv/pull/1312).
+- Coerced public env values with [client/server secret boundary enforcement](https://arkenv.js.org/docs/core-concepts/client-vs-server) across `@arkenv/nuxt` and `@arkenv/nuxt/standard`.
+- Supports Nuxt 3 or 4, Nitropack 2, and [ArkType 2 or 3](https://github.com/yamcodes/arkenv/pull/2129).
+
+### Breaking changes from v0
+
+- Flat `arkenv(schema, { exposeToClient, runtimeEnv })` is now the only supported schema shape; nested `{ server, client, shared }` bags and `expose`/`shared` aliases [were removed](https://arkenv.js.org/docs/guides/migrating-to-v1#removed-in-v1).
+- Module setup [now throws](https://github.com/yamcodes/arkenv/pull/1473) when no schema file can be resolved.
+- [Renamed `createEnv` to `arkenv`](https://github.com/yamcodes/arkenv/pull/1203), moved `@arkenv/core` and `@arkenv/standard` to [peer dependencies](https://github.com/yamcodes/arkenv/pull/1202), stopped re-exporting `type` and `Infer`, and switched to [pure ESM only](https://github.com/yamcodes/arkenv/pull/1754).
+
+### Fixes since 1.0.0-rc.6
+
+- With `@arkenv/nuxt/standard`, every key in the schema is now typed as its validated output. Server keys used to be missing from the type of `env`, so using one in a server route was a type error in Zod and Valibot apps. Reading a server key in client code still throws at runtime ([#2199](https://github.com/yamcodes/arkenv/pull/2199)).
+
 ## 1.0.0-rc.6
 
 ### Patch Changes

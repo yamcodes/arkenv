@@ -65,6 +65,11 @@
 			"dependsOn": ["^transit", "arkenv#build"],
 			"passThroughEnv": ["PLAYWRIGHT_*"]
 		},
+		// Installs the browsers in the task, so a cached pass skips that too.
+		"test:e2e:ci": {
+			"dependsOn": ["^build"],
+			"passThroughEnv": ["PLAYWRIGHT_*"]
+		},
 		"test:e2e:report": {
 			"cache": false,
 			"persistent": true

@@ -31,24 +31,13 @@ A changeset is a markdown file in the `.changeset/` directory that describes:
 2. What type of version bump (patch/minor/major)
 3. A description of the change
 
-## Changeset types
+## Choosing the bump
 
-| Type    | When to Use in v0 (Legacy)                | When to Use in v1+ (Current)             |
-| ------- | ----------------------------------------- | ----------------------------------------- |
-| `patch` | Any non-breaking change (fixes, features) | Non-breaking bug fixes                    |
-| `minor` | **Breaking changes**                      | Non-breaking new features                 |
-| `major` | Switch to v1 (only when instructed)       | **Breaking changes**                      |
-
-\* In v0, `minor` is used for **breaking changes**, not features.
-\*\* In v0, `major` is used only when explicitly transitioning to v1.
-
-## Decision guide
-
-> **Current Status:** The ArkEnv monorepo is on **v1**. It is in prerelease mode only while `.changeset/pre.json` exists. All packages follow **standard SemVer (v1+ rules)**.
+All packages follow standard SemVer, also while `.changeset/pre.json` exists and releases are prereleases.
 
 ### Use `patch` for:
 
-- Bug fixes
+- Bug fixes that don't break anything
 - Dependency updates (non-breaking)
 - Performance improvements
 - Code style/linting fixes
@@ -65,36 +54,6 @@ A changeset is a markdown file in the `.changeset/` directory that describes:
 - **Breaking changes** (any modification that requires consumers to change their code). You MUST include a `**BREAKING CHANGE**:` note at the bottom of the changeset with migration instructions.
 
 **Note**: Purely internal refactorings (e.g., library switches, internal type cleanup) that offer no tangible benefit or change to the consumer should NOT be documented in a changeset. Do not clutter the changelog with changes that are meaningless to the end user.
-
-## v0 Rules (Legacy / Reference Only)
-
-Use these rules only when working with packages still at `0.y.z` that are **not** in v1 prerelease mode:
-
-### Use `patch` for:
-
-- **Any non-breaking change** (including new features, bug fixes, dependency updates, performance improvements, etc.)
-
-### Use `minor` ONLY for:
-
-- **Breaking changes** (Required in v0 for any breaking modification. You MUST prefix the description with `**BREAKING CHANGE**:`).
-
-### Use `major` ONLY for:
-
-- Explicitly transitioning the project from v0.x.y to v1.0.0. **Only use major when explicitly instructed to switch/transition to v1.**
-
-## Decision guide (v1+ rules)
-
-For packages in **v1+** (e.g. active `v1` branch):
-
-### Use `patch` for:
-- Backward-compatible bug fixes
-- Internal performance or refactor improvements with user value
-
-### Use `minor` for:
-- Backward-compatible new features or API additions
-
-### Use `major` for:
-- **Breaking changes** (Any change that breaks backward compatibility. You MUST prefix the description with `**BREAKING CHANGE**:`).
 
 ## Creating a changeset
 
@@ -142,25 +101,23 @@ Create a file in **`.changeset/`** (at the root of `.changeset/`, **not** under 
 
 ````markdown
 ---
-"arkenv": patch
+"@arkenv/core": minor
 ---
 
-#### Add `arkenv` helper for improved type inference
+#### Add `/safe` import for non-throwing validation
 
-The `arkenv` helper now infers types from your schema without extra annotation.
+`@arkenv/core/safe` now returns a result object instead of throwing when a variable is invalid.
 
 Usage:
 
 ```ts
-import arkenv from "arkenv"
-import { type } from "arktype"
+import arkenvSafe from "@arkenv/core/safe";
 
-export const env = arkenv({
-  schema: {
-    NODE_ENV: type("'development' | 'production' | 'test'"),
-    PORT: type.number.parseable()
-  }
-})
+const result = arkenvSafe({ PORT: "number.port" });
+
+if (!result.success) {
+  console.error(result.issues);
+}
 ```
 ````
 
@@ -240,38 +197,25 @@ nub run changeset
 # Edit .changeset/<name>.md directly
 ```
 
-### 2. PR and review
+### 2. Merge the feature pull request
 
-- Changeset is part of the feature PR targeting the `dev` branch
-- Reviewers can suggest bump type changes or edits
+The changeset is part of the feature pull request, so reviewers can suggest changes to the bump or the text. After the merge, the Changesets action opens or updates the "Version Packages" pull request with the version bumps and changelog entries.
 
-### 3. Merge to dev
+### 3. Merge the "Version Packages" pull request
 
-- Merging a feature PR containing a changeset to `dev` triggers the Changesets GitHub Action
-- The action automatically creates or updates a "Version Packages" PR targeting the `dev` branch (since `baseBranch` is set to `dev` in `.changeset/config.json`)
-- This "Version Packages" PR contains all accumulated version updates and CHANGELOG entries
-
-### 4. Merge version PR
-
-- Merging the "Version Packages" PR on `dev` triggers the publication of bumped packages to npm
-- Upon successful publish, the release workflow programmatically fast-forwards the `main` branch to `dev` (`git merge dev --ff-only`) and pushes it
-- The push to `main` refreshes the **v0 docs archive** (`https://arkenv-v0.vercel.app`), not Production
-- Production / `arkenv.js.org` tracks **`v1`** (`vercel --prod` via `deploy-www.yml`)
+This publishes the bumped packages to npm.
 
 ## Pre-release versions
 
 For managing alpha, beta, and release candidate (rc) pre-releases, we follow a strict versioning policy using the `alpha` ➔ `beta` ➔ `rc` progression.
 
-To avoid duplication, the exact pre-release branching strategies, command workflows, and SemVer naming rules are documented in the [Contributing Guide](file:///Users/yamcodes/code/arkenv/docs/CONTRIBUTING.md#use-case-4-coordinating-a-major-version-eg-v1).
+The commands and naming rules are in the [Contributing Guide](../../docs/CONTRIBUTING.md#use-case-4-coordinating-a-major-version-eg-v1).
 
 ## Checking status
 
 ```bash
 # See what changesets exist
-npx changeset status
-
-# Preview version bump
-npx changeset version --dry-run
+nubx changeset status
 
 # List all changeset files
 ls .changeset/*.md
@@ -291,26 +235,14 @@ ls .changeset/*.md
 | Meaningless changes | Cluttered CHANGELOG | Only document changes with consumer value |
 | Including issue links | Redundant data | Remove # references; PR links them automatically |
 | Referencing ADRs/internal docs | Unprofessional in consumer docs | Remove ADR / internal doc references; describe user-observable changes only |
-## Common scenarios
-
-For detailed examples of common scenarios including:
-
-- Bug fixes, new features, breaking changes
-- Multiple related changes
-- Pre-release versions
-- Best practices for descriptions
-
-See **[Scenarios & Examples](references/scenarios.md)**
-
 ## References
 
-- [config.json](file:///.changeset/config.json) - Changeset configuration
-- [CHANGELOG.md](file:///CHANGELOG.md) - Generated changelog
+- [config.json](../../.changeset/config.json) - Changeset configuration
 - Changesets docs: [https://github.com/changesets/changesets](https://github.com/changesets/changesets)
 
 ## Related skills
 
-- **GitHub CLI**: See [gh-cli](../gh-cli/SKILL.md) for GitHub-related tasks.
+- **GitHub CLI**: See [gh](../gh/SKILL.md) for GitHub-related tasks.
 - **Tackle Issue**: See [tackle-issue](../tackle-issue/SKILL.md) for the workflow of addressing issues.
 
 ## Credits

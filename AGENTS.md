@@ -54,6 +54,7 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 
 ### Pull requests
 
+- One change per pull request. If you find another problem on the way, open a separate pull request or file an issue. Exceptions: very small related fixes, changes that can't work without each other, and rapid iteration the maintainer asked for.
 - Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
@@ -99,6 +100,7 @@ For all work transitioning or porting features from the `v0` (dev) branch to the
 - Spell public copy as "Typesafe" (one word), not "Type-safe".
 - Use the full phrase "environment variables" in headings and SEO-facing copy; "env vars" is fine in subheads and body.
 - Nub ([https://nubjs.com/](https://nubjs.com/)) is a real Node toolkit the user likes; never treat "Nub" as a typo for Bun. Prefer it over `tsx` / `ts-node` / `tsconfig-paths` / `dotenv`, `pnpm run`, `npx` / `pnpm exec`, `pnpm install`, and `nvm` in this repo (scripts, CI, CONTRIBUTING, AGENTS) and in `examples/` / `apps/playgrounds/`. User-facing docs keep stock defaults selected (`npx` / `node --env-file` / `tsx`) and author `package-install` fences in npm form; the tabs also offer Nub (`nubx` / `nub add`). Do not replace npm-form fences with Nub-only copy except on the dedicated Using ArkEnv with Nub guide.
+- Keep GitHub Actions workflows simple. Before writing a custom script, reuse what the repo already has, then look for a built-in feature or API of the tools in use (Turborepo, GitHub, Changesets), `actions/github-script`, or a trusted, well-known marketplace action.
 - Do not claim "zero dependencies" without "runtime" unless talking only about core/standard.
 - When changing code, clean stale or redundant comments in the touched area. Drop historical incident notes, comments that restate a removed workaround, and comments that explain why a deleted line is gone. Keep comments that explain a current non-obvious constraint.
 
