@@ -43,6 +43,13 @@ Prefer [Nub](https://nubjs.com/) (`nub run`, `nubx`, `nub install`, `nub` / `nub
 
 GitHub issues tracked via the `gh` CLI. See `.agents/docs/issue-tracker.md`.
 
+File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
+
+### Pull requests
+
+- Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
+- After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
+
 ### Triage labels
 
 Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more info`). See `.agents/docs/triage-labels.md`.
