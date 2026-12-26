@@ -26,10 +26,6 @@ const STANDARD_CODE_MAP: Record<string, EnvIssueCode> = {
 	invalid_date: "INVALID_FORMAT",
 	custom: "CUSTOM",
 	// Valibot
-	min_value: "VALUE_TOO_SMALL",
-	min_length: "VALUE_TOO_SMALL",
-	max_value: "VALUE_TOO_LARGE",
-	max_length: "VALUE_TOO_LARGE",
 	regex: "PATTERN_MISMATCH",
 	integer: "INVALID_TYPE",
 	safe_integer: "INVALID_TYPE",
@@ -39,6 +35,13 @@ const STANDARD_CODE_MAP: Record<string, EnvIssueCode> = {
 	raw_check: "CUSTOM",
 	partial_check: "CUSTOM",
 };
+
+/** Valibot's lower limits, such as `min_length` or `gt_value`. */
+const VALIBOT_MIN = /^(min|gt)_/;
+/** Valibot's upper limits, such as `max_bytes` or `lt_value`. */
+const VALIBOT_MAX = /^(max|lt)_/;
+/** Valibot's exact sizes, which are a lower and an upper limit. */
+const VALIBOT_EXACT = /^(length|bytes|graphemes|words|size)$/;
 
 /**
  * Map a Standard Schema validation issue to a normalized EnvIssueCode.
@@ -77,15 +80,21 @@ export function mapStandardCode(
 	) {
 		return "PATTERN_MISMATCH";
 	}
+	// Zod lists each branch's issues in `errors`, Valibot lists them in `issues`
+	const branches =
+		code === "invalid_union" ? issue.errors?.flat() : issue.issues;
 	if (
-		code === "invalid_union" &&
-		issue.errors
-			?.flat()
-			.some((e: any) => mapStandardCode(e, receivedVal) === "INVALID_FORMAT")
+		branches?.some(
+			(e: any) => mapStandardCode(e, receivedVal) === "INVALID_FORMAT",
+		)
 	) {
 		return "INVALID_FORMAT";
 	}
-	if (isValibotCheck) return STANDARD_CODE_MAP[issue.type] ?? "INVALID_FORMAT";
+	if (isValibotCheck) {
+		if (VALIBOT_MIN.test(issue.type)) return "VALUE_TOO_SMALL";
+		if (VALIBOT_MAX.test(issue.type)) return "VALUE_TOO_LARGE";
+		return STANDARD_CODE_MAP[issue.type] ?? "INVALID_FORMAT";
+	}
 	if (code in STANDARD_CODE_MAP) return STANDARD_CODE_MAP[code];
 	if (/regex|pattern|match/.test(msg)) {
 		return "PATTERN_MISMATCH";
@@ -102,14 +111,15 @@ export function mapStandardCode(
  */
 export function getStandardMeta(issue: any): { min?: number; max?: number } {
 	const type = issue.kind === "validation" ? issue.type : "";
+	const exact = VALIBOT_EXACT.test(type);
 	const min =
 		issue.minimum ??
 		issue.min ??
-		(/^min_(value|length)$/.test(type) ? issue.requirement : undefined);
+		(exact || VALIBOT_MIN.test(type) ? issue.requirement : undefined);
 	const max =
 		issue.maximum ??
 		issue.max ??
-		(/^max_(value|length)$/.test(type) ? issue.requirement : undefined);
+		(exact || VALIBOT_MAX.test(type) ? issue.requirement : undefined);
 	return {
 		...getArkTypeMeta(issue),
 		...(typeof min === "number" ? { min } : {}),

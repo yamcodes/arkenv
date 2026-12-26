@@ -49,6 +49,22 @@ describe("issue codes", () => {
 		expect(issueFor("/^a$/", "b").code).toBe("PATTERN_MISMATCH");
 	});
 
+	// ArkType 2, whose `ArkErrors` is an array, doesn't say if a described
+	// check is a keyword
+	it.skipIf(Object.getPrototypeOf(type.errors) === Array)(
+		"ignores a custom description",
+		() => {
+			expect(issueFor(type("/^a$/").describe("an A"), "b").code).toBe(
+				"PATTERN_MISMATCH",
+			);
+			for (const format of ["string.url", "string.email", "string.host"]) {
+				expect(
+					issueFor(type(format as "string.url").describe("a link"), "?!(").code,
+				).toBe("INVALID_FORMAT");
+			}
+		},
+	);
+
 	it("reports a rejection with only a message as CUSTOM", () => {
 		const result = arkenv(
 			{

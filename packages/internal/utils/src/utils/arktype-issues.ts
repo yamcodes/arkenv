@@ -29,8 +29,9 @@ export const ARKTYPE_CODE_MAP = {
 	Record<string, EnvIssueCode>;
 
 /**
- * What ArkType's built-in formats expect when they are checked by a predicate.
- * They share the `predicate` code with narrows, so only this tells them apart.
+ * What ArkType 2's built-in formats expect when they are checked by a
+ * predicate. They share the `predicate` code with narrows, so only this tells
+ * them apart.
  */
 const PREDICATE_FORMATS = new Set([
 	"a URL string",
@@ -59,6 +60,35 @@ export function getArkTypeExpected(error: any): string | undefined {
 }
 
 /**
+ * Check if a failed pattern or predicate belongs to a format keyword, rather
+ * than to the user's own regex or narrow.
+ *
+ * ArkType 3 puts the keyword in the error's `meta`. `.describe()` drops it, but
+ * keeps the JSON Schema format that most keywords have. ArkType 2 has neither,
+ * so there the only sign is what the error expected.
+ *
+ * @param error The ArkType error
+ * @returns Whether a format keyword failed
+ */
+function isFormatKeyword(error: any): boolean {
+	const { code, meta } = error;
+	// Only ArkType 2's errors have `nodeConfig`
+	if (!("nodeConfig" in error)) {
+		return !!(
+			meta?.keyword ??
+			meta?.format ??
+			meta?.contentEncoding ??
+			meta?.jsonSchema?.format
+		);
+	}
+	const expected = getArkTypeExpected(error) ?? "";
+	// A regex without a description of its own is "matched by <regex>"
+	return code === "pattern"
+		? !expected.startsWith("matched by ")
+		: PREDICATE_FORMATS.has(expected);
+}
+
+/**
  * Map an ArkType error to an ArkEnv issue code.
  *
  * A failed format keyword is `INVALID_FORMAT`, whether ArkType checks it with
@@ -70,11 +100,8 @@ export function getArkTypeExpected(error: any): string | undefined {
  */
 export function mapArkTypeCode(error: any): EnvIssueCode {
 	const { code } = error;
-	const expected = getArkTypeExpected(error);
 	if (
-		// A regex without a description of its own is "matched by <regex>"
-		(code === "pattern" && !expected?.startsWith("matched by ")) ||
-		(code === "predicate" && PREDICATE_FORMATS.has(expected ?? "")) ||
+		((code === "pattern" || code === "predicate") && isFormatKeyword(error)) ||
 		(code === "union" &&
 			error.errors?.some((e: any) => mapArkTypeCode(e) === "INVALID_FORMAT"))
 	) {

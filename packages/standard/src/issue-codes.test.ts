@@ -47,6 +47,10 @@ describe("issue codes", () => {
 		["Valibot UUID", v.pipe(v.string(), v.uuid())],
 		["Valibot IP", v.pipe(v.string(), v.ip())],
 		["Valibot ISO date", v.pipe(v.string(), v.isoDate())],
+		[
+			"Valibot union of formats",
+			v.union([v.pipe(v.string(), v.url()), v.pipe(v.string(), v.email())]),
+		],
 		["ArkType URL", type("string.url")],
 		["ArkType IP", type("string.ip")],
 	])("reports a failed %s as INVALID_FORMAT", (_name, validator) => {
@@ -90,6 +94,7 @@ describe("issue codes", () => {
 		["Valibot number", v.number(), "x"],
 		["Valibot integer", v.pipe(v.number(), v.integer()), "1.5"],
 		["Valibot picklist", v.picklist(["a"]), "x"],
+		["Valibot union", v.union([v.literal("a"), v.literal("b")]), "x"],
 		["ArkType number", type("number"), "x"],
 		["ArkType integer", type("number.integer"), "1.5"],
 	])("reports a failed %s as INVALID_TYPE", (_name, validator, value) => {
@@ -123,6 +128,27 @@ describe("issue codes", () => {
 			"abc",
 			"VALUE_TOO_LARGE",
 			{ max: 2 },
+		],
+		[
+			"Valibot maxBytes",
+			v.pipe(v.string(), v.maxBytes(1)),
+			"abc",
+			"VALUE_TOO_LARGE",
+			{ max: 1 },
+		],
+		[
+			"Valibot gtValue",
+			v.pipe(v.number(), v.gtValue(5)),
+			"1",
+			"VALUE_TOO_SMALL",
+			{ min: 5 },
+		],
+		[
+			"Valibot length",
+			v.pipe(v.string(), v.length(2)),
+			"abc",
+			"INVALID_FORMAT",
+			{ min: 2, max: 2 },
 		],
 		["ArkType max", type("number <= 5"), "9", "VALUE_TOO_LARGE", { max: 5 }],
 	])("reports the limit of %s", (_name, validator, value, code, meta) => {
