@@ -11,6 +11,8 @@ v0's `arkenv` package was the library. On v1 that name is the CLI, and
 importing it as a library throws. Vite and Bun no longer take a schema
 in the plugin call. All v1 packages ship under the `latest` npm tag.
 
+The [v0 docs](https://arkenv-v0.vercel.app) stay online.
+
 <Callout type="info" title="Coming from T3 Env?">
   Use [Migrating from T3 Env](/docs/guides/migrating-from-t3-env)
   instead. This page is the v0 to v1 package move.
@@ -19,6 +21,10 @@ in the plugin call. All v1 packages ship under the `latest` npm tag.
 Set TypeScript `moduleResolution` to `"bundler"`, `"node16"`, or
 `"nodenext"`. Legacy `"node"` does not load package `exports` subpaths
 such as `@arkenv/standard/valibot`.
+
+v1 packages are ESM only. `import` works everywhere. If you load ArkEnv
+with `require()`, you need Node.js 20.19+, 22.12+, or 24, and the
+function is on `.default`.
 
 ## Package names
 
@@ -51,6 +57,10 @@ Importing `arkenv` as a library throws. Swap packages first.
     If you want Zod or Valibot without ArkType, install
     [`@arkenv/standard`](/docs/validators) instead of
     `@arkenv/core` and `arktype`.
+
+    Install one of the two even if you only used a framework package. On
+    v0, packages such as `@arkenv/nextjs` brought the runtime with them.
+    On v1 it's a peer dependency.
   </Step>
 
   <Step>
@@ -60,6 +70,32 @@ Importing `arkenv` as a library throws. Swap packages first.
     `@arkenv/standard`). Framework packages keep their names. Keep
     exporting `env` from your schema module and import it as
     `{ env } from "./env"`.
+
+    | v0 import                                                 | v1 import                                                   |
+    | --------------------------------------------------------- | ----------------------------------------------------------- |
+    | `arkenv`                                                  | `@arkenv/core`                                              |
+    | `arkenv/standard`                                         | `@arkenv/standard` (`@arkenv/standard/valibot` for Valibot) |
+    | `ArkEnvError` from `arkenv/core`                          | `ArkEnvError` from `@arkenv/core` or `@arkenv/standard`     |
+    | `getSchemaKeys` from `arkenv`                             | `getSchemaKeys` from `@arkenv/core/issues`                  |
+    | `type` or `Infer` from `@arkenv/nextjs` or `@arkenv/nuxt` | `type` or `Infer` from `@arkenv/core`                       |
+    | `arkenv` or `hybrid` from `@arkenv/bun-plugin`            | `arkenvPlugin` from `@arkenv/bun-plugin`                    |
+  </Step>
+
+  <Step>
+    ### Rename `createEnv` to `arkenv`
+
+    v0 exported the same function under two names. v1 keeps only
+    `arkenv`, as the default export and as a named export:
+
+    ```diff title="./env.ts"
+    - import { createEnv } from "arkenv";
+    + import { arkenv } from "@arkenv/core";
+
+    - export const env = createEnv({
+    + export const env = arkenv({
+        PORT: "number.port",
+      });
+    ```
   </Step>
 </Steps>
 
@@ -287,7 +323,7 @@ old `expose` / `shared` option aliases are gone — see
 
 ## Strict layout removed (alpha hard cut)
 
-Earlier alphas shipped `npx arkenv init --strict` plus
+v0 and earlier v1 alphas shipped `init --strict` plus
 `@arkenv/nextjs/server` / `@arkenv/nuxt/client` (and related subpaths).
 That layout engine is gone. Flat `env.ts` is the only first-class path.
 `withArkEnv` no longer takes a `layout` option, including the old
@@ -308,18 +344,19 @@ export const env = arkenv({
 ```ts title="./env/server.ts"
 import "server-only";
 import arkenv from "@arkenv/core";
-import { env as clientEnv } from "./client";
 
-export const env = arkenv(
-  { DATABASE_URL: "string" },
-  { extends: [clientEnv] },
-);
+export const env = arkenv({
+  DATABASE_URL: "string",
+});
 ```
+
+Server code that also needs public keys imports them from
+`./env/client`.
 
 On Nuxt, use `@arkenv/nuxt` for the client module and `@arkenv/core` for
 the server module. Never import the server module from client code.
-Full recipe:
-[Client vs. server](/docs/core-concepts/client-vs-server#advanced-two-module-recipe).
+See [Client vs. server](/docs/core-concepts/client-vs-server) for what
+each layout protects.
 
 ## Dead-code elimination
 
@@ -327,6 +364,19 @@ Full recipe:
 `if (env.VITE_FLAG)` does not. v1 takes that trade-off: the client stub
 is a few bytes per key, no validator ships to the browser, and server
 secrets stay off the client.
+
+## CLI commands
+
+The CLI moved from `@arkenv/cli` to `arkenv`, so `npx @arkenv/cli init`
+is now `npx arkenv init`. Update these in scripts too:
+
+- `init --host-preset` (`-H`) is now `init --preset` (`-P`).
+- `add host` is gone. Copy the variables from
+  [Hosting presets](/docs/core-concepts/hosting-presets) into your
+  `env.ts` instead.
+- `--json` and `--agent` print a new shape. Read `ok`, `error.code`, and
+  `nextActions` instead of `status`, `code`, and `retryWith`. See
+  [`init --agent`](/docs/reference/init#agent).
 
 ## CLI schema location
 

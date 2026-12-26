@@ -1,0 +1,62 @@
+---
+title: ArkEnv 1.0
+description: ArkEnv 1.0 is stable. Typesafe environment variables with ArkType, Zod, or Valibot, and one env object across every supported framework.
+author: Yam Borodetsky
+authorGithub: yamcodes
+draft: false
+---
+
+ArkEnv 1.0 is stable and live on npm. All 12 packages are out at `1.0.0`,
+closing the 135 issues on the
+[v1 milestone](https://github.com/yamcodes/arkenv/milestone/1?closed=1).
+
+1.0 is our commitment to the APIs you build on. One schema validates your
+environment variables before your application code runs, and TypeScript infers
+the types from that same schema.
+
+```ts title="./env.ts" twoslash
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  DATABASE_URL: "string.url",
+  PORT: "number.port = 3000",
+  NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+});
+```
+
+## What's in 1.0
+
+- **[Your validator](/docs/validators):** Use `@arkenv/core` for ArkType, or `@arkenv/standard` for
+  Zod, Valibot, and other Standard Schema validators. Both have zero runtime
+  dependencies.
+- **[One `env` object](/docs/frameworks):** Next.js, Nuxt, Vite, Bun, Rsbuild, and TanStack Start all
+  read from the same `import { env } from "./env"`. Server secrets stay out of
+  the client bundle, and reading one from client code throws.
+- **A CLI:** [`arkenv init`](/docs/reference/init) sets up your project, and
+  [`arkenv check`](/docs/reference/check) validates your environment in CI.
+- **[Coding-agent tooling](/docs/guides/ai):** The ArkEnv plugin helps assistants set up your
+  schema and catch raw `process.env` reads.
+
+## Get started or upgrade
+
+Set up ArkEnv in a new or existing project:
+
+```package-install
+npx arkenv init
+```
+
+Then pick the guide that matches your project:
+
+- **New to ArkEnv:** [Getting started](/docs/getting-started)
+- **Upgrading from v0:** [Migrating to v1](/docs/guides/migrating-to-v1). The
+  runtime moved from `arkenv` to `@arkenv/core`, and `arkenv` is now the CLI. The
+  [v0 docs](https://arkenv-v0.vercel.app) stay online.
+- **Coming from T3 Env:**
+  [Migrating from T3 Env](/docs/guides/migrating-from-t3-env)
+
+Questions, feedback, or something you built with 1.0? Share it on
+[GitHub Discussions](https://github.com/yamcodes/arkenv/discussions) or
+[X](https://x.com/_yamcodes).
+
+Thanks to everyone who tested the alphas and release candidates and helped get
+1.0 over the line.
