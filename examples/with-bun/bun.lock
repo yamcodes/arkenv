@@ -5,7 +5,7 @@
     "": {
       "name": "arkenv-example-with-bun",
       "dependencies": {
-        "@arkenv/core": "1.0.0-rc.5",
+        "@arkenv/core": "^1.0.0",
         "arktype": "^3.0.6",
       },
       "devDependencies": {
@@ -16,7 +16,7 @@
     },
   },
   "packages": {
-    "@arkenv/core": ["@arkenv/core@1.0.0-rc.5", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-ULP0kbFyY8ytvCNFkkfq+Y9ZXHF4/ngkBRzUPisq+JLY0Ll7xlOej4HJBw4FlN1GIFrJKwn+nnCq4eVt2Brnpg=="],
+    "@arkenv/core": ["@arkenv/core@1.0.0", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-3WVwmN21RjaJwG6++18belzQajCoF3Vajev8gKzWBV4qzRebrmp45CBZw5WVN79Ig7G+PRbn609NubPM6KGn9A=="],
 
     "@types/bun": ["@types/bun@1.4.2", "", { "dependencies": { "bun-types": "1.4.2" } }, "sha512-GimotNn7+ZV0uVArItBbriZsR1oNf0+WTzPkdcFrzShI7k2norL0uzEaJT8T33dWr7O/c9ZDuAFQrctKCi72oQ=="],
 
