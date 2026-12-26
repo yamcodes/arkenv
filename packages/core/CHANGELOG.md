@@ -6,6 +6,21 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Keep sensitive values out of logged errors _[`#2227`](https://github.com/yamcodes/arkenv/pull/2227) [`a934952`](https://github.com/yamcodes/arkenv/commit/a934952a40b5232a7cf6bfc2d1cefe07501e471d) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	When validation failed, the error message showed `[REDACTED]` for a sensitive variable, but the raw value was still attached to the error's `issues`, so it could end up in logs.
+	
+	For sensitive variables, `received` is now left out when an error or its issues are logged, copied, or turned into JSON. Reading `issue.received` in code still returns the raw value, and `debugSecrets` still shows it everywhere.
+	
+	A sensitive value that a custom ArkType check writes into its `expected` description is now redacted too. So are values nested inside a sensitive variable, such as `API_KEY.url` or `API_KEY[0]`, including in `arkenv check`.
+	
+	If a startup check failed on an earlier version, look for the value in your logs and rotate it if it's there.
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.

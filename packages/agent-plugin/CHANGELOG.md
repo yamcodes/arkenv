@@ -1,5 +1,14 @@
 # @arkenv/agent-plugin
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Match the plugin version to the package version _[`#2207`](https://github.com/yamcodes/arkenv/pull/2207) [`8892e14`](https://github.com/yamcodes/arkenv/commit/8892e14c1625fc4b59f7dde30057204f38a1c7a0) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The plugin manifests now carry the released package version instead of `0.0.0`, so coding agents can detect new versions and update an installed ArkEnv plugin.
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.

@@ -9,6 +9,64 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Accept TypeScript `^5` in `arkenv init` _[`#2223`](https://github.com/yamcodes/arkenv/pull/2223) [`22238d7`](https://github.com/yamcodes/arkenv/commit/22238d70e05d46b2fa87b7f8c0b465e5e247b3c2) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now runs whenever your TypeScript range allows 5.1.0 or later, such as `^5`, `5.x` or `>=4.7`. It used to stop with "Technical requirements not met" on new `create-next-app` projects.
+	
+	For values that aren't a version range, such as `latest` or `catalog:`, `init` now shows a warning and continues.
+- #### Run `arkenv init` in new Vite, Rsbuild and Nuxt apps _[`#2228`](https://github.com/yamcodes/arkenv/pull/2228) [`4b51d1e`](https://github.com/yamcodes/arkenv/commit/4b51d1e526f839d35424d5ca0d11cba7018dbc11) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer stops with "Strict mode must be enabled" in new apps from these templates:
+	
+	- **Vite and Rsbuild:** TypeScript 6 and later turn on `strict` by default, so `init` now accepts a `tsconfig` that leaves it out.
+	- **Vite:** the generated `env.ts` no longer has an unused import, which failed the type check in `npm run build`.
+	- **Nuxt:** `init` now reads the app config that the root `tsconfig.json` references.
+- #### Install `@arkenv/core` on Next.js and Nuxt _[`#2221`](https://github.com/yamcodes/arkenv/pull/2221) [`dde16c8`](https://github.com/yamcodes/arkenv/commit/dde16c8a8c5d45b800418d76519a61994eb60cca) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With ArkType, `arkenv init` now adds `@arkenv/core` to your Next.js or Nuxt app. It used to be left out, so a new app failed to build with `Cannot find module '@arkenv/core'`.
+	
+	If you already ran `init`, install it yourself:
+	
+	```sh
+	npm install @arkenv/core
+	```
+- #### Keep sensitive values out of logged errors _[`#2227`](https://github.com/yamcodes/arkenv/pull/2227) [`a934952`](https://github.com/yamcodes/arkenv/commit/a934952a40b5232a7cf6bfc2d1cefe07501e471d) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	When validation failed, the error message showed `[REDACTED]` for a sensitive variable, but the raw value was still attached to the error's `issues`, so it could end up in logs.
+	
+	For sensitive variables, `received` is now left out when an error or its issues are logged, copied, or turned into JSON. Reading `issue.received` in code still returns the raw value, and `debugSecrets` still shows it everywhere.
+	
+	A sensitive value that a custom ArkType check writes into its `expected` description is now redacted too. So are values nested inside a sensitive variable, such as `API_KEY.url` or `API_KEY[0]`, including in `arkenv check`.
+	
+	If a startup check failed on an earlier version, look for the value in your logs and rotate it if it's there.
+- #### Leave `NODE_ENV` out of the generated `.env` files _[`#2232`](https://github.com/yamcodes/arkenv/pull/2232) [`4df7771`](https://github.com/yamcodes/arkenv/commit/4df7771cfeca42b71014ae096db4ad9ca6f18f14) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer writes `NODE_ENV=development` to `.env` and `.env.example`. Vite and Rsbuild read that value during a build, so production builds shipped the development version of React.
+	
+	If you already ran `init`, remove the `NODE_ENV` line from your `.env`. The generated schema still defaults to `development` when `NODE_ENV` is not set.
+	
+	`arkenv check --verify-example` no longer requires `NODE_ENV` in the example file. When `init` finds `NODE_ENV` in an existing project, the schema it writes for vanilla, Vite, Rsbuild, and Bun projects now defaults to `development` too.
+- #### Install ArkType 2 on Next.js versions that can't bundle ArkType 3 _[`#2216`](https://github.com/yamcodes/arkenv/pull/2216) [`d84be02`](https://github.com/yamcodes/arkenv/commit/d84be0298e008c53fd8213e52ffb3917fb9506fa) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now installs `arktype@2` when your app uses Next.js 14.2.4 or earlier. It used to install ArkType 3, and `next build` then failed with `Module parse failed: Unexpected token`.
+	
+	```bash
+	# In an app on Next.js 14.2.4 or earlier
+	npx arkenv init # installs arktype@2
+	```
+	
+	Apps on Next.js 14.2.5 or later still get the latest ArkType. If your app already lists ArkType 3, `init` doesn't downgrade it.
+
 ## 1.0.0
 
 Typesafe environment variables for TypeScript with ArkType, Zod, or Valibot.
