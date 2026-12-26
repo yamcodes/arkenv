@@ -102,13 +102,13 @@
 		{
 			"name": "@arkenv/standard",
 			"path": "dist/index.js",
-			"limit": "4.5 kB",
+			"limit": "4.6 kB",
 			"import": "*"
 		},
 		{
 			"name": "@arkenv/standard/valibot",
 			"path": "dist/valibot.js",
-			"limit": "4.5 kB",
+			"limit": "4.6 kB",
 			"import": "*",
 			"ignore": [
 				"@valibot/to-json-schema"
@@ -117,7 +117,7 @@
 		{
 			"name": "@arkenv/standard/zod-mini",
 			"path": "dist/zod-mini.js",
-			"limit": "4.5 kB",
+			"limit": "4.6 kB",
 			"import": "*",
 			"ignore": [
 				"zod",

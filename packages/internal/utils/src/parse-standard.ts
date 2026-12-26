@@ -1,6 +1,7 @@
 import type { Dict, StandardSchemaV1 } from "@repo/types";
 import { coerceEnvironment } from "./coercion";
 import { ArkEnvError, type EnvIssue, type EnvIssueMeta } from "./core";
+import { getArkTypeExpected } from "./utils/arktype-issues";
 import {
 	buildEnvIssue,
 	formatStandardIssueMessage,
@@ -247,16 +248,11 @@ export function parseStandard(
 					receivedVal = (issue as any).received;
 				}
 
-				const issueCode = (issue as any).code || "invalid_type";
 				const msg = issue.message || "";
-				const code = mapStandardCode(issueCode, msg, receivedVal);
+				const code = mapStandardCode(issue, receivedVal);
 
-				const expected = (issue as any).expected || undefined;
-				const bounds = getStandardMeta(issue);
-
-				const meta: EnvIssueMeta = {
-					...bounds,
-				};
+				const expected = getArkTypeExpected(issue);
+				const meta: EnvIssueMeta = getStandardMeta(issue);
 				const iss = issue as any;
 				if (iss.validation !== undefined) meta.validation = iss.validation;
 				if (traversalError !== undefined) {
