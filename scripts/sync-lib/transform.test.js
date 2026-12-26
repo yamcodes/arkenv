@@ -53,7 +53,28 @@ describe("transformPackageJson", () => {
 		expect(result.dependencies["@arkenv/core"]).toBe("1.0.0-rc.1");
 	});
 
-	it("adds a caret only for stable workspace versions", () => {
+	it("pins an unpublished stable version to the one npm calls latest", () => {
+		const lookups = [];
+		const result = transformPackageJson(
+			{
+				name: "playground",
+				dependencies: { "@arkenv/core": "workspace:*" },
+			},
+			{ name: "basic" },
+			{},
+			{
+				getWorkspacePackageVersion: () => "1.0.1",
+				lookupPublished: (name, tag) => {
+					lookups.push([name, tag]);
+					return "1.0.0";
+				},
+			},
+		);
+		expect(lookups).toEqual([["@arkenv/core", "latest"]]);
+		expect(result.dependencies["@arkenv/core"]).toBe("^1.0.0");
+	});
+
+	it("keeps an exact pin when latest is a prerelease", () => {
 		const result = transformPackageJson(
 			{
 				name: "playground",
@@ -63,15 +84,16 @@ describe("transformPackageJson", () => {
 			{},
 			{
 				getWorkspacePackageVersion: () => "1.0.0",
-				lookupPublished: () => {
-					throw new Error("stable versions must not hit the registry");
-				},
+				lookupPublished: () => "1.0.0-rc.5",
 			},
 		);
-		expect(result.dependencies["@arkenv/core"]).toBe("^1.0.0");
+		expect(result.dependencies["@arkenv/core"]).toBe("1.0.0-rc.5");
 	});
 
-	it("throws when the dist-tag lookup misses so check mode cannot fake drift", () => {
+	it.each([
+		"1.0.0-rc.0",
+		"1.0.0",
+	])("throws when the dist-tag lookup misses for %s so check mode cannot fake drift", (version) => {
 		expect(() =>
 			transformPackageJson(
 				{
@@ -81,7 +103,7 @@ describe("transformPackageJson", () => {
 				{ name: "basic" },
 				{},
 				{
-					getWorkspacePackageVersion: () => "1.0.0-rc.0",
+					getWorkspacePackageVersion: () => version,
 					lookupPublished: () => null,
 				},
 			),
