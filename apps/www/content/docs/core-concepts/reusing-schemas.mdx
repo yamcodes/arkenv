@@ -132,10 +132,11 @@ Export the schema once, then call `arkenv()` (or the framework/plugin entry) whe
 
 TypeScript keeps full inference on every call site.
 
-## Separate client and server modules
+## Separate client and server modules [#extending-schemas-in-frameworks]
 
-To keep secret names out of client types, split the schema into two
-modules instead of sharing one. See the
+To keep secret names out of client types, split the schema into a client
+module and a server module. Server code that needs both imports from
+each one. See the
 [two-module recipe](/docs/core-concepts/client-vs-server#advanced-two-module-recipe).
 
 ## Monorepo packages
