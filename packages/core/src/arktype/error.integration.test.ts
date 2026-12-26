@@ -1,5 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
-import arkenv, { type ArkEnvError, type } from "@";
+import arkenv, { ArkEnvError, type } from "@";
+import { resolvedArktypeMajor } from "../test-utils/resolved-arktype-major";
+
+// ArkType 2 reports undeclared keys as `predicate`, the same code as a narrow
+const undeclaredKeyCode =
+	resolvedArktypeMajor() < 3 ? "CUSTOM" : "UNDECLARED_KEY";
+
+/**
+ * Run a call that must throw, and collect its issues as `code` and `path`.
+ *
+ * @param run The `arkenv()` call under test
+ * @returns The `code` and `path` of each issue on the thrown `ArkEnvError`
+ */
+const collectIssues = (run: () => unknown) => {
+	try {
+		run();
+	} catch (error) {
+		if (!(error instanceof ArkEnvError)) throw error;
+		return error.issues.map(({ code, path }) => ({ code, path }));
+	}
+	return expect.fail("Should have thrown");
+};
 
 // Helper to strip ANSI color codes (ESC character code 27)
 const stripAnsi = (str: string) =>
@@ -218,6 +239,58 @@ describe("arkenv + type + errors + utils integration", () => {
 				expect(envError.message).toContain("HOST");
 				expect(envError.message).toContain("PORT");
 			}
+		});
+	});
+
+	describe("issue codes", () => {
+		it("reports a rejected undeclared key", () => {
+			const issues = collectIssues(() =>
+				arkenv(
+					{ HOST: "string" },
+					{
+						env: { HOST: "localhost", EXTRA: "1" },
+						onUndeclaredKey: "reject",
+					},
+				),
+			);
+
+			expect(issues).toEqual([{ code: undeclaredKeyCode, path: "EXTRA" }]);
+		});
+
+		it("reports each rejected undeclared key under its own path", () => {
+			const issues = collectIssues(() =>
+				arkenv(
+					{ HOST: "string" },
+					{
+						env: { HOST: "localhost", EXTRA: "1", OTHER: "2" },
+						onUndeclaredKey: "reject",
+					},
+				),
+			);
+
+			expect(issues).toHaveLength(2);
+			expect(issues).toEqual(
+				expect.arrayContaining([
+					{ code: undeclaredKeyCode, path: "EXTRA" },
+					{ code: undeclaredKeyCode, path: "OTHER" },
+				]),
+			);
+		});
+
+		it("reports a failed narrow as CUSTOM", () => {
+			const issues = collectIssues(() =>
+				arkenv(
+					{
+						HOST: type("string").narrow(
+							(host, ctx) =>
+								host.endsWith(".internal") || ctx.mustBe("an internal host"),
+						),
+					},
+					{ env: { HOST: "localhost" } },
+				),
+			);
+
+			expect(issues).toEqual([{ code: "CUSTOM", path: "HOST" }]);
 		});
 	});
 });
