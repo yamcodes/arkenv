@@ -5,7 +5,7 @@ const rawTag =
 
 /**
  * The active release channel tag for ArkEnv (e.g. "alpha", "rc", or "" for GA).
- * Drives the Release Candidate badge and channel labeling — not install CTAs.
+ * Drives the homepage announcement badge and channel labeling — not install CTAs.
  */
 export const RELEASE_TAG = rawTag.trim();
 
