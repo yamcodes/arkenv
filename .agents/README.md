@@ -8,11 +8,13 @@ This directory is the central hub for AI agent metadata, configuration, and guid
 
 ### Core metadata
 
-- **`AGENTS.md`**: The primary entry point for agents. It contains the "Agent Skills" block that defines how skills like `triage`, `to-prd`, and `diagnose` should operate in this repo.
+- **`skills`**: A link to the root `skills/` directory. `.github/skills` and `.claude/skills` link to the same place, so every agent reads one copy.
+
+Instructions for agents live in the root [`AGENTS.md`](../AGENTS.md), including the "Agent skills" block that defines how skills like `triage`, `to-prd`, and `diagnose` operate in this repo. `CLAUDE.md` files only import the `AGENTS.md` next to them.
 
 ### Skill configuration (matt pocock's engineering skills)
 
-Instructional documentation for automated skills, located in `.agent/docs/`:
+Instructional documentation for automated skills, located in `.agents/docs/`:
 
 - **`docs/issue-tracker.md`**: How to use the `gh` CLI to manage issues and PRDs.
 - **`docs/triage-labels.md`**: Mapping of canonical triage roles (e.g., `needs-triage`) to this repo's specific GitHub labels.

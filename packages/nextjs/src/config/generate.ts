@@ -15,6 +15,20 @@ const GENERATED_FOOTER = `
 export default arkenv;
 `;
 
+// Written into the generated file, so it can't refer to types that
+// `@arkenv/nextjs/standard` doesn't export.
+const STANDARD_RETURN_TYPE = `Readonly<{
+	[K in keyof TSchema]: TSchema[K] extends {
+		readonly "~standard": {
+			readonly types?: { readonly output: infer TOutput } | undefined;
+		};
+	}
+		? TOutput
+		: unknown;
+}>`;
+
+const ARKTYPE_RETURN_TYPE = "Readonly<distill.Out<at.infer<TSchema>>>";
+
 /**
  * Generate the flat `@/.arkenv` factory module for Next.js codegen.
  *
@@ -34,12 +48,7 @@ export function generateFlatFactoryCode(
 	const typeImport = isStandard
 		? ""
 		: '\nimport type { type as at, distill } from "arktype";';
-	const returnType = isStandard
-		? "Readonly<TSchema>"
-		: "Readonly<distill.Out<at.infer<TSchema>>>";
-	const castReturn = isStandard
-		? ""
-		: " as unknown as Readonly<distill.Out<at.infer<TSchema>>>";
+	const returnType = isStandard ? STANDARD_RETURN_TYPE : ARKTYPE_RETURN_TYPE;
 	const callPrefix = "coreArkenv";
 
 	return `${GENERATED_HEADER}
@@ -67,7 +76,7 @@ export function arkenv<
 			${runtimeEnvLines}
 		},
 	} as any);
-	return env${castReturn};
+	return env as unknown as ${returnType};
 }
 ${GENERATED_FOOTER}`;
 }
