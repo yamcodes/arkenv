@@ -1,7 +1,5 @@
 import { generateOGImage } from "fumadocs-ui/og";
 
-export const runtime = "edge";
-
 export const alt = "ArkEnv";
 export const size = {
 	width: 1200,

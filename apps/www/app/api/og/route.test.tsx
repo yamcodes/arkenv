@@ -67,4 +67,9 @@ describe("api/og route", () => {
 			}),
 		);
 	});
+
+	it("should not declare the Edge runtime", async () => {
+		const routeModule = await import("./route");
+		expect(routeModule).not.toHaveProperty("runtime", "edge");
+	});
 });
