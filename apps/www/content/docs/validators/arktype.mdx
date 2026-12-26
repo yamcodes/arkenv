@@ -285,14 +285,15 @@ The same order applies to any other `configure()` option. If
 
 ### Cloudflare Workers
 
-Workers allow `new Function` only while the Worker loads. Where you call
-`arkenv()` decides what that means for you:
+Workers allow `new Function` only while the Worker loads, so ArkType
+can't compile a validator during a request. Where you call `arkenv()`
+decides whether that matters:
 
-- **At module load:** `arkenv()` runs once as the Worker starts, when
-  compiling is still allowed.
+- **At module load:** `arkenv()` validates once as the Worker starts, so
+  requests don't pay for validation.
 - **Per request:** `arkenv(schema, { env })` with
   [request bindings](/docs/core-concepts/defining-your-schema#custom-env-source)
-  validates without compiling, on every request. Use the
+  validates on every request, without compiling. Use the
   [`@arkenv/standard` setup](#set-up-arkenvstandard) to run precompiled
   validators instead.
 
