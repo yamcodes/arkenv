@@ -55,6 +55,7 @@ console.log(`Found @arkenv/standard tarball: ${standardTarballPath}`);
 const tempBaseDir = fs.mkdtempSync(path.join(os.tmpdir(), "arkenv-e2e-"));
 console.log(`Created temporary E2E directory: ${tempBaseDir}`);
 
+const tscPath = path.join(rootDir, "node_modules/.bin/tsc");
 const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
 
 try {
@@ -158,6 +159,15 @@ try {
 			console.log(
 				`✅ Verified: 'arktype' is NOT present in ${fixture} fixture node_modules`,
 			);
+
+			// The published types must resolve without the optional peer. The
+			// workspace's TypeScript is used, but modules resolve from the fixture.
+			execSync(`"${tscPath}" --noEmit --skipLibCheck false`, {
+				cwd: fixtureDestDir,
+				stdio: "inherit",
+				shell: true,
+			});
+			console.log(`✅ Verified: ${fixture} type checks without skipLibCheck`);
 		}
 
 		// Run start script and assert output

@@ -1,6 +1,26 @@
+/**
+ * Types that need `arktype`. Keep them out of the root entry: a type bundle that
+ * reaches this file imports `arktype`, and `@arkenv/standard` must not.
+ */
+
 import type { ArkErrors, Type } from "arktype";
 import type { Dict } from "./helpers";
+import type { SchemaShape } from "./schema";
 import type { StandardSchemaV1 } from "./standard-schema";
+
+/**
+ * @internal
+ *
+ * Compiled ArkType schema accepted by ArkEnv.
+ * Produced by `arktype.type(...)` or `scope(...)`.
+ *
+ * Represents an already-constructed ArkType `Type` instance that
+ * defines the full environment schema.
+ *
+ * This form bypasses schema validation and is intended for advanced
+ * or programmatic use cases where schemas are constructed dynamically.
+ */
+export type CompiledEnvSchema = Type<SchemaShape, any>;
 
 /**
  * Extract the inferred type from a schema definition.

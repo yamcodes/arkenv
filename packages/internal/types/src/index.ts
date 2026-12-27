@@ -7,6 +7,5 @@
 
 export type * from "./filter-by-prefix";
 export type * from "./helpers";
-export type * from "./infer-type";
-export * from "./schema";
+export type * from "./schema";
 export type * from "./standard-schema";

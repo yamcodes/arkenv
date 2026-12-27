@@ -155,7 +155,7 @@ This ensures the library works in real scenarios while keeping examples clean an
 **Focus:**
 
 - Recreating real-world user installations by packaging the monorepo output and installing the `.tgz` tarball.
-- Verifying standard-schema validator integrations function correctly without having optional peer dependencies (`arktype`) installed.
+- Verifying standard-schema validator integrations function correctly without having optional peer dependencies (`arktype`) installed, and that the published types pass with `skipLibCheck` off.
 
 **Key Characteristics:**
 
@@ -169,7 +169,7 @@ This ensures the library works in real scenarios while keeping examples clean an
 **Focus:**
 
 - Inspecting built ESM and CJS files to ensure no forbidden dependency imports.
-- Ensuring the `standard` and `core` tiers do not import or require the `arktype` library.
+- Ensuring that `@arkenv/standard`, including its type files, never refers to `arktype` or `@arkenv/core`.
 - Executing bundle size budget verifications using `size-limit`.
 
 ## Running tests
