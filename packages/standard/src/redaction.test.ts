@@ -231,7 +231,6 @@ describe("redaction of the login in a URL", () => {
 		["a password with a newline", "redis://:hunter1\nhunter2@localhost:6379/0"],
 		["a username with a space", "redis://my user:hunter2@localhost:6379/0"],
 		["a username with a slash", "redis://my/user:hunter2@localhost:6379/0"],
-		["a token with a space", "redis://my hunter2@localhost:6379/0"],
 		["a username with a quote", 'redis://my"user:hunter2@localhost:6379/0'],
 		["a username with brackets", "redis://[R2D2]:hunter2@localhost:6379/0"],
 		["a password with slashes", "redis://://hunter2@localhost:6379/0"],
@@ -252,6 +251,7 @@ describe("redaction of the login in a URL", () => {
 	it.each([
 		"http://localhost:3000",
 		"https://example.com/@user",
+		"https://example.com someone@example.com",
 		"https://unpkg.com/arkenv@1.0.1",
 		"someone@example.com",
 	])("shows %s, which has no login", (value) => {

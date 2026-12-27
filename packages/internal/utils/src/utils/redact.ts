@@ -11,13 +11,13 @@ const SENSITIVE_PATTERN =
 /**
  * Matches the login in a URL, such as `//user:password@`. Everything after the
  * `//` up to the last `@` counts, because a password with an unescaped `/`, `@`
- * or space is a common reason for a URL to be invalid. Without a `:`, a `/` ends
- * the login, so that `https://example.com/@user` is still shown. A `:` before
- * `//` belongs to the next URL. The scheme isn't checked, so that a mistyped one
- * doesn't show the password. A login that's already redacted is skipped, so that
- * a second pass keeps the text after it.
+ * or space is a common reason for a URL to be invalid. Without a `:`, a `/` or
+ * space ends the login, so that `https://example.com/@user` is still shown. A `:`
+ * before `//` belongs to the next URL. The scheme isn't checked, so that a
+ * mistyped one doesn't show the password. A login that's already redacted is
+ * skipped, so that a second pass keeps the text after it.
  */
-const URL_LOGIN_PATTERN = /\/\/(?!\[REDACTED)([^:]*:(?!\/\/).*|[^/]*)@/gs;
+const URL_LOGIN_PATTERN = /\/\/(?!\[REDACTED)([^:]*:(?!\/\/).*|[^\s/]*)@/gs;
 
 /**
  * Check if debug secrets mode is enabled.
