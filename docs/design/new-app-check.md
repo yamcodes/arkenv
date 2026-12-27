@@ -92,8 +92,11 @@ The layers compose. Layer A can use more than one option.
 
 ## Current lean
 
-The check isn't a required status check, because a framework release or an npm outage can turn it red. Look at it before merging "Version Packages".
+Require `new-apps-result`, the last job of the workflow, before merging into `main`. It fails when any app fails, so a red check stops a release. On other pull requests it's skipped, which GitHub counts as passed.
+
+A framework release or an npm outage can turn it red without a change of ours. For an outage, re-run the failed jobs. For a framework release, fix `init`, because new users hit the same problem.
 
 ## Changelog of this note
 
 - 2026-12-27: First write-up.
+- 2026-12-27: The check can be required, through `new-apps-result`.

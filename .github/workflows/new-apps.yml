@@ -47,3 +47,13 @@ jobs:
           bun-version: 1.4.5
       - run: nub install
       - run: nub run --no-check test:new-apps ${{ matrix.app }}
+
+  # The required check. The matrix jobs can't be required, because their names
+  # don't exist on pull requests that skip them. A skipped job counts as passed.
+  new-apps-result:
+    needs: test-new-apps
+    if: always() && contains(fromJSON('["failure", "cancelled"]'), needs.test-new-apps.result)
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
