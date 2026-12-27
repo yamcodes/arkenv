@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
 	assertPackagesStandardIsolation,
+	assertStandardPackageIsolated,
 	FORBIDDEN_STANDARD_DEPS,
+	findForbiddenTypeSpecifiers,
 	getStandardExportEntries,
 	isForbiddenStandardDep,
 	resolvePackageDirs,
@@ -46,6 +48,32 @@ describe("standard-isolation helpers", () => {
 
 		expect(exportPaths).toEqual(["./standard", "./standard/module"]);
 	});
+});
+
+describe("@arkenv/standard isolation", () => {
+	it.each([
+		'import "arktype";',
+		'import { Type } from "arktype";',
+		"export type * from 'arktype';",
+		'type A = import("arktype").Type;',
+		'/// <reference types="arktype" />',
+		'import { arkenv } from "@arkenv/core/safe";',
+	])("finds the forbidden specifier in %s", (content) => {
+		expect(findForbiddenTypeSpecifiers(content)).toHaveLength(1);
+	});
+
+	it("ignores JSDoc examples and allowed packages", () => {
+		const content =
+			'/** import { type } from "arktype"; */\nimport { z } from "zod";';
+		expect(findForbiddenTypeSpecifiers(content)).toEqual([]);
+	});
+
+	it("keeps every published entry and type file free of arktype and @arkenv/core", async () => {
+		const { declarations } = await assertStandardPackageIsolated(
+			join(rootDir, "packages/standard"),
+		);
+		expect(declarations).toContain("index.d.ts");
+	}, 60_000);
 });
 
 describe("integration /standard isolation", () => {

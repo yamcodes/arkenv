@@ -1,4 +1,4 @@
-import type { InferType } from "@repo/types";
+import type { InferType } from "@repo/types/arktype";
 
 /**
  * Shared type utilities for Next.js entry points.

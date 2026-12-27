@@ -9,6 +9,9 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts"
+		},
+		"./arktype": {
+			"types": "./dist/arktype.d.ts"
 		}
 	},
 	"scripts": {

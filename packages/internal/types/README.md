@@ -11,8 +11,11 @@ This package provides common TypeScript/ArkType types used internally by multipl
 This package is **internal only** and is not published to npm. It's intended for use within the monorepo via workspace protocol:
 
 ```typescript
-import type { InferType } from "@repo/types";
+import type { SchemaShape } from "@repo/types";
+import type { InferType } from "@repo/types/arktype";
 ```
+
+The root entry never imports `arktype`, because its types are bundled into `@arkenv/standard`. Types that need ArkType go in `src/arktype.ts`.
 
 ## Available types
 

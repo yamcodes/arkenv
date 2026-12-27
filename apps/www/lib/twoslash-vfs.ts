@@ -55,6 +55,9 @@ export const arktypeTwoslashVfs = {
 				path.join(root, "packages/nuxt/src/standard/module.ts"),
 			],
 			"@repo/types": [path.join(root, "packages/internal/types/src/index.ts")],
+			"@repo/types/arktype": [
+				path.join(root, "packages/internal/types/src/arktype.ts"),
+			],
 			"@repo/utils": [path.join(root, "packages/internal/utils/src/index.ts")],
 			"@repo/log": [path.join(root, "packages/internal/log/src/index.ts")],
 			"@repo/scope": [path.join(root, "packages/internal/scope/src/index.ts")],

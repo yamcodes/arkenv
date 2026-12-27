@@ -1,5 +1,6 @@
 import type { $ } from "@repo/scope";
-import type { CompiledEnvSchema, InferType, SchemaShape } from "@repo/types";
+import type { SchemaShape } from "@repo/types";
+import type { CompiledEnvSchema, InferType } from "@repo/types/arktype";
 import { type SafeArkEnvResult, safeExecute } from "@repo/utils";
 import type { type as at, distill } from "arktype";
 import type { ArkEnvConfig, ArkenvOutput, EnvSchema } from "./arkenv";
