@@ -155,11 +155,35 @@ export class JitiSchemaLoaderAdapter implements SchemaLoaderPort {
 	}
 
 	/**
-	 * Evaluate the schema file with Jiti, retrying without tsconfig paths on miss.
+	 * Evaluate the schema file as a server module.
+	 *
+	 * Outside the Next.js bundler, `@arkenv/nextjs` resolves to its client entry,
+	 * which drops server-only keys. The global makes it use the whole schema, as
+	 * `withArkEnv` does for its own validation.
 	 *
 	 * @param schemaPath Absolute path to the schema module
 	 */
 	private evaluateModule(schemaPath: string): void {
+		const g = globalThis as { __arkenv_force_server__?: boolean };
+		const previous = g.__arkenv_force_server__;
+		g.__arkenv_force_server__ = true;
+		try {
+			this.importModule(schemaPath);
+		} finally {
+			if (previous === undefined) {
+				delete g.__arkenv_force_server__;
+			} else {
+				g.__arkenv_force_server__ = previous;
+			}
+		}
+	}
+
+	/**
+	 * Import the schema file with Jiti, retrying without tsconfig paths on miss.
+	 *
+	 * @param schemaPath Absolute path to the schema module
+	 */
+	private importModule(schemaPath: string): void {
 		const jitiOptions = {
 			moduleCache: false,
 			fsCache: false,
