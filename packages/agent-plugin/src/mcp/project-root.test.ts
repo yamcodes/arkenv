@@ -36,6 +36,7 @@ describe("resolveProjectRoot", () => {
 		vi.stubEnv(name, process.cwd());
 		expect(() => resolveProjectRoot()).toThrow("`cwd`");
 		expect(() => resolveProjectRoot("my-app")).toThrow("`cwd`");
+		expect(() => resolveProjectRoot(process.cwd())).toThrow("`cwd`");
 		expect(resolveProjectRoot(dir)).toBe(dir);
 	});
 

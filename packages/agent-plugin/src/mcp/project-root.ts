@@ -9,22 +9,26 @@ import path from "node:path";
  *
  * @param cwd Directory the agent passed to the tool, if any
  * @returns The absolute project directory
- * @throws When the server runs in a plugin directory and `cwd` is not absolute
+ * @throws When the path is a plugin directory or is relative to one
  */
 export function resolveProjectRoot(cwd?: string): string {
-	if (runsInPluginDirectory() && !(cwd && path.isAbsolute(cwd))) {
+	const projectRoot = path.resolve(cwd ?? ".");
+	const dependsOnServerDir = !cwd || !path.isAbsolute(cwd);
+	if (
+		isPluginDirectory(projectRoot) ||
+		(dependsOnServerDir && isPluginDirectory(process.cwd()))
+	) {
 		throw new Error(
 			"This MCP server does not run in your project directory. Call the tool again with `cwd` set to the absolute path of the project root.",
 		);
 	}
-	return path.resolve(cwd ?? ".");
+	return projectRoot;
 }
 
-function runsInPluginDirectory(): boolean {
+function isPluginDirectory(directory: string): boolean {
 	const { PLUGIN_ROOT, PLUGIN_DATA } = process.env;
-	const serverDir = toRealPath(process.cwd());
 	return [PLUGIN_ROOT, PLUGIN_DATA].some(
-		(pluginDir) => pluginDir && toRealPath(pluginDir) === serverDir,
+		(pluginDir) => pluginDir && toRealPath(pluginDir) === toRealPath(directory),
 	);
 }
 
