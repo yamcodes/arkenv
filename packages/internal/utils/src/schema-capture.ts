@@ -14,7 +14,7 @@ type GlobalWithSchemaCapture = typeof globalThis & {
  * `@arkenv/core` / `@arkenv/standard` (for example via Jiti) share one flag.
  *
  * Uses `Symbol.for("arkenv.schemaCapture.v1")` so the bag does not collide with
- * Nuxt's legacy `__ARKENV_SCHEMA_CAPTURE__` string key.
+ * the build-time capture bag of `@arkenv/nuxt`.
  *
  * @returns The shared capture state
  */
