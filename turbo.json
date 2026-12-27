@@ -80,7 +80,7 @@
 		},
 		"test:e2e:update": {},
 		"size": {
-			"dependsOn": ["^build"],
+			"dependsOn": ["build"],
 			"outputs": [".size-limit.json"]
 		},
 		"mdx": {

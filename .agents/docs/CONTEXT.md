@@ -105,7 +105,7 @@ The main goal is to provide a developer-friendly way to validate and type-check 
 
 - Turborepo for task orchestration and caching
 - `tsdown` for building packages (pure ESM-only output: `.js` + `.d.ts`, no CJS)
-- Size limits enforced via `size-limit` (\~2 kB per package)
+- Size limits enforced via `size-limit`, set in each package's `package.json`
 - Workspace protocol (`workspace:*`) for internal dependencies
 
 **Module Resolution:**
@@ -228,8 +228,8 @@ pnpm run test:e2e                     # E2E tests
 
 **Bundle Size:**
 
-- Core package must be \~2 kB gzipped (enforced via `size-limit`)
-- Vite plugin must be \~2 kB (enforced via `size-limit`)
+- Core package must stay under 3 kB, minified and brotlied (enforced via `size-limit`)
+- Framework plugins keep a limit about 15% above their real size, so a jump in size fails CI. Their limits leave out `@arkenv/build`, which has its own limit.
 - Zero external dependencies (except peer dependencies). Internal workspace packages are permitted.
 
 **TypeScript Requirements:**

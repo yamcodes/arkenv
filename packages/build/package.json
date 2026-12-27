@@ -15,6 +15,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
+		"size": "size-limit --json > .size-limit.json",
 		"typecheck": "tsc --noEmit",
 		"clean": "rimraf dist node_modules"
 	},
@@ -28,7 +29,9 @@
 	"devDependencies": {
 		"@repo/log": "workspace:*",
 		"@repo/utils": "workspace:*",
+		"@size-limit/preset-small-lib": "catalog:",
 		"@types/node": "catalog:",
+		"size-limit": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
@@ -41,5 +44,20 @@
 		"type": "git",
 		"url": "git+https://github.com/yamcodes/arkenv.git"
 	},
-	"bugs": "https://github.com/yamcodes/arkenv/issues"
+	"bugs": "https://github.com/yamcodes/arkenv/issues",
+	"size-limit": [
+		{
+			"name": "@arkenv/build",
+			"path": "dist/index.js",
+			"limit": "4.5 kB",
+			"import": "*",
+			"ignore": [
+				"chokidar",
+				"jiti",
+				"node:fs",
+				"node:path",
+				"node:url"
+			]
+		}
+	]
 }

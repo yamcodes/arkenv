@@ -121,7 +121,7 @@
 		{
 			"name": "@arkenv/nextjs",
 			"path": "dist/index.js",
-			"limit": "3 kB",
+			"limit": "1.5 kB",
 			"import": "*",
 			"ignore": [
 				"next",
@@ -132,12 +132,13 @@
 		{
 			"name": "@arkenv/nextjs/config",
 			"path": "dist/config/index.js",
-			"limit": "6 kB",
+			"limit": "3.7 kB",
 			"import": "*",
 			"ignore": [
 				"next",
 				"arktype",
 				"arkenv",
+				"@arkenv/build",
 				"chokidar",
 				"jiti",
 				"node:fs",
