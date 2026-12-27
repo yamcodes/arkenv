@@ -37,10 +37,11 @@ export type Dialect = {
 	): string;
 
 	/**
-	 * Default field lines for Env-only / vanilla simple schemas when no keys
-	 * are provided. Includes leading `\t\t` indentation.
+	 * Default field lines for vanilla schemas when no keys are provided.
+	 * Includes leading `\t\t` indentation. The keys must match the vanilla
+	 * strategy's `getEnvDefaults()`.
 	 */
-	defaultSimpleSchemaFields: string;
+	defaultVanillaFields: string;
 
 	/**
 	 * Format simple-schema field lines from explicit keys (leading `\t\t`).
@@ -76,11 +77,13 @@ export type Dialect = {
 	formatOptionalEnum(values: readonly string[]): string;
 
 	/**
-	 * Default codegen-layout field lines (with `\t\t` indent) when no keys.
+	 * Default field lines (with `\t\t` indent) for frameworks with a client
+	 * prefix when no keys are provided. The keys must match the framework
+	 * strategies' `getEnvDefaults()`.
 	 *
 	 * @param clientPrefix Framework client prefix
 	 */
-	getDefaultCodegenFields(clientPrefix: string): {
+	getDefaultFrameworkFields(clientPrefix: string): {
 		serverFields: string[];
 		clientFields: string[];
 		sharedFields: string[];

@@ -340,6 +340,49 @@ describe("Planner", () => {
 		}
 	});
 
+	describe.each([
+		"vanilla",
+		"vite",
+		"nextjs",
+		"nuxt",
+		"rsbuild",
+		"bun-fullstack",
+	] as const)("variables generated for %s", (framework) => {
+		it.each([
+			{ validator: "arktype" },
+			{ validator: "zod" },
+			{ validator: "valibot" },
+			{ validator: "arktype", hostPreset: "vercel" },
+			{ validator: "arktype", hostPreset: "vercel", envKeys: ["VERCEL"] },
+		] as const)("match between the schema and env files with %o", (options) => {
+			const { files } = createPlan({
+				...defaultState,
+				existingFiles: [],
+				options: {
+					...defaultState.options,
+					...options,
+					framework,
+				} as CollectedState["options"],
+				detectedFramework: framework,
+			});
+			const keysOf = (name: string, pattern: RegExp) => {
+				const file = files.find((f) => path.basename(f.path) === name);
+				return Array.from(
+					file?.content.matchAll(pattern) ?? [],
+					([, key]) => key,
+				)
+					.filter((key) => key !== "NODE_ENV")
+					.sort();
+			};
+			const schemaKeys = keysOf("env.ts", /^\s*([A-Z][A-Z0-9_]*):/gm);
+
+			expect(schemaKeys).not.toHaveLength(0);
+			for (const name of [".env", ".env.example"]) {
+				expect.soft(keysOf(name, /^([A-Z][A-Z0-9_]*)=/gm)).toEqual(schemaKeys);
+			}
+		});
+	});
+
 	it("leaves NODE_ENV out of the env files of every example", () => {
 		for (const [example, defaults] of Object.entries(exampleEnvDefaults)) {
 			expect.soft(defaults, example).not.toHaveProperty("NODE_ENV");

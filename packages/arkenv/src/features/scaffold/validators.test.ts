@@ -252,7 +252,9 @@ describe("validators templates", () => {
 			expect(template).toContain(
 				"NODE_ENV: \"'development' | 'production' | 'test' = 'development'\"",
 			);
-			expect(template).toContain('PORT: "number.port = 3000"');
+			expect(template).toContain("DATABASE_URL:");
+			expect(template).toContain("VITE_API_URL:");
+			expect(template).not.toContain("PORT:");
 			expect(template).toContain("export const env = arkenv({");
 		});
 
@@ -270,7 +272,9 @@ describe("validators templates", () => {
 			expect(template).toContain(
 				"NODE_ENV: \"'development' | 'production' | 'test' = 'development'\"",
 			);
-			expect(template).toContain('PORT: "number.port = 3000"');
+			expect(template).toContain("DATABASE_URL:");
+			expect(template).toContain("BUN_PUBLIC_API_URL:");
+			expect(template).not.toContain("PORT:");
 			expect(template).toContain("export const env = arkenv({");
 		});
 

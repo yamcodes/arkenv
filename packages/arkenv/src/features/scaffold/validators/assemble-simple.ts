@@ -5,6 +5,20 @@ import type { ScaffoldContext } from "@/features/scaffold/scaffold-context";
 import type { Dialect } from "./dialects";
 
 /**
+ * Default field lines for a framework that has no codegen layout.
+ *
+ * @param dialect Validator dialect
+ * @param clientPrefix Framework client prefix (empty for vanilla)
+ * @returns Joined field lines
+ */
+function getDefaultFields(dialect: Dialect, clientPrefix: string): string {
+	if (!clientPrefix) return dialect.defaultVanillaFields;
+	const { serverFields, clientFields, sharedFields } =
+		dialect.getDefaultFrameworkFields(clientPrefix);
+	return [...serverFields, ...clientFields, ...sharedFields].join("\n");
+}
+
+/**
  * Assemble a single-file env schema template for the active framework.
  *
  * Frameworks/layout assemblers own structure; the dialect supplies field lines
@@ -12,7 +26,7 @@ import type { Dialect } from "./dialects";
  * framework defaults when no explicit env keys were provided.
  *
  * @param dialect Validator dialect
- * @param keys Environment variable keys (empty uses dialect defaults)
+ * @param keys Environment variable keys (empty uses the framework defaults)
  * @param context Shared scaffold context
  * @returns Template source with trailing newline
  */
@@ -61,17 +75,15 @@ export function assembleSimpleFromDialect(
 			context.clientPrefix,
 			context.hostPreset,
 		);
-		const userKeys = keys.filter((k) => !presetKeys.includes(k));
-		if (userKeys.length > 0) {
-			const userFields = dialect.formatSimpleSchemaFields(
-				userKeys,
-				context.clientPrefix,
-				undefined,
-			);
-			schemaFields = `${userFields}\n\n${presetComment}\n${presetFields}`;
-		} else {
-			schemaFields = `${dialect.defaultSimpleSchemaFields}\n\n${presetComment}\n${presetFields}`;
-		}
+		const presetBlock = `${presetComment}\n${presetFields}`;
+		const userFields =
+			keys.length > 0
+				? dialect.formatSimpleSchemaFields(
+						keys.filter((k) => !presetKeys.includes(k)),
+						context.clientPrefix,
+					)
+				: getDefaultFields(dialect, context.clientPrefix);
+		schemaFields = userFields ? `${userFields}\n\n${presetBlock}` : presetBlock;
 	} else if (keys.length > 0) {
 		schemaFields = dialect.formatSimpleSchemaFields(
 			keys,
@@ -79,7 +91,7 @@ export function assembleSimpleFromDialect(
 			context.hostPreset,
 		);
 	} else {
-		schemaFields = dialect.defaultSimpleSchemaFields;
+		schemaFields = getDefaultFields(dialect, context.clientPrefix);
 	}
 
 	return `${dialect.assembleVanilla(schemaFields)}\n`;

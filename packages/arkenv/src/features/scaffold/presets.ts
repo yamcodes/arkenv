@@ -196,23 +196,3 @@ export function lookupPresetField(
 	>;
 	return baseKey in fields ? fields[baseKey] : undefined;
 }
-
-/**
- * Merge detected env keys with hosting-preset keys without dropping either set.
- *
- * @param envKeys Keys already chosen (e.g. from `.env.example`); may be undefined
- * @param hostPreset Selected hosting preset
- * @param clientPrefix Framework client prefix from the active strategy
- * @returns Combined unique keys, or `undefined` when both sources are empty
- */
-export function mergeEnvKeysWithPreset(
-	envKeys: string[] | undefined,
-	hostPreset: HostPreset | undefined,
-	clientPrefix: string,
-): string[] | undefined {
-	const presetKeys = getPresetKeys(hostPreset ?? "none", clientPrefix);
-	if (!envKeys?.length && presetKeys.length === 0) {
-		return undefined;
-	}
-	return Array.from(new Set([...(envKeys ?? []), ...presetKeys]));
-}

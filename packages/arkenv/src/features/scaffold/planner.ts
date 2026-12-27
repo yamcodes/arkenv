@@ -3,12 +3,13 @@ import { shake } from "radashi";
 import { compareSemver } from "@/shared/semver";
 import { FRAMEWORKS } from "./frameworks";
 import { getEnvDefaultsForExample } from "./frameworks/example-env-defaults";
+import { getEnvDefaultsFromKeys } from "./frameworks/shared";
 import {
 	type CollectedState,
 	hasExistingFile,
 	type ScaffoldingPlan,
 } from "./plan";
-import { mergeEnvKeysWithPreset } from "./presets";
+import { getPresetKeys } from "./presets";
 import { VALIDATORS } from "./validators";
 
 /**
@@ -79,17 +80,21 @@ export function planEnvFiles(
 	const hasEnv = hasExistingFile(existingFiles, envPath);
 	const hasEnvExample = hasExistingFile(existingFiles, envExamplePath);
 
-	const combinedEnvKeys = mergeEnvKeysWithPreset(
-		options.envKeys,
-		options.hostPreset,
-		frameworkStrategy.clientPrefix,
-	);
+	const envDefaults = {
+		...frameworkStrategy.getEnvDefaults(options.envKeys),
+		...getEnvDefaultsFromKeys(
+			getPresetKeys(
+				options.hostPreset ?? "none",
+				frameworkStrategy.clientPrefix,
+			),
+		),
+	};
 
 	if (!hasEnv) {
 		const content =
 			options.envExampleContent !== undefined
 				? options.envExampleContent
-				: formatEnvContent(frameworkStrategy.getEnvDefaults(combinedEnvKeys));
+				: formatEnvContent(envDefaults);
 		plan.files.push({
 			path: envPath,
 			content,
@@ -101,9 +106,7 @@ export function planEnvFiles(
 	if (!hasEnvExample) {
 		plan.files.push({
 			path: envExamplePath,
-			content: formatEnvContent(
-				frameworkStrategy.getEnvDefaults(combinedEnvKeys),
-			),
+			content: formatEnvContent(envDefaults),
 			action: "create",
 			label: "environment variables template",
 		});
