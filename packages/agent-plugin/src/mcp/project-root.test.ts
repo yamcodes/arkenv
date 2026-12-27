@@ -32,10 +32,10 @@ describe("resolveProjectRoot", () => {
 	it.each([
 		"PLUGIN_ROOT",
 		"PLUGIN_DATA",
-	])("rejects the default when the server runs in %s", (name) => {
+	])("requires an absolute path when the server runs in %s", (name) => {
 		vi.stubEnv(name, process.cwd());
 		expect(() => resolveProjectRoot()).toThrow("`cwd`");
-		expect(() => resolveProjectRoot(".")).toThrow("`cwd`");
+		expect(() => resolveProjectRoot("my-app")).toThrow("`cwd`");
 		expect(resolveProjectRoot(dir)).toBe(dir);
 	});
 
