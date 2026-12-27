@@ -62,12 +62,12 @@ Sensitive values are redacted in error output by default. Leave that alone in CI
 
 ArkEnv goes by the variable's name, in `SNAKE_CASE` or `camelCase`:
 
-| Matches | Examples |
-| --- | --- |
-| `secret`, `token`, `password`, `api_key`, `jwt`, `cert` or `credential` anywhere in the name | `SESSION_SECRET`, `PGPASSWORD`, `dbPassword` |
-| `key`, `pass` or `auth` as a whole word | `STRIPE_KEY`, `apiKey`, but not `KEYBOARD_LAYOUT` |
-| `pwd` next to another word | `DB_PWD`, but not `PWD`, the shell's current directory |
-| `database_url` or `db_url` | `DATABASE_URL` |
+| Matches                                                                                      | Examples                                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `secret`, `token`, `password`, `api_key`, `jwt`, `cert` or `credential` anywhere in the name | `SESSION_SECRET`, `PGPASSWORD`, `dbPassword`           |
+| `key`, `pass` or `auth` as a whole word                                                      | `STRIPE_KEY`, `apiKey`, but not `KEYBOARD_LAYOUT`      |
+| `pwd` next to another word                                                                   | `DB_PWD`, but not `PWD`, the shell's current directory |
+| `database_url` or `db_url`                                                                   | `DATABASE_URL`                                         |
 
 A name that contains `public`, such as `NEXT_PUBLIC_API_KEY`, is always shown.
 

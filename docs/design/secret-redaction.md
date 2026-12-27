@@ -19,52 +19,52 @@ Items on different layers compose.
 
 ## Metrics
 
-| Metric | Question |
-| --- | --- |
-| Leaks | Which realistic secrets still show? |
-| Malformed values | Does it hold when the value doesn't parse? |
-| Fixability | Can you still see what is wrong? |
-| Predictability | Can the docs state the rule in a line or two? |
-| Size | Does it fit in core? |
+| Metric           | Question                                      |
+| ---------------- | --------------------------------------------- |
+| Leaks            | Which realistic secrets still show?           |
+| Malformed values | Does it hold when the value doesn't parse?    |
+| Fixability       | Can you still see what is wrong?              |
+| Predictability   | Can the docs state the rule in a line or two? |
+| Size             | Does it fit in core?                          |
 
 ## The hat
 
 ### Names
 
-| # | Option |
-| --- | --- |
+| #  | Option                                                                                              |
+| -- | --------------------------------------------------------------------------------------------------- |
 | N1 | Split camelCase into words, match `password` and `api_key` anywhere, add `pwd` next to another word |
-| N2 | Match every word anywhere, including `key`, `pass`, `auth` and `pwd` |
-| N3 | Hide everything except a list of safe names |
-| N4 | Detect secrets from the value, such as by its randomness |
-| N5 | Let users mark their own names |
+| N2 | Match every word anywhere, including `key`, `pass`, `auth` and `pwd`                                |
+| N3 | Hide everything except a list of safe names                                                         |
+| N4 | Detect secrets from the value, such as by its randomness                                            |
+| N5 | Let users mark their own names                                                                      |
 
 ### URLs
 
-| # | Option |
-| --- | --- |
-| U1 | Hide the login, for any variable |
-| U2 | Hide the whole value of every `*_URL` |
-| U3 | Hide the whole value when the URL has a login |
+| #  | Option                                                      |
+| -- | ----------------------------------------------------------- |
+| U1 | Hide the login, for any variable                            |
+| U2 | Hide the whole value of every `*_URL`                       |
+| U3 | Hide the whole value when the URL has a login               |
 | U4 | U1, and also query values whose parameter name is sensitive |
-| U5 | U1, and also the whole query string |
-| U6 | Find the login with `new URL()` instead of a pattern |
+| U5 | U1, and also the whole query string                         |
+| U6 | Find the login with `new URL()` instead of a pattern        |
 
 ### Place
 
-| # | Option |
-| --- | --- |
+| #  | Option                                                         |
+| -- | -------------------------------------------------------------- |
 | P1 | In each known value first, then once over the finished message |
-| P2 | Only once over the finished message |
-| P3 | Only in the known values |
+| P2 | Only once over the finished message                            |
+| P3 | Only in the known values                                       |
 
 ### Received
 
-| # | Option |
-| --- | --- |
+| #  | Option                                                                                      |
+| -- | ------------------------------------------------------------------------------------------- |
 | R1 | Keep the raw value readable, but leave it out when logged or copied, as for sensitive names |
-| R2 | Replace it with the redacted text |
-| R3 | Leave it out of logs for every variable |
+| R2 | Replace it with the redacted text                                                           |
+| R3 | Leave it out of logs for every variable                                                     |
 
 ## Evaluation
 
