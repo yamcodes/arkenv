@@ -54,6 +54,18 @@ API_KEY=
 			expect(result?.keys).toEqual(["PORT", "VITE_API_URL"]);
 			expect(result?.source).toBe("project");
 		});
+
+		it.each([
+			".next/server/chunk.js",
+			".nuxt/dist/server.js",
+			".output/server/index.js",
+		])("should ignore build output in %s", async (file) => {
+			const output = path.join(tempDir, file);
+			await fsp.mkdir(path.dirname(output), { recursive: true });
+			await fsp.writeFile(output, "process.env.NEXT_PRIVATE_DEBUG");
+
+			expect(await scanner.getEnvExampleKeys(tempDir)).toBeNull();
+		});
 	});
 
 	describe("checkTsConfig", () => {

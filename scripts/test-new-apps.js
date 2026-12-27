@@ -1,0 +1,408 @@
+/**
+ * Set up ArkEnv in brand-new framework apps, the way a user would.
+ *
+ * Publishes every package to a local registry, creates each app with the
+ * framework's own create command, then runs `arkenv init`, `arkenv check` and
+ * a production build. Workspace links hide missing dependencies and bundling
+ * errors, so nothing here resolves to the workspace.
+ *
+ * Usage: nub run test:new-apps [app...]   (all apps when none is given)
+ */
+
+import { spawn, spawnSync } from "node:child_process";
+import {
+	appendFileSync,
+	existsSync,
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { delimiter, dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { resolveSystemNpmInvocation } from "./npm-invocation.js";
+import {
+	restorePackageJsonSnapshots,
+	rewriteWorkspacePackageJsons,
+} from "./rewrite-publish-protocols.js";
+
+const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
+const LEAK = "hunter2leak";
+
+const next = {
+	create: "npx -y create-next-app@latest app --yes --skip-install",
+	page: "app/page.tsx",
+	start: "node_modules/.bin/next start",
+};
+const vite = {
+	create: "npx -y create-vite@latest app --template react-ts --no-interactive",
+	page: "src/App.tsx",
+	clientJs: "dist/**/*.js",
+};
+
+/**
+ * `pm` installs and builds the app. `run` starts the CLI, and is `npx` where
+ * people follow the docs in a project that uses another package manager.
+ */
+const apps = {
+	next,
+	// The newest Next.js that can't bundle ArkType 3.
+	"next-14": {
+		...next,
+		create:
+			"npx -y create-next-app@14.2.4 app --ts --app --no-src-dir --no-eslint --no-tailwind --import-alias @/* --skip-install",
+	},
+	"next-pnpm": { ...next, pm: "pnpm" },
+	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
+	nuxt: {
+		create:
+			"npx -y nuxi@latest init app --template minimal --no-install --packageManager npm --gitInit=false",
+		page: "app/app.vue",
+		start: "node --env-file=.env .output/server/index.mjs",
+	},
+	vite,
+	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
+	rsbuild: {
+		create: "npx -y create-rsbuild@latest -d app -t react-ts",
+		page: "src/App.tsx",
+		clientJs: "dist/**/*.js",
+	},
+	bun: {
+		// Bun 1.4 names the folder "init" when it can't ask.
+		create: "bun init --react",
+		dir: "init",
+		pm: "bun",
+		run: "bunx",
+		// The template reads this one, so `init` doesn't add its starter variables.
+		variable: "NODE_ENV",
+		// `bun build` on the command line doesn't run plugins.
+		buildValidates: false,
+		page: "src/App.tsx",
+	},
+};
+
+const names = process.argv.slice(2);
+for (const name of names) {
+	if (!(name in apps)) {
+		console.error(
+			`Unknown app "${name}". Use: ${Object.keys(apps).join(", ")}`,
+		);
+		process.exit(1);
+	}
+}
+
+const build = spawnSync("nub", ["run", "build:packages"], {
+	cwd: rootDir,
+	stdio: "inherit",
+});
+assert(build.status === 0, "The packages did not build");
+
+const workDir = mkdtempSync(join(tmpdir(), "arkenv-new-apps-"));
+const port = await freePort();
+const toolsDir = join(workDir, "tools");
+const registry = `http://127.0.0.1:${port}/`;
+
+// `nub run` puts its own Node.js wrapper, module paths and npm_* variables in the
+// environment. A user's terminal has none of them.
+const env = Object.fromEntries(
+	Object.entries(process.env).filter(
+		([key]) =>
+			!/^(npm_|pnpm_|nub_|init_cwd$|node$|node_(env|options|path)$)/i.test(key),
+	),
+);
+Object.assign(env, {
+	PATH: [
+		join(toolsDir, "node_modules/.bin"),
+		dirname(process.execPath),
+		...process.env.PATH.split(delimiter).filter(
+			(entry) => !entry.startsWith(rootDir) && !entry.includes("nub-node-shim"),
+		),
+	].join(delimiter),
+	CI: "1",
+	GIT_AUTHOR_NAME: "test",
+	GIT_AUTHOR_EMAIL: "test@example.com",
+	GIT_COMMITTER_NAME: "test",
+	GIT_COMMITTER_EMAIL: "test@example.com",
+	NEXT_TELEMETRY_DISABLED: "1",
+	NUXT_TELEMETRY_DISABLED: "1",
+	NO_PROXY: [env.NO_PROXY, "127.0.0.1"].filter(Boolean).join(),
+	BUN_CONFIG_REGISTRY: registry,
+	BUN_INSTALL_CACHE_DIR: join(workDir, "bun-cache"),
+	NPM_CONFIG_USERCONFIG: join(workDir, ".npmrc"),
+});
+// Only ArkEnv comes from the local registry. The apps' own dependencies are
+// downloaded from npm directly, which is faster and more reliable.
+// Without its own cache, npx would reuse an earlier build of the same version.
+// Nub and pnpm refuse packages that are under a day old, and Nub also those
+// without trust metadata.
+writeFileSync(
+	env.NPM_CONFIG_USERCONFIG,
+	`@arkenv:registry=${registry}
+cache=${join(workDir, "npm-cache")}
+minimum-release-age=0
+trust-policy=off
+`,
+);
+env.PNPM_CONFIG_MINIMUM_RELEASE_AGE = "0";
+
+/** @type {string[]} */
+const failed = [];
+const verdaccio = await startRegistry();
+try {
+	await logIn();
+	publishPackages();
+	for (const name of names.length > 0 ? names : Object.keys(apps)) {
+		console.log(`\n=== ${name} ===`);
+		try {
+			await testApp(name, apps[name]);
+			console.log(`✅ ${name}`);
+		} catch (error) {
+			failed.push(name);
+			console.error(`❌ ${name}: ${error.message}`);
+		}
+	}
+} finally {
+	verdaccio.kill();
+	rmSync(workDir, { recursive: true, force: true });
+}
+
+if (failed.length > 0) {
+	console.error(`\nFailed: ${failed.join(", ")}`);
+	process.exit(1);
+}
+
+/**
+ * Create one app, set up ArkEnv in it, and check what a user would notice.
+ */
+async function testApp(name, app) {
+	const { dir = "app", pm = "npm", run = "npx -y", initArgs = "" } = app;
+	const { variable = "DATABASE_URL" } = app;
+	const parent = join(workDir, name);
+	const cwd = join(parent, dir);
+	const sh = (command) => runShell(command, cwd);
+	const arkenv = (args) =>
+		runShell(`${run} arkenv ${args}`, cwd, { NPM_CONFIG_REGISTRY: registry });
+	mkdirSync(parent);
+
+	expectSuccess(runShell(app.create, parent));
+	expectSuccess(sh(`${pm} install`));
+	// `init` refuses to run on uncommitted changes.
+	expectSuccess(
+		sh("git init -q && git add -A && git commit -q --allow-empty -m app"),
+	);
+
+	// Building first also leaves build output around for `init` to trip over.
+	expectSuccess(sh(`${pm} run build`));
+	const sizeBefore = clientSize(app, cwd);
+
+	expectSuccess(arkenv(`init --yes ${initArgs}`));
+	const envFile = existsSync(join(cwd, "src/env.ts")) ? "src/env.ts" : "env.ts";
+	const schema = readFileSync(join(cwd, envFile), "utf8");
+	assert(schema.includes(variable), `${envFile} doesn't declare ${variable}`);
+	assert(
+		!/NEXT_(?!PUBLIC_)|TURBOPACK|NITRO_/.test(schema),
+		"init read build output",
+	);
+	readEnvInPage(app, cwd, envFile);
+
+	expectSuccess(sh(`${pm} run build`));
+	const sizeAfter = clientSize(app, cwd);
+	assert(
+		sizeAfter <= sizeBefore + 100_000,
+		`client JavaScript grew from ${sizeBefore} to ${sizeAfter} bytes`,
+	);
+	expectSuccess(arkenv("check --env-file .env"));
+	expectSuccess(arkenv("check --env-file .env --verify-example"));
+	if (app.start) await expectPage(app.start, cwd);
+
+	// An invalid secret has to stop both, without being printed.
+	writeFileSync(
+		join(cwd, envFile),
+		schema.replace("arkenv({", '$&\n\tDB_PWD: "string.integer",'),
+	);
+	appendFileSync(join(cwd, ".env"), `\nDB_PWD=${LEAK}\n`);
+	expectInvalid(arkenv("check --env-file .env"));
+	if (app.buildValidates !== false) expectInvalid(sh(`${pm} run build`));
+}
+
+/**
+ * Import `env` in the app's main page, so the framework has to bundle it.
+ */
+function readEnvInPage(app, cwd, envFile) {
+	const page = join(cwd, app.page);
+	const source = readFileSync(page, "utf8");
+	const depth = app.page.split("/").length - 1;
+	const module = `${"../".repeat(depth)}${envFile.replace(/\.ts$/, "")}`;
+	const code = `import { env } from "${module}";\nconsole.log(Object.keys(env).length);\n`;
+	writeFileSync(
+		page,
+		page.endsWith(".vue")
+			? `<script setup lang="ts">\n${code}</script>\n${source}`
+			: `${code}${source}`,
+	);
+}
+
+function clientSize(app, cwd) {
+	if (!app.clientJs) return 0;
+	const files = globSync(app.clientJs, { cwd });
+	assert(files.length > 0, `no files match ${app.clientJs}`);
+	return files.reduce((sum, file) => sum + statSync(join(cwd, file)).size, 0);
+}
+
+/**
+ * Start the built app and wait for its main page.
+ */
+async function expectPage(command, cwd) {
+	const appPort = await freePort();
+	const server = spawn(command, {
+		cwd,
+		env: { ...env, PORT: String(appPort) },
+		shell: true,
+		detached: true,
+		stdio: "inherit",
+	});
+	try {
+		let last = "no answer";
+		for (let attempt = 0; attempt < 60; attempt++) {
+			try {
+				const response = await fetch(`http://127.0.0.1:${appPort}/`);
+				if (response.ok) return;
+				last = `status ${response.status}`;
+			} catch {
+				// Still starting.
+			}
+			await sleep(500);
+		}
+		throw new Error(`"${command}" didn't serve the page: ${last}`);
+	} finally {
+		// The shell and the server share a process group.
+		if (server.exitCode === null) process.kill(-server.pid);
+	}
+}
+
+async function startRegistry() {
+	const config = join(workDir, "verdaccio.yaml");
+	// No proxy for ArkEnv's own packages: only this build may be installed.
+	writeFileSync(
+		config,
+		`storage: ${join(workDir, "storage")}
+auth: { htpasswd: { file: ${join(workDir, "htpasswd")} } }
+uplinks: { npmjs: { url: https://registry.npmjs.org/ } }
+packages:
+  "@arkenv/*": { access: $all, publish: $all }
+  arkenv: { access: $all, publish: $all }
+  "**": { access: $all, proxy: npmjs }
+log: { type: stdout, level: error }
+`,
+	);
+	mkdirSync(toolsDir);
+	expectSuccess(
+		runShell("npm install --prefix . verdaccio@7.2.0 pnpm@12.31.0", toolsDir),
+	);
+	const child = spawn(
+		"verdaccio",
+		["--config", config, "--listen", `127.0.0.1:${port}`],
+		{ cwd: workDir, env, stdio: "inherit" },
+	);
+	for (let attempt = 0; attempt < 120; attempt++) {
+		if (child.exitCode !== null) break;
+		try {
+			if ((await fetch(`${registry}-/ping`)).ok) return child;
+		} catch {
+			// Still starting.
+		}
+		await sleep(500);
+	}
+	child.kill();
+	throw new Error("The local registry didn't start");
+}
+
+/** npm refuses to publish without a login, even to an open registry. */
+async function logIn() {
+	const user = { name: "test", password: "test-password" };
+	const response = await fetch(`${registry}-/user/org.couchdb.user:test`, {
+		method: "PUT",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify(user),
+	});
+	assert(response.ok, `Couldn't log in: ${response.status}`);
+	const { token } = await response.json();
+	appendFileSync(
+		env.NPM_CONFIG_USERCONFIG,
+		`//127.0.0.1:${port}/:_authToken=${token}\n`,
+	);
+}
+
+function publishPackages() {
+	const snapshots = rewriteWorkspacePackageJsons(rootDir);
+	try {
+		const { command, argsPrefix } = resolveSystemNpmInvocation();
+		for (const file of globSync("packages/*/package.json", { cwd: rootDir })) {
+			const cwd = join(rootDir, dirname(file));
+			if (JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).private) {
+				continue;
+			}
+			const args = [
+				"publish",
+				"--ignore-scripts",
+				"--tag=latest",
+				`--registry=${registry}`,
+			];
+			const result = spawnSync(command, [...argsPrefix, ...args], {
+				cwd,
+				env,
+				encoding: "utf8",
+			});
+			assert(result.status === 0, `Couldn't publish ${file}\n${result.stderr}`);
+		}
+	} finally {
+		restorePackageJsonSnapshots(snapshots);
+	}
+}
+
+function runShell(command, cwd, extraEnv = {}) {
+	console.log(`\n$ ${command}`);
+	const { status, stdout, stderr } = spawnSync(command, {
+		cwd,
+		env: { ...env, ...extraEnv },
+		shell: true,
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "pipe"],
+		maxBuffer: 1e8,
+	});
+	const output = `${stdout}${stderr}`;
+	console.log(output);
+	return { command, status, output };
+}
+
+function expectSuccess({ command, status }) {
+	assert(status === 0, `"${command}" exited with ${status}`);
+}
+
+function expectInvalid({ command, status, output }) {
+	assert(status !== 0, `"${command}" accepted an invalid variable`);
+	assert(output.includes("DB_PWD"), `"${command}" didn't name the variable`);
+	assert(!output.includes(LEAK), `"${command}" printed a secret`);
+}
+
+function assert(condition, message) {
+	if (!condition) throw new Error(message);
+}
+
+/** @returns {Promise<number>} */
+function freePort() {
+	return new Promise((resolve, reject) => {
+		const server = createServer();
+		server.on("error", reject);
+		server.listen(0, "127.0.0.1", () => {
+			const { port } = server.address();
+			server.close(() => resolve(port));
+		});
+	});
+}

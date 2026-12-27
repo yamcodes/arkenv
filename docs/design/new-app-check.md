@@ -1,0 +1,99 @@
+# Checking ArkEnv in new framework apps
+
+Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
+
+**Status:** working note for [#2280](https://github.com/yamcodes/arkenv/issues/2280). **Chosen public story:** `A3 + A5 + A7`, `B4`, `C1`.
+
+## Problem
+
+Versions 1.0.0 and 1.0.1 had bugs that only appeared in a new app that installs ArkEnv from npm. All our tests passed, because the repo links its packages. A check has to find this kind of bug before a release, without slowing down everyday pull requests.
+
+## Layer map
+
+- **Layer A, when:** which events run the check?
+- **Layer B, packages:** where do the apps install ArkEnv from?
+- **Layer C, apps:** where do the apps come from?
+
+The layers compose. Layer A can use more than one option.
+
+## Metrics
+
+| Metric     | Question                                                |
+| ---------- | ------------------------------------------------------- |
+| Real       | Does the app get what a user would get?                 |
+| In time    | Is a bug found before it is published?                  |
+| Cheap      | Do pull requests that can't cause such a bug stay fast? |
+| Steady     | Does it fail only when something is wrong?              |
+| Simplicity | How much do we have to write and maintain?              |
+
+## The hat
+
+### Layer A: when
+
+| #  | Option                                | Notes                                         |
+| -- | ------------------------------------- | --------------------------------------------- |
+| A1 | Every pull request                    |                                               |
+| A2 | Pull requests that change `packages/` | With a path filter                            |
+| A3 | The "Version Packages" pull request   | The bot updates it after each merge to `main` |
+| A4 | In `release.yml`, before publishing   |                                               |
+| A5 | Weekly                                |                                               |
+| A6 | After publishing, against npm         | What we did by hand for 1.0.1                 |
+| A7 | By hand, on any branch                | `workflow_dispatch`                           |
+
+### Layer B: packages
+
+| #  | Option                       | Notes                                    |
+| -- | ---------------------------- | ---------------------------------------- |
+| B1 | Workspace links              | What the playgrounds use                 |
+| B2 | Tarballs through `file:`     | What `test-e2e-package.js` uses          |
+| B3 | `pkg.pr.new` previews        | Already published for each pull request  |
+| B4 | A local registry (Verdaccio) | Started by the script, gone when it ends |
+
+### Layer C: apps
+
+| #  | Option                                | Notes                                |
+| -- | ------------------------------------- | ------------------------------------ |
+| C1 | Each framework's own create command   | Latest version, plus one old Next.js |
+| C2 | Copies of those templates in the repo |                                      |
+| C3 | The projects in `examples/`           | ArkEnv is already set up there       |
+
+## Evaluation
+
+**A1** finds bugs earliest, but adds nine jobs to a typo fix. **A2** is better, yet most package changes can't cause these bugs.
+
+**A3** runs on exactly what is about to be published, and because the bot updates that pull request after each merge, a bug shows up minutes after the change that caused it. Ordinary pull requests don't pay for it.
+
+**A4** also runs in time, but a failure there leaves a half-finished release on `main`, and a short npm outage would block publishing.
+
+**A5** catches what no change of ours causes. New `create-vite` and `create-rsbuild` templates broke `init` this way.
+
+**A6** is too late. **A7** costs one line and lets someone try a fix before merging.
+
+**B1** hid the bugs in the first place. **B2** can't work with `init`, which installs packages by name. **B3** has the same limit, and that service has outages. **B4** behaves like npm for every package manager. ArkEnv's own packages are never fetched from npm, so an app can't install an older version by accident. Everything else comes from npm directly.
+
+**C1** tests what a user has today. It can fail because a framework released something, which is what we want to know. **C2** is steadier but goes out of date unnoticed. **C3** skips `init`, and `test-e2e-package.js` already covers it.
+
+## Tier list
+
+- **S:** `A3 + A5 + A7`, `B4`, `C1`.
+- **A:** `A2`, limited to `packages/arkenv`, if bugs still reach `main` often.
+- **B:** `A6`, `C2`.
+- **C:** `A4`, `B2`, `B3`, `C3`.
+- **D:** `A1`, `B1`.
+
+## S and A usage
+
+| Situation                            | S                                | A                        |
+| ------------------------------------ | -------------------------------- | ------------------------ |
+| Docs fix                             | Doesn't run                      | Doesn't run              |
+| Change to `arkenv init`              | Runs after the merge, or by hand | Runs on the pull request |
+| Release                              | Runs on "Version Packages"       | Same                     |
+| A framework publishes a new template | Found by Monday                  | Same                     |
+
+## Current lean
+
+The check isn't a required status check, because a framework release or an npm outage can turn it red. Look at it before merging "Version Packages".
+
+## Changelog of this note
+
+- 2026-12-27: First write-up.

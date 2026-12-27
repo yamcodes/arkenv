@@ -1,0 +1,47 @@
+name: new-apps
+
+# Too slow for every pull request, so this runs before a release and weekly.
+# The weekly run finds new framework templates that `arkenv init` can't handle.
+# See docs/design/new-app-check.md.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # Every Monday
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-new-apps:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'changeset-release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - next
+          - next-14
+          - next-pnpm
+          - next-nub
+          - nuxt
+          - vite
+          - vite-vercel
+          - rsbuild
+          - bun
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nub-ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: nub install
+      - run: nub run --no-check test:new-apps ${{ matrix.app }}
