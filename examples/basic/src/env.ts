@@ -25,8 +25,8 @@ export const env = arkenv(
 		// String union constraint
 		FAVORITE_COLOR: "'red' | 'blue' | 'green' = 'red'",
 
-		// Optional variable using a union type
-		API_KEY: "string | undefined",
+		// Optional variable (the `?` lets the key be missing)
+		"API_KEY?": "string",
 
 		// Parsing arrays (e.g. from JSON formatted lists)
 		MY_ARRAY: "(number | boolean)[] = []",

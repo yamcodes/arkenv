@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { exampleEnvDefaults } from "../packages/arkenv/src/features/scaffold/frameworks/example-env-defaults.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,17 +94,14 @@ try {
 			},
 		});
 
-		// Copy or generate .env file
-		const envExamplePath = path.join(fixtureDestDir, ".env.example");
-		const envPath = path.join(fixtureDestDir, ".env");
-		if (fs.existsSync(envExamplePath)) {
-			fs.copyFileSync(envExamplePath, envPath);
-		} else {
-			fs.writeFileSync(
-				envPath,
-				"HOST=localhost\nPORT=3000\nTEST_VALUE=https://example.com\n",
-			);
-		}
+		// Use the variables that `arkenv init --example` writes to `.env`, so this
+		// fails when a new project can't start without editing the file.
+		fs.writeFileSync(
+			path.join(fixtureDestDir, ".env"),
+			Object.entries(exampleEnvDefaults[fixture])
+				.map(([key, value]) => `${key}=${value}\n`)
+				.join(""),
+		);
 
 		// Update dependency to point to local tarballs
 		const pkgJsonPath = path.join(fixtureDestDir, "package.json");
