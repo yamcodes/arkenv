@@ -9,7 +9,9 @@ import { NodeProjectScannerAdapter } from "@/adapters/node-project-scanner";
 import { NodeWorkspace } from "@/adapters/node-workspace";
 import { MemoryReporter } from "@/adapters/reporters/memory.reporter";
 import { type CheckInput, CheckUseCase } from "@/cli/commands/check";
+import type { Framework, Validator } from "@/features/scaffold/plan";
 import { createPlan } from "@/features/scaffold/planner";
+import { type HostProvider, PRESETS } from "@/features/scaffold/presets";
 
 describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 	let tempDir: string;
@@ -41,6 +43,14 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 					"../../../../core/src/issues.ts",
 				),
 				arkenv: path.resolve(__dirname, "../../../../core/src/index.ts"),
+				"@arkenv/standard/valibot": path.resolve(
+					__dirname,
+					"../../../../standard/src/valibot.ts",
+				),
+				"@arkenv/standard": path.resolve(
+					__dirname,
+					"../../../../standard/src/index.ts",
+				),
 				"@repo/utils": path.resolve(
 					__dirname,
 					"../../../../internal/utils/src/index.ts",
@@ -542,34 +552,56 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 			).toBe(true);
 		});
 
-		it.each([
-			"vite",
-			"rsbuild",
-		] as const)("returns exit code 0 right after init on %s", async (framework) => {
-			const { files } = createPlan({
-				mode: "existing",
-				cwd: tempDir,
-				options: {
-					validator: "arktype",
-					framework,
-					path: "env.ts",
-					language: "ts",
-				},
-				detectedFramework: framework,
-				packageManager: "npm",
-				tsConfig: { status: "strict", file: "tsconfig.json" },
-				shouldUpdateTsConfig: false,
-				existingFiles: [],
-				isYes: true,
-			});
-			for (const file of files) await fs.writeFile(file.path, file.content);
+		describe("right after init", () => {
+			async function scaffold(options: {
+				framework: Framework;
+				validator?: Validator;
+				hostPreset?: HostProvider;
+			}) {
+				const { files } = createPlan({
+					mode: "existing",
+					cwd: tempDir,
+					options: {
+						validator: "arktype",
+						path: "env.ts",
+						language: "ts",
+						...options,
+					},
+					detectedFramework: options.framework,
+					packageManager: "npm",
+					tsConfig: { status: "strict", file: "tsconfig.json" },
+					shouldUpdateTsConfig: false,
+					existingFiles: [],
+					isYes: true,
+				});
+				for (const file of files) await fs.writeFile(file.path, file.content);
+			}
 
-			const exitCode = await useCase.execute({
-				verifyExample: true,
-				cwd: tempDir,
+			it.each([
+				"vite",
+				"rsbuild",
+			] as const)("finds every variable in .env.example on %s", async (framework) => {
+				await scaffold({ framework });
+
+				expect(
+					await useCase.execute({ verifyExample: true, cwd: tempDir }),
+				).toBe(0);
 			});
 
-			expect(exitCode).toBe(0);
+			it.each([
+				...(Object.keys(PRESETS) as HostProvider[]).flatMap((hostPreset) => [
+					{ framework: "vite", validator: "zod", hostPreset } as const,
+					{ framework: "rsbuild", validator: "valibot", hostPreset } as const,
+				]),
+				{ framework: "vite", validator: "arktype", hostPreset: "vercel" },
+				{ framework: "rsbuild", validator: "arktype", hostPreset: "netlify" },
+			] as const)("accepts .env with $hostPreset, $validator and $framework", async (options) => {
+				await scaffold(options);
+
+				expect(
+					await useCase.execute({ envFiles: [".env"], cwd: tempDir }),
+				).toBe(0);
+			});
 		});
 
 		it("does not require NODE_ENV in .env.example", async () => {
