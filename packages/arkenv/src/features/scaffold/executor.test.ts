@@ -266,6 +266,46 @@ describe("Executor", () => {
 		).toBe(removed);
 	});
 
+	it("lets a cloned example install older ArkEnv versions of the same major", async () => {
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({
+				name: "old-name",
+				dependencies: {
+					"@arkenv/core": "^1.0.4",
+					"@arkenv/standard": "^2.0.0-rc.1",
+					arktype: "^2.1.0",
+				},
+				devDependencies: { "@arkenv/vite-plugin": "^2.3.1" },
+			}),
+		);
+
+		await executor.execute({
+			...defaultPlan,
+			metadata: { ...defaultPlan.metadata, mode: "new" },
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "basic",
+				targetName: "my-project",
+				targetDir: "/some/parent/my-project",
+			},
+		});
+
+		const [, content] = vi
+			.mocked(mockWorkspace.writeFile)
+			.mock.calls.find(
+				([file]) =>
+					file === path.join("/some/parent/my-project", "package.json"),
+			)!;
+		expect(JSON.parse(content)).toMatchObject({
+			dependencies: {
+				"@arkenv/core": "^1.0.0",
+				"@arkenv/standard": "^2.0.0-rc.1",
+				arktype: "^2.1.0",
+			},
+			devDependencies: { "@arkenv/vite-plugin": "^2.0.0" },
+		});
+	});
+
 	it("executes a plan for a new project with name '.' (cloned into cwd)", async () => {
 		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
 			JSON.stringify({ name: "old-name" }),
