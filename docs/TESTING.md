@@ -208,6 +208,16 @@ When in doubt, write the test. Leave a check manual only when automating it cost
 - To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
 - When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
 
+### Docs code samples (`twoslash` fences in `apps/www/content`)
+
+**What:** Type check the code in the docs against the packages' source.
+
+**Key Characteristics:**
+
+- Runs as part of the `www` build, so an option or import from ArkEnv that doesn't exist fails CI.
+- Only samples marked `twoslash` are checked. Mark every sample that is complete enough to compile.
+- To check one page, run `nub run twoslash content/docs/reference/core.mdx` in `apps/www` and look for errors in the output.
+
 ### Static artifact verification (`scripts/verify-artifacts.js`)
 
 **What:** Programmatically verify distribution output constraints.
