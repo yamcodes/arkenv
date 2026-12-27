@@ -43,7 +43,8 @@ Proceed with the standard **Research -> Strategy -> Execution** lifecycle.
 - **Research**: Understand the issue and surrounding code.
 - **Strategy**: Plan the fix or feature.
 - **Execution**: Apply changes surgically. Ensure that:
-  - New tests are added to verify the fix or feature.
+  - New features have tests.
+  - Bug fixes follow "Tests for bug fixes" in `docs/TESTING.md`, starting with a failing test.
   - Relevant documentation is updated.
   - JSDoc comments are added or updated for all new or modified functions according to the `jsdoc` skill.
 
@@ -86,6 +87,7 @@ When the task is complete and validated:
 2. **Create Pull Request**:
    - **Title**: Say what the change does in plain sentence-case imperative, with no `fix:` or `feat:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`. Use the same style for the commit message.
    - **Body**: MUST include `Fixes #<issue-number>` to link the PR to the issue.
+   - **Bug fixes**: If there is no regression test, the body MUST give the reason.
    - **Labels**: Apply relevant labels from the original issue (excluding `ready for agent`).
    ```bash
    gh pr create --title "<title>" --body "Fixes #<issue-number>\n\n<brief-description-of-changes>" --label "<labels>"

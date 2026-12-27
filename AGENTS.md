@@ -59,6 +59,14 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
 
+### Bug fixes
+
+These rules also cover bugs you find by hand while building a feature. Before fixing a bug, read "Tests for bug fixes" in `docs/TESTING.md`.
+
+- Fix a bug in the same pull request as a regression test that fails without the fix. If a test isn't worth automating, give the reason in the pull request.
+- Ask why the existing tests missed the bug. If a whole kind of check is missing, add it when it's small, or file an issue.
+- When reviewing, flag a bug fix that has neither a regression test nor a reason.
+
 ### Triage labels
 
 Custom vocabulary mapped to GitHub labels (e.g., `needs triage`, `needs more info`). See `.agents/docs/triage-labels.md`.
