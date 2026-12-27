@@ -1,5 +1,38 @@
 # @arkenv/nextjs
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Fix the types of `extends` in Standard Mode without ArkType _[`#2265`](https://github.com/yamcodes/arkenv/pull/2265) [`061341d`](https://github.com/yamcodes/arkenv/commit/061341d7318f4dcc545163f4d8c4a1e564e9ba38) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Keys that come from `extends` are now typed on `@arkenv/nextjs/standard` and `@arkenv/nuxt/standard` when ArkType isn't installed. Before, reading them was a type error:
+	
+	```ts
+	import arkenv from "@arkenv/nextjs/standard";
+	import { z } from "zod";
+	
+	const base = arkenv({ NEXT_PUBLIC_API_URL: z.url() });
+	const env = arkenv({ NEXT_PUBLIC_NAME: z.string() }, { extends: [base] });
+	
+	env.NEXT_PUBLIC_API_URL; // string
+	```
+	
+	The type files of both entries also no longer import `arktype`.
+<details><summary>Updated 2 dependencies</summary>
+
+<small>
+
+[`650f2b3`](https://github.com/yamcodes/arkenv/commit/650f2b3204c20ae2b98cdb54950970aca38b5e59)
+
+</small>
+
+- `@arkenv/core@1.0.3`
+- `@arkenv/standard@1.0.3`
+
+</details>
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
