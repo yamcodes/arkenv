@@ -6,6 +6,28 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Fix the StackBlitz link in the README _[`#2243`](https://github.com/yamcodes/arkenv/pull/2243) [`a3a9604`](https://github.com/yamcodes/arkenv/commit/a3a96044fea10ed0ce23a616ab2d665293629aa2) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The StackBlitz example linked from the README now opens again. The old link pointed to a branch that has been renamed.
+- #### Redact more secrets in validation errors _[`#2258`](https://github.com/yamcodes/arkenv/pull/2258) [`41e543e`](https://github.com/yamcodes/arkenv/commit/41e543e24d7c2b79b043bf6e8b5d917d06b8573a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Values of variables such as `DB_PWD`, `PGPASSWORD`, `dbPassword` and `apiKey` are now redacted. `PWD` on its own is still shown.
+	
+	For variables that aren't recognized as sensitive, the login in a URL is now redacted and the host is still shown:
+	
+	```diff
+	- REDIS_URL must be a number (was "redis://:my-password@localhost")
+	+ REDIS_URL must be a number (was "redis://[REDACTED]@localhost")
+	```
+	
+	This also covers logged `error.issues` and `arkenv check --json`.
+
 ## 1.0.1
 
 ### Patch Changes

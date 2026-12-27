@@ -1,5 +1,35 @@
 # @arkenv/standard
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Redact more secrets in validation errors _[`#2258`](https://github.com/yamcodes/arkenv/pull/2258) [`41e543e`](https://github.com/yamcodes/arkenv/commit/41e543e24d7c2b79b043bf6e8b5d917d06b8573a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Values of variables such as `DB_PWD`, `PGPASSWORD`, `dbPassword` and `apiKey` are now redacted. `PWD` on its own is still shown.
+	
+	For variables that aren't recognized as sensitive, the login in a URL is now redacted and the host is still shown:
+	
+	```diff
+	- REDIS_URL must be a number (was "redis://:my-password@localhost")
+	+ REDIS_URL must be a number (was "redis://[REDACTED]@localhost")
+	```
+	
+	This also covers logged `error.issues` and `arkenv check --json`.
+- #### Remove the `arktype` import from the published types _[`#2259`](https://github.com/yamcodes/arkenv/pull/2259) [`7eebad0`](https://github.com/yamcodes/arkenv/commit/7eebad0e8d747a88a89b7cda37255fea31936f9a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The type files of `@arkenv/standard` no longer import `arktype`, which the package doesn't depend on. Projects without ArkType now pass type checking on TypeScript 6 and later with `skipLibCheck` turned off:
+	
+	```json
+	{
+	  "compilerOptions": {
+	    "skipLibCheck": false
+	  }
+	}
+	```
+
 ## 1.0.1
 
 ### Patch Changes
