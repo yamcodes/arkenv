@@ -17,23 +17,23 @@ Nuxt prints every error a module throws, so the thrown message is a second outpu
 
 ## Metrics
 
-| Metric | Question |
-| ------ | -------- |
-| Honesty | Do `logger` and `logLevel` really control where the details show up? |
-| Safety | Does an invalid environment still stop dev and build, without breaking the host process? |
-| Noise | Are the details printed once? |
-| Compatibility | Is the output unchanged when neither option is set? |
+| Metric        | Question                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| Honesty       | Do `logger` and `logLevel` really control where the details show up?                     |
+| Safety        | Does an invalid environment still stop dev and build, without breaking the host process? |
+| Noise         | Are the details printed once?                                                            |
+| Compatibility | Is the output unchanged when neither option is set?                                      |
 
 ## The hat
 
-| # | Option | Notes |
-| - | ------ | ----- |
-| A1 | Log, then throw the full message | Same error as without options |
-| A2 | Log, then throw a short message | `[ArkEnv] Environment validation failed` |
-| A3 | Log, then `process.exit(1)` | What `@arkenv/nextjs` does |
-| A4 | Log, then throw a short message with the details in `cause` | |
-| B1 | Only when `logger` or `logLevel` is set | |
-| B2 | Always, through the default logger | What `@arkenv/nextjs` does |
+| #  | Option                                                      | Notes                                    |
+| -- | ----------------------------------------------------------- | ---------------------------------------- |
+| A1 | Log, then throw the full message                            | Same error as without options            |
+| A2 | Log, then throw a short message                             | `[ArkEnv] Environment validation failed` |
+| A3 | Log, then `process.exit(1)`                                 | What `@arkenv/nextjs` does               |
+| A4 | Log, then throw a short message with the details in `cause` |                                          |
+| B1 | Only when `logger` or `logLevel` is set                     |                                          |
+| B2 | Always, through the default logger                          | What `@arkenv/nextjs` does               |
 
 ## Evaluation
 
