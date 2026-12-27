@@ -22,8 +22,9 @@ export type FileSystemPort = {
 	writeFile(path: string, content: string): Promise<void>;
 	mkdir(path: string, recursive?: boolean): Promise<void>;
 	/**
-	 * Executes a command without a shell (`shell: false`).
-	 * For this reason, `command` MUST be strictly the executable name (e.g., "pnpm", not "pnpm dlx")
+	 * Executes a command without a shell, except for package managers on Windows.
+	 * Never pass user input to a package manager, because it isn't escaped.
+	 * As there is usually no shell, `command` MUST be strictly the executable name (e.g., "pnpm", not "pnpm dlx")
 	 * and any subsequent arguments must be passed in the `args` array.
 	 */
 	execute(command: string, args?: string[], cwd?: string): Promise<void>;
