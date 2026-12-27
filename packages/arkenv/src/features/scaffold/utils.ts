@@ -5,6 +5,9 @@ import type { ScaffoldingPlan } from "./plan";
 /** Manual install printed in next steps. Init does not run this command. */
 const SKILL_INSTALL_COMMAND = "npx skills add yamcodes/arkenv";
 
+/** pnpm and Nub refuse to add dependencies to a workspace root without this flag. */
+const ADD_ANYWHERE = ["add", "--ignore-workspace-root-check"];
+
 /**
  * Build the package manager command used to install dependencies or run a bare install.
  *
@@ -19,13 +22,13 @@ export function getInstallCommand(
 	const isAdding = deps.length > 0;
 	switch (pm) {
 		case "pnpm":
-			return ["pnpm", [isAdding ? "add" : "install", ...deps]];
+			return ["pnpm", isAdding ? [...ADD_ANYWHERE, ...deps] : ["install"]];
 		case "yarn":
 			return ["yarn", [isAdding ? "add" : "install", ...deps]];
 		case "bun":
 			return ["bun", [isAdding ? "add" : "install", ...deps]];
 		case "nub":
-			return ["nub", [isAdding ? "add" : "install", ...deps]];
+			return ["nub", isAdding ? [...ADD_ANYWHERE, ...deps] : ["install"]];
 		default:
 			return ["npm", ["install", ...deps]];
 	}

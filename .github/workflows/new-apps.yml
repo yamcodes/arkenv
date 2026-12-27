@@ -31,6 +31,7 @@ jobs:
           - next-node-22
           - next-node-24
           - next-pnpm
+          - next-bun
           - next-nub
           - nuxt
           - vite
