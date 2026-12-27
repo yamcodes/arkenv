@@ -19,53 +19,53 @@ A and B compose. The options that repair `--env-file` itself (A8 to A11) need no
 
 ## Metrics
 
-| Metric | Question |
-| --- | --- |
-| Reliability | Does a missing file exit with `2` under `npx`, `pnpm exec`, `yarn`, `bunx`, `nubx` and package scripts? |
-| Collision | Does Node.js, or another ArkEnv flag, already use the name? |
-| Clarity | Does the name say it takes a `.env` file, not an environment name or a schema? |
-| Precedent | Does a tool our users know use the name the same way? |
-| Compatibility | Do existing commands keep working in a patch release? |
-| Upkeep | How much platform-specific behavior do we take on? |
+| Metric        | Question                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| Reliability   | Does a missing file exit with `2` under `npx`, `pnpm exec`, `yarn`, `bunx`, `nubx` and package scripts? |
+| Collision     | Does Node.js, or another ArkEnv flag, already use the name?                                             |
+| Clarity       | Does the name say it takes a `.env` file, not an environment name or a schema?                          |
+| Precedent     | Does a tool our users know use the name the same way?                                                   |
+| Compatibility | Do existing commands keep working in a patch release?                                                   |
+| Upkeep        | How much platform-specific behavior do we take on?                                                      |
 
 ## The hat
 
 ### Layer A: the way in
 
-| # | Option | Notes |
-| --- | --- | --- |
-| A1 | `--dotenv <file>` | From the issue triage. |
-| A2 | `--file <file>` / `-f` | dotenvx documents it in place of `--env-file`. |
-| A3 | `--env <file>` | Short. |
-| A4 | `--env-path <file>` | Close to the old name. |
-| A5 | `--envfile <file>` | The old name without a hyphen. |
-| A6 | `--load <file>` / `--from <file>` | Generic verbs. |
-| A7 | `arkenv check <file>...` | Positional files, no flag. |
-| A8 | Keep `--env-file`, document exit code `9` | Option 2 in the issue. |
-| A9 | Keep `--env-file`, add `--` to the shebang | `#!/usr/bin/env -S node --`. |
-| A10 | Keep `--env-file`, start Node.js from a launcher | A shell or native binary as the bin. |
-| A11 | Tell people to write `npx arkenv -- check --env-file` | Uses Node.js's own stop marker. |
+| #   | Option                                                | Notes                                          |
+| --- | ----------------------------------------------------- | ---------------------------------------------- |
+| A1  | `--dotenv <file>`                                     | From the issue triage.                         |
+| A2  | `--file <file>` / `-f`                                | dotenvx documents it in place of `--env-file`. |
+| A3  | `--env <file>`                                        | Short.                                         |
+| A4  | `--env-path <file>`                                   | Close to the old name.                         |
+| A5  | `--envfile <file>`                                    | The old name without a hyphen.                 |
+| A6  | `--load <file>` / `--from <file>`                     | Generic verbs.                                 |
+| A7  | `arkenv check <file>...`                              | Positional files, no flag.                     |
+| A8  | Keep `--env-file`, document exit code `9`             | Option 2 in the issue.                         |
+| A9  | Keep `--env-file`, add `--` to the shebang            | `#!/usr/bin/env -S node --`.                   |
+| A10 | Keep `--env-file`, start Node.js from a launcher      | A shell or native binary as the bin.           |
+| A11 | Tell people to write `npx arkenv -- check --env-file` | Uses Node.js's own stop marker.                |
 
 ### Layer B: the old flag
 
-| # | Option | Notes |
-| --- | --- | --- |
-| B1 | Keep it as a documented alias | No warning. |
-| B2 | Keep it, print a deprecation warning | |
-| B3 | Remove it | |
+| #  | Option                               | Notes       |
+| -- | ------------------------------------ | ----------- |
+| B1 | Keep it as a documented alias        | No warning. |
+| B2 | Keep it, print a deprecation warning |             |
+| B3 | Remove it                            |             |
 
 ## Evaluation
 
 **Tested on Node.js 22.24:** a small package whose bin has the A9 shebang, installed and run with a missing file.
 
-| Started with | `--env-file`, A9 shebang | `--dotenv` |
-| --- | --- | --- |
-| `npx` | Node.js stops it | CLI runs |
-| `pnpm exec` | Node.js stops it | CLI runs |
-| `yarn` | Node.js stops it | CLI runs |
-| `nubx` | Node.js stops it | CLI runs |
-| `bunx` | CLI runs | CLI runs |
-| package script, `node_modules/.bin` | CLI runs | CLI runs |
+| Started with                        | `--env-file`, A9 shebang | `--dotenv` |
+| ----------------------------------- | ------------------------ | ---------- |
+| `npx`                               | Node.js stops it         | CLI runs   |
+| `pnpm exec`                         | Node.js stops it         | CLI runs   |
+| `yarn`                              | Node.js stops it         | CLI runs   |
+| `nubx`                              | Node.js stops it         | CLI runs   |
+| `bunx`                              | CLI runs                 | CLI runs   |
+| package script, `node_modules/.bin` | CLI runs                 | CLI runs   |
 
 **A1 `--dotenv`:** Reliable everywhere above, and free in Node.js and ArkEnv. Nuxt's CLI has the same flag with the same meaning: a path to a `.env` file, repeatable, later files win. The one weakness is that it could be read as an on/off switch, which `<file>` in the help and the "Missing value" error cover.
 
