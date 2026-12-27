@@ -21,17 +21,21 @@ import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
  *
  * @param message The validation error message
  * @param path The environment variable key path
+ * @param isMissing Whether there is no value, so nothing has to be redacted
  * @param debugSecrets Whether to display sensitive values in debug mode
  * @returns The modified error message with styled or redacted value
  */
 function redactMessageWasValue(
 	message: string,
 	path: string,
+	isMissing: boolean,
 	debugSecrets?: boolean,
 ): string {
 	return message.replace(/\(was (.+)\)/, (match, value) => {
 		const displayedValue = isRedacted(path, debugSecrets)
-			? "[REDACTED]"
+			? isMissing
+				? "missing"
+				: "[REDACTED]"
 			: value;
 		return displayedValue.includes("\x1b[")
 			? match
@@ -128,8 +132,16 @@ function arkErrorsToIssues(
 			message = `${message} (was ${error.actual})`;
 		}
 
+		// For a missing key, ArkType's data is the object it's missing from
+		const received = error.code === "required" ? undefined : error.data;
+
 		// Redact and style (was ...) inline values
-		message = redactMessageWasValue(message, path, config?.debugSecrets);
+		message = redactMessageWasValue(
+			message,
+			path,
+			received === undefined,
+			config?.debugSecrets,
+		);
 
 		// Map code and metadata using centralized helpers
 		const code = mapArkTypeCode(error);
@@ -141,7 +153,7 @@ function arkErrorsToIssues(
 			code,
 			meta,
 			redact(getArkTypeExpected(error)),
-			error.code === "required" ? undefined : error.data,
+			received,
 			config?.debugSecrets,
 		);
 	});
