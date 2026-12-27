@@ -383,10 +383,36 @@ export class InitUseCase {
 			}
 		}
 
-		const packageManager = await this.scanner.detectPackageManager(
-			targetDir,
-			tsConfig.parsed,
-		);
+		const { packageManager, skipped } =
+			await this.scanner.detectPackageManager(targetDir);
+
+		if (skipped) {
+			const problem = `This project uses ${code(skipped.packageManager)}, but ${skipped.reason}.`;
+			if (skipped.npmCanInstall || isForce) {
+				this.logger.warn(`${problem} Installing with ${code("npm")} instead.`);
+			} else {
+				this.logger.error(problem);
+				this.logger.info(
+					`${code("npm")} can't install into the existing ${code("node_modules")}. Install ${code(skipped.packageManager)} and try again.`,
+				);
+				this.logger.refuse(
+					{
+						code: ERROR_CODES.REQUIREMENTS_NOT_MET,
+						message: `This project uses ${skipped.packageManager}, but ${skipped.reason}.`,
+						why: `npm can't install into the node_modules that ${skipped.packageManager} created. Install ${skipped.packageManager} and try again.`,
+						nextActions: [
+							{
+								kind: "run-command",
+								label: "Re-run with --force to install with npm anyway",
+								command: "{bin} init --force",
+							},
+						],
+					},
+					"init",
+				);
+				return null;
+			}
+		}
 
 		const usesArkTypeOnNextjs =
 			options.framework === "nextjs" && options.validator === "arktype";

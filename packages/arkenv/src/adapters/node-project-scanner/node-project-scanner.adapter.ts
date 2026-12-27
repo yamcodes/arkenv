@@ -1,9 +1,9 @@
 import { execSync } from "node:child_process";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import type { PackageManager } from "@/shared/package-manager";
 import type {
 	LoggerPort,
+	PackageManagerDetection,
 	ParsedTsConfig,
 	ProjectScannerPort,
 	RequirementCheckResult,
@@ -11,10 +11,10 @@ import type {
 import {
 	detectBunFeatures,
 	detectFramework,
-	detectPackageManager,
 	suggestDefaultEnvPath,
 } from "./utils/detector";
 import { getEnvExampleKeys } from "./utils/env-scanner";
+import { detectPackageManager } from "./utils/package-manager";
 import { getDependencyVersion } from "./utils/package-version";
 import { checkRequirements } from "./utils/requirements";
 import { checkTsConfig, findTsConfig, loadTsConfig } from "./utils/tsconfig";
@@ -143,9 +143,8 @@ export class NodeProjectScannerAdapter implements ProjectScannerPort {
 	 */
 	async detectPackageManager(
 		cwd = process.cwd(),
-		tsConfig?: ParsedTsConfig | null,
-	): Promise<PackageManager> {
-		return detectPackageManager(cwd, tsConfig);
+	): Promise<PackageManagerDetection> {
+		return detectPackageManager(cwd);
 	}
 
 	/**

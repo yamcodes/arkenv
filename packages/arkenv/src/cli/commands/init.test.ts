@@ -62,7 +62,9 @@ describe("InitUseCase", () => {
 			getDependencyVersion: vi.fn().mockResolvedValue(null),
 			suggestDefaultEnvPath: vi.fn().mockResolvedValue("./env.ts"),
 			getEnvExampleKeys: vi.fn().mockResolvedValue(null),
-			detectPackageManager: vi.fn().mockResolvedValue("pnpm"),
+			detectPackageManager: vi
+				.fn()
+				.mockResolvedValue({ packageManager: "pnpm" }),
 			hasSkill: vi.fn().mockResolvedValue(false),
 			checkGitStatus: vi.fn().mockResolvedValue({ status: "clean" }),
 		} as unknown as ProjectScannerPort;
@@ -720,6 +722,66 @@ describe("InitUseCase", () => {
 			expect.anything(),
 			expect.anything(),
 		);
+	});
+
+	describe("when the project's package manager can't install", () => {
+		const input = {
+			isYes: true,
+			isForce: false,
+			isQuiet: false,
+			isAgent: false,
+		};
+
+		beforeEach(() => {
+			vi.mocked(scanner.hasPackageJson).mockResolvedValue(true);
+			vi.mocked(prompt.runWizard).mockResolvedValue({
+				mode: "existing",
+				path: "./src/env.ts",
+				validator: "arktype",
+				framework: "vanilla",
+				language: "ts",
+			});
+		});
+
+		/** Pretend that pnpm is missing from a pnpm project. */
+		function mockMissingPnpm(npmCanInstall: boolean) {
+			vi.mocked(scanner.detectPackageManager).mockResolvedValue({
+				packageManager: "npm",
+				skipped: {
+					packageManager: "pnpm",
+					reason: "pnpm is not available",
+					npmCanInstall,
+				},
+			});
+		}
+
+		it("warns and installs with npm when npm can install", async () => {
+			mockMissingPnpm(true);
+			const result = await (useCase as any).collect(input);
+			expect(result.packageManager).toBe("npm");
+			expect(logger.warn).toHaveBeenCalledWith(
+				expect.stringContaining("pnpm is not available"),
+			);
+		});
+
+		it("refuses when npm can't install", async () => {
+			mockMissingPnpm(false);
+			expect(await (useCase as any).collect(input)).toBeNull();
+			expect(logger.refuse).toHaveBeenCalledWith(
+				expect.objectContaining({ code: ERROR_CODES.REQUIREMENTS_NOT_MET }),
+				"init",
+			);
+		});
+
+		it("installs with npm anyway when forced", async () => {
+			mockMissingPnpm(false);
+			const result = await (useCase as any).collect({
+				...input,
+				isForce: true,
+			});
+			expect(result.packageManager).toBe("npm");
+			expect(logger.refuse).not.toHaveBeenCalled();
+		});
 	});
 
 	it("records a detected skill without prompting to install it", async () => {

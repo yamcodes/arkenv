@@ -179,6 +179,29 @@ describe("NodeWorkspace", () => {
 		).rejects.toThrow(/Command failed with code 1/);
 	});
 
+	it("starts package managers, which are .cmd files on Windows", async () => {
+		const files = {
+			npm: '#!/bin/sh\necho "$@" > args.txt\n',
+			"npm.cmd": "@echo %*> args.txt\r\n",
+		};
+		for (const [name, content] of Object.entries(files)) {
+			await fsp.writeFile(path.join(tempDir, name), content, { mode: 0o755 });
+		}
+		vi.stubEnv("PATH", `${tempDir}${path.delimiter}${process.env.PATH}`);
+
+		try {
+			const args = ["install", "@arkenv/core", "arktype@2"];
+			await workspace.execute("npm", args, tempDir);
+			const received = await fsp.readFile(
+				path.join(tempDir, "args.txt"),
+				"utf-8",
+			);
+			expect(received.trim()).toBe(args.join(" "));
+		} finally {
+			vi.unstubAllEnvs();
+		}
+	});
+
 	it("finds vite config files", async () => {
 		await fsp.writeFile(path.join(tempDir, "vite.config.mts"), "");
 		const found = await workspace.findViteConfig();

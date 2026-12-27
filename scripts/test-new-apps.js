@@ -63,6 +63,8 @@ const apps = {
 	"next-node-22": { ...next, node: "22" },
 	"next-node-24": { ...next, node: "24" },
 	"next-pnpm": { ...next, pm: "pnpm" },
+	// Bun leaves no trace in `node_modules`, so `init` has to go by its lockfile.
+	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
 	nuxt: {
 		create:
@@ -209,7 +211,13 @@ async function testApp(name, app) {
 	expectSuccess(sh(`${pm} run build`));
 	const sizeBefore = clientSize(app, cwd);
 
+	const lockfilesBefore = lockfiles(cwd);
 	expectSuccess(arkenv(`init --yes ${initArgs}`));
+	const lockfilesAfter = lockfiles(cwd);
+	assert(
+		lockfilesAfter === lockfilesBefore,
+		`init changed the lockfiles from "${lockfilesBefore}" to "${lockfilesAfter}"`,
+	);
 	const envFile = existsSync(join(cwd, "src/env.ts")) ? "src/env.ts" : "env.ts";
 	const schema = readFileSync(join(cwd, envFile), "utf8");
 	assert(schema.includes(variable), `${envFile} doesn't declare ${variable}`);
@@ -269,6 +277,12 @@ function readEnvInPage(app, cwd, envFile) {
 			? `<script setup lang="ts">\n${code}</script>\n${source}`
 			: `${code}${source}`,
 	);
+}
+
+function lockfiles(cwd) {
+	return globSync("{package-lock.json,*.lock,*.lockb,*-lock.yaml}", { cwd })
+		.sort()
+		.join(", ");
 }
 
 function clientSize(app, cwd) {

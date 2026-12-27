@@ -8,7 +8,7 @@ describe("scaffold utils", () => {
 		it("returns pnpm add when dependencies are present", () => {
 			expect(getInstallCommand("pnpm", ["arkenv"])).toEqual([
 				"pnpm",
-				["add", "arkenv"],
+				["add", "--ignore-workspace-root-check", "arkenv"],
 			]);
 		});
 
@@ -41,7 +41,7 @@ describe("scaffold utils", () => {
 		it("returns nub add when dependencies are present", () => {
 			expect(getInstallCommand("nub", ["arkenv"])).toEqual([
 				"nub",
-				["add", "arkenv"],
+				["add", "--ignore-workspace-root-check", "arkenv"],
 			]);
 		});
 

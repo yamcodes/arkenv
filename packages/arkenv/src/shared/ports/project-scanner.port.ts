@@ -1,5 +1,19 @@
 import type { PackageManager } from "@/shared/package-manager";
 
+/**
+ * The package manager to install with.
+ */
+export type PackageManagerDetection = {
+	packageManager: PackageManager;
+	/** Set when npm stands in for the project's own package manager. */
+	skipped?: {
+		packageManager: PackageManager;
+		reason: string;
+		/** False when npm can't install into the existing `node_modules`. */
+		npmCanInstall: boolean;
+	};
+};
+
 export type ParsedTsConfig = {
 	path: string;
 	compilerOptions: {
@@ -98,10 +112,7 @@ export type ProjectScannerPort = {
 	/**
 	 * Detects the project package manager.
 	 */
-	detectPackageManager(
-		cwd?: string,
-		tsConfig?: ParsedTsConfig | null,
-	): Promise<PackageManager>;
+	detectPackageManager(cwd?: string): Promise<PackageManagerDetection>;
 	/**
 	 * Detect whether the ArkEnv agent skill is already installed.
 	 */

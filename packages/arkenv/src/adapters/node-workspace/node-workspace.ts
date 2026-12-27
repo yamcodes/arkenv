@@ -1,6 +1,7 @@
 import { type StdioOptions, spawn } from "node:child_process";
 import fsp from "node:fs/promises";
 import pc from "picocolors";
+import { isPackageManager } from "@/shared/package-manager";
 import type {
 	BootstrapResult,
 	LoggerPort,
@@ -64,11 +65,19 @@ export class NodeWorkspace implements WorkspacePort {
 		cwd?: string,
 	): Promise<void> {
 		return new Promise<void>((resolve, reject) => {
-			const child = spawn(command, args, {
+			// Package managers are mostly `.cmd` files on Windows, which only start
+			// through a shell. Their arguments are fixed names, so they need no
+			// escaping. Node.js warns about a separate argument list with a shell.
+			const useShell =
+				process.platform === "win32" && isPackageManager(command);
+			const options = {
 				cwd,
 				stdio: (this.isQuiet ? "pipe" : this.stdio) as StdioOptions,
-				shell: false,
-			});
+				shell: useShell,
+			};
+			const child = useShell
+				? spawn([command, ...args].join(" "), options)
+				: spawn(command, args, options);
 
 			let stdout = "";
 			let stderr = "";

@@ -3,6 +3,24 @@
  */
 export type PackageManager = "pnpm" | "yarn" | "npm" | "bun" | "nub";
 
+const PACKAGE_MANAGERS: readonly string[] = [
+	"pnpm",
+	"yarn",
+	"npm",
+	"bun",
+	"nub",
+] satisfies PackageManager[];
+
+/**
+ * Check whether a command is a package manager that ArkEnv can install with.
+ *
+ * @param command The executable name
+ * @returns Whether it is a package manager
+ */
+export function isPackageManager(command: string): command is PackageManager {
+	return PACKAGE_MANAGERS.includes(command);
+}
+
 /**
  * Read the package manager that launched the CLI from its user agent.
  *

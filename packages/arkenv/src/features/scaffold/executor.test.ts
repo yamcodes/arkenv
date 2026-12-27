@@ -112,7 +112,7 @@ describe("Executor", () => {
 		expect(mockWorkspace.writeFile).toHaveBeenCalledWith("env.ts", "env");
 		expect(mockWorkspace.execute).toHaveBeenCalledWith(
 			"pnpm",
-			["add", "arkenv"],
+			["add", "--ignore-workspace-root-check", "arkenv"],
 			defaultPlan.cwd,
 		);
 		expect(mockReporter.finish).toHaveBeenCalled();
