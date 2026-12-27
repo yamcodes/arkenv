@@ -9,6 +9,7 @@ import { NodeProjectScannerAdapter } from "@/adapters/node-project-scanner";
 import { NodeWorkspace } from "@/adapters/node-workspace";
 import { MemoryReporter } from "@/adapters/reporters/memory.reporter";
 import { type CheckInput, CheckUseCase } from "@/cli/commands/check";
+import { createPlan } from "@/features/scaffold/planner";
 
 describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 	let tempDir: string;
@@ -503,6 +504,36 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 						l.message.includes(".env.example matches the schema"),
 				),
 			).toBe(true);
+		});
+
+		it.each([
+			"vite",
+			"rsbuild",
+		] as const)("returns exit code 0 right after init on %s", async (framework) => {
+			const { files } = createPlan({
+				mode: "existing",
+				cwd: tempDir,
+				options: {
+					validator: "arktype",
+					framework,
+					path: "env.ts",
+					language: "ts",
+				},
+				detectedFramework: framework,
+				packageManager: "npm",
+				tsConfig: { status: "strict", file: "tsconfig.json" },
+				shouldUpdateTsConfig: false,
+				existingFiles: [],
+				isYes: true,
+			});
+			for (const file of files) await fs.writeFile(file.path, file.content);
+
+			const exitCode = await useCase.execute({
+				verifyExample: true,
+				cwd: tempDir,
+			});
+
+			expect(exitCode).toBe(0);
 		});
 
 		it("does not require NODE_ENV in .env.example", async () => {

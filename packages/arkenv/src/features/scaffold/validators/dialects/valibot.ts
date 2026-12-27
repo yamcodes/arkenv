@@ -27,7 +27,7 @@ export const valibotDialect: Dialect = {
 		return `${key}: v.optional(v.string()),`;
 	},
 
-	defaultSimpleSchemaFields: `\t\tNODE_ENV: v.optional(v.picklist(["development", "production", "test"]), "development"),
+	defaultVanillaFields: `\t\tNODE_ENV: v.optional(v.picklist(["development", "production", "test"]), "development"),
 		PORT: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(65535)), 3000),`,
 
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
@@ -47,7 +47,7 @@ export const valibotDialect: Dialect = {
 			.join("\n");
 	},
 
-	getDefaultCodegenFields(clientPrefix) {
+	getDefaultFrameworkFields(clientPrefix) {
 		return {
 			serverFields: [
 				`\t\tDATABASE_URL: v.optional(v.pipe(v.string(), v.url()), "postgres://localhost:5432/mydb"),`,

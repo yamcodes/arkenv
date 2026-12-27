@@ -25,7 +25,7 @@ export const arktypeDialect: Dialect = {
 		return `${key}: "string?",`;
 	},
 
-	defaultSimpleSchemaFields: `\t\tNODE_ENV: "'development' | 'production' | 'test' = 'development'",
+	defaultVanillaFields: `\t\tNODE_ENV: "'development' | 'production' | 'test' = 'development'",
 		PORT: "number.port = 3000",`,
 
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
@@ -45,7 +45,7 @@ export const arktypeDialect: Dialect = {
 			.join("\n");
 	},
 
-	getDefaultCodegenFields(clientPrefix) {
+	getDefaultFrameworkFields(clientPrefix) {
 		return {
 			serverFields: [
 				`\t\tDATABASE_URL: "string = 'postgres://localhost:5432/mydb'",`,

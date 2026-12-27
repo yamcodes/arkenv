@@ -174,7 +174,7 @@ export function assembleCodegenTemplate(options: CodegenLayoutOptions): string {
 			}
 		}
 	} else {
-		const defaults = dialect.getDefaultCodegenFields(clientPrefix);
+		const defaults = dialect.getDefaultFrameworkFields(clientPrefix);
 		serverFields.push(...defaults.serverFields);
 		clientFields.push(...defaults.clientFields);
 		sharedFields.push(...defaults.sharedFields);

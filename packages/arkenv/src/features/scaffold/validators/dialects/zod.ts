@@ -27,7 +27,7 @@ export const zodDialect: Dialect = {
 		return `${key}: z.string().optional(),`;
 	},
 
-	defaultSimpleSchemaFields: `\t\tNODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+	defaultVanillaFields: `\t\tNODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 		PORT: z.int().min(1).max(65535).default(3000),`,
 
 	formatSimpleSchemaFields(keys, clientPrefix = "", hostPreset = undefined) {
@@ -47,7 +47,7 @@ export const zodDialect: Dialect = {
 			.join("\n");
 	},
 
-	getDefaultCodegenFields(clientPrefix) {
+	getDefaultFrameworkFields(clientPrefix) {
 		return {
 			serverFields: [
 				`\t\tDATABASE_URL: z.url().default("postgres://localhost:5432/mydb"),`,
