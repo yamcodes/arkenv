@@ -9,6 +9,46 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.4
+
+### Patch Changes
+
+- #### Install with the project's own package manager under `npx` _[`#2295`](https://github.com/yamcodes/arkenv/pull/2295) [`c1ca07b`](https://github.com/yamcodes/arkenv/commit/c1ca07bf4e02a43c6794f7dab7b3d60ebaaf0971) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`npx arkenv init` installed with npm in pnpm, Yarn, and Bun projects, and left a `package-lock.json` next to the project's own lockfile. It now uses the package manager from the `packageManager` field or the lockfile, also inside a workspace:
+	
+	```sh
+	# In a project with a bun.lock
+	npx arkenv init # now runs `bun add`
+	```
+	
+	npm projects still use npm. If the project's package manager is missing, or its version can't install the project, `init` warns and uses npm. If npm can't install into the existing `node_modules`, `init` stops before it changes any files.
+	
+	`init` can now also add packages at the root of a pnpm or Nub workspace.
+- #### Fix `arkenv init` on Windows _[`#2295`](https://github.com/yamcodes/arkenv/pull/2295) [`c1ca07b`](https://github.com/yamcodes/arkenv/commit/c1ca07bf4e02a43c6794f7dab7b3d60ebaaf0971) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`npx arkenv init` stopped at the install step on Windows with `spawn npm ENOENT`, after it had already written some files. It now installs the dependencies and finishes the setup:
+	
+	```sh
+	npx arkenv init
+	npx arkenv init my-app --example basic
+	```
+- #### Redact more secrets in URLs _[`#2296`](https://github.com/yamcodes/arkenv/pull/2296) [`74fd537`](https://github.com/yamcodes/arkenv/commit/74fd537939d8e9c5177f4c7dd0e6ec0ff252d725) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Validation errors, logged issues and `arkenv check` hid the login in a URL, but still showed secrets in its query string and in some malformed URLs.
+	
+	Query parameters now follow the same rules as variable names, so `password`, `token` and `api-key` are redacted and `sslmode` is still shown. A password in a URL with no `@` is redacted too:
+	
+	```txt
+	RPC_URL must be a URL string (was "rpc.dev/?api-key=[REDACTED]")
+	REDIS_URL must be a URL string (was "redis://user:[REDACTED]")
+	```
+	
+	A URL with a port and an `@` in its path, such as `http://localhost:3000/@user`, no longer loses its host.
+
 ## 1.0.3
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @arkenv/standard
 
+## 1.0.4
+
+### Patch Changes
+
+- #### Redact more secrets in URLs _[`#2296`](https://github.com/yamcodes/arkenv/pull/2296) [`74fd537`](https://github.com/yamcodes/arkenv/commit/74fd537939d8e9c5177f4c7dd0e6ec0ff252d725) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Validation errors, logged issues and `arkenv check` hid the login in a URL, but still showed secrets in its query string and in some malformed URLs.
+	
+	Query parameters now follow the same rules as variable names, so `password`, `token` and `api-key` are redacted and `sslmode` is still shown. A password in a URL with no `@` is redacted too:
+	
+	```txt
+	RPC_URL must be a URL string (was "rpc.dev/?api-key=[REDACTED]")
+	REDIS_URL must be a URL string (was "redis://user:[REDACTED]")
+	```
+	
+	A URL with a port and an `@` in its path, such as `http://localhost:3000/@user`, no longer loses its host.
+
 ## 1.0.3
 
 No changes in this release.
