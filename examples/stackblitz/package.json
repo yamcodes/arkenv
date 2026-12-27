@@ -20,5 +20,8 @@
 	},
 	"stackblitz": {
 		"startCommand": "cp .env.example .env && npm install && npm run dev"
+	},
+	"allowScripts": {
+		"esbuild": true
 	}
 }

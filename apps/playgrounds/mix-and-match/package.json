@@ -19,6 +19,9 @@
 		"rimraf": "catalog:",
 		"typescript": "catalog:"
 	},
+	"allowScripts": {
+		"@nubjs/nub": true
+	},
 	"arkenvExamples": [
 		{
 			"name": "mix-and-match",

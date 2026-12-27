@@ -39,6 +39,18 @@ describe("spawner", () => {
 			});
 		});
 
+		it("resolves nubx when user agent contains nub", () => {
+			const res = resolveDlxCommand(
+				"arkenv",
+				["init"],
+				"nub/0.9.3 npm/? node/v22.0.0 darwin arm64",
+			);
+			expect(res).toEqual({
+				command: "nubx",
+				dlxArgs: ["arkenv@latest", "init"],
+			});
+		});
+
 		it("falls back to npx when user agent is npm or empty/missing", () => {
 			const resNpm = resolveDlxCommand(
 				"arkenv",

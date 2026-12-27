@@ -8,7 +8,7 @@ const SKILL_INSTALL_COMMAND = "npx skills add yamcodes/arkenv";
 /**
  * Build the package manager command used to install dependencies or run a bare install.
  *
- * @param pm The package manager name (e.g. `"pnpm"`, `"yarn"`, `"bun"`, or npm fallback)
+ * @param pm The package manager name (e.g. `"pnpm"`, `"yarn"`, `"bun"`, `"nub"`, or npm fallback)
  * @param deps The dependency names to add; pass an empty array to run a bare install
  * @returns A tuple of `[executable, args]` ready to pass to a child-process spawn call
  */
@@ -24,6 +24,8 @@ export function getInstallCommand(
 			return ["yarn", [isAdding ? "add" : "install", ...deps]];
 		case "bun":
 			return ["bun", [isAdding ? "add" : "install", ...deps]];
+		case "nub":
+			return ["nub", [isAdding ? "add" : "install", ...deps]];
 		default:
 			return ["npm", ["install", ...deps]];
 	}

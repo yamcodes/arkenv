@@ -72,6 +72,7 @@ export async function cloneExample(
 			"yarn.lock",
 			"bun.lockb",
 			"bun.lock",
+			"nub.lock",
 		];
 		for (const lockfile of lockfiles) {
 			await fsp.rm(path.join(destDir, lockfile), { force: true });

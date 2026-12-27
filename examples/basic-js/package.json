@@ -18,5 +18,8 @@
 	"engines": {
 		"node": ">=22"
 	},
+	"allowScripts": {
+		"@nubjs/nub": true
+	},
 	"packageManager": "npm@11.9.0"
 }

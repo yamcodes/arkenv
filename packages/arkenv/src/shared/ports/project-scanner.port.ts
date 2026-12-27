@@ -1,3 +1,5 @@
+import type { PackageManager } from "@/shared/package-manager";
+
 export type ParsedTsConfig = {
 	path: string;
 	compilerOptions: {
@@ -99,7 +101,7 @@ export type ProjectScannerPort = {
 	detectPackageManager(
 		cwd?: string,
 		tsConfig?: ParsedTsConfig | null,
-	): Promise<"pnpm" | "yarn" | "npm" | "bun">;
+	): Promise<PackageManager>;
 	/**
 	 * Detect whether the ArkEnv agent skill is already installed.
 	 */
