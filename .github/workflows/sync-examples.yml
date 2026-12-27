@@ -54,8 +54,7 @@ jobs:
   auto-sync:
     if: github.actor == 'renovate[bot]' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: {}
     steps:
       - name: Generate GitHub App Token
         id: generate-token
