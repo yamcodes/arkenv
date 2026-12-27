@@ -197,6 +197,7 @@ export function syncPlayground(
 					"bun.lock",
 					"bun.lockb",
 					"pnpm-lock.yaml",
+					"pnpm-workspace.yaml",
 					"package-lock.json",
 				];
 				if (!exampleSpecificFiles.includes(file)) {
@@ -219,6 +220,7 @@ export function syncPlayground(
 			"bun.lock",
 			"bun.lockb",
 			"pnpm-lock.yaml",
+			"pnpm-workspace.yaml",
 			"package-lock.json",
 		];
 		const entries = readdirSync(examplePath, { withFileTypes: true });

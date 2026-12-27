@@ -1,6 +1,6 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
-import type { Workspace } from "./plan";
+import type { PackageManager, Workspace } from "./plan";
 
 /**
  * Clones a example example into the target directory and rewrites its package name.
@@ -15,6 +15,7 @@ export async function cloneExample(
 		targetName: string;
 		targetDir?: string;
 	},
+	packageManager: PackageManager,
 ): Promise<void> {
 	const destDir = cloneInfo.targetDir ?? process.cwd();
 	const tempDir = path.join(process.cwd(), ".arkenv-temp");
@@ -76,6 +77,11 @@ export async function cloneExample(
 		];
 		for (const lockfile of lockfiles) {
 			await fsp.rm(path.join(destDir, lockfile), { force: true });
+		}
+
+		// Nub treats a project with this file as a pnpm project
+		if (packageManager !== "pnpm" && entries.includes("pnpm-workspace.yaml")) {
+			await fsp.rm(path.join(destDir, "pnpm-workspace.yaml"), { force: true });
 		}
 
 		// Update package.json name
