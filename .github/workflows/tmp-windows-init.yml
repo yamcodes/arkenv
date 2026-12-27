@@ -1,0 +1,40 @@
+# Temporary: confirms #2294 with the published CLI. Removed before review.
+name: tmp-windows-init
+on:
+  push:
+    branches: [claude/project-thread-psubhw]
+permissions: {}
+jobs:
+  init:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: New Next.js app
+        shell: pwsh
+        run: |
+          node --version; npm --version
+          npx -y create-next-app@latest app --yes
+          cd app
+          git add -A; git -c user.name=t -c user.email=t@t commit -qm app --allow-empty
+      - name: init --yes
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          cd app
+          npx -y arkenv@1.0.3 init --yes
+          $code = $LASTEXITCODE
+          Write-Output "RESULT init exit=$code"
+          git status --short
+          git diff
+          exit $code
+      - name: init --example
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          npx -y arkenv@1.0.3 init demo --example basic --yes
+          $code = $LASTEXITCODE
+          Write-Output "RESULT example exit=$code"
+          if (Test-Path demo) { Get-ChildItem -Force demo | Select-Object -ExpandProperty Name }
+          exit $code
