@@ -201,10 +201,12 @@ describe("cli smoke tests", () => {
 
 		try {
 			const command = `node ${cliPath} check --dotenv missing.env`;
+			const options = {
+				cwd: tempDir,
+				env: { ...process.env, INIT_CWD: tempDir },
+			};
 
-			const json = await exec(`${command} --json`, { cwd: tempDir }).catch(
-				(err) => err,
-			);
+			const json = await exec(`${command} --json`, options).catch((err) => err);
 			expect(json.code).toBe(2);
 			expect(JSON.parse(json.stdout)).toMatchObject({
 				ok: false,
@@ -215,7 +217,7 @@ describe("cli smoke tests", () => {
 				},
 			});
 
-			const text = await exec(command, { cwd: tempDir }).catch((err) => err);
+			const text = await exec(command, options).catch((err) => err);
 			expect(text.code).toBe(2);
 			expect(text.stdout + text.stderr).toContain("Environment file not found");
 		} finally {
