@@ -13,6 +13,33 @@ This project uses a comprehensive testing approach that combines unit tests, int
 
 This ensures the library works in real scenarios while keeping examples clean and validating user experiences.
 
+## Tests for bug fixes
+
+Every bug that reaches us got past our tests, so a fix improves the tests too. This applies to reported bugs and to bugs you find by hand while building a feature.
+
+1. **Reproduce it.** Write a test that fails because of the bug, before you fix it. The `tdd` and `diagnosing-bugs` skills cover how to write a good one.
+2. **Fix it.** Keep the fix and the test in the same pull request.
+3. **Ask why the tests missed it.** One missing case needs only the new test. If a whole kind of check is missing, such as a framework whose new apps we never test, add it when it's small. Otherwise, file an issue for it.
+
+If you find a bug but don't fix it now, file an issue that says how to reproduce it and which test is missing.
+
+### Pick the level
+
+Use the first level in this table that shows the real bug. A unit test that mocks away the cause doesn't count.
+
+| The bug shows up in                              | Test to write                                          |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| Inferred or exported types                       | Type test (`*.test-d.ts`)                              |
+| One function or component                        | Unit test                                              |
+| Several units working together, or a CLI command | Integration test                                       |
+| The built or installed package                   | Distribution, artifact, or package-level E2E test      |
+| A page in a real browser                         | Playwright test                                        |
+| A new app made with a framework's own starter    | Test that creates the app and runs `arkenv init` in it |
+
+### Leave it manual
+
+When in doubt, write the test. Leave a check manual only when automating it costs more than the bug would, for example when it depends on an outside service, or when it's about how something looks. Say so in the pull request, with the reason and how you checked the fix.
+
 ## Component testing philosophy
 
 **Test behavior, not aesthetics.** Focus on what users can do and what the component guarantees through its API.
