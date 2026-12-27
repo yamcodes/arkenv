@@ -719,6 +719,7 @@ API_KEY=
 		it.each([
 			["pnpm-lock.yaml", "pnpm"],
 			["yarn.lock", "yarn"],
+			["bun.lock", "bun"],
 			["bun.lockb", "bun"],
 			["nub.lock", "nub"],
 			["package-lock.json", "npm"],
@@ -734,6 +735,83 @@ API_KEY=
 			await writePackageJson();
 			await fsp.writeFile(path.join(tempDir, "nub.lock"), "");
 			expect(await scanner.detectPackageManager(tempDir)).toBe("nub");
+		});
+
+		describe("when the CLI runs through npx", () => {
+			/** Create empty files, with their directories, inside the project. */
+			async function createFiles(...files: string[]) {
+				for (const file of files) {
+					const filePath = path.join(tempDir, file);
+					await fsp.mkdir(path.dirname(filePath), { recursive: true });
+					await fsp.writeFile(filePath, "");
+				}
+			}
+
+			/** Write the `.modules.yaml` that pnpm and Nub leave in `node_modules`. */
+			async function writeModulesYaml(content: string) {
+				await createFiles("node_modules/.modules.yaml");
+				await fsp.writeFile(
+					path.join(tempDir, "node_modules/.modules.yaml"),
+					content,
+				);
+			}
+
+			beforeEach(async () => {
+				vi.stubEnv("npm_config_user_agent", NPM_AGENT);
+				await writePackageJson();
+			});
+
+			it("uses pnpm in a project installed with pnpm", async () => {
+				await createFiles("pnpm-lock.yaml");
+				await writeModulesYaml("packageManager: pnpm@10.28.0");
+				expect(await scanner.detectPackageManager(tempDir)).toBe("pnpm");
+			});
+
+			it("uses Nub when Nub installed a project that keeps its npm lockfile", async () => {
+				await createFiles("package-lock.json");
+				await writeModulesYaml('  "packageManager": "nub@0.11.8",');
+				expect(await scanner.detectPackageManager(tempDir)).toBe("nub");
+			});
+
+			it("uses pnpm in a package of an installed pnpm workspace", async () => {
+				await createFiles("pnpm-workspace.yaml", "packages/app/package.json");
+				await writeModulesYaml('  "packageManager": "pnpm@12.31.0",');
+				expect(
+					await scanner.detectPackageManager(
+						path.join(tempDir, "packages/app"),
+					),
+				).toBe("pnpm");
+			});
+
+			it.each([
+				["a leftover pnpm lockfile", ["pnpm-lock.yaml", "package-lock.json"]],
+				["a leftover Yarn lockfile", ["yarn.lock", "package-lock.json"]],
+				["a pnpm lockfile and no node_modules", ["pnpm-lock.yaml"]],
+			])("keeps npm in a project with %s", async (_, files) => {
+				await createFiles(...files);
+				expect(await scanner.detectPackageManager(tempDir)).toBe("npm");
+			});
+
+			it("keeps npm when npm has installed over pnpm's node_modules", async () => {
+				await createFiles("node_modules/.package-lock.json");
+				await writeModulesYaml("packageManager: pnpm@10.28.0");
+				expect(await scanner.detectPackageManager(tempDir)).toBe("npm");
+			});
+
+			it.each([
+				["an unrelated parent was installed with pnpm", []],
+				[
+					"it has its own npm lockfile inside a pnpm workspace",
+					["pnpm-workspace.yaml", "app/package-lock.json"],
+				],
+			])("keeps npm in a project when %s", async (_, files) => {
+				await writePackageJson("pnpm@10.0.0");
+				await createFiles("app/package.json", ...files);
+				await writeModulesYaml("packageManager: pnpm@10.28.0");
+				expect(
+					await scanner.detectPackageManager(path.join(tempDir, "app")),
+				).toBe("npm");
+			});
 		});
 	});
 });
