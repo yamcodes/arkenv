@@ -41,6 +41,12 @@ export const arktypeTwoslashVfs = {
 			"@arkenv/vite-plugin/standard": [
 				path.join(root, "packages/vite-plugin/src/standard.ts"),
 			],
+			"@arkenv/rsbuild-plugin": [
+				path.join(root, "packages/rsbuild-plugin/src/index.ts"),
+			],
+			"@arkenv/rsbuild-plugin/standard": [
+				path.join(root, "packages/rsbuild-plugin/src/standard.ts"),
+			],
 			"@arkenv/bun-plugin": [
 				path.join(root, "packages/bun-plugin/src/index.ts"),
 			],

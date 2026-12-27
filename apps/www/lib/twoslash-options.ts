@@ -144,9 +144,9 @@ export function filterTwoslashNode(node: TwoslashFilterNode): boolean {
 			// that occur due to framework-specific path aliases in Twoslash's virtual VFS.
 			// This allows us to display real IDE-like errors (like TS2339) in documentation
 			// without cluttering them with path resolution errors.
-			const errorCode = node.code;
-			if (errorCode === 2307) {
-				return false;
+			// ArkEnv's own packages must resolve, or the sample isn't checked at all.
+			if (node.code === 2307) {
+				return /'@arkenv\//.test(node.text ?? "");
 			}
 			for (const transformation of arkTypePackageJson.contributes
 				.configurationDefaults["errorLens.replace"]) {
