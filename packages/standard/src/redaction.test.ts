@@ -232,6 +232,9 @@ describe("redaction of the login in a URL", () => {
 		["a username with a space", "redis://my user:hunter2@localhost:6379/0"],
 		["a username with a slash", "redis://my/user:hunter2@localhost:6379/0"],
 		["a token with a space", "redis://my hunter2@localhost:6379/0"],
+		["a username with a quote", 'redis://my"user:hunter2@localhost:6379/0'],
+		["a username with brackets", "redis://[R2D2]:hunter2@localhost:6379/0"],
+		["a password with slashes", "redis://://hunter2@localhost:6379/0"],
 		["a mistyped scheme", "redis//:hunter2@localhost:6379/0"],
 	])("hides %s and keeps the host", (_, value) => {
 		const error = failFor(value);
@@ -257,6 +260,16 @@ describe("redaction of the login in a URL", () => {
 
 		expect(message).toContain(`${value} is not allowed (was "${value}")`);
 		expect({ ...error.issues[0] }).toHaveProperty("received", value);
+	});
+
+	it("keeps a URL without a login before one that has it", () => {
+		const { message } = failFor(
+			"https://example.com/@user,redis://:hunter2@localhost",
+		);
+
+		expect(message).toContain(
+			"https://example.com/@user,redis://[REDACTED]@localhost is not",
+		);
 	});
 
 	it("hides the login of every URL in a list", () => {

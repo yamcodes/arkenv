@@ -166,17 +166,7 @@ export const applyCoercion = <T = unknown>(
 		return val;
 	};
 
-	if (typeof data !== "object" || data === null) {
-		const root = targets.find((t) => t.path.length === 0);
-		if (root) {
-			return coerceValue(data, root.type) as T;
-		}
-		return data;
-	}
-
-	const sorted = targets
-		.filter((t) => t.path.length > 0)
-		.sort((a, b) => a.path.length - b.path.length);
+	const sorted = [...targets].sort((a, b) => a.path.length - b.path.length);
 
 	const updateAtPath = (
 		current: any,
