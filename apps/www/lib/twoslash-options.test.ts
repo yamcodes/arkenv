@@ -80,6 +80,22 @@ const apiUrl = env.NEXT_PUBLIC_API_URL;
 		).toBe(true);
 	});
 
+	it("fails when a sample imports an ArkEnv entry that doesn't exist", async () => {
+		await expect(
+			runTwoslash(`import arkenv from "@arkenv/core/missing";\n`),
+		).rejects.toThrow("@arkenv/core/missing");
+	});
+
+	it("typechecks @arkenv/rsbuild-plugin options", async () => {
+		await expect(
+			runTwoslash(
+				`import arkenvPlugin from "@arkenv/rsbuild-plugin";
+arkenvPlugin({ missing: true });
+`,
+			),
+		).rejects.toThrow("missing");
+	});
+
 	it("resolves flat @arkenv/nextjs env without TS2307 errors", {
 		timeout: 15_000,
 	}, async () => {

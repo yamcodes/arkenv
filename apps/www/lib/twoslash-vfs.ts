@@ -16,7 +16,11 @@ export const arktypeTwoslashVfs = {
 		baseUrl: wwwRoot,
 		paths: {
 			"@arkenv/core": [path.join(root, "packages/core/src/index.ts")],
+			"@arkenv/core/safe": [path.join(root, "packages/core/src/safe.ts")],
 			"@arkenv/standard": [path.join(root, "packages/standard/src/index.ts")],
+			"@arkenv/standard/safe": [
+				path.join(root, "packages/standard/src/safe.ts"),
+			],
 			"@arkenv/standard/valibot": [
 				path.join(root, "packages/standard/src/valibot.ts"),
 			],
@@ -40,6 +44,12 @@ export const arktypeTwoslashVfs = {
 			],
 			"@arkenv/vite-plugin/standard": [
 				path.join(root, "packages/vite-plugin/src/standard.ts"),
+			],
+			"@arkenv/rsbuild-plugin": [
+				path.join(root, "packages/rsbuild-plugin/src/index.ts"),
+			],
+			"@arkenv/rsbuild-plugin/standard": [
+				path.join(root, "packages/rsbuild-plugin/src/standard.ts"),
 			],
 			"@arkenv/bun-plugin": [
 				path.join(root, "packages/bun-plugin/src/index.ts"),
@@ -79,6 +89,8 @@ export const arktypeTwoslashVfs = {
 		types: ["node"],
 	},
 	extraFiles: {
+		// Next.js provides this module at build time, without types.
+		"server-only.d.ts": `declare module "server-only";`,
 		"global.d.ts": `import type * as a from "arktype"
 
 declare global {

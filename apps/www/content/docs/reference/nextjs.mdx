@@ -42,7 +42,7 @@ npm install @arkenv/standard @arkenv/nextjs zod
 
 ## `withArkEnv` options
 
-```ts title="./next.config.ts"
+```ts title="./next.config.ts" twoslash
 import type { NextConfig } from "next";
 import { withArkEnv } from "@arkenv/nextjs/config";
 
@@ -54,7 +54,7 @@ export default withArkEnv(nextConfig);
 Function-form `next.config` is supported. ArkEnv awaits the factory and
 applies aliases to the resolved object:
 
-```ts title="./next.config.ts"
+```ts title="./next.config.ts" twoslash
 import type { NextConfig } from "next";
 import { withArkEnv } from "@arkenv/nextjs/config";
 
