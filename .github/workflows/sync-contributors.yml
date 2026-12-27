@@ -46,8 +46,7 @@ jobs:
   auto-sync:
     if: ((github.actor == 'renovate[bot]' || github.actor == 'allcontributors[bot]') && github.event_name == 'pull_request') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: {}
     steps:
       - name: Generate GitHub App Token
         id: generate-token
