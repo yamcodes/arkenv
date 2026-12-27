@@ -6,6 +6,20 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.3
+
+### Patch Changes
+
+- #### Report missing secrets as missing _[`#2273`](https://github.com/yamcodes/arkenv/pull/2273) [`650f2b3`](https://github.com/yamcodes/arkenv/commit/650f2b3204c20ae2b98cdb54950970aca38b5e59) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	A missing variable with a sensitive name is now reported as missing with ArkType schemas and in `arkenv check --json`. Values that are set are still redacted.
+	
+	```diff
+	- API_TOKEN must be a string (was [REDACTED])
+	+ API_TOKEN must be a string (was missing)
+	```
+
 ## 1.0.2
 
 ### Patch Changes

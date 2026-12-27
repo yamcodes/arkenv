@@ -9,6 +9,58 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.3
+
+### Patch Changes
+
+- #### Check server-only variables in Next.js projects _[`#2271`](https://github.com/yamcodes/arkenv/pull/2271) [`5fbf144`](https://github.com/yamcodes/arkenv/commit/5fbf144d955734bf97ca4ebd2e1e87a727284130) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv check` now validates the server-only variables of schemas that use `@arkenv/nextjs` or `@arkenv/nextjs/standard`. Before, it only validated the public ones, and reported "No issues found" when a variable such as `DATABASE_URL` was missing or invalid.
+	
+	```bash
+	npx arkenv check --env-file .env
+	```
+	
+	`arkenv check --verify-example` now also finds server-only variables that are missing from `.env.example`.
+- #### Fix builds after `arkenv init` with a Vercel or Netlify preset _[`#2268`](https://github.com/yamcodes/arkenv/pull/2268) [`24ab124`](https://github.com/yamcodes/arkenv/commit/24ab12449190723c2831f2d61b7dffa1d9adb62c) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init --preset vercel` wrote an empty `VERCEL_ENV` to `.env`, and `--preset netlify` an empty `CONTEXT`. The generated schema rejects empty values there, so Vite and Rsbuild builds failed. The env files now have the value each host uses for local development:
+	
+	```dotenv
+	VERCEL_ENV=development
+	```
+	
+	The Netlify preset also accepts `dev`, the value `CONTEXT` has in local development.
+- #### Fix the first run of the Zod and Valibot examples _[`#2264`](https://github.com/yamcodes/arkenv/pull/2264) [`037d257`](https://github.com/yamcodes/arkenv/commit/037d257b409224cc04deb885ddfe440880027ea4) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	New projects from `arkenv init --example with-zod` and `--example with-valibot` failed the first time they ran, because the generated `.env` file left out required variables. The file now includes them.
+- #### Fix `npx arkenv init` in projects installed with pnpm _[`#2267`](https://github.com/yamcodes/arkenv/pull/2267) [`80a355a`](https://github.com/yamcodes/arkenv/commit/80a355ac2c418b8f49f8fbeae5ba18e82523dcf5) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`npx arkenv init` now installs with pnpm when pnpm created the project's `node_modules`. It used to run `npm install` there, which failed after the schema had been written.
+	
+	```sh
+	npx arkenv init
+	```
+	
+	Projects that npm can install keep using npm.
+- #### Report missing secrets as missing _[`#2273`](https://github.com/yamcodes/arkenv/pull/2273) [`650f2b3`](https://github.com/yamcodes/arkenv/commit/650f2b3204c20ae2b98cdb54950970aca38b5e59) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	A missing variable with a sensitive name is now reported as missing with ArkType schemas and in `arkenv check --json`. Values that are set are still redacted.
+	
+	```diff
+	- API_TOKEN must be a string (was [REDACTED])
+	+ API_TOKEN must be a string (was missing)
+	```
+- #### Ignore build output in `arkenv init` _[`#2282`](https://github.com/yamcodes/arkenv/pull/2282) [`c55f8b2`](https://github.com/yamcodes/arkenv/commit/c55f8b285b46f0cf9589a2ea206068fdbeaa944e) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer adds Next.js internals such as `NEXT_OTEL_VERBOSE` to `env.ts` in an app that was already built. It now skips folders that start with a dot, such as `.next`, `.nuxt` and `.output`, when it looks for the variables your code uses.
+
 ## 1.0.2
 
 ### Patch Changes
