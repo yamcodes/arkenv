@@ -51,6 +51,17 @@ function probeJsonSchemaInput(
 }
 
 /**
+ * Fail the parse because the schema of a key can't be used.
+ *
+ * @param key The environment variable key
+ * @param message What is wrong with its schema
+ * @throws {ArkEnvError} Always throws with `INVALID_SCHEMA`
+ */
+function throwInvalidSchema(key: string, message: string): never {
+	throw new ArkEnvError([buildEnvIssue(key, message, "INVALID_SCHEMA")]);
+}
+
+/**
  * Fail the parse when an on-value JSON Schema converter exists but every target fails.
  *
  * @param key The environment variable key whose converter failed
@@ -58,13 +69,10 @@ function probeJsonSchemaInput(
  * @throws {ArkEnvError} Always throws with `INVALID_SCHEMA`
  */
 function throwJsonSchemaConversionFailed(key: string, detail: string): never {
-	throw new ArkEnvError([
-		buildEnvIssue(
-			key,
-			`JSON Schema conversion failed for '${key}': ${detail}`,
-			"INVALID_SCHEMA",
-		),
-	]);
+	throwInvalidSchema(
+		key,
+		`JSON Schema conversion failed for '${key}': ${detail}`,
+	);
 }
 
 /**
@@ -157,13 +165,7 @@ export function extractJsonSchema(
 				converted = toJsonSchema(validator as StandardSchemaV1);
 			} catch (error) {
 				const detail = error instanceof Error ? error.message : String(error);
-				throw new ArkEnvError([
-					buildEnvIssue(
-						key,
-						`toJsonSchema failed for '${key}': ${detail}`,
-						"INVALID_SCHEMA",
-					),
-				]);
+				throwInvalidSchema(key, `toJsonSchema failed for '${key}': ${detail}`);
 			}
 
 			// undefined / falsy → skip this key only (siblings still coerce)
@@ -173,13 +175,10 @@ export function extractJsonSchema(
 			}
 
 			if (!isPlainObject(converted)) {
-				throw new ArkEnvError([
-					buildEnvIssue(
-						key,
-						`toJsonSchema must return a plain object or undefined for '${key}'.`,
-						"INVALID_SCHEMA",
-					),
-				]);
+				throwInvalidSchema(
+					key,
+					`toJsonSchema must return a plain object or undefined for '${key}'.`,
+				);
 			}
 
 			jsonSchema.properties[key] = converted;
@@ -225,8 +224,7 @@ export function formatIssuePath(
 		  )[]
 		| undefined,
 ): string {
-	if (!path || path.length === 0) return key;
-	return [key, ...path.map(getProp)].join(".");
+	return [key, ...(path ?? []).map(getProp)].join(".");
 }
 
 /**
@@ -251,8 +249,7 @@ export function traverseReceivedValue(
 
 	try {
 		let current: any = rawVal;
-		const trimmed = rawVal.trim();
-		if (trimmed[0] === "{" || trimmed[0] === "[") {
+		if (/^\s*[{[]/.test(rawVal)) {
 			try {
 				current = JSON.parse(rawVal);
 			} catch (e: any) {

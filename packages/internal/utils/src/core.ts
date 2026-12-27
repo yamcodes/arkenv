@@ -110,11 +110,10 @@ export type EnvIssue = {
  */
 export function formatIssues(issues: readonly EnvIssue[]): string {
 	return issues
-		.map((issue) => {
-			const pathStr = styleText("yellow", issue.path);
-			const messageStr = issue.message.trimStart();
-			return `${pathStr} ${messageStr}`;
-		})
+		.map(
+			(issue) =>
+				`${styleText("yellow", issue.path)} ${issue.message.trimStart()}`,
+		)
 		.join("\n");
 }
 

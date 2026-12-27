@@ -71,15 +71,20 @@ ArkEnv goes by the variable's name, in `SNAKE_CASE` or `camelCase`:
 
 A name that contains `public`, such as `NEXT_PUBLIC_API_KEY`, is always shown.
 
-For any other variable, only the login in a URL is redacted, so you can still see which host it points to:
+For any other variable, only the secrets in a URL are redacted, so you can still see which host it points to. Those are the login, and each query parameter whose name matches the table, such as `password` or `api-key`:
 
 ```txt
-REDIS_URL must be a number (was "redis://[REDACTED]@localhost:6379")
+REDIS_URL must be a URL string (was "redis://[REDACTED]@localhost:6379")
+RPC_URL must be a URL string (was "rpc.dev/?chain=1&api-key=[REDACTED]")
 ```
 
-Secrets elsewhere in a URL, such as `?token=…`, are still shown unless the name matches.
+This also works for most malformed URLs, such as `redis://user:password` with no host. A few secrets look the same as a harmless URL, so they are still shown unless the variable's name matches:
 
-That covers `error.issues` too. When a value is sensitive or has a login in it, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
+- A secret in the path, such as a webhook URL.
+- A token with an unescaped `/` or space before the `@`, which looks like a host and a path.
+- A password with no `@` after it that looks like a port, such as `redis://user:12345`. With no `@`, a space or `"` in the password also ends the redacted part.
+
+That covers `error.issues` too. When a value is sensitive or is a URL with a secret in it, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
 
 `debugSecrets: true` (or `ARKENV_DEBUG_SECRETS=1`) prints the raw value. Treat it as a local escape hatch only.
 

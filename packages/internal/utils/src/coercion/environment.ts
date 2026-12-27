@@ -26,18 +26,15 @@ export function coerceEnvironment(
 	missingKeys: string[];
 } {
 	const processedEnv = emptyAsUndefined ? stripEmptyStrings(env) : env;
-	let coercedEnv: Record<string, unknown> = { ...processedEnv };
-	const missingKeys: string[] = [];
+	const result = getSchema?.();
 
-	if (getSchema) {
-		const result = getSchema();
-		missingKeys.push(...(result.missingKeys || []));
-		if (result.hasSchema) {
-			coercedEnv = applyCoercion(coercedEnv, findCoercionPaths(result.schema), {
-				arrayFormat,
-			}) as Record<string, unknown>;
-		}
-	}
-
-	return { processedEnv, coercedEnv, missingKeys };
+	return {
+		processedEnv,
+		coercedEnv: applyCoercion<Record<string, unknown>>(
+			{ ...processedEnv },
+			result?.hasSchema ? findCoercionPaths(result.schema) : [],
+			{ arrayFormat },
+		),
+		missingKeys: result?.missingKeys ?? [],
+	};
 }

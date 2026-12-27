@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCoercion, stripEmptyStrings } from "./shared";
+import { applyCoercion, findCoercionPaths, stripEmptyStrings } from "./shared";
 
 describe("stripEmptyStrings", () => {
 	it("should remove keys with empty string values", () => {
@@ -18,6 +18,29 @@ describe("stripEmptyStrings", () => {
 		const env = { A: "value" };
 		const result = stripEmptyStrings(env);
 		expect(result).not.toBe(env);
+	});
+});
+
+describe("findCoercionPaths", () => {
+	it("tells a key with a slash apart from a nested key", () => {
+		const paths = findCoercionPaths({
+			type: "object",
+			properties: {
+				"a/b": { type: "number" },
+				a: { type: "object", properties: { b: { type: "number" } } },
+			},
+		});
+
+		expect(paths).toContainEqual({ path: ["a/b"], type: "primitive" });
+		expect(paths).toContainEqual({ path: ["a", "b"], type: "primitive" });
+	});
+
+	it("lists a target once when several branches need it", () => {
+		const paths = findCoercionPaths({
+			anyOf: [{ type: "number" }, { type: "boolean" }],
+		});
+
+		expect(paths).toEqual([{ path: [], type: "primitive" }]);
 	});
 });
 

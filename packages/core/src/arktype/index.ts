@@ -68,7 +68,7 @@ const jsonSchemaFallback = (ctx: {
 	base: unknown;
 	unit?: unknown;
 }) =>
-	ctx.code === "unit" && typeof ctx.unit === "number"
+	typeof ctx.unit === "number"
 		? { ...(ctx.base as object), type: "number" }
 		: ctx.base;
 
@@ -110,7 +110,7 @@ const stripSeparator = (text: string) => text.replace(/^\s*([:.-]\s*)?/, "");
  */
 function arkErrorsToIssues(
 	errors: ArkErrors,
-	config?: ArkEnvConfig,
+	{ debugSecrets }: ArkEnvConfig,
 ): EnvIssue[] {
 	return Object.entries(errorsByPath(errors)).map(([path, error]) => {
 		let message = error.message;
@@ -123,7 +123,7 @@ function arkErrorsToIssues(
 
 		// A schema's own message or description can include the value
 		const redact = (text: string) =>
-			redactValues(text, path, [error.data], config?.debugSecrets);
+			redactValues(text, path, [error.data], debugSecrets);
 		message = redact(message);
 
 		// ArkType 3 leaves the value out of messages. Write it as ArkType 2 did
@@ -140,7 +140,7 @@ function arkErrorsToIssues(
 			message,
 			path,
 			received === undefined,
-			config?.debugSecrets,
+			debugSecrets,
 		);
 
 		// Map code and metadata using centralized helpers
@@ -154,7 +154,7 @@ function arkErrorsToIssues(
 			meta,
 			redact(getArkTypeExpected(error)),
 			received,
-			config?.debugSecrets,
+			debugSecrets,
 		);
 	});
 }
@@ -221,11 +221,8 @@ export function parse<const T extends SchemaShape>(
 	// In ArkType 2.x, calling a type as a function returns the validated data or ArkErrors.
 	if (
 		validatedEnv instanceof ArkErrors ||
-		(validatedEnv &&
-			typeof validatedEnv === "object" &&
-			((validatedEnv as any)[" arkKind"] === "errors" ||
-				("byPath" in validatedEnv &&
-					typeof (validatedEnv as any).byPath === "object")))
+		(validatedEnv as any)?.[" arkKind"] === "errors" ||
+		typeof (validatedEnv as any)?.byPath === "object"
 	) {
 		throw new ArkEnvError(arkErrorsToIssues(validatedEnv as any, config));
 	}
