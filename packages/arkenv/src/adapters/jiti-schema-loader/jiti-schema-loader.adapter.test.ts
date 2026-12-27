@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JitiSchemaLoaderAdapter } from "./jiti-schema-loader.adapter";
 
 const packagesDir = path.resolve(
@@ -418,6 +418,75 @@ describe("JitiSchemaLoaderAdapter", {
 		if (result.ok) return;
 		expect(result.code).toBe("ERR_INSPECT_EVAL_THROW");
 		expect(result.message).toContain("does not populate env values");
+	});
+
+	describe.each([
+		{
+			packageName: "@arkenv/nuxt",
+			source: `
+			import arkenv from "@arkenv/nuxt";
+			export const env = arkenv({
+				DATABASE_URL: "string",
+				NUXT_PUBLIC_PORT: "number = 3000",
+			}, { exposeToClient: ["DATABASE_URL"] });
+			`,
+		},
+		{
+			packageName: "@arkenv/nuxt/standard",
+			source: `
+			import arkenv from "@arkenv/nuxt/standard";
+			import * as z from "zod";
+			export const env = arkenv({
+				DATABASE_URL: z.string(),
+				NUXT_PUBLIC_PORT: z.coerce.number().default(3000),
+			});
+			`,
+		},
+	])("$packageName", ({ source }) => {
+		let schemaPath: string;
+
+		beforeEach(async () => {
+			schemaPath = path.join(tempDir, "env.ts");
+			await fsp.writeFile(schemaPath, source);
+		});
+
+		it("loads keys without the boot gate warning", async () => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+			const result = await loader.load({ schemaPath });
+			const validation = await loader.validate(
+				{ schemaPath },
+				{ DATABASE_URL: "postgres://localhost/db" },
+			);
+			const warnings = warn.mock.calls.slice();
+			warn.mockRestore();
+
+			expect(result.ok).toBe(true);
+			if (!result.ok) return;
+			expect(result.keys.map((key) => key.name)).toEqual([
+				"DATABASE_URL",
+				"NUXT_PUBLIC_PORT",
+			]);
+			expect(validation).toEqual({ ok: true });
+			expect(warnings).toEqual([]);
+		});
+
+		it("reports missing and invalid values", async () => {
+			const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+			const result = await loader.validate(
+				{ schemaPath },
+				{ NUXT_PUBLIC_PORT: "not-a-number" },
+			);
+
+			expect(result.ok).toBe(false);
+			if (result.ok) return;
+			expect(result.kind).toBe("validation");
+			if (result.kind !== "validation") return;
+			expect(result.issues.map((issue) => issue.path).sort()).toEqual([
+				"DATABASE_URL",
+				"NUXT_PUBLIC_PORT",
+			]);
+		});
 	});
 
 	describe("validate", () => {

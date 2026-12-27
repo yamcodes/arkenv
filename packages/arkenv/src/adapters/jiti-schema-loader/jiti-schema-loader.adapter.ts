@@ -17,6 +17,18 @@ import {
 	isEnvValidationCause,
 } from "./schema-load-errors";
 
+/**
+ * Load Nuxt schemas with the validator that `@arkenv/nuxt` uses.
+ *
+ * `arkenv()` from `@arkenv/nuxt` only reads values that Nuxt validated at boot,
+ * so outside Nuxt it neither records the schema nor validates. The targets
+ * resolve from the project, not from the CLI.
+ */
+const NUXT_VALIDATOR_ALIASES = {
+	"@arkenv/nuxt": "@arkenv/core",
+	"@arkenv/nuxt/standard": "@arkenv/standard",
+};
+
 export type JitiSchemaLoaderOptions = {
 	/**
 	 * Optional Jiti aliases (for example pointing `@arkenv/core` at workspace source)
@@ -152,7 +164,7 @@ export class JitiSchemaLoaderAdapter implements SchemaLoaderPort {
 			moduleCache: false,
 			fsCache: false,
 			tsconfigPaths: true,
-			...(this.options.jitiAliases ? { alias: this.options.jitiAliases } : {}),
+			alias: { ...NUXT_VALIDATOR_ALIASES, ...this.options.jitiAliases },
 		} as const;
 
 		try {
