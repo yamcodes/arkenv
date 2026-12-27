@@ -2,6 +2,10 @@ name: Preview www Reusable
 
 on:
   workflow_call:
+    inputs:
+      base-sha:
+        description: Commit to compare with when checking if www is affected. Defaults to the pull request base or the previous push.
+        type: string
 
 # Non-secret defaults only. Vercel credentials are injected solely on Vercel CLI steps
 # so untrusted PR HEAD install/build scripts do not see them ambiently.
@@ -30,7 +34,7 @@ jobs:
           team: ${{ vars.TURBO_TEAM }}
       - name: Set Turbo base/head for PRs
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_BASE_SHA: ${{ inputs.base-sha || github.event.pull_request.base.sha || github.event.before }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           echo "TURBO_SCM_BASE=${PR_BASE_SHA}" >> "$GITHUB_ENV"
@@ -41,7 +45,7 @@ jobs:
       - name: Check if www is affected
         id: affected
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ inputs.base-sha || github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
