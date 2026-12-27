@@ -43,6 +43,18 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 					"../../../../core/src/issues.ts",
 				),
 				arkenv: path.resolve(__dirname, "../../../../core/src/index.ts"),
+				"@arkenv/nextjs": path.resolve(
+					__dirname,
+					"../../../../nextjs/src/index.ts",
+				),
+				"@repo/utils/boundary-access-error": path.resolve(
+					__dirname,
+					"../../../../internal/utils/src/utils/boundary-access-error.ts",
+				),
+				"@repo/utils/nested-bag-migration-error": path.resolve(
+					__dirname,
+					"../../../../internal/utils/src/utils/nested-bag-migration-error.ts",
+				),
 				"@arkenv/standard/valibot": path.resolve(
 					__dirname,
 					"../../../../standard/src/valibot.ts",
@@ -807,6 +819,64 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 			});
 
 			expect(exitCode).toBe(0);
+		});
+	});
+
+	describe("Next.js project with a generated factory", () => {
+		beforeEach(async () => {
+			const files = {
+				"package.json": JSON.stringify({ dependencies: { next: "16.0.0" } }),
+				"tsconfig.json": JSON.stringify({
+					compilerOptions: { paths: { "@/.arkenv": ["./.arkenv/index.ts"] } },
+				}),
+				".arkenv/index.ts": `
+					import { arkenv as coreArkenv } from "@arkenv/nextjs";
+					export default function arkenv(schema, options) {
+						return coreArkenv(schema, {
+							...options,
+							runtimeEnv: { NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL },
+						});
+					}
+				`,
+				"env.ts": `
+					import arkenv from "@/.arkenv";
+					export const env = arkenv({
+						POOL_SIZE: "string.integer",
+						NEXT_PUBLIC_API_URL: "string",
+					});
+				`,
+				".env": "POOL_SIZE=5\nNEXT_PUBLIC_API_URL=https://example.com\n",
+				".env.bad": "POOL_SIZE=abc\nNEXT_PUBLIC_API_URL=https://example.com\n",
+				".env.example": "NEXT_PUBLIC_API_URL=\n",
+			};
+			await fs.mkdir(path.join(tempDir, ".arkenv"));
+			for (const [name, content] of Object.entries(files)) {
+				await fs.writeFile(path.join(tempDir, name), content);
+			}
+		});
+
+		it("validates server-only variables", async () => {
+			expect(await useCase.execute({ cwd: tempDir, envFiles: [".env"] })).toBe(
+				0,
+			);
+			expect(
+				await useCase.execute({ cwd: tempDir, envFiles: [".env.bad"] }),
+			).toBe(4);
+			expect(
+				memoryReporter.logs.some((log) => log.message.includes("POOL_SIZE")),
+			).toBe(true);
+		});
+
+		it("finds server-only keys missing from .env.example", async () => {
+			const exitCode = await useCase.execute({
+				cwd: tempDir,
+				verifyExample: true,
+			});
+
+			expect(exitCode).toBe(4);
+			const output = memoryReporter.logs.map((log) => log.message).join("\n");
+			expect(output).toContain("POOL_SIZE");
+			expect(output).not.toContain("NEXT_PUBLIC_API_URL");
 		});
 	});
 });

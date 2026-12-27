@@ -57,10 +57,13 @@ export const exampleEnvDefaults: Record<string, Record<string, string>> = {
 	"with-zod": {
 		HOST: "localhost",
 		PORT: "3000",
+		TEST_VALUE: "https://example.com",
 	},
 	"with-valibot": {
 		HOST: "localhost",
 		PORT: "3000",
+		TEST_VALUE: "https://example.com",
+		DEBUG: "true",
 	},
 	"mix-and-match": {
 		DATABASE_URL: "https://postgres.example.com/db",

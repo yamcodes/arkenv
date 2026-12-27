@@ -164,8 +164,9 @@ export async function detectBunFeatures(
 /**
  * Detect the package manager to install dependencies with.
  *
- * The package manager that launched the CLI wins, except for npm in a Nub
- * project: npm can't install into the `node_modules` that Nub creates.
+ * The package manager that launched the CLI wins, except for npm in a project
+ * that uses Nub or was installed with pnpm: npm can't install into the
+ * `node_modules` that those create.
  *
  * @param cwd The project directory
  * @param tsConfig The parsed tsconfig details
@@ -178,12 +179,90 @@ export async function detectPackageManager(
 	const runner = parseUserAgent();
 	if (runner && runner !== "npm") return runner;
 
-	const projectManager = await findProjectPackageManager(
-		tsConfig?.path ? path.dirname(tsConfig.path) : cwd,
-	);
-	if (runner === "npm") return projectManager === "nub" ? "nub" : "npm";
+	const projectDir = tsConfig?.path ? path.dirname(tsConfig.path) : cwd;
+	const projectManager = await findProjectPackageManager(projectDir);
+	if (runner === "npm") {
+		if (projectManager === "nub") return "nub";
+		return (await findNonNpmInstaller(projectDir)) ?? "npm";
+	}
 
 	return projectManager ?? "npm";
+}
+
+/**
+ * Find out whether pnpm or Nub created the `node_modules` that npm would install into.
+ *
+ * A lockfile alone doesn't count, because npm can install in a project that has
+ * no `node_modules` yet.
+ *
+ * @param projectDir The project directory
+ * @returns The package manager that installed the project or the pnpm workspace
+ * around it, or `null` when npm can install there
+ */
+async function findNonNpmInstaller(
+	projectDir: string,
+): Promise<"pnpm" | "nub" | null> {
+	let currentDir = projectDir;
+
+	while (currentDir !== path.parse(currentDir).root) {
+		const isRelated =
+			currentDir === projectDir ||
+			(await hasConfig(currentDir, ["pnpm-workspace.yaml"]));
+		const installer = isRelated ? await readInstaller(currentDir) : null;
+		if (installer) return installer;
+
+		const usesNpm = await hasConfig(currentDir, [
+			"node_modules/.package-lock.json",
+			"package-lock.json",
+		]);
+		if (usesNpm) return null;
+
+		currentDir = path.dirname(currentDir);
+	}
+
+	return null;
+}
+
+/**
+ * Read whether pnpm or Nub was the last to install into `node_modules`.
+ *
+ * Both record themselves in `.modules.yaml`, and npm writes
+ * `.package-lock.json`. Switching package managers leaves the other file
+ * behind, so the newer one counts.
+ *
+ * @param dir The directory that contains `node_modules`
+ * @returns The package manager, or `null` when neither was the last to install
+ */
+async function readInstaller(dir: string): Promise<"pnpm" | "nub" | null> {
+	const modulesYaml = path.join(dir, "node_modules/.modules.yaml");
+
+	try {
+		const content = await fsp.readFile(modulesYaml, "utf-8");
+		const name = content.match(/packageManager"?:\s*["']?(pnpm|nub)@/)?.[1];
+		if (name !== "pnpm" && name !== "nub") return null;
+
+		const [installedAt, npmInstalledAt] = await Promise.all([
+			getModifiedTime(modulesYaml),
+			getModifiedTime(path.join(dir, "node_modules/.package-lock.json")),
+		]);
+		return installedAt > npmInstalledAt ? name : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Get the time a file was last modified.
+ *
+ * @param file The file path
+ * @returns The time in milliseconds, or 0 when the file does not exist
+ */
+async function getModifiedTime(file: string): Promise<number> {
+	try {
+		return (await fsp.stat(file)).mtimeMs;
+	} catch {
+		return 0;
+	}
 }
 
 /**
@@ -222,7 +301,7 @@ async function findProjectPackageManager(
 
 		if (files.includes("pnpm-lock.yaml")) return "pnpm";
 		if (files.includes("yarn.lock")) return "yarn";
-		if (files.includes("bun.lockb")) return "bun";
+		if (files.includes("bun.lock") || files.includes("bun.lockb")) return "bun";
 		if (files.includes("nub.lock")) return "nub";
 		if (files.includes("package-lock.json")) return "npm";
 

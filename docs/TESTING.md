@@ -187,7 +187,7 @@ This ensures the library works in real scenarios while keeping examples clean an
 **Focus:**
 
 - Inspecting built ESM and CJS files to ensure no forbidden dependency imports.
-- Ensuring that `@arkenv/standard`, including its type files, never refers to `arktype` or `@arkenv/core`.
+- Ensuring that `@arkenv/standard` and the `/standard` entries of the integrations, including their type files, never refer to `arktype` or `@arkenv/core`.
 - Executing bundle size budget verifications using `size-limit`.
 
 ## Running tests

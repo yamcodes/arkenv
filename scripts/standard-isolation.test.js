@@ -1,13 +1,23 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
 	assertPackagesStandardIsolation,
 	assertStandardPackageIsolated,
+	assertTypeGraphIsolated,
 	FORBIDDEN_STANDARD_DEPS,
 	findForbiddenTypeSpecifiers,
 	getStandardExportEntries,
+	getStandardTypeEntries,
 	isForbiddenStandardDep,
 	resolvePackageDirs,
 } from "./standard-isolation.js";
@@ -62,9 +72,10 @@ describe("@arkenv/standard isolation", () => {
 		expect(findForbiddenTypeSpecifiers(content)).toHaveLength(1);
 	});
 
-	it("ignores JSDoc examples and allowed packages", () => {
-		const content =
-			'/** import { type } from "arktype"; */\nimport { z } from "zod";';
+	it("ignores JSDoc examples, other string literals and allowed packages", () => {
+		const content = `/** import { type } from "arktype"; */
+import { z } from "zod";
+type Engine = "arktype" | "standard";`;
 		expect(findForbiddenTypeSpecifiers(content)).toEqual([]);
 	});
 
@@ -77,6 +88,31 @@ describe("@arkenv/standard isolation", () => {
 });
 
 describe("integration /standard isolation", () => {
+	it("discovers type files of every condition", () => {
+		const packageDir = join(rootDir, "packages/nextjs");
+		expect(getStandardTypeEntries(packageDir)).toEqual(
+			["react-server", "index", "config"].map((name) =>
+				join(packageDir, `dist/standard/${name}.d.ts`),
+			),
+		);
+	});
+
+	it("follows shared type files", () => {
+		const dir = mkdtempSync(join(tmpdir(), "arkenv-types-"));
+		try {
+			const entry = join(dir, "index.d.ts");
+			const chunk = join(dir, "types-1a2b.d.ts");
+			writeFileSync(entry, 'import { A } from "./types-1a2b.js";');
+			writeFileSync(chunk, "export type A = string;");
+			expect(assertTypeGraphIsolated([entry])).toEqual([entry, chunk]);
+
+			writeFileSync(chunk, 'export type { Type as A } from "arktype";');
+			expect(() => assertTypeGraphIsolated([entry])).toThrow(/types-1a2b/);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
 	it("keeps every published /standard export free of arktype and @arkenv/core", async () => {
 		await assertPackagesStandardIsolation(integrationPackages);
 	}, 60_000);

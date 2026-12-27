@@ -119,6 +119,20 @@ const jitiAliases = {
 	"@arkenv/core": path.join(packagesDir, "core/src/index.ts"),
 	"@arkenv/core/issues": path.join(packagesDir, "core/src/issues.ts"),
 	"@arkenv/standard": path.join(packagesDir, "standard/src/index.ts"),
+	"@arkenv/standard/issues": path.join(packagesDir, "standard/src/issues.ts"),
+	"@arkenv/nextjs": path.join(packagesDir, "nextjs/src/index.ts"),
+	"@arkenv/nextjs/standard": path.join(
+		packagesDir,
+		"nextjs/src/standard/index.ts",
+	),
+	"@repo/utils/boundary-access-error": path.join(
+		packagesDir,
+		"internal/utils/src/utils/boundary-access-error.ts",
+	),
+	"@repo/utils/nested-bag-migration-error": path.join(
+		packagesDir,
+		"internal/utils/src/utils/nested-bag-migration-error.ts",
+	),
 	"@repo/utils": path.join(packagesDir, "internal/utils/src/index.ts"),
 	...packageAliases(requireFromCore, "arktype"),
 	zod: requireFromCore.resolve("zod"),
@@ -486,6 +500,86 @@ describe("JitiSchemaLoaderAdapter", {
 				"DATABASE_URL",
 				"NUXT_PUBLIC_PORT",
 			]);
+		});
+	});
+
+	describe.each([
+		{
+			packageName: "@arkenv/nextjs",
+			source: `
+			import arkenv from "@arkenv/nextjs";
+			const shared = arkenv({ SHARED_SECRET: "string" });
+			export const env = arkenv({
+				DATABASE_URL: "string",
+				NEXT_PUBLIC_PORT: "number",
+			}, {
+				extends: [shared],
+				runtimeEnv: { NEXT_PUBLIC_PORT: process.env.NEXT_PUBLIC_PORT },
+			});
+			`,
+		},
+		{
+			packageName: "@arkenv/nextjs/standard",
+			source: `
+			import arkenv from "@arkenv/nextjs/standard";
+			import * as z from "zod";
+			const shared = arkenv({ SHARED_SECRET: z.string() });
+			export const env = arkenv({
+				DATABASE_URL: z.string(),
+				NEXT_PUBLIC_PORT: z.coerce.number(),
+			}, {
+				extends: [shared],
+				runtimeEnv: { NEXT_PUBLIC_PORT: process.env.NEXT_PUBLIC_PORT },
+			});
+			`,
+		},
+	])("$packageName", ({ source }) => {
+		let schemaPath: string;
+
+		beforeEach(async () => {
+			schemaPath = path.join(tempDir, "env.ts");
+			await fsp.writeFile(schemaPath, source);
+		});
+
+		it("loads server-only and public keys", async () => {
+			const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+			const result = await loader.load({ schemaPath });
+
+			expect(result.ok).toBe(true);
+			if (!result.ok) return;
+			expect(result.keys.map((key) => key.name).sort()).toEqual([
+				"DATABASE_URL",
+				"NEXT_PUBLIC_PORT",
+				"SHARED_SECRET",
+			]);
+		});
+
+		it("accepts a valid environment", async () => {
+			const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+			const result = await loader.validate(
+				{ schemaPath },
+				{ SHARED_SECRET: "s", DATABASE_URL: "db", NEXT_PUBLIC_PORT: "3000" },
+			);
+
+			expect(result).toEqual({ ok: true });
+		});
+
+		it("reports missing server-only keys", async () => {
+			const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+			const result = await loader.validate(
+				{ schemaPath },
+				{ SHARED_SECRET: "s", NEXT_PUBLIC_PORT: "not-a-number" },
+			);
+
+			expect(result.ok).toBe(false);
+			if (result.ok) return;
+			expect(result.kind).toBe("validation");
+			if (result.kind !== "validation") return;
+			expect(result.issues.map((issue) => issue.path).sort()).toEqual([
+				"DATABASE_URL",
+				"NEXT_PUBLIC_PORT",
+			]);
+			expect(globalThis).not.toHaveProperty("__arkenv_force_server__");
 		});
 	});
 

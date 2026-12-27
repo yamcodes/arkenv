@@ -75,11 +75,13 @@ pass `{ coerce: false }`. Learn more in [Coercion](/docs/core-concepts/coercion-
 
 ArkType syntax supports inline default values and optional properties:
 
-| Pattern                            | Behavior                                                         |
-| :--------------------------------- | :--------------------------------------------------------------- |
-| `= 'value'` / `= 3000`             | Fallback value when the variable is undefined                    |
-| `string \| undefined` or `string?` | Optional environment variable                                    |
-| `emptyAsUndefined: true`           | Converts empty strings (`""`) to `undefined` so defaults trigger |
+| Pattern                           | Behavior                                                         |
+| :-------------------------------- | :--------------------------------------------------------------- |
+| `= 'value'` / `= 3000`            | Fallback value when the variable is undefined                    |
+| `"KEY?": "string"` or `"string?"` | Optional environment variable                                    |
+| `emptyAsUndefined: true`          | Converts empty strings (`""`) to `undefined` so defaults trigger |
+
+`string | undefined` isn't optional: ArkType still requires the key.
 
 For specialized validators like `string.host` and `number.port`, see
 [Keywords](/docs/reference/keywords). To build complex custom schemas or morphs,
