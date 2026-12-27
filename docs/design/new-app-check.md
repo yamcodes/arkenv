@@ -59,7 +59,7 @@ The layers compose. Layer A can use more than one option.
 
 ## Evaluation
 
-**A1** finds bugs earliest, but adds nine jobs to a typo fix. **A2** is better, yet most package changes can't cause these bugs.
+**A1** finds bugs earliest, but adds a job per app to a typo fix. **A2** is better, yet most package changes can't cause these bugs.
 
 **A3** runs on exactly what is about to be published, and because the bot updates that pull request after each merge, a bug shows up minutes after the change that caused it. Ordinary pull requests don't pay for it.
 

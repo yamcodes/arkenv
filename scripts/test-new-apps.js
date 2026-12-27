@@ -48,7 +48,8 @@ const vite = {
 
 /**
  * `pm` installs and builds the app. `run` starts the CLI, and is `npx` where
- * people follow the docs in a project that uses another package manager.
+ * people follow the docs in a project that uses another package manager. `node`
+ * is the Node.js version for all of it.
  */
 const apps = {
 	next,
@@ -58,6 +59,9 @@ const apps = {
 		create:
 			"npx -y create-next-app@14.2.4 app --ts --app --no-src-dir --no-eslint --no-tailwind --import-alias @/* --skip-install",
 	},
+	// CI only uses the version in `.node-version`. These are the other supported ones.
+	"next-node-22": { ...next, node: "22" },
+	"next-node-24": { ...next, node: "24" },
 	"next-pnpm": { ...next, pm: "pnpm" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
 	nuxt: {
@@ -183,14 +187,18 @@ async function testApp(name, app) {
 	const { variable = "DATABASE_URL" } = app;
 	const parent = join(workDir, name);
 	mkdirSync(parent);
-	expectSuccess(runShell(app.create, parent));
+	const appEnv = app.node ? useNode(app.node) : {};
+	expectSuccess(runShell(app.create, parent, appEnv));
 	// Bun sometimes creates the app in a folder named "init" inside this one.
 	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
 	assert(manifest, `"${app.create}" created no package.json`);
 	const cwd = join(parent, dirname(manifest));
-	const sh = (command) => runShell(command, cwd);
+	const sh = (command) => runShell(command, cwd, appEnv);
 	const arkenv = (args) =>
-		runShell(`${run} arkenv ${args}`, cwd, { NPM_CONFIG_REGISTRY: registry });
+		runShell(`${run} arkenv ${args}`, cwd, {
+			...appEnv,
+			NPM_CONFIG_REGISTRY: registry,
+		});
 	expectSuccess(sh(`${pm} install`));
 	// `init` refuses to run on uncommitted changes.
 	expectSuccess(
@@ -219,7 +227,7 @@ async function testApp(name, app) {
 	);
 	expectSuccess(arkenv("check --env-file .env"));
 	expectSuccess(arkenv("check --env-file .env --verify-example"));
-	if (app.start) await expectPage(app.start, cwd);
+	if (app.start) await expectPage(app.start, cwd, appEnv);
 
 	// An invalid secret has to stop both, without being printed.
 	writeFileSync(
@@ -229,6 +237,21 @@ async function testApp(name, app) {
 	appendFileSync(join(cwd, ".env"), `\nDB_PWD=${LEAK}\n`);
 	expectInvalid(arkenv("check --env-file .env"));
 	if (app.buildValidates !== false) expectInvalid(sh(`${pm} run build`));
+}
+
+/**
+ * Install a Node.js version, and return the environment that uses it.
+ */
+function useNode(version) {
+	const dir = join(workDir, `node-${version}`);
+	mkdirSync(dir);
+	expectSuccess(runShell(`npm install --prefix . node@${version}`, dir));
+	const nodeEnv = {
+		PATH: `${join(dir, "node_modules/.bin")}${delimiter}${env.PATH}`,
+	};
+	const { output } = runShell("node --version", dir, nodeEnv);
+	assert(output.startsWith(`v${version}.`), `Node.js ${version} isn't in use`);
+	return nodeEnv;
 }
 
 /**
@@ -258,11 +281,11 @@ function clientSize(app, cwd) {
 /**
  * Start the built app and wait for its main page.
  */
-async function expectPage(command, cwd) {
+async function expectPage(command, cwd, appEnv) {
 	const appPort = await freePort();
 	const server = spawn(command, {
 		cwd,
-		env: { ...env, PORT: String(appPort) },
+		env: { ...env, ...appEnv, PORT: String(appPort) },
 		shell: true,
 		detached: true,
 		stdio: "inherit",
