@@ -1,3 +1,4 @@
+import { type as arktype } from "arktype";
 import { describe, expectTypeOf, it } from "vitest";
 // Regression guards: `type` and `Infer` must NOT be re-exported from @arkenv/nextjs.
 // Bindings are referenced so @ts-expect-error is only satisfied by a missing export
@@ -34,6 +35,33 @@ const createMockStandardSchema = <TOutput>(outputValue: TOutput) => ({
 });
 
 describe("@arkenv/nextjs type regression", () => {
+	it("types inherited keys from an env object and from an ArkType schema", () => {
+		const base = arkenv({ NEXT_PUBLIC_BASE: "string" });
+		const env = arkenv(
+			{ NEXT_PUBLIC_OWN: "string" },
+			{ extends: [base, arktype({ PORT: "number" })] },
+		);
+
+		expectTypeOf(env.NEXT_PUBLIC_OWN).toBeString();
+		expectTypeOf(env.NEXT_PUBLIC_BASE).toBeString();
+		expectTypeOf(env.PORT).toBeNumber();
+	});
+
+	it("types inherited Standard Mode keys on both entries", () => {
+		const base = arkenvStandard({
+			NEXT_PUBLIC_BASE: createMockStandardSchema(3000),
+		});
+		const options = { extends: [base] as [typeof base] };
+		const schema = { NEXT_PUBLIC_OWN: createMockStandardSchema("") };
+		const client = arkenvStandard(schema, options);
+		const server = arkenvStandardServer(schema, options);
+
+		expectTypeOf(client.NEXT_PUBLIC_OWN).toBeString();
+		expectTypeOf(client.NEXT_PUBLIC_BASE).toBeNumber();
+		expectTypeOf(server.NEXT_PUBLIC_OWN).toBeString();
+		expectTypeOf(server.NEXT_PUBLIC_BASE).toBeNumber();
+	});
+
 	it("infers client variables as their validated type", () => {
 		const env = arkenv(
 			{
