@@ -4,10 +4,16 @@ on:
   pull_request:
     paths:
       - ".all-contributorsrc"
+      - "nub.lock"
+      - "package.json"
+      - "packages/core/README.md"
   push:
     branches: ["main"]
     paths:
       - ".all-contributorsrc"
+      - "nub.lock"
+      - "package.json"
+      - "packages/core/README.md"
   workflow_dispatch:
 
 permissions:
