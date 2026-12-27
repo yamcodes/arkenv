@@ -338,3 +338,22 @@ describe("arkenv + type + errors + utils integration", () => {
 		});
 	});
 });
+
+describe("redaction of the login in a URL", () => {
+	it("hides the password and keeps the host", () => {
+		const value = "redis://:made up/@localhost";
+		let error: any;
+		try {
+			arkenv({ REDIS_URL: "string.url" }, { env: { REDIS_URL: value } });
+		} catch (e) {
+			error = e;
+		}
+
+		expect(stripAnsi(error.message)).toContain(
+			'(was "redis://[REDACTED]@localhost")',
+		);
+		expect(JSON.stringify(error.issues)).not.toContain("made up");
+		expect({ ...error.issues[0] }).not.toHaveProperty("received");
+		expect(error.issues[0].received).toBe(value);
+	});
+});

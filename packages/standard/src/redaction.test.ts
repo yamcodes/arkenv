@@ -19,6 +19,10 @@ const fail = (parse: () => unknown) => {
 	throw new Error("Expected validation to fail");
 };
 
+const stripAnsi = (text: string) =>
+	// biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences
+	text.replace(/\x1b\[\d+m/g, "");
+
 const url = v.pipe(v.string(), v.url());
 
 describe("redaction of values in validator messages", () => {
@@ -205,5 +209,96 @@ describe("redaction of the received value", () => {
 
 		expect(error.issues[0]?.expected).toBe("other than [REDACTED]");
 		expect(inspect(error, { depth: null })).not.toContain("hunter2");
+	});
+});
+
+describe("redaction of the login in a URL", () => {
+	const never = z.string().refine(() => false, {
+		error: (issue) => `${issue.input} is not allowed`,
+	});
+	const failFor = (value: string, debugSecrets = false) =>
+		fail(() =>
+			arkenv({ REDIS_URL: never }, { env: { REDIS_URL: value }, debugSecrets }),
+		);
+
+	it.each([
+		["a password", "redis://:hunter2@localhost:6379/0"],
+		["a username and password", "redis://admin:hunter2@localhost:6379/0"],
+		["a token", "redis://hunter2@localhost:6379/0"],
+		["a password with an @", "redis://:hunter1@hunter2@localhost:6379/0"],
+		["a password with a slash", "redis://:hunter1/hunter2@localhost:6379/0"],
+		["a password with a space", "redis://:hunter1 hunter2@localhost:6379/0"],
+		["a password with a newline", "redis://:hunter1\nhunter2@localhost:6379/0"],
+		["a username with a space", "redis://my user:hunter2@localhost:6379/0"],
+		["a username with a slash", "redis://my/user:hunter2@localhost:6379/0"],
+		["a username with a quote", 'redis://my"user:hunter2@localhost:6379/0'],
+		["a username with brackets", "redis://[R2D2]:hunter2@localhost:6379/0"],
+		["a password with slashes", "redis://://hunter2@localhost:6379/0"],
+		["a mistyped scheme", "redis//:hunter2@localhost:6379/0"],
+	])("hides %s and keeps the host", (_, value) => {
+		const error = failFor(value);
+		const message = stripAnsi(error.message);
+
+		expect(message).toContain("//[REDACTED]@localhost:6379/0 is not");
+		expect(message).toContain('//[REDACTED]@localhost:6379/0")');
+		expect(inspect(error, { depth: null, showHidden: true })).not.toMatch(
+			/hunter/,
+		);
+		expect(JSON.stringify(error.issues)).not.toMatch(/hunter/);
+		expect(error.issues[0]?.received).toBe(value);
+	});
+
+	it.each([
+		"http://localhost:3000",
+		"https://example.com/@user",
+		"https://example.com someone@example.com",
+		"https://unpkg.com/arkenv@1.0.1",
+		"someone@example.com",
+	])("shows %s, which has no login", (value) => {
+		const error = failFor(value);
+		const message = stripAnsi(error.message);
+
+		expect(message).toContain(`${value} is not allowed (was "${value}")`);
+		expect({ ...error.issues[0] }).toHaveProperty("received", value);
+	});
+
+	it("keeps a URL without a login before one that has it", () => {
+		const { message } = failFor(
+			"https://example.com/@user,redis://:hunter2@localhost",
+		);
+
+		expect(message).toContain(
+			"https://example.com/@user,redis://[REDACTED]@localhost is not",
+		);
+	});
+
+	it("hides the login of every URL in a list", () => {
+		const error = fail(() =>
+			arkenvValibot(
+				{ REDIS_URLS: v.pipe(v.array(v.string()), v.maxLength(1)) },
+				{ env: { REDIS_URLS: "redis://:hunter2@a,redis://hunter3@b" } },
+			),
+		);
+
+		expect(inspect(error, { depth: null })).not.toMatch(/hunter/);
+	});
+
+	it("leaves the JSON error out of the metadata", () => {
+		const error = fail(() =>
+			arkenvValibot(
+				{ REDIS_URLS: v.array(url) },
+				{ env: { REDIS_URLS: "[redis://:hunter2@localhost" } },
+			),
+		);
+
+		expect(error.issues[0]?.meta?.traversalError).toBe("[Unparseable JSON]");
+		expect(inspect(error, { depth: null })).not.toContain("hunter2");
+	});
+
+	it("shows the login with debugSecrets", () => {
+		const error = failFor("redis://:hunter2@localhost", true);
+
+		expect(error.message).toContain("redis://:hunter2@localhost");
+		expect(inspect(error.issues)).toContain("received");
 	});
 });

@@ -4,6 +4,7 @@ import {
 	formatIssues,
 	indent,
 	isDebugSecrets,
+	redactUrls,
 	safeStringify,
 	shouldRedact,
 } from "@repo/utils";
@@ -378,7 +379,7 @@ export class CheckUseCase {
 						? "missing"
 						: issue.received !== undefined
 							? typeof issue.received === "string"
-								? issue.received
+								? redactUrls(issue.received)
 								: safeStringify(issue.received, issue.path)
 							: "missing";
 				}
@@ -390,6 +391,11 @@ export class CheckUseCase {
 					issue.path,
 				);
 
+				const expected =
+					issue.expected === undefined
+						? {}
+						: { expected: redactUrls(issue.expected) };
+
 				const nextActions: NextAction[] = [
 					{
 						kind: "edit-file",
@@ -400,16 +406,14 @@ export class CheckUseCase {
 						meta: {
 							targetFile: suggestedEnvFile,
 							key: issue.path,
-							...(issue.expected !== undefined
-								? { expected: issue.expected }
-								: {}),
+							...expected,
 						},
 					},
 				];
 
 				const meta: Record<string, unknown> = {
 					key: issue.path,
-					...(issue.expected !== undefined ? { expected: issue.expected } : {}),
+					...expected,
 					received,
 					issueCode: issue.code,
 					...(issue.meta ? issue.meta : {}),

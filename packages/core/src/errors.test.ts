@@ -28,6 +28,40 @@ describe("shouldRedact", () => {
 		expect(shouldRedact(path)).toBe(true);
 	});
 
+	it.each([
+		"DB_PWD",
+		"MYSQL_PWD",
+		"DBPwd",
+		"PGPASSWORD",
+		"dbPassword",
+		"apiKey",
+		"APIKey",
+		"OPENAI_APIKEY",
+		"keyId",
+		"authHeader",
+		"databaseUrl",
+		"config.apiKey",
+	])("should detect the sensitive name %s", (name) => {
+		expect(shouldRedact(name)).toBe(true);
+	});
+
+	it.each([
+		"PWD",
+		"pwd",
+		"Pwd",
+		"OLDPWD",
+		"KEYBOARD_LAYOUT",
+		"keyboardLayout",
+		"AUTHOR",
+		"authorName",
+		"monkeyBars",
+		"passengerCount",
+		"REDIS_URL",
+		"nextPublicApiKey",
+	])("should not detect the name %s", (name) => {
+		expect(shouldRedact(name)).toBe(false);
+	});
+
 	it("should redact keys matching specific sensitive patterns", () => {
 		expect(shouldRedact("auth")).toBe(true);
 		expect(shouldRedact("password")).toBe(true);
@@ -53,6 +87,17 @@ describe("safeStringify", () => {
 		expect(
 			safeStringify("super-secret", "DB_PASSWORD", { debugSecrets: true }),
 		).toBe('"super-secret"');
+	});
+
+	it("should redact only the login of a URL", () => {
+		expect(safeStringify("redis://:made-up@localhost", "REDIS_URL")).toBe(
+			'"redis://[REDACTED]@localhost"',
+		);
+		expect(
+			safeStringify("redis://:made-up@localhost", "REDIS_URL", {
+				debugSecrets: true,
+			}),
+		).toContain("made-up");
 	});
 
 	it("should format arrays with truncation", () => {

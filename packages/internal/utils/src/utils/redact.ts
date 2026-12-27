@@ -1,14 +1,23 @@
 /**
- * Regex pattern matching sensitive environment variable names.
- *
- * Matches keywords commonly associated with secrets (e.g. secret, key, token,
- * password, pass, auth, jwt, cert, credential, db_url). Excludes public keys
- * via the `shouldRedact` helper.
+ * Matches the sensitive words in a name, once camelCase words are separated by
+ * `_`. `PWD` only counts as part of a longer name, because on its own it's the
+ * shell's current directory.
  *
  * @see {@link shouldRedact}
  */
 const SENSITIVE_PATTERN =
-	/secret|token|(_|^)(key|password|pass|auth)(_|$)|jwt|cert|credential|(database|db)_url/i;
+	/secret|token|password|api_?key|(_|^)(key|pass|auth)(_|$)|_pwd|pwd_|jwt|cert|credential|(database|db)_url/i;
+
+/**
+ * Matches the login in a URL, such as `//user:password@`. Everything after the
+ * `//` up to the last `@` counts, because a password with an unescaped `/`, `@`
+ * or space is a common reason for a URL to be invalid. Without a `:`, a `/` or
+ * space ends the login, so that `https://example.com/@user` is still shown. A `:`
+ * before `//` belongs to the next URL. The scheme isn't checked, so that a
+ * mistyped one doesn't show the password. A login that's already redacted is
+ * skipped, so that a second pass keeps the text after it.
+ */
+const URL_LOGIN_PATTERN = /\/\/(?!\[REDACTED)([^:]*:(?!\/\/).*|[^\s/]*)@/gs;
 
 /**
  * Check if debug secrets mode is enabled.
@@ -31,7 +40,8 @@ export function isDebugSecrets(configSecrets?: boolean): boolean {
  *
  * By default, environment variables that contain sensitive keywords (e.g. 'secret', 'key',
  * 'token', 'password', 'auth', 'jwt', 'cert', 'credential', 'db_url') are flagged for redaction,
- * unless they are explicitly marked as public (e.g., matching 'public').
+ * unless they are explicitly marked as public (e.g., matching 'public'). Names can be in
+ * snake_case or camelCase.
  *
  * Each part of a nested path, such as `API_KEY.url` or `API_KEY[0]`, is checked on its own.
  *
@@ -44,21 +54,52 @@ export function isDebugSecrets(configSecrets?: boolean): boolean {
 export function shouldRedact(path: string): boolean {
 	return path
 		.split(/[.[]/)
-		.some((part) => SENSITIVE_PATTERN.test(part) && !/public/i.test(part));
+		.some(
+			(part) =>
+				SENSITIVE_PATTERN.test(part.replace(/\B[A-Z][a-z]/g, "_$&")) &&
+				!/public/i.test(part),
+		);
 }
+
+/**
+ * Replace the login in each URL in a text, keeping the scheme and host.
+ *
+ * @param text The text, such as a message or a value
+ * @param debugSecrets Programmatic override option for debugging secrets
+ * @returns The text, unchanged if it has no login or debug secrets mode is on
+ */
+export const redactUrls = (text: string, debugSecrets?: boolean): string =>
+	isDebugSecrets(debugSecrets)
+		? text
+		: text.replace(URL_LOGIN_PATTERN, "//[REDACTED]@");
 
 /**
  * Check if the value at a path has to be kept out of errors and logs.
  *
  * @param path The environment variable name/path under validation
  * @param debugSecrets Programmatic override option for debugging secrets
- * @returns Whether the path is sensitive and debug secrets mode is off
+ * @param value The value, to also check for a URL with a login in it at any depth
+ * @returns Whether the path or value is sensitive and debug secrets mode is off
  */
-export const isRedacted = (path: string, debugSecrets?: boolean): boolean =>
-	!isDebugSecrets(debugSecrets) && shouldRedact(path);
+export function isRedacted(
+	path: string,
+	debugSecrets?: boolean,
+	value?: unknown,
+): boolean {
+	if (isDebugSecrets(debugSecrets)) return false;
+	try {
+		return (
+			shouldRedact(path) ||
+			`${JSON.stringify(value)}`.search(URL_LOGIN_PATTERN) >= 0
+		);
+	} catch {
+		// The value can't be searched, such as an object that contains itself
+		return true;
+	}
+}
 
 /**
- * Remove a sensitive value from a validator's own message.
+ * Remove a sensitive value, or the login of a URL, from a validator's own message.
  *
  * Some validators write the value into the message, such as Valibot's
  * `Invalid URL: Received "…"`. Values of up to three characters are only
@@ -71,7 +112,7 @@ export const isRedacted = (path: string, debugSecrets?: boolean): boolean =>
  * @param path The environment variable name/path under validation
  * @param values The forms the value can take, with the original value first
  * @param debugSecrets Programmatic override option for debugging secrets
- * @returns The message, with each value replaced if the path is sensitive
+ * @returns The message, with each value replaced, or only the logins in it if the path isn't sensitive
  */
 export function redactValues(
 	message: string,
@@ -79,7 +120,7 @@ export function redactValues(
 	values: readonly unknown[],
 	debugSecrets?: boolean,
 ): string {
-	if (!isRedacted(path, debugSecrets)) return message;
+	if (isDebugSecrets(debugSecrets)) return message;
 
 	const pattern = values
 		.filter((v) => typeof v !== "object" && v !== undefined)
@@ -98,7 +139,9 @@ export function redactValues(
 		.join("|");
 
 	return pattern
-		? message.replace(new RegExp(pattern, "gi"), "[REDACTED]")
+		? message.replace(new RegExp(pattern, "gi"), (value) =>
+				shouldRedact(path) ? "[REDACTED]" : redactUrls(value),
+			)
 		: message;
 }
 
@@ -127,18 +170,10 @@ export function safeStringify(
 		return "[REDACTED]";
 	}
 
-	if (typeof val === "string") return JSON.stringify(val);
-	if (
-		typeof val === "number" ||
-		typeof val === "boolean" ||
-		typeof val === "bigint"
-	) {
-		return String(val);
-	}
-	if (typeof val === "symbol") return val.toString();
+	if (typeof val === "string") return redactUrls(JSON.stringify(val), debug);
 	if (typeof val === "function") return "[Function]";
 
-	if (val && typeof val === "object") {
+	if (typeof val === "object") {
 		try {
 			if (Array.isArray(val)) {
 				const res = val.slice(0, 3).map((x) => safeStringify(x, path, options));
