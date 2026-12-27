@@ -8,7 +8,7 @@ Living evaluation, not an ADR. Update this file as options enter or leave the ha
 
 When we are done, `arkenv check` with a missing `.env` file gives the CLI's own error (JSON too) and exit code `2`, on every supported Node.js version and however people start the CLI. Commands that work today keep working.
 
-Node.js 22 and 24 look for `--env-file` in the whole command line, also after the script name, and exit with `9` if the file is missing. They stop looking at a bare `--`. No CLI code has run by then.
+Node.js 22, 24 and 26 look for `--env-file` in the whole command line, also after the script name, and exit with `9` if the file is missing. They stop looking at a bare `--`. No CLI code has run by then.
 
 ## Layer map
 

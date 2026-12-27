@@ -18,7 +18,7 @@ const FLAG_CONFIG = {
 	preset: { long: "--preset", short: "-P", kind: "value" },
 	schema: { long: "--schema", short: "-s", kind: "value" },
 	dotenv: { long: "--dotenv", short: "", kind: "value" },
-	// Alias of `--dotenv`. Node.js 22 and 24 also read `--env-file` when it comes
+	// Alias of `--dotenv`. Node.js 22, 24 and 26 also read `--env-file` when it comes
 	// after the script name, and exit with 9 before the CLI starts if the file is
 	// missing.
 	envFile: { long: "--env-file", short: "", kind: "value" },

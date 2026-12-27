@@ -92,7 +92,7 @@ fails fast with exit code `2`. Parsing is literal plain dotenv syntax (no
 variable expansion).
 
 `--env-file` still works as an alias. Prefer `--dotenv`: Node.js has its
-own `--env-file` flag, and Node.js 22 and 24 also read it from the
+own `--env-file` flag, and Node.js 22, 24 and 26 also read it from the
 `arkenv` command. When the file is missing, they exit with code `9`
 before `check` starts, so you get no `check` error or JSON output.
 
