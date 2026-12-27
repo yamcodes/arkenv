@@ -6,7 +6,7 @@ ArkEnv is a typesafe environment variable parser powered by [ArkType](https://ar
 
 - **Zero external dependencies** (except peer dependencies)
 - **Typesafe environment variables** with build-time and runtime validation
-- **Tiny bundle size** (\~2 kB gzipped goal)
+- **Tiny bundle size** (core stays under 3 kB, minified and brotlied)
 - **Cross-platform support** for Node.js, Bun, and browser environments
 - **Vite plugin** for build-time validation
 - **Single import, zero config** for most projects
