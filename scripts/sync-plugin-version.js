@@ -18,6 +18,7 @@ export const PLUGIN_MANIFESTS = [
 	"packages/agent-plugin/.claude-plugin/plugin.json",
 	"packages/agent-plugin/.cursor-plugin/plugin.json",
 	"packages/agent-plugin/.plugin/plugin.json",
+	"packages/agent-plugin/plugin.json",
 ];
 
 /**

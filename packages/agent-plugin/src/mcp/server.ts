@@ -5,6 +5,7 @@ import {
 	ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { version } from "../../package.json";
+import { resolveProjectRoot } from "./project-root";
 import {
 	AUDIT_TOOL_NAME,
 	INIT_TOOL_NAME,
@@ -18,7 +19,7 @@ const AUDIT_INPUT_SCHEMA = {
 		cwd: {
 			type: "string",
 			description:
-				"Project root to scan. Defaults to the current working directory.",
+				"Absolute path of the project root to scan. Defaults to the server's working directory, which may not be the project.",
 		},
 	},
 } as const;
@@ -28,7 +29,8 @@ const INIT_INPUT_SCHEMA = {
 	properties: {
 		cwd: {
 			type: "string",
-			description: "Project root. Defaults to the current working directory.",
+			description:
+				"Absolute path of the project root. Defaults to the server's working directory, which may not be the project.",
 		},
 		extraArgs: {
 			type: "array",
@@ -72,11 +74,26 @@ export function createMcpServer(): Server {
 			cwd?: string;
 			extraArgs?: string[];
 		};
-		if (request.params.name === AUDIT_TOOL_NAME) {
-			return runAuditTool(args.cwd ?? process.cwd());
-		}
-		if (request.params.name === INIT_TOOL_NAME) {
-			return runInitTool(args.cwd ?? process.cwd(), args.extraArgs ?? []);
+		try {
+			if (request.params.name === AUDIT_TOOL_NAME) {
+				return await runAuditTool(resolveProjectRoot(args.cwd));
+			}
+			if (request.params.name === INIT_TOOL_NAME) {
+				return await runInitTool(
+					resolveProjectRoot(args.cwd),
+					args.extraArgs ?? [],
+				);
+			}
+		} catch (error) {
+			return {
+				content: [
+					{
+						type: "text" as const,
+						text: error instanceof Error ? error.message : String(error),
+					},
+				],
+				isError: true,
+			};
 		}
 		return {
 			content: [

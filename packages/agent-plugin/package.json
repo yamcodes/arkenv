@@ -24,7 +24,9 @@
 		".plugin",
 		".claude-plugin",
 		".cursor-plugin",
-		".mcp.json"
+		".mcp.json",
+		"plugin.json",
+		"mcp.json"
 	],
 	"scripts": {
 		"build": "tsdown",
