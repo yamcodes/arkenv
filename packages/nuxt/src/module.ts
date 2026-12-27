@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { addServerPlugin, createResolver, defineNuxtModule } from "@nuxt/kit";
 import type { NuxtModule } from "@nuxt/schema";
-import { formatBuildError } from "@repo/log";
+import { formatBuildError, resolveBuildLog } from "@repo/log";
 import { name, peerDependencies, version } from "../package.json";
 import type { BootGateEngine } from "./boot-gate";
 import { createBundledSchemaVirtualModules } from "./bundled-schema";
@@ -172,6 +172,14 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 				});
 			} catch (error: unknown) {
 				const message = error instanceof Error ? error.message : String(error);
+				if (options.logger || options.logLevel) {
+					const buildLog = resolveBuildLog(options);
+					buildLog.logBuildError("Environment validation failed:");
+					buildLog.logBuildErrorDetail(message);
+					buildLog.logBuildErrorBlankLine();
+					// Nuxt prints whatever is thrown, so leave the details to the logger.
+					throw new Error(formatBuildError("Environment validation failed"));
+				}
 				throw new Error(
 					formatBuildError(`Environment validation failed: ${message}`),
 				);
