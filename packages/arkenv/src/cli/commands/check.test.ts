@@ -417,6 +417,36 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		}
 	});
 
+	it("says a missing sensitive variable is missing, and redacts one set to that text", async () => {
+		(logger as any).options.isJson = true;
+		const envPath = path.join(tempDir, "env.ts");
+		await fs.writeFile(
+			envPath,
+			`import { arkenv } from "@arkenv/core";\nexport const env = arkenv({ MY_TOKEN: "number", OTHER_TOKEN: "number" });\n`,
+		);
+
+		const originalEnv = { ...process.env };
+		delete process.env.MY_TOKEN;
+		process.env.OTHER_TOKEN = "missing";
+
+		try {
+			expect(await useCase.execute({ schema: envPath, cwd: tempDir })).toBe(4);
+
+			const envelope = memoryReporter.logs.find(
+				(l) => l.type === "reportCompleted",
+			)?.data as any;
+			const summaries = envelope.diagnostics.map((d: any) => d.summary);
+
+			expect(summaries).toHaveLength(2);
+			expect(summaries).toContain("MY_TOKEN must be a number (was missing)");
+			expect(summaries).toContain(
+				"OTHER_TOKEN must be a number (was [REDACTED])",
+			);
+		} finally {
+			process.env = originalEnv;
+		}
+	});
+
 	it("strictly redacts sensitive values containing closing parentheses", async () => {
 		(logger as any).options.isJson = true;
 		const envPath = path.join(tempDir, "env.ts");

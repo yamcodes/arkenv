@@ -388,7 +388,8 @@ export class CheckUseCase {
 					issue.message.startsWith(issue.path)
 						? issue.message
 						: `${issue.path} ${issue.message.trimStart()}`,
-					issue.path,
+					// Without a value there is nothing to redact
+					issue.code === "MISSING_VARIABLE" ? undefined : issue.path,
 				);
 
 				const expected =
