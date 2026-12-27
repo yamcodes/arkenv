@@ -16,7 +16,11 @@ export const arktypeTwoslashVfs = {
 		baseUrl: wwwRoot,
 		paths: {
 			"@arkenv/core": [path.join(root, "packages/core/src/index.ts")],
+			"@arkenv/core/safe": [path.join(root, "packages/core/src/safe.ts")],
 			"@arkenv/standard": [path.join(root, "packages/standard/src/index.ts")],
+			"@arkenv/standard/safe": [
+				path.join(root, "packages/standard/src/safe.ts"),
+			],
 			"@arkenv/standard/valibot": [
 				path.join(root, "packages/standard/src/valibot.ts"),
 			],
