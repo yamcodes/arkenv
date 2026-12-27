@@ -198,6 +198,7 @@ When in doubt, write the test. Leave a check manual only when automating it cost
 - `arkenv init` and `arkenv check` in apps from each framework's current template.
 - Missing dependencies and bundling errors, which workspace links hide.
 - npm, pnpm, Nub and Bun, an older Next.js, and a hosting preset.
+- The CLI on Node.js 22 and 24. Other CI jobs only use the version in `.node-version`.
 - Production builds that don't grow, and that stop on an invalid variable without printing its value.
 
 **Key Characteristics:**

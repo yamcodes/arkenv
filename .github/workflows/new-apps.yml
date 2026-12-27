@@ -28,6 +28,8 @@ jobs:
         app:
           - next
           - next-14
+          - next-node-22
+          - next-node-24
           - next-pnpm
           - next-nub
           - nuxt
