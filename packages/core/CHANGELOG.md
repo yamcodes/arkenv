@@ -6,6 +6,28 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.4
+
+### Patch Changes
+
+- #### Correct the bundle size claim in the README _[`#2285`](https://github.com/yamcodes/arkenv/pull/2285) [`55b8363`](https://github.com/yamcodes/arkenv/commit/55b8363fcbed6a093a2deb6a4363b6e650c770c7) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The README said the core bundle is under 3 kB gzipped. The limit is measured with Brotli, so it now says "minified and brotlied". The bundle itself did not change.
+- #### Redact more secrets in URLs _[`#2296`](https://github.com/yamcodes/arkenv/pull/2296) [`74fd537`](https://github.com/yamcodes/arkenv/commit/74fd537939d8e9c5177f4c7dd0e6ec0ff252d725) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Validation errors, logged issues and `arkenv check` hid the login in a URL, but still showed secrets in its query string and in some malformed URLs.
+	
+	Query parameters now follow the same rules as variable names, so `password`, `token` and `api-key` are redacted and `sslmode` is still shown. A password in a URL with no `@` is redacted too:
+	
+	```txt
+	RPC_URL must be a URL string (was "rpc.dev/?api-key=[REDACTED]")
+	REDIS_URL must be a URL string (was "redis://user:[REDACTED]")
+	```
+	
+	A URL with a port and an `@` in its path, such as `http://localhost:3000/@user`, no longer loses its host.
+
 ## 1.0.3
 
 ### Patch Changes
