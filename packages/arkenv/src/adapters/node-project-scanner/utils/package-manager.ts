@@ -99,21 +99,25 @@ async function findEvidence(projectDir: string): Promise<Evidence | null> {
  * @returns The evidence, or `null` when the directory names no package manager
  */
 async function readEvidence(dir: string): Promise<Evidence | null> {
-	const installer = await readInstaller(dir);
-	if (installer)
-		return { name: installer, dir, installed: installer !== "npm" };
+	const [installer, field, files] = await Promise.all([
+		readInstaller(dir),
+		readPackageManagerField(dir),
+		fsp.readdir(dir).catch((): string[] => []),
+	]);
+	const [, fieldName, version] =
+		field.match(/^(npm|pnpm|yarn|bun|nub)(?:@(.+))?$/) ?? [];
+	const lockfile = LOCKFILES.find(([file]) => files.includes(file))?.[1];
+	const named = (fieldName as PackageManager | undefined) ?? lockfile;
 
-	const [, name, version] =
-		(await readPackageManagerField(dir)).match(
-			/^(npm|pnpm|yarn|bun|nub)(?:@(.+))?$/,
-		) ?? [];
-	if (name) {
-		return { name: name as PackageManager, dir, installed: false, version };
+	// Bun leaves npm's marker in `node_modules`, so after a switch from npm to
+	// Bun the marker is out of date.
+	const switchedToBun =
+		installer === "npm" && named === "bun" && lockfile !== "npm";
+	if (installer && !switchedToBun) {
+		return { name: installer, dir, installed: installer !== "npm" };
 	}
 
-	const files = await fsp.readdir(dir).catch((): string[] => []);
-	const lockfile = LOCKFILES.find(([file]) => files.includes(file));
-	return lockfile ? { name: lockfile[1], dir, installed: false } : null;
+	return named ? { name: named, dir, installed: false, version } : null;
 }
 
 /**

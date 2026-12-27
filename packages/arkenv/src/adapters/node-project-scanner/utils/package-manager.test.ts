@@ -175,6 +175,23 @@ describe("detectPackageManager", () => {
 	});
 
 	it.each([
+		["bun.lock", { "bun.lock": "" }, "bun"],
+		[
+			"packageManager",
+			{ "package.json": '{"packageManager":"bun@1.3.0"}' },
+			"bun",
+		],
+		[
+			"bun.lock next to package-lock.json",
+			{ "bun.lock": "", "package-lock.json": "" },
+			"npm",
+		],
+	])("handles npm's marker, which Bun leaves in node_modules, with %s", async (_, files, expected) => {
+		await write({ "node_modules/.package-lock.json": "", ...files });
+		expect(await detect()).toEqual({ packageManager: expected });
+	});
+
+	it.each([
 		["pnpm made node_modules last", 1, 2, "pnpm"],
 		["npm made node_modules last", 2, 1, "npm"],
 	])("follows the last install when %s", async (_, npmTime, pnpmTime, expected) => {

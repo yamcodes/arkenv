@@ -61,7 +61,7 @@ The layers compose. A complete answer picks one of each.
 
 A package manager other than npm that started the CLI wins. Under `npx`, or without a user agent, the first match decides. The project directory comes first, then the root of the workspace that includes it:
 
-1. The package manager that last wrote `node_modules`, when that is npm, pnpm, or Nub.
+1. The package manager that last wrote `node_modules`, when that is npm, pnpm, or Nub. Bun leaves npm's marker in place, so npm doesn't count in a Bun project without an npm lockfile.
 2. The `packageManager` field.
 3. A lockfile, with npm's own first.
 
