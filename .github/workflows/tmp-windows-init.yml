@@ -17,7 +17,7 @@ jobs:
           node --version; npm --version
           npx -y create-next-app@latest app --yes
           cd app
-          git add -A; git -c user.name=t -c user.email=t@t commit -qm app --allow-empty
+          git init -q; git add -A; git -c user.name=t -c user.email=t@t commit -qm app --allow-empty
       - name: init --yes
         shell: pwsh
         continue-on-error: true
