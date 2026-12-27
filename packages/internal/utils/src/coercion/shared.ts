@@ -136,7 +136,7 @@ export const applyCoercion = <T = unknown>(
 	targets: CoercionTarget[],
 	options: CoerceOptions = {},
 ): T => {
-	const { arrayFormat = "comma" } = options;
+	const { arrayFormat } = options;
 
 	const splitString = (val: string) => {
 		if (arrayFormat === "json") {
@@ -181,10 +181,10 @@ export const applyCoercion = <T = unknown>(
 	const updateAtPath = (
 		current: any,
 		path: string[],
-		fn: (val: any) => any,
+		type: CoercionTarget["type"],
 	): any => {
 		if (path.length === 0) {
-			return fn(current);
+			return coerceValue(current, type);
 		}
 		if (!current || typeof current !== "object") {
 			return current;
@@ -199,7 +199,7 @@ export const applyCoercion = <T = unknown>(
 		let next = current;
 		for (const k of keys) {
 			if (!Object.hasOwn(current, k)) continue;
-			const value = updateAtPath(current[k], rest, fn);
+			const value = updateAtPath(current[k], rest, type);
 			if (value !== current[k]) {
 				if (next === current) next = isArray ? [...current] : { ...current };
 				next[k] = value;
@@ -210,7 +210,7 @@ export const applyCoercion = <T = unknown>(
 
 	let result = data;
 	for (const t of sorted) {
-		result = updateAtPath(result, t.path, (val) => coerceValue(val, t.type));
+		result = updateAtPath(result, t.path, t.type);
 	}
 	return result;
 };

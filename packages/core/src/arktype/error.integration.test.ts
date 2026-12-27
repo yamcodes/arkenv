@@ -349,7 +349,9 @@ describe("redaction of the login in a URL", () => {
 			error = e;
 		}
 
-		expect(error.message).toContain('(was "redis://[REDACTED]@localhost")');
+		expect(stripAnsi(error.message)).toContain(
+			'(was "redis://[REDACTED]@localhost")',
+		);
 		expect(JSON.stringify(error.issues)).not.toContain("made up");
 		expect({ ...error.issues[0] }).not.toHaveProperty("received");
 		expect(error.issues[0].received).toBe(value);

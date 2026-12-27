@@ -19,6 +19,10 @@ const fail = (parse: () => unknown) => {
 	throw new Error("Expected validation to fail");
 };
 
+const stripAnsi = (text: string) =>
+	// biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences
+	text.replace(/\x1b\[\d+m/g, "");
+
 const url = v.pipe(v.string(), v.url());
 
 describe("redaction of values in validator messages", () => {
@@ -225,12 +229,16 @@ describe("redaction of the login in a URL", () => {
 		["a password with a slash", "redis://:hunter1/hunter2@localhost:6379/0"],
 		["a password with a space", "redis://:hunter1 hunter2@localhost:6379/0"],
 		["a password with a newline", "redis://:hunter1\nhunter2@localhost:6379/0"],
+		["a username with a space", "redis://my user:hunter2@localhost:6379/0"],
+		["a username with a slash", "redis://my/user:hunter2@localhost:6379/0"],
+		["a token with a space", "redis://my hunter2@localhost:6379/0"],
 		["a mistyped scheme", "redis//:hunter2@localhost:6379/0"],
 	])("hides %s and keeps the host", (_, value) => {
 		const error = failFor(value);
+		const message = stripAnsi(error.message);
 
-		expect(error.message).toContain("//[REDACTED]@localhost:6379/0 is not");
-		expect(error.message).toContain('//[REDACTED]@localhost:6379/0")');
+		expect(message).toContain("//[REDACTED]@localhost:6379/0 is not");
+		expect(message).toContain('//[REDACTED]@localhost:6379/0")');
 		expect(inspect(error, { depth: null, showHidden: true })).not.toMatch(
 			/hunter/,
 		);
@@ -245,8 +253,9 @@ describe("redaction of the login in a URL", () => {
 		"someone@example.com",
 	])("shows %s, which has no login", (value) => {
 		const error = failFor(value);
+		const message = stripAnsi(error.message);
 
-		expect(error.message).toContain(`${value} is not allowed (was "${value}")`);
+		expect(message).toContain(`${value} is not allowed (was "${value}")`);
 		expect({ ...error.issues[0] }).toHaveProperty("received", value);
 	});
 

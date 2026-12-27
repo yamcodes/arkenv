@@ -72,7 +72,7 @@ Items on different layers compose.
 
 **U1** covers any variable and keeps the host, which is usually what is wrong. **U2** also hides secrets in a query or path, but hides harmless values such as `APP_URL=localhost:3000`, and misses names such as `SENTRY_DSN`. **U3** hides no more secrets than a careful U1, apart from URLs that have both a login and another secret, and costs the host. **U4** also covers `?token=…`. It's the best addition, but takes 44 bytes and doesn't fit. **U5** takes 21 bytes, hides harmless settings such as `?sslmode=`, and didn't fit either. Neither covers secrets in a path, such as webhook URLs. **U6** fails on exactly the values that reach an error: an unescaped `/` or space in a password makes the URL invalid.
 
-The U1 pattern therefore hides everything from the first `:` after `//` to the last `@`. The cost is that `http://localhost:3000/@user` loses its host. A URL with a password but no `@` can't be recognized.
+The U1 pattern therefore hides everything from `//` to the last `@` when there is a `:` between them. The cost is that `http://localhost:3000/@user` loses its host. Without a `:`, a `/` ends the login, so that `https://example.com/@user` is still shown. A token with an unescaped `/` and no `:`, or a password in a URL with no `@`, can't be told apart from a path or a port yet: [#2263](https://github.com/yamcodes/arkenv/issues/2263).
 
 **P2** loses text: when a validator quotes the value and ArkEnv adds `(was …)`, one match runs from the first URL to the second and removes the explanation between them. **P3** misses a value that the schema changed first. **P1** has neither problem.
 
