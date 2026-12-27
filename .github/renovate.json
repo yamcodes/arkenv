@@ -121,6 +121,13 @@
 			"automergeType": "pr",
 		},
 		{
+			"description": "Pin third-party actions to a commit SHA",
+			"matchManagers": ["github-actions"],
+			"matchDepTypes": ["action", "workflow"],
+			"matchPackageNames": ["!actions/**"],
+			"pinDigests": true,
+		},
+		{
 			"groupName": "arkenv packages",
 			"matchPackageNames": ["arkenv"],
 			"matchPackagePatterns": ["^@arkenv/"],

@@ -17,6 +17,8 @@ on:
     workflows: ["test"]
     types: [completed]
 
+permissions: {}
+
 jobs:
   mirror-status:
     # Pushes to the default branch only. Cancelled and skipped sources do not run.

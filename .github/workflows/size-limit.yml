@@ -20,13 +20,12 @@ jobs:
   size-limit:
     if: github.repository == 'yamcodes/arkenv'
     runs-on: ubuntu-latest
-    env:
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
     steps:
       - name: Generate GitHub App Token
         id: generate-token
         uses: actions/create-github-app-token@v3
-        if: env.APP_PRIVATE_KEY != ''
+        # Pull requests from forks get no secrets.
+        if: vars.APP_ID != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
           client-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
