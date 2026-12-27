@@ -1,0 +1,44 @@
+name: Preview www (main)
+
+# Keeps arkenv-main.vercel.app on the latest docs from main.
+# arkenv.js.org and arkenv-v0.vercel.app are owned by deploy-www.yml.
+on:
+  push:
+    branches:
+      - main
+
+# Let a running deploy finish. Only the newest push waits, and it covers the ones it replaced.
+concurrency:
+  group: preview-www-main
+  cancel-in-progress: false
+
+jobs:
+  # Compare with the last commit that this workflow finished, not with the previous push,
+  # whose run may have been replaced or failed before it could deploy.
+  Find-Base:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - name: Find the last successful run
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/preview-www-main.yml/runs
+        run: |
+          set -euo pipefail
+          sha="$(gh api "$RUNS?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  Deploy-Preview:
+    needs: Find-Base
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    uses: ./.github/workflows/preview-www-reusable.yml
+    with:
+      base-sha: ${{ needs.Find-Base.outputs.sha }}
+    secrets: inherit

@@ -28,9 +28,11 @@ on:
       - "scripts/vercel-wrapper.cjs"
       - "nub.lock"
 
+# Let a running deploy finish. The newest push waits and deploys everything before it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
 permissions:
   contents: read
   id-token: write

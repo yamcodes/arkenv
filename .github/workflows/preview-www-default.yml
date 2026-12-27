@@ -5,26 +5,19 @@ on:
   # Spam control is the `preview` label (triage+), not the base ref.
   pull_request:
     types: [opened, synchronize, ready_for_review]
-  push:
-    branches:
-      # Rolling branch preview for arkenv-main.vercel.app only.
-      # arkenv.js.org and arkenv-v0.vercel.app are owned by deploy-www.yml.
-      - main
 
 concurrency:
-  group: preview-www-${{ github.event.pull_request.number || github.ref_name }}
+  group: preview-www-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   Deploy-Preview:
-    # Branch preview (push to main) always deploys. PR previews are opt-in:
-    # they only deploy when the PR carries the `preview` label, regardless of draft state
-    # or which branch the PR targets.
+    # PR previews are opt-in: they only deploy when the PR carries the `preview` label,
+    # regardless of draft state or which branch the PR targets.
     # Fork PRs are skipped: `pull_request` runs from forks receive no repository secrets.
     if: >-
-      github.event_name == 'push' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-      contains(github.event.pull_request.labels.*.name, 'preview'))
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'preview')
     permissions:
       contents: read
       pull-requests: write
