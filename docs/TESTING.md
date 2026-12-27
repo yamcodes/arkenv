@@ -27,14 +27,14 @@ If you find a bug but don't fix it now, file an issue that says how to reproduce
 
 Use the first level in this table that shows the real bug. A unit test that mocks away the cause doesn't count.
 
-| The bug shows up in | Test to write |
-| --- | --- |
-| Inferred or exported types | Type test (`*.test-d.ts`) |
-| One function or component | Unit test |
-| Several units working together, or a CLI command | Integration test |
-| The built or installed package | Distribution, artifact, or package-level E2E test |
-| A page in a real browser | Playwright test |
-| A new app made with a framework's own starter | Test that creates the app and runs `arkenv init` in it |
+| The bug shows up in                              | Test to write                                          |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| Inferred or exported types                       | Type test (`*.test-d.ts`)                              |
+| One function or component                        | Unit test                                              |
+| Several units working together, or a CLI command | Integration test                                       |
+| The built or installed package                   | Distribution, artifact, or package-level E2E test      |
+| A page in a real browser                         | Playwright test                                        |
+| A new app made with a framework's own starter    | Test that creates the app and runs `arkenv init` in it |
 
 ### Leave it manual
 
