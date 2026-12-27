@@ -54,6 +54,39 @@ export function getStandardExportEntries(packageDir, condition = "import") {
 }
 
 /**
+ * Resolve the declaration files of every `./standard` export, for all
+ * conditions (for example `react-server`).
+ *
+ * @param {string} packageDir Absolute path to the package root
+ * @returns {string[]} Absolute paths
+ */
+export function getStandardTypeEntries(packageDir) {
+	const { exports: exportsMap = {} } = JSON.parse(
+		readFileSync(join(packageDir, "package.json"), "utf8"),
+	);
+
+	/**
+	 * @param {unknown} target
+	 * @returns {string[]}
+	 */
+	const collectTypes = (target) =>
+		target && typeof target === "object"
+			? Object.entries(target).flatMap(([condition, value]) =>
+					condition === "types" && typeof value === "string"
+						? [resolve(packageDir, value)]
+						: collectTypes(value),
+				)
+			: [];
+
+	return Object.entries(exportsMap)
+		.filter(
+			([exportPath]) =>
+				exportPath === "./standard" || exportPath.startsWith("./standard/"),
+		)
+		.flatMap(([, target]) => collectTypes(target));
+}
+
+/**
  * Resolve a package exports target to a relative file path.
  *
  * @param {unknown} target
@@ -198,7 +231,8 @@ export async function assertStandardEntryIsolated(entryFile, context = {}) {
 }
 
 /**
- * Assert every published `/standard` export for a package stays ArkType-free.
+ * Assert every published `/standard` export for a package stays ArkType-free,
+ * in its JS and in its types.
  *
  * @param {string} packageDir Absolute path to the package root
  * @param {{ conditions?: Array<"import" | "require"> }} [options]
@@ -227,10 +261,12 @@ export async function assertPackageStandardIsolation(packageDir, options = {}) {
 		throw new Error(`No ./standard exports found in ${packageName}`);
 	}
 
-	ensurePackageDist(
-		packageDir,
-		entries.map((entry) => entry.filePath),
-	);
+	const typeEntries = getStandardTypeEntries(packageDir);
+	ensurePackageDist(packageDir, [
+		...entries.map((entry) => entry.filePath),
+		...typeEntries,
+	]);
+	assertTypeGraphIsolated(typeEntries);
 
 	const checked = [];
 	for (const entry of entries) {
@@ -249,19 +285,74 @@ export async function assertPackageStandardIsolation(packageDir, options = {}) {
 /**
  * Find forbidden module specifiers in the text of a declaration file.
  *
- * esbuild drops type-only imports, so declaration files need a text scan. Any
- * quoted specifier counts, which covers `import`, `export ... from`,
- * `import("...")` types and `/// <reference types="..." />`. Block comments are
+ * esbuild drops type-only imports, so declaration files need a text scan. It
+ * covers `import`, `export ... from`, `import("...")` types and
+ * `/// <reference types="..." />`. Block comments are
  * skipped because JSDoc examples may name these packages.
  *
  * @param {string} content
  * @returns {string[]}
  */
 export function findForbiddenTypeSpecifiers(content) {
+	return findModuleSpecifiers(content).filter(isForbiddenStandardDep);
+}
+
+/**
+ * List the module specifiers in a declaration file. Other string literals, such
+ * as the `"arktype"` engine name in a union type, are not included.
+ *
+ * @param {string} content
+ * @returns {string[]}
+ */
+function findModuleSpecifiers(content) {
 	const code = content.replace(/\/\*[\s\S]*?\*\//g, "");
-	return [...code.matchAll(/(["'])([^"'\n]+)\1/g)]
-		.map((match) => match[2])
-		.filter(isForbiddenStandardDep);
+	return [
+		...code.matchAll(
+			/(?:\bfrom|\bimport\s*\(?|\brequire\s*\(|\bmodule|\b(?:types|path)\s*=)\s*(["'])([^"'\n]+)\1/g,
+		),
+	].map((match) => match[2]);
+}
+
+/**
+ * Assert declaration files, and every local declaration file they reach, stay
+ * free of `arktype` and `@arkenv/core`.
+ *
+ * @param {string[]} entryFiles Absolute paths to built `.d.ts` files
+ * @returns {string[]} Every file that was checked
+ */
+export function assertTypeGraphIsolated(entryFiles) {
+	const seen = new Set(entryFiles);
+
+	/**
+	 * @type {string[]}
+	 */
+	const failures = [];
+
+	// A Set iterates over items added during the loop, so this walks the graph.
+	for (const file of seen) {
+		const content = readFileSync(file, "utf8");
+		for (const specifier of findForbiddenTypeSpecifiers(content)) {
+			failures.push(
+				`  - ${specifier} referenced by ${relative(process.cwd(), file)}`,
+			);
+		}
+		for (const specifier of findModuleSpecifiers(content)) {
+			if (!/^\.\.?\//.test(specifier)) continue;
+			const target = resolve(
+				dirname(file),
+				specifier.replace(/(?:\.d)?\.([cm]?)[jt]s$/, ".d.$1ts"),
+			);
+			if (!existsSync(target)) {
+				throw new Error(`Cannot resolve "${specifier}" from ${file}`);
+			}
+			seen.add(target);
+		}
+	}
+
+	if (failures.length > 0) {
+		throw new Error(`Type isolation failed:\n${failures.join("\n")}`);
+	}
+	return [...seen];
 }
 
 /**
