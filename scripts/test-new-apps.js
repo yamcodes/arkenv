@@ -74,9 +74,7 @@ const apps = {
 		clientJs: "dist/**/*.js",
 	},
 	bun: {
-		// Bun 1.4 names the folder "init" when it can't ask.
-		create: "bun init --react",
-		dir: "init",
+		create: "mkdir app && cd app && bun init --react",
 		pm: "bun",
 		run: "bunx",
 		// The template reads this one, so `init` doesn't add its starter variables.
@@ -181,16 +179,18 @@ if (failed.length > 0) {
  * Create one app, set up ArkEnv in it, and check what a user would notice.
  */
 async function testApp(name, app) {
-	const { dir = "app", pm = "npm", run = "npx -y", initArgs = "" } = app;
+	const { pm = "npm", run = "npx -y", initArgs = "" } = app;
 	const { variable = "DATABASE_URL" } = app;
 	const parent = join(workDir, name);
-	const cwd = join(parent, dir);
+	mkdirSync(parent);
+	expectSuccess(runShell(app.create, parent));
+	// Bun sometimes creates the app in a folder named "init" inside this one.
+	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
+	assert(manifest, `"${app.create}" created no package.json`);
+	const cwd = join(parent, dirname(manifest));
 	const sh = (command) => runShell(command, cwd);
 	const arkenv = (args) =>
 		runShell(`${run} arkenv ${args}`, cwd, { NPM_CONFIG_REGISTRY: registry });
-	mkdirSync(parent);
-
-	expectSuccess(runShell(app.create, parent));
 	expectSuccess(sh(`${pm} install`));
 	// `init` refuses to run on uncommitted changes.
 	expectSuccess(
@@ -375,6 +375,7 @@ function runShell(command, cwd, extraEnv = {}) {
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
 		maxBuffer: 1e8,
+		timeout: 5 * 60_000,
 	});
 	const output = `${stdout}${stderr}`;
 	console.log(output);
