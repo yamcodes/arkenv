@@ -69,7 +69,7 @@ The layers compose. Layer A can use more than one option.
 
 **A6** is too late. **A7** costs one line and lets someone try a fix before merging.
 
-**B1** hid the bugs in the first place. **B2** can't work with `init`, which installs packages by name. **B3** has the same limit, and that service has outages. **B4** behaves like npm for every package manager. ArkEnv's own packages are never fetched from npm, so an app can't install an older version by accident. Only the `-released` apps get the libraries from npm, on purpose. Everything else comes from npm directly.
+**B1** hid the bugs in the first place. **B2** can't work with `init`, which installs packages by name. **B3** has the same limit, and that service has outages. **B4** behaves like npm for every package manager. Except in the `-released` apps, which use the libraries on npm on purpose, ArkEnv's own packages are never fetched from npm, so an app can't install an older version by accident. Everything else comes from npm directly.
 
 **C1** tests what a user has today. It can fail because a framework released something, which is what we want to know. **C2** is steadier but goes out of date unnoticed. **C3** skips `init`, and `test-e2e-package.js` already covers it.
 
