@@ -101,7 +101,7 @@ export const env = arkenv({
 
 - Zero runtime dependencies
 - Works in Node.js and all modern browsers
-- Tiny: under 3 kB core bundle (gzipped)
+- Tiny: under 3 kB core bundle (minified and [brotlied](https://developer.mozilla.org/en-US/docs/Glossary/Brotli_compression))
 - Use your existing TypeScript validator
 - No boilerplate
 - Automatic coercion
