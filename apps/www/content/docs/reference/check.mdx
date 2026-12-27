@@ -7,7 +7,9 @@ description: Validate environment variables against the schema with CI-friendly 
 without starting the app. Run it in CI, a local script, or a pre-commit
 hook when the failure should happen before boot.
 
-The bare command uses the environment already on the process. Add
+The bare command uses the environment already on the process. It does
+not read `.env`, even though Vite and other tools load that file during a
+build, so pass the file to check the same values. Add
 `--env-file` to load a dotenv file first (later files win). Add
 `--schema` when the module is not `env.ts` or `src/env.ts`.
 

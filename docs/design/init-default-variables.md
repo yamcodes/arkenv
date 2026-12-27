@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat.
 
-**Status:** working note for `#2236`. **Chosen public story:** A1 + B1.
+**Status:** working note for `#2236` and `#2251`. **Chosen public story:** A1 + B1 + C1.
 
 ## Problem
 
@@ -12,6 +12,7 @@ When `arkenv init` finds no variables in a project, it writes defaults. The vari
 
 - **Defaults:** which variables a new app starts with
 - **Sync:** what keeps the schema and the env files the same
+- **Preset values:** what a hosting preset writes for variables such as `VERCEL_ENV`, which only accept a few values
 
 ## Metrics
 
@@ -43,6 +44,16 @@ When `arkenv init` finds no variables in a project, it writes defaults. The vari
 | B2 | Generate both from one definition                         | Each dialect renders fields from shared metadata |
 | B3 | Let `--verify-example` skip variables that have a default | Changes `check` instead of `init`                |
 
+### Preset values
+
+| #  | Option                                                        | Notes                                   |
+| -- | ------------------------------------------------------------- | --------------------------------------- |
+| C1 | Write the host's local value                                  | `VERCEL_ENV=development`, `CONTEXT=dev` |
+| C2 | Leave the variables out of the env files, or comment them out | The host sets them                      |
+| C3 | Accept an empty string in the schema                          |                                         |
+| C4 | Set `emptyAsUndefined` in the generated schema                |                                         |
+| C5 | Write empty values                                            | 1.0.1, breaks the build                 |
+
 ## Evaluation
 
 **A1** shows one server variable and one client variable, which is the split the plugins enforce. Next.js, Nuxt and the Vite, Rsbuild and Bun docs already use the same pair.
@@ -61,13 +72,23 @@ When `arkenv init` finds no variables in a project, it writes defaults. The vari
 
 **B3** hides the mismatch: the example variables still wouldn't be validated. It also weakens a check that people run in CI.
 
+**C1** is the value the hosts document for local development, so the build works and the file shows a real value. The Netlify schema has to accept `dev`, which it also needs for `netlify dev`.
+
+**C2** matches how a host behaves, but `check --verify-example` then reports the variables as missing, and `.env.example` no longer lists them.
+
+**C3** lets a bad value through and gives the app a type with `""` in it.
+
+**C4** also fixes empty values that people write later, but changes how every variable in the schema is read, not only the preset's.
+
+**C5** fails validation in every tool that loads `.env`.
+
 ## Tier list
 
-- **S:** A1 + B1
+- **S:** A1 + B1 + C1
 - **A:** B2, as a later refactor
-- **B:** A3, A4
-- **C:** A2
-- **D:** A5, B3
+- **B:** A3, A4, C4
+- **C:** A2, C2
+- **D:** A5, B3, C3, C5
 
 ## S and A usage
 
@@ -90,12 +111,23 @@ VITE_API_URL=https://api.example.com
 
 Rsbuild uses `PUBLIC_API_URL` and Bun full-stack uses `BUN_PUBLIC_API_URL`. `NODE_ENV` stays out of the env files because Vite and Rsbuild would read it during a build.
 
+With `--preset vercel`, the env files also get:
+
+```dotenv
+VERCEL=
+VERCEL_ENV=development
+VERCEL_URL=
+VITE_VERCEL_ENV=development
+VITE_VERCEL_URL=
+```
+
 **A:** the output is the same. Only the CLI's internals change.
 
 ## Current lean
 
-Ship A1 + B1. B2 is not needed to fix the bug.
+Ship A1 + B1 + C1. B2 is not needed to fix the bug.
 
 ## Changelog of this note
 
 - 2026-12-27: First write-up.
+- 2026-12-27: Added the preset values.

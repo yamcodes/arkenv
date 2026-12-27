@@ -3,7 +3,15 @@
  */
 export type PresetField =
 	| { readonly type: "string" }
-	| { readonly type: "enum"; readonly values: readonly string[] };
+	| {
+			readonly type: "enum";
+			readonly values: readonly string[];
+			/**
+			 * Value the host uses for local development, written to the generated env
+			 * files. An empty value would fail validation.
+			 */
+			readonly local: string;
+	  };
 
 /**
  * Declarative metadata for a hosting-provider preset.
@@ -30,6 +38,7 @@ export const PRESETS = {
 			VERCEL_ENV: {
 				type: "enum",
 				values: ["production", "preview", "development"],
+				local: "development",
 			},
 			VERCEL_URL: { type: "string" },
 		},
@@ -44,7 +53,8 @@ export const PRESETS = {
 			DEPLOY_URL: { type: "string" },
 			CONTEXT: {
 				type: "enum",
-				values: ["production", "deploy-preview", "branch-deploy"],
+				values: ["production", "deploy-preview", "branch-deploy", "dev"],
+				local: "dev",
 			},
 			URL: { type: "string" },
 		},
@@ -195,4 +205,26 @@ export function lookupPresetField(
 		Record<string, PresetField>
 	>;
 	return baseKey in fields ? fields[baseKey] : undefined;
+}
+
+/**
+ * Build the env file entries for a hosting preset.
+ *
+ * Enum fields get their local value. String fields stay empty, which passes
+ * validation.
+ *
+ * @param preset Selected hosting preset (`"none"` yields no entries)
+ * @param clientPrefix Framework client prefix from the active strategy
+ * @returns A map of env var names to values
+ */
+export function getPresetEnvDefaults(
+	preset: HostPreset,
+	clientPrefix: string,
+): Record<string, string> {
+	return Object.fromEntries(
+		getPresetKeys(preset, clientPrefix).map((key) => {
+			const field = lookupPresetField(key, clientPrefix, preset);
+			return [key, field?.type === "enum" ? field.local : ""];
+		}),
+	);
 }

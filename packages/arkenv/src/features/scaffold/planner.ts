@@ -3,13 +3,12 @@ import { shake } from "radashi";
 import { compareSemver } from "@/shared/semver";
 import { FRAMEWORKS } from "./frameworks";
 import { getEnvDefaultsForExample } from "./frameworks/example-env-defaults";
-import { getEnvDefaultsFromKeys } from "./frameworks/shared";
 import {
 	type CollectedState,
 	hasExistingFile,
 	type ScaffoldingPlan,
 } from "./plan";
-import { getPresetKeys } from "./presets";
+import { getPresetEnvDefaults } from "./presets";
 import { VALIDATORS } from "./validators";
 
 /**
@@ -82,11 +81,9 @@ export function planEnvFiles(
 
 	const envDefaults = {
 		...frameworkStrategy.getEnvDefaults(options.envKeys),
-		...getEnvDefaultsFromKeys(
-			getPresetKeys(
-				options.hostPreset ?? "none",
-				frameworkStrategy.clientPrefix,
-			),
+		...getPresetEnvDefaults(
+			options.hostPreset ?? "none",
+			frameworkStrategy.clientPrefix,
 		),
 	};
 

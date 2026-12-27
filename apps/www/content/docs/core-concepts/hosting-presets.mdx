@@ -102,7 +102,7 @@ existing `./env.ts` when the project is already running.
     	// Netlify system environment variables
     	NETLIFY: "string?",
     	DEPLOY_URL: "string?",
-    	CONTEXT: "'production' | 'deploy-preview' | 'branch-deploy'?",
+    	CONTEXT: "'production' | 'deploy-preview' | 'branch-deploy' | 'dev'?",
     	URL: "string?",
     });
     ```
@@ -119,7 +119,7 @@ existing `./env.ts` when the project is already running.
     	// Netlify system environment variables
     	NETLIFY: z.string().optional(),
     	DEPLOY_URL: z.string().optional(),
-    	CONTEXT: z.enum(["production", "deploy-preview", "branch-deploy"]).optional(),
+    	CONTEXT: z.enum(["production", "deploy-preview", "branch-deploy", "dev"]).optional(),
     	URL: z.string().optional(),
     });
     ```
@@ -136,7 +136,7 @@ existing `./env.ts` when the project is already running.
     	// Netlify system environment variables
     	NETLIFY: v.optional(v.string()),
     	DEPLOY_URL: v.optional(v.string()),
-    	CONTEXT: v.optional(v.picklist(["production", "deploy-preview", "branch-deploy"])),
+    	CONTEXT: v.optional(v.picklist(["production", "deploy-preview", "branch-deploy", "dev"])),
     	URL: v.optional(v.string()),
     });
     ```
@@ -494,12 +494,12 @@ Every preset field is **optional** (present only when deployed on that provider)
 
 ### Netlify
 
-| Variable     | Type                                                             | Exposure       |
-| ------------ | ---------------------------------------------------------------- | -------------- |
-| `NETLIFY`    | `string` (optional)                                              | Server-only    |
-| `DEPLOY_URL` | `string` (optional)                                              | Server-only    |
-| `CONTEXT`    | `"production" \| "deploy-preview" \| "branch-deploy"` (optional) | Client-exposed |
-| `URL`        | `string` (optional)                                              | Client-exposed |
+| Variable     | Type                                                                      | Exposure       |
+| ------------ | ------------------------------------------------------------------------- | -------------- |
+| `NETLIFY`    | `string` (optional)                                                       | Server-only    |
+| `DEPLOY_URL` | `string` (optional)                                                       | Server-only    |
+| `CONTEXT`    | `"production" \| "deploy-preview" \| "branch-deploy" \| "dev"` (optional) | Client-exposed |
+| `URL`        | `string` (optional)                                                       | Client-exposed |
 
 ### Cloudflare Pages/Workers
 
