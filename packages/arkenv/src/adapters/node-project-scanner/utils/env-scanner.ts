@@ -15,9 +15,9 @@ export async function walk(
 					name === "node_modules" ||
 					name === "dist" ||
 					name === "build" ||
-					name === ".git" ||
-					name === ".turbo" ||
-					name === "scratch"
+					name === "scratch" ||
+					// Tool folders and build output, such as .git, .next and .nuxt.
+					name.startsWith(".")
 				) {
 					continue;
 				}

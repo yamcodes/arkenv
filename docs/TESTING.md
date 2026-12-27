@@ -162,6 +162,24 @@ This ensures the library works in real scenarios while keeping examples clean an
 - Creates isolated temporary test directories outside the workspace (`os.tmpdir()`).
 - Simulates complete offline dependency installations and execution of start scripts.
 
+### New-app check (`scripts/test-new-apps.js`)
+
+**What:** Set up ArkEnv in brand-new Next.js, Nuxt, Vite, Rsbuild and Bun apps, the way a user would.
+
+**Focus:**
+
+- `arkenv init` and `arkenv check` in apps from each framework's current template.
+- Missing dependencies and bundling errors, which workspace links hide.
+- npm, pnpm, Nub and Bun, an older Next.js, and a hosting preset.
+- Production builds that don't grow, and that stop on an invalid variable without printing its value.
+
+**Key Characteristics:**
+
+- Publishes the packages to a local registry, so apps install exactly this build.
+- Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.
+- To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
+- When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
+
 ### Static artifact verification (`scripts/verify-artifacts.js`)
 
 **What:** Programmatically verify distribution output constraints.
@@ -211,6 +229,10 @@ pnpm run verify-artifacts
 
 # Run package-level E2E installation tests
 pnpm run test:e2e:package
+
+# Set up ArkEnv in new framework apps (all of them, or the ones you name)
+nub run test:new-apps
+nub run test:new-apps nuxt next-pnpm
 ```
 
 ## Test coverage
