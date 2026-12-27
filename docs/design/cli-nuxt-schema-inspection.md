@@ -16,23 +16,23 @@ There is one layer: what runs in place of the Nuxt `arkenv()` while the CLI eval
 
 ## Metrics
 
-| Metric | Question |
-| ------ | -------- |
-| Honesty | Can `check` report an environment as valid without validating it? |
-| Version skew | Does it work when only the CLI is new, or only `@arkenv/nuxt`? |
-| Same rules | Does it validate with the engine and version the app uses? |
-| Client cost | Does it add code to the browser bundle? |
-| Simplicity | How much new code and protocol do we maintain? |
+| Metric       | Question                                                          |
+| ------------ | ----------------------------------------------------------------- |
+| Honesty      | Can `check` report an environment as valid without validating it? |
+| Version skew | Does it work when only the CLI is new, or only `@arkenv/nuxt`?    |
+| Same rules   | Does it validate with the engine and version the app uses?        |
+| Client cost  | Does it add code to the browser bundle?                           |
+| Simplicity   | How much new code and protocol do we maintain?                    |
 
 ## The hat
 
-| # | Option |
-| - | ------ |
+| #  | Option                                                                                                                                |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | A1 | The CLI's Jiti aliases `@arkenv/nuxt` to `@arkenv/core`, and `@arkenv/nuxt/standard` to `@arkenv/standard`, resolved from the project |
-| A2 | `@arkenv/nuxt` hands its definition and engine to the CLI through the capture bag, and the CLI validates it |
-| A3 | `@arkenv/nuxt` records into the CLI's capture bag, and nothing else changes |
-| A4 | `@arkenv/nuxt` validates by itself when the CLI is running |
-| A5 | `@arkenv/nuxt` exports a check function that the CLI calls |
+| A2 | `@arkenv/nuxt` hands its definition and engine to the CLI through the capture bag, and the CLI validates it                           |
+| A3 | `@arkenv/nuxt` records into the CLI's capture bag, and nothing else changes                                                           |
+| A4 | `@arkenv/nuxt` validates by itself when the CLI is running                                                                            |
+| A5 | `@arkenv/nuxt` exports a check function that the CLI calls                                                                            |
 
 ## Evaluation
 
