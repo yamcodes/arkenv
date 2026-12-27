@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
 
-**Status:** working note for [#2299](https://github.com/yamcodes/arkenv/issues/2299). **Chosen public story:** undecided. The current lean is `A3 + B2 + C1`.
+**Status:** working note for [#2299](https://github.com/yamcodes/arkenv/issues/2299). **Chosen public story:** `A3 + B2 + C1`.
 
 ## Problem
 
@@ -130,16 +130,24 @@ The layers compose. A complete answer picks one of each.
 On 2026-12-27, with `arkenv` 1.0.4, pnpm 12.31.0, Nub 0.11.8 and Bun 1.4.5. A limit of 240 minutes made 1.0.4 too new and 1.0.3 old enough.
 
 - `init` in new Next.js, Nuxt and Vite apps with pnpm: installed `@arkenv/core` 1.0.3. `arkenv check` and the production build passed.
+
 - `@arkenv/core@1`: pnpm, Nub and Bun installed 1.0.3. npm and Yarn 1, which have no limit, installed 1.0.4. Bun, Nub and Yarn write `"1"` to `package.json`, and pnpm and npm write `^1.0.3` and `^1.0.4`.
+
 - `@arkenv/core@^1.0.4`, where only a too-new version matches: Nub, Bun and pnpm with a limit set in the project fail. pnpm with its built-in limit installs 1.0.4 and adds an exception to `pnpm-workspace.yaml`.
+
 - `pnpm dlx arkenv` ran 1.0.3.
 
-Not tested: that B2 fails when `init` really needs a newer library. The pull request that adds it should show this once.
+- B2: with a trial change that made `init` use a new entry point of `@arkenv/vite-plugin`, `vite` passed and `vite-released` failed.
 
 ## Current lean
 
-Ship `A3 + B2`: ask for `@1`, and add Next.js, Nuxt and Vite with day-old libraries to the new-app check. Leave `A4` until a feature needs it.
+`A3 + B2` ships: `init` asks for `@1`, and the new-app check has `next-released`, `nuxt-released` and `vite-released`. Leave `A4` until a feature needs it.
+
+When one of those apps fails, the check runs it again with the CLI that is on npm. If that fails too, the released library is the problem, so it only prints a warning. Otherwise a broken library would block the release that fixes it. `@arkenv/nuxt` 1.0.0, whose production build failed with pnpm, is such a case.
+
+For 2.0.0, publish the libraries before the CLI and change `ARKENV_MAJOR` in the CLI release. The other apps in the check only have the new libraries, so they can't pass while the CLI still asks for `@1`. Plan for that when the time comes.
 
 ## Changelog of this note
 
 - 2026-12-27: First write-up.
+- 2026-12-27: Chosen, with a second run on failure so that a broken library can't block its own fix.

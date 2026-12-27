@@ -100,3 +100,4 @@ A framework release or an npm outage can turn it red without a change of ours. F
 
 - 2026-12-27: First write-up.
 - 2026-12-27: The check can be required, through `new-apps-result`.
+- 2026-12-27: Three apps use the libraries from npm instead of `B4`, to check that `init` works with older ones. See [Keeping `arkenv init` and the libraries it installs compatible](./init-library-versions.md).

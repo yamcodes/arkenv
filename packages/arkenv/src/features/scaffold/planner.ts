@@ -258,6 +258,14 @@ export function createNewProjectPlan(state: CollectedState): ScaffoldingPlan {
 	return plan;
 }
 
+/**
+ * The major version of the ArkEnv libraries that `init` sets up.
+ *
+ * Without it, a package manager with a release age limit can fall back to an
+ * older major version when a new one has just been published.
+ */
+const ARKENV_MAJOR = "1";
+
 /** The first Next.js version that can bundle ArkType 3. */
 const FIRST_NEXT_WITH_ARKTYPE_3 = "14.2.5";
 
@@ -345,7 +353,9 @@ export function createExistingProjectPlan(
 
 	plan.install = {
 		packageManager,
-		dependencies: Array.from(new Set(deps)),
+		dependencies: Array.from(new Set(deps), (dep) =>
+			dep.startsWith("@arkenv/") ? `${dep}@${ARKENV_MAJOR}` : dep,
+		),
 	};
 
 	if (shouldUpdateTsConfig && tsConfig.file) {
