@@ -169,17 +169,9 @@ export function safeStringify(
 	}
 
 	if (typeof val === "string") return redactUrls(JSON.stringify(val), debug);
-	if (
-		typeof val === "number" ||
-		typeof val === "boolean" ||
-		typeof val === "bigint"
-	) {
-		return String(val);
-	}
-	if (typeof val === "symbol") return val.toString();
 	if (typeof val === "function") return "[Function]";
 
-	if (val && typeof val === "object") {
+	if (typeof val === "object") {
 		try {
 			if (Array.isArray(val)) {
 				const res = val.slice(0, 3).map((x) => safeStringify(x, path, options));

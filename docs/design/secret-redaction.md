@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
 
-**Status:** working note for `#2240`. **Chosen public story:** N1 + U1 + P1 + R1.
+**Status:** working note for [#2240](https://github.com/yamcodes/arkenv/issues/2240). **Chosen public story:** N1 + U1 + P1 + R1.
 
 ## Problem
 
@@ -86,7 +86,7 @@ The U1 pattern therefore hides everything from the first `:` after `//` to the l
 
 **A**
 
-- **U4** as a later addition, once core has room for it.
+- **U4** as a later addition, once core has room for it: [#2257](https://github.com/yamcodes/arkenv/issues/2257).
 - **N5** as a separate feature, if people ask for it.
 
 **B**
