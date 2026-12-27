@@ -677,4 +677,63 @@ API_KEY=
 			expect(result.status).toBe("dirty");
 		});
 	});
+
+	describe("detectPackageManager", () => {
+		const NPM_AGENT = "npm/10.9.9 node/v22.0.0 linux x64";
+		const NUB_AGENT = "nub/0.9.3 npm/? node/v22.0.0 linux x64";
+
+		afterEach(() => {
+			vi.unstubAllEnvs();
+		});
+
+		/** Write a `package.json` with an optional `packageManager` field. */
+		async function writePackageJson(packageManager?: string) {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({ name: "app", packageManager }),
+			);
+		}
+
+		it.each([
+			["pnpm/10.0.0 npm/? node/v22.0.0 linux x64", "pnpm"],
+			["yarn/4.0.0 npm/? node/v22.0.0 linux x64", "yarn"],
+			["bun/1.3.0 npm/? node/v22.0.0 linux x64", "bun"],
+			[NUB_AGENT, "nub"],
+			[NPM_AGENT, "npm"],
+		])("reads the user agent %s", async (userAgent, expected) => {
+			vi.stubEnv("npm_config_user_agent", userAgent);
+			expect(await scanner.detectPackageManager(tempDir)).toBe(expected);
+		});
+
+		it.each([
+			["pnpm@10.0.0", "pnpm"],
+			["yarn@4.0.0", "yarn"],
+			["bun@1.3.0", "bun"],
+			["nub@0.9.3", "nub"],
+		])("reads packageManager %s without a user agent", async (field, expected) => {
+			vi.stubEnv("npm_config_user_agent", "");
+			await writePackageJson(field);
+			expect(await scanner.detectPackageManager(tempDir)).toBe(expected);
+		});
+
+		it.each([
+			["pnpm-lock.yaml", "pnpm"],
+			["yarn.lock", "yarn"],
+			["bun.lockb", "bun"],
+			["nub.lock", "nub"],
+			["package-lock.json", "npm"],
+		])("reads %s without a user agent", async (lockfile, expected) => {
+			vi.stubEnv("npm_config_user_agent", "");
+			await writePackageJson();
+			await fsp.writeFile(path.join(tempDir, lockfile), "");
+			expect(await scanner.detectPackageManager(tempDir)).toBe(expected);
+		});
+
+		it("uses Nub in a Nub project when the CLI runs through npx", async () => {
+			vi.stubEnv("npm_config_user_agent", NPM_AGENT);
+			await writePackageJson();
+			await fsp.writeFile(path.join(tempDir, "nub.lock"), "");
+			expect(await scanner.detectPackageManager(tempDir)).toBe("nub");
+		});
+	});
 });

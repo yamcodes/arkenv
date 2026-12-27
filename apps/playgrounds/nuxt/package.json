@@ -21,6 +21,9 @@
 	"engines": {
 		"node": ">=22"
 	},
+	"allowScripts": {
+		"esbuild": true
+	},
 	"arkenvExamples": [
 		{
 			"name": "with-nuxt",

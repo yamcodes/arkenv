@@ -5,6 +5,7 @@ import { type CollectedState, createPlan, Executor } from "@/features/scaffold";
 import type { HostPreset } from "@/features/scaffold/presets";
 import { RegistryClient, VersionCheckerClient } from "@/shared/clients";
 import { ERROR_CODES } from "@/shared/errors";
+import { parseUserAgent } from "@/shared/package-manager";
 import type {
 	LoggerPort,
 	ProjectScannerPort,
@@ -490,7 +491,7 @@ export class InitUseCase {
 			return null;
 		}
 
-		const packageManager = this.detectPackageManager();
+		const packageManager = parseUserAgent() ?? "npm";
 
 		return shake({
 			mode: "new" as const,
@@ -503,16 +504,5 @@ export class InitUseCase {
 			existingFiles: [],
 			isYes,
 		});
-	}
-
-	/**
-	 * Infers the active package manager from the current npm user agent.
-	 */
-	private detectPackageManager(): "pnpm" | "yarn" | "npm" | "bun" {
-		const userAgent = process.env.npm_config_user_agent || "";
-		if (userAgent.includes("pnpm")) return "pnpm";
-		if (userAgent.includes("yarn")) return "yarn";
-		if (userAgent.includes("bun")) return "bun";
-		return "npm";
 	}
 }

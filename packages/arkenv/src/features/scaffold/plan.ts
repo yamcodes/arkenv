@@ -1,4 +1,5 @@
 import path from "node:path";
+import type { PackageManager } from "@/shared/package-manager";
 import type { LoggerPort as Reporter } from "@/shared/ports/logger.port";
 import type { ParsedTsConfig } from "@/shared/ports/project-scanner.port";
 import type { WorkspacePort as Workspace } from "@/shared/ports/workspace.port";
@@ -31,7 +32,7 @@ export type Framework =
 	| "nextjs"
 	| "nuxt"
 	| "rsbuild";
-export type PackageManager = "pnpm" | "yarn" | "npm" | "bun";
+export type { PackageManager };
 
 /**
  * Options chosen by the user or inferred for scaffolding the project.

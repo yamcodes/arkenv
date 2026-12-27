@@ -176,7 +176,7 @@ export const PROTOCOL_ERROR_CODES = {
  * Resolve the binary execution name for command strings.
  *
  * Checks npm user agent and process execution path to determine
- * whether the CLI is invoked via pnpm, npx, bun, yarn, or direct binary.
+ * whether the CLI is invoked via pnpm, npx, bun, yarn, Nub, or direct binary.
  *
  * @returns The resolved executable name (e.g. "pnpm arkenv", "npx arkenv", "arkenv")
  */
@@ -198,6 +198,7 @@ export function getBinName(): string {
 			? "yarn dlx arkenv"
 			: "yarn arkenv";
 	}
+	if (userAgent.includes("nub")) return "nubx arkenv";
 	if (userAgent.includes("npm")) {
 		return "npx arkenv";
 	}
@@ -208,6 +209,7 @@ export function getBinName(): string {
 	if (execPath.includes("pnpm")) return "pnpm arkenv";
 	if (execPath.includes("yarn")) return "yarn arkenv";
 	if (execPath.includes("bun")) return "bun arkenv";
+	if (execPath.includes("nub")) return "nubx arkenv";
 
 	return "arkenv";
 }

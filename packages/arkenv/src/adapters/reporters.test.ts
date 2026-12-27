@@ -330,7 +330,7 @@ describe("Reporters", () => {
 			expect(getBinName()).toBe("pnpm dlx arkenv");
 		});
 
-		it("getBinName detects bun, yarn, and npm runners", async () => {
+		it("getBinName detects bun, yarn, Nub, and npm runners", async () => {
 			const { getBinName } = await import("@/shared/protocol");
 			process.env.npm_config_user_agent = "bun/1.1.0";
 			expect(getBinName()).toBe("bun arkenv");
@@ -341,6 +341,9 @@ describe("Reporters", () => {
 
 			process.env.npm_config_user_agent = "yarn/1.22.19";
 			expect(getBinName()).toBe("yarn arkenv");
+
+			process.env.npm_config_user_agent = "nub/0.9.3 npm/? node/v22.0.0";
+			expect(getBinName()).toBe("nubx arkenv");
 
 			process.env.npm_config_user_agent = "npm/10.5.0";
 			expect(getBinName()).toBe("npx arkenv");

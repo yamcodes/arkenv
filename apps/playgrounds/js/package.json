@@ -19,6 +19,9 @@
 	"engines": {
 		"node": ">=22"
 	},
+	"allowScripts": {
+		"@nubjs/nub": true
+	},
 	"arkenvExamples": [
 		{
 			"name": "basic-js",

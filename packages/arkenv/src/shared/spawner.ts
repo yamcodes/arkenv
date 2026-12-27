@@ -50,6 +50,13 @@ export function resolveDlxCommand(
 		};
 	}
 
+	if (userAgent.includes("nub")) {
+		return {
+			command: "nubx",
+			dlxArgs: [target, ...args],
+		};
+	}
+
 	// Fallback to npx
 	return {
 		command: "npx",

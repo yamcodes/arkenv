@@ -1,5 +1,6 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { type PackageManager, parseUserAgent } from "@/shared/package-manager";
 import type { ParsedTsConfig } from "@/shared/ports";
 import { walk } from "./env-scanner";
 import { findTsConfig, loadTsConfig } from "./tsconfig";
@@ -160,17 +161,41 @@ export async function detectBunFeatures(
 	return features;
 }
 
+/**
+ * Detect the package manager to install dependencies with.
+ *
+ * The package manager that launched the CLI wins, except for npm in a Nub
+ * project: npm can't install into the `node_modules` that Nub creates.
+ *
+ * @param cwd The project directory
+ * @param tsConfig The parsed tsconfig details
+ * @returns The detected package manager, or npm when nothing names one
+ */
 export async function detectPackageManager(
 	cwd = process.cwd(),
 	tsConfig?: ParsedTsConfig | null,
-): Promise<"pnpm" | "yarn" | "npm" | "bun"> {
-	const userAgent = process.env.npm_config_user_agent?.toString() || "";
-	if (userAgent.includes("pnpm")) return "pnpm";
-	if (userAgent.includes("yarn")) return "yarn";
-	if (userAgent.includes("bun")) return "bun";
-	if (userAgent.includes("npm")) return "npm";
+): Promise<PackageManager> {
+	const runner = parseUserAgent();
+	if (runner && runner !== "npm") return runner;
 
-	let currentDir = tsConfig?.path ? path.dirname(tsConfig.path) : cwd;
+	const projectManager = await findProjectPackageManager(
+		tsConfig?.path ? path.dirname(tsConfig.path) : cwd,
+	);
+	if (runner === "npm") return projectManager === "nub" ? "nub" : "npm";
+
+	return projectManager ?? "npm";
+}
+
+/**
+ * Find the package manager named by the closest `packageManager` field or lockfile.
+ *
+ * @param startDir The directory to start from before walking up
+ * @returns The package manager, or `null` when no directory names one
+ */
+async function findProjectPackageManager(
+	startDir: string,
+): Promise<PackageManager | null> {
+	let currentDir = startDir;
 
 	while (currentDir !== path.parse(currentDir).root) {
 		try {
@@ -182,6 +207,7 @@ export async function detectPackageManager(
 				if (pkgJson.packageManager.startsWith("pnpm")) return "pnpm";
 				if (pkgJson.packageManager.startsWith("yarn")) return "yarn";
 				if (pkgJson.packageManager.startsWith("bun")) return "bun";
+				if (pkgJson.packageManager.startsWith("nub")) return "nub";
 			}
 		} catch {
 			// ignore missing or invalid package.json in parent directories
@@ -197,12 +223,13 @@ export async function detectPackageManager(
 		if (files.includes("pnpm-lock.yaml")) return "pnpm";
 		if (files.includes("yarn.lock")) return "yarn";
 		if (files.includes("bun.lockb")) return "bun";
+		if (files.includes("nub.lock")) return "nub";
 		if (files.includes("package-lock.json")) return "npm";
 
 		currentDir = path.dirname(currentDir);
 	}
 
-	return "npm";
+	return null;
 }
 
 export async function suggestDefaultEnvPath(

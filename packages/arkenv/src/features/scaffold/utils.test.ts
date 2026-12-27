@@ -38,6 +38,17 @@ describe("scaffold utils", () => {
 			expect(getInstallCommand("bun", [])).toEqual(["bun", ["install"]]);
 		});
 
+		it("returns nub add when dependencies are present", () => {
+			expect(getInstallCommand("nub", ["arkenv"])).toEqual([
+				"nub",
+				["add", "arkenv"],
+			]);
+		});
+
+		it("returns nub install when no dependencies are present", () => {
+			expect(getInstallCommand("nub", [])).toEqual(["nub", ["install"]]);
+		});
+
 		it("returns npm install when dependencies are present", () => {
 			expect(getInstallCommand("npm", ["arkenv"])).toEqual([
 				"npm",

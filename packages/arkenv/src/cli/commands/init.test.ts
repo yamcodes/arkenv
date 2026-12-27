@@ -113,6 +113,35 @@ describe("InitUseCase", () => {
 		);
 	});
 
+	it.each([
+		["nub/0.9.3 npm/? node/v22.0.0 linux x64", "nub"],
+		["npm/10.9.9 node/v22.0.0 linux x64", "npm"],
+		["", "npm"],
+	])("installs a new project with the package manager in user agent '%s'", async (userAgent, expected) => {
+		vi.stubEnv("npm_config_user_agent", userAgent);
+		vi.mocked(scanner.hasPackageJson).mockResolvedValue(false);
+		vi.mocked(scanner.isEmptyDirectory).mockResolvedValue(true);
+		vi.mocked(prompt.runWizard).mockResolvedValue({
+			mode: "new",
+			example: "basic",
+			name: "my-project",
+			path: "./src/env.ts",
+			validator: "arktype",
+			framework: "vanilla",
+			language: "ts",
+		});
+
+		const result = await (useCase as any).collect({
+			isYes: true,
+			isForce: false,
+			isQuiet: false,
+			isAgent: false,
+		});
+		vi.unstubAllEnvs();
+
+		expect(result.packageManager).toBe(expected);
+	});
+
 	it("collects the next and arktype versions for Next.js apps using ArkType", async () => {
 		const versions: Record<string, string> = {
 			next: "14.2.4",
