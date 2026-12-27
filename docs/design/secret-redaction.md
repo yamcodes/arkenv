@@ -53,12 +53,12 @@ Items on different layers compose.
 
 ### Malformed logins
 
-| #  | Option                                                                     |
-| -- | -------------------------------------------------------------------------- |
-| M1 | Hide what follows the `:`, unless it can be a port, and keep the name      |
-| M2 | Hide the name too                                                          |
-| M3 | Hide only when a letter follows the `:`                                    |
-| M4 | Hide nothing, and document the gap                                         |
+| #  | Option                                                                |
+| -- | --------------------------------------------------------------------- |
+| M1 | Hide what follows the `:`, unless it can be a port, and keep the name |
+| M2 | Hide the name too                                                     |
+| M3 | Hide only when a letter follows the `:`                               |
+| M4 | Hide nothing, and document the gap                                    |
 
 ### Place
 
