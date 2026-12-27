@@ -11,9 +11,8 @@
  */
 export const coerceNumber = (s: unknown) => {
 	if (typeof s !== "string" || !s.trim()) return s;
-	if (s.trim() === "NaN") return Number.NaN;
 	const n = Number(s);
-	return Number.isNaN(n) ? s : n;
+	return Number.isNaN(n) && s.trim() !== "NaN" ? s : n;
 };
 
 /**
@@ -44,10 +43,9 @@ export const coerceBoolean = (s: unknown) => {
  */
 export const coerceJson = (s: unknown) => {
 	if (typeof s !== "string") return s;
-	const trimmed = s.trim();
-	if (trimmed[0] !== "{" && trimmed[0] !== "[") return s;
+	if (!/^\s*[{[]/.test(s)) return s;
 	try {
-		return JSON.parse(trimmed);
+		return JSON.parse(s.trim());
 	} catch {
 		return s;
 	}

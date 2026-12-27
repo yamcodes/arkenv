@@ -67,8 +67,11 @@ export function mapStandardCode(
 		return "MISSING_VARIABLE";
 	}
 	// `@arkenv/standard` also accepts ArkType's `type()`, whose codes never
-	// overlap with Zod's
-	if (code in ARKTYPE_CODE_MAP) {
+	// overlap with Zod's. The map leaves out the ones named here
+	if (
+		code in ARKTYPE_CODE_MAP ||
+		/^(exactLength|before|after|notEqual)/.test(code)
+	) {
 		return receivedVal === undefined
 			? "MISSING_VARIABLE"
 			: mapArkTypeCode(issue);
@@ -153,7 +156,7 @@ export function safeExecute<T>(parseFn: () => T): SafeArkEnvResult<T> {
  * @param code The normalized classification code for the issue
  * @param meta Additional validation metadata and engine codes
  * @param expected The expected type or value shape description
- * @param received The raw value received, not enumerable if the path is sensitive or it has a URL with a login
+ * @param received The raw value received, not enumerable if the path is sensitive or it has a URL with a secret
  * @param debugSecrets Programmatic override option for debugging secrets
  * @returns A fully populated EnvIssue
  * @internal

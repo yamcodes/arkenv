@@ -1,31 +1,35 @@
 import type { ArkError } from "arktype";
 import type { EnvIssueCode } from "@/core";
 
-/** ArkType error codes mapped to ArkEnv issue codes. */
+/**
+ * ArkType error codes whose ArkEnv issue code isn't `INVALID_FORMAT`, which is
+ * the fallback in {@link mapArkTypeCode}.
+ */
 export const ARKTYPE_CODE_MAP = {
 	required: "MISSING_VARIABLE",
 	pattern: "PATTERN_MISMATCH",
-	min: "VALUE_TOO_SMALL",
-	minLength: "VALUE_TOO_SMALL",
-	max: "VALUE_TOO_LARGE",
-	maxLength: "VALUE_TOO_LARGE",
 	divisor: "INVALID_TYPE",
 	intersection: "INVALID_TYPE",
 	union: "INVALID_TYPE",
 	unit: "INVALID_TYPE",
 	proto: "INVALID_TYPE",
 	domain: "INVALID_TYPE",
-	exactLength: "INVALID_FORMAT",
-	before: "INVALID_FORMAT",
-	after: "INVALID_FORMAT",
+	min: "VALUE_TOO_SMALL",
+	minLength: "VALUE_TOO_SMALL",
+	max: "VALUE_TOO_LARGE",
+	maxLength: "VALUE_TOO_LARGE",
 	predicate: "CUSTOM",
 	// ArkType 3's codes. The index signature admits each major's codes the
 	// other lacks, like ArkType 2's `intersection`
 	discriminant: "INVALID_TYPE",
 	undeclared: "UNDECLARED_KEY",
-	notEqual: "INVALID_FORMAT",
-	notEqualLength: "INVALID_FORMAT",
-} satisfies Record<ArkError["code"], EnvIssueCode> &
+} satisfies Record<
+	Exclude<
+		ArkError["code"],
+		"exactLength" | "before" | "after" | "notEqual" | "notEqualLength"
+	>,
+	EnvIssueCode
+> &
 	Record<string, EnvIssueCode>;
 
 /**
@@ -33,13 +37,8 @@ export const ARKTYPE_CODE_MAP = {
  * predicate. They share the `predicate` code with narrows, so only this tells
  * them apart.
  */
-const PREDICATE_FORMATS = new Set([
-	"a URL string",
-	"a parsable date",
-	"a JSON string",
-	"a regex pattern",
-	"a credit card number",
-]);
+const PREDICATE_FORMATS =
+	/^a (URL string|parsable date|JSON string|regex pattern|credit card number)$/;
 
 /**
  * Read what an ArkType error expected.
@@ -84,8 +83,8 @@ function isFormatKeyword(error: any): boolean {
 	const expected = getArkTypeExpected(error);
 	// A regex without a description of its own is "matched by <regex>"
 	return code === "pattern"
-		? !expected.startsWith("matched by ")
-		: PREDICATE_FORMATS.has(expected);
+		? !/^matched by /.test(expected)
+		: PREDICATE_FORMATS.test(expected);
 }
 
 /**
@@ -122,9 +121,8 @@ export function mapArkTypeCode(error: any): EnvIssueCode {
 export function getArkTypeMeta(error: any): { min?: number; max?: number } {
 	const { code, rule } = error;
 	if (typeof rule !== "number") return {};
-	const exact = code === "exactLength";
 	return {
-		...(exact || code === "min" || code === "minLength" ? { min: rule } : {}),
-		...(exact || code === "max" || code === "maxLength" ? { max: rule } : {}),
+		...(/^(min|exact)/.test(code) && { min: rule }),
+		...(/^(max|exact)/.test(code) && { max: rule }),
 	};
 }

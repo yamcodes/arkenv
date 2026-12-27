@@ -38,23 +38,15 @@ function getProcess(): ProcessLike | undefined {
  * allow for testing with mocked globals.
  * Respects NO_COLOR, CI environment variables, and TTY detection
  */
-const shouldDisableColors = (): boolean => {
+const shouldDisableColors = () => {
 	const proc = getProcess();
-	if (!proc?.versions?.node) return true;
-
-	const env = proc.env ?? {};
-
-	// Respect NO_COLOR environment variable (https://no-color.org/)
-	if (env.NO_COLOR !== undefined) return true;
-
-	// Disable colors in CI environments by default
-	if (env.CI !== undefined) return true;
-
-	// Disable colors if not writing to a TTY
-	const stdout = proc.stdout;
-	if (stdout && !stdout.isTTY) return true;
-
-	return false;
+	return (
+		!proc?.versions?.node ||
+		// https://no-color.org/
+		proc.env?.NO_COLOR !== undefined ||
+		proc.env?.CI !== undefined ||
+		(proc.stdout && !proc.stdout.isTTY)
+	);
 };
 
 /**
@@ -67,10 +59,7 @@ export const styleText = (
 	color: "red" | "yellow" | "cyan",
 	text: string,
 ): string => {
-	// Use ANSI colors only in Node environments with colors enabled
-	if (!shouldDisableColors()) {
-		return `${colors[color]}${text}${colors.reset}`;
-	}
-	// Fall back to plain text in browsers or when colors are disabled
-	return text;
+	return shouldDisableColors()
+		? text
+		: `${colors[color]}${text}${colors.reset}`;
 };

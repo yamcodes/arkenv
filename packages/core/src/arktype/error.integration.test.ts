@@ -339,7 +339,7 @@ describe("arkenv + type + errors + utils integration", () => {
 	});
 });
 
-describe("redaction of the login in a URL", () => {
+describe("redaction of the secrets in a URL", () => {
 	it("hides the password and keeps the host", () => {
 		const value = "redis://:made up/@localhost";
 		let error: any;
@@ -353,6 +353,32 @@ describe("redaction of the login in a URL", () => {
 			'(was "redis://[REDACTED]@localhost")',
 		);
 		expect(JSON.stringify(error.issues)).not.toContain("made up");
+		expect({ ...error.issues[0] }).not.toHaveProperty("received");
+		expect(error.issues[0].received).toBe(value);
+	});
+
+	it.each([
+		[
+			"rpc.dev/?api-key=made-up",
+			"string.url",
+			'RPC_URL must be a URL string (was "rpc.dev/?api-key=[REDACTED]")',
+		],
+		[
+			"postgres://db/app?sslmode=require&password=made-up",
+			"string.ip",
+			'(was "postgres://db/app?sslmode=require&password=[REDACTED]")',
+		],
+		["redis://user:made-up", "string.url", '(was "redis://user:[REDACTED]")'],
+	])("hides the secret in %s", (value, type, shown) => {
+		let error: any;
+		try {
+			arkenv({ RPC_URL: type as "string.url" }, { env: { RPC_URL: value } });
+		} catch (e) {
+			error = e;
+		}
+
+		expect(stripAnsi(error.message)).toContain(shown);
+		expect(JSON.stringify(error.issues)).not.toContain("made-up");
 		expect({ ...error.issues[0] }).not.toHaveProperty("received");
 		expect(error.issues[0].received).toBe(value);
 	});

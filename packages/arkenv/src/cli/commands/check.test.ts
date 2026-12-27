@@ -403,12 +403,12 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		}
 	});
 
-	it("redacts common secret names and only the login of a URL", async () => {
+	it("redacts common secret names and only the secrets in a URL", async () => {
 		(logger as any).options.isJson = true;
 		const envPath = path.join(tempDir, "env.ts");
 		await fs.writeFile(
 			envPath,
-			`import { arkenv } from "@arkenv/core";\nexport const env = arkenv({ DB_PWD: "number", dbPassword: "number", apiKey: "number", REDIS_URL: "number" });\n`,
+			`import { arkenv } from "@arkenv/core";\nexport const env = arkenv({ DB_PWD: "number", dbPassword: "number", apiKey: "number", REDIS_URL: "number", CACHE_URL: "number", RPC_URL: "number" });\n`,
 		);
 
 		const originalEnv = { ...process.env };
@@ -416,6 +416,8 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		process.env.dbPassword = "made-up-2";
 		process.env.apiKey = "made-up-3";
 		process.env.REDIS_URL = "redis://:made-up-4@localhost";
+		process.env.CACHE_URL = "redis://user:made-up-5";
+		process.env.RPC_URL = "https://rpc.dev/?sslmode=on&api-key=made-up-6";
 
 		try {
 			expect(await useCase.execute({ schema: envPath, cwd: tempDir })).toBe(4);
@@ -432,6 +434,8 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 				dbPassword: "[REDACTED]",
 				apiKey: "[REDACTED]",
 				REDIS_URL: "redis://[REDACTED]@localhost",
+				CACHE_URL: "redis://user:[REDACTED]",
+				RPC_URL: "https://rpc.dev/?sslmode=on&api-key=[REDACTED]",
 			});
 			expect(JSON.stringify(envelope)).not.toContain("made-up");
 		} finally {

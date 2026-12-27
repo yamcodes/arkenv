@@ -85,9 +85,7 @@ export const findCoercionPaths = (
 		results.push(...findCoercionPaths(child, [...path, ...keys]));
 
 	if (
-		[n.const, ...(Array.isArray(n.enum) ? n.enum : [])].some(
-			(v) => typeof v === "number" || typeof v === "boolean",
-		) ||
+		[n.const, ...(n.enum ?? [])].some((v) => /number|boolean/.test(typeof v)) ||
 		["number", "integer", "boolean"].includes(type as string)
 	) {
 		add("primitive");
@@ -110,15 +108,11 @@ export const findCoercionPaths = (
 		} else visit(n.items, ARRAY_ITEM_MARKER);
 	}
 
-	for (const branches of [n.anyOf, n.allOf, n.oneOf]) {
-		if (Array.isArray(branches)) {
-			for (const branch of branches) visit(branch);
-		}
-	}
+	for (const branch of [n.anyOf, n.allOf, n.oneOf].flat()) visit(branch);
 
 	const seen = new Set<string>();
 	return results.filter((t) => {
-		const key = t.path.join("/") + ":" + t.type;
+		const key = JSON.stringify(t);
 		return seen.has(key) ? false : seen.add(key);
 	});
 };
@@ -138,20 +132,16 @@ export const applyCoercion = <T = unknown>(
 ): T => {
 	const { arrayFormat } = options;
 
-	const splitString = (val: string) => {
-		if (arrayFormat === "json") {
+	const coerceValue = (val: unknown, type: CoercionTarget["type"]): unknown => {
+		if (type === "array" && typeof val === "string") {
+			if (arrayFormat !== "json") {
+				return val.trim() ? val.split(",").map((s) => s.trim()) : [];
+			}
 			try {
 				return JSON.parse(val);
 			} catch {
 				return val;
 			}
-		}
-		return val.trim() ? val.split(",").map((s) => s.trim()) : [];
-	};
-
-	const coerceValue = (val: unknown, type: CoercionTarget["type"]): unknown => {
-		if (type === "array" && typeof val === "string") {
-			return splitString(val);
 		}
 		// Each helper returns a value it can't convert unchanged
 		if (type === "object") return coerceJson(val);
@@ -165,8 +155,6 @@ export const applyCoercion = <T = unknown>(
 		}
 		return val;
 	};
-
-	const sorted = [...targets].sort((a, b) => a.path.length - b.path.length);
 
 	const updateAtPath = (
 		current: any,
@@ -199,7 +187,8 @@ export const applyCoercion = <T = unknown>(
 	};
 
 	let result = data;
-	for (const t of sorted) {
+	// Parents first, so that a list or object is parsed before its items
+	for (const t of [...targets].sort((a, b) => a.path.length - b.path.length)) {
 		result = updateAtPath(result, t.path, t.type);
 	}
 	return result;

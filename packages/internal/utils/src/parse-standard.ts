@@ -307,13 +307,11 @@ export function parseStandard(
 	}
 
 	// 2. Handle undeclared keys
-	if (onUndeclaredKey !== "delete") {
-		for (const key of envKeys) {
-			if (onUndeclaredKey === "reject") {
-				errors.push(buildEnvIssue(key, "Undeclared key", "UNDECLARED_KEY"));
-			} else if (onUndeclaredKey === "ignore") {
-				output[key] = coercedEnv[key];
-			}
+	for (const key of envKeys) {
+		if (onUndeclaredKey === "reject") {
+			errors.push(buildEnvIssue(key, "Undeclared key", "UNDECLARED_KEY"));
+		} else if (onUndeclaredKey === "ignore") {
+			output[key] = coercedEnv[key];
 		}
 	}
 

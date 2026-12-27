@@ -2,7 +2,7 @@
 import { inspect } from "node:util";
 import { type } from "arktype";
 import * as v from "valibot";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as z from "zod";
 import * as z3 from "zod/v3";
 import arkenv, { ArkEnvError } from "./index";
@@ -212,7 +212,7 @@ describe("redaction of the received value", () => {
 	});
 });
 
-describe("redaction of the login in a URL", () => {
+describe("redaction of the secrets in a URL", () => {
 	const never = z.string().refine(() => false, {
 		error: (issue) => `${issue.input} is not allowed`,
 	});
@@ -250,6 +250,13 @@ describe("redaction of the login in a URL", () => {
 
 	it.each([
 		"http://localhost:3000",
+		"redis://localhost:6379",
+		"redis://localhost:6379/0",
+		"http://localhost:3000?mode=dev",
+		"http://[::1]:3000/path",
+		"mongodb://db-1:27017,db-2:27017/app",
+		"http://localhost:3000/@user",
+		"http://localhost:3000/npm/@scope/name",
 		"https://example.com/@user",
 		"https://example.com someone@example.com",
 		"https://unpkg.com/arkenv@1.0.1",
@@ -260,6 +267,93 @@ describe("redaction of the login in a URL", () => {
 
 		expect(message).toContain(`${value} is not allowed (was "${value}")`);
 		expect({ ...error.issues[0] }).toHaveProperty("received", value);
+	});
+
+	it.each([
+		["a password", "redis://user:hunter2", "redis://user:[REDACTED]"],
+		["no username", "redis://:hunter2", "redis://:[REDACTED]"],
+		["a slash", "redis://user:hunter1/hunter2", "redis://user:[REDACTED]"],
+		["leading digits", "redis://user:12hunter2", "redis://user:[REDACTED]"],
+		["too many digits", "redis://user:123456", "redis://user:[REDACTED]"],
+	])("hides a password with no @ after it: %s", (_, value, shown) => {
+		const error = failFor(value);
+		const message = stripAnsi(error.message);
+
+		expect(message).toContain(`${shown} is not allowed`);
+		expect(message).toContain(`"${shown}")`);
+		expect(inspect(error, { depth: null, showHidden: true })).not.toMatch(
+			/hunter|123456/,
+		);
+		expect(error.issues[0]?.received).toBe(value);
+	});
+
+	it.each([
+		["?password=hunter2", "?password=[REDACTED]"],
+		["?token=hunter2", "?token=[REDACTED]"],
+		["?api-key=hunter2", "?api-key=[REDACTED]"],
+		["?apiKey=hunter2", "?apiKey=[REDACTED]"],
+		["?key=hunter2", "?key=[REDACTED]"],
+		["?pwd=hunter2", "?pwd=[REDACTED]"],
+		["?db-url=hunter2", "?db-url=[REDACTED]"],
+		["?password=hunter1?hunter2", "?password=[REDACTED]"],
+		[
+			"?next=https://a.dev/?token=hunter2",
+			"?next=https://a.dev/?token=[REDACTED]",
+		],
+		[
+			"?sslmode=require&password=hunter2&schema=app",
+			"?sslmode=require&password=[REDACTED]&schema=app",
+		],
+		["?token=hunter1&token=hunter2", "?token=[REDACTED]&token=[REDACTED]"],
+		["?password=hunter1#hunter2", "?password=[REDACTED]"],
+		["?mode=dev#access_token=hunter2", "?mode=dev#access_token=[REDACTED]"],
+		[
+			";user=app;password=hunter2;encrypt=true",
+			";user=app;password=[REDACTED];encrypt=true",
+		],
+	])("hides the sensitive parameters in %s", (query, shown) => {
+		const value = `https://example.com:8443${query}`;
+		const error = failFor(value);
+		const message = stripAnsi(error.message);
+
+		expect(message).toContain(`example.com:8443${shown} is not allowed`);
+		expect(message).toContain(`example.com:8443${shown}")`);
+		expect(inspect(error, { depth: null, showHidden: true })).not.toMatch(
+			/hunter/,
+		);
+		expect(error.issues[0]?.received).toBe(value);
+	});
+
+	it.each([
+		"?sslmode=require",
+		"?token",
+		"?public_key=pk-1",
+		"?keyboard=qwerty",
+	])("shows a URL with %s", (query) => {
+		const error = failFor(`https://example.com/${query}`);
+
+		expect(error.message).toContain(`https://example.com/${query} is not`);
+		expect(Object.keys(error.issues[0] ?? {})).toContain("received");
+	});
+
+	it("hides both the login and a parameter of the same URL", () => {
+		const { message } = failFor("pg://app:hunter1@db/app?password=hunter2");
+
+		expect(message).toContain("pg://[REDACTED]@db/app?password=[REDACTED] is");
+	});
+
+	it("handles a very long query string", () => {
+		const { message } = failFor(`https://a.dev/?${"a=b;".repeat(5000)}key=x`);
+
+		expect(message).toContain("key=[REDACTED] is not allowed");
+	});
+
+	// Documented as shown, because they can't be told apart from harmless URLs
+	it.each([
+		"redis://made/up@localhost",
+		"redis://user:12345",
+	])("shows %s, which can also be a path or port", (value) => {
+		expect(failFor(value).message).toContain(`${value} is not allowed`);
 	});
 
 	it("keeps a URL without a login before one that has it", () => {
@@ -295,10 +389,27 @@ describe("redaction of the login in a URL", () => {
 		expect(inspect(error, { depth: null })).not.toContain("hunter2");
 	});
 
-	it("shows the login with debugSecrets", () => {
-		const error = failFor("redis://:hunter2@localhost", true);
+	it.each([
+		"redis://:hunter2@localhost",
+		"redis://user:hunter2",
+		"https://example.com/?token=hunter2",
+	])("shows %s with debugSecrets", (value) => {
+		const error = failFor(value, true);
 
-		expect(error.message).toContain("redis://:hunter2@localhost");
+		expect(error.message).toContain(value);
 		expect(inspect(error.issues)).toContain("received");
+	});
+
+	it("lets debugSecrets: false win over ARKENV_DEBUG_SECRETS", () => {
+		vi.stubEnv("ARKENV_DEBUG_SECRETS", "1");
+		try {
+			const error = failFor("https://example.com/?token=hunter2");
+
+			expect(inspect(error, { depth: null, showHidden: true })).not.toMatch(
+				/hunter/,
+			);
+		} finally {
+			vi.unstubAllEnvs();
+		}
 	});
 });

@@ -1,23 +1,43 @@
 /**
  * Matches the sensitive words in a name, once camelCase words are separated by
  * `_`. `PWD` only counts as part of a longer name, because on its own it's the
- * shell's current directory.
+ * shell's current directory. The name of a query parameter comes with the `?` or
+ * `&` before it, so there `pwd` counts too, and its words can be separated by `-`.
  *
  * @see {@link shouldRedact}
  */
 const SENSITIVE_PATTERN =
-	/secret|token|password|api_?key|(_|^)(key|pass|auth)(_|$)|_pwd|pwd_|jwt|cert|credential|(database|db)_url/i;
+	/secret|token|password|api_?key|(_|\b)(key|pass|auth)(_|\b)|[_\W]pwd|pwd_|jwt|cert|credential|(database|db)[_-]url/i;
 
 /**
- * Matches the login in a URL, such as `//user:password@`. Everything after the
- * `//` up to the last `@` counts, because a password with an unescaped `/`, `@`
- * or space is a common reason for a URL to be invalid. Without a `:`, a `/` or
- * space ends the login, so that `https://example.com/@user` is still shown. A `:`
- * before `//` belongs to the next URL. The scheme isn't checked, so that a
- * mistyped one doesn't show the password. A login that's already redacted is
- * skipped, so that a second pass keeps the text after it.
+ * Matches the login in a URL, in one of two ways:
+ *
+ * - Everything after the `//` up to the last `@`, such as `//user:password@`,
+ *   because a password with an unescaped `/`, `@` or space is a common reason for
+ *   a URL to be invalid. Without a `:`, a `/` or space ends the login, so that
+ *   `https://example.com/@user` is still shown. A `:` before `//` belongs to the
+ *   next URL.
+ * - With no `@`, what follows the `:` up to a space or `"`, such as
+ *   `//user:password`, unless it's a port. The part before the `:` is captured
+ *   and stays, because it can also be the host of a URL with a mistyped port.
+ *
+ * The first lookahead skips a login that's already redacted, so that a second
+ * pass keeps the text after it, and a port followed by a path with an `@` right
+ * after a `/`, such as `//localhost:3000/@user`.
+ *
+ * The scheme isn't checked, so that a mistyped one doesn't show the password.
  */
-const URL_LOGIN_PATTERN = /\/\/(?!\[REDACTED)([^:]*:(?!\/\/).*|[^\s/]*)@/gs;
+const URL_LOGIN_PATTERN =
+	/\/\/(?!\[REDACTED|[^\s/:]+:\d{1,5}\/([^@\s"]*\/)?@(?![^\s"]*@))(?:(?:[^:]*:(?!\/\/).*|[^\s/]*)(?=@)|([^\s/:?#[]*:)(?!\[REDACTED|\d{0,5}([/?#,;"']|\W*(\s|$)))[^\s"]+)/gs;
+
+/**
+ * Matches a query parameter, with its name captured. Also matches parameters
+ * after a `#`, and after a `;` as in SQL Server's JDBC URLs. In a value, these
+ * two and a `?`, which starts the query of a nested URL, only end it when another
+ * `name=` follows, because they can also be unescaped characters of a password.
+ */
+const URL_PARAMETER_PATTERN =
+	/([?&;#][^=?&;#\s]+=)(?:[^?&;#\s"]|[?;#](?![^=?&;#\s]+=))+/g;
 
 /**
  * Check if debug secrets mode is enabled.
@@ -62,23 +82,28 @@ export function shouldRedact(path: string): boolean {
 }
 
 /**
- * Replace the login in each URL in a text, keeping the scheme and host.
+ * Replace the login in each URL in a text, and the value of each query parameter
+ * with a sensitive name. The scheme, host and other parameters stay.
  *
  * @param text The text, such as a message or a value
  * @param debugSecrets Programmatic override option for debugging secrets
- * @returns The text, unchanged if it has no login or debug secrets mode is on
+ * @returns The text, unchanged if it has no such secret or debug secrets mode is on
  */
 export const redactUrls = (text: string, debugSecrets?: boolean): string =>
 	isDebugSecrets(debugSecrets)
 		? text
-		: text.replace(URL_LOGIN_PATTERN, "//[REDACTED]@");
+		: text
+				.replace(URL_LOGIN_PATTERN, "//$2[REDACTED]")
+				.replace(URL_PARAMETER_PATTERN, (match, name) =>
+					shouldRedact(name) ? `${name}[REDACTED]` : match,
+				);
 
 /**
  * Check if the value at a path has to be kept out of errors and logs.
  *
  * @param path The environment variable name/path under validation
  * @param debugSecrets Programmatic override option for debugging secrets
- * @param value The value, to also check for a URL with a login in it at any depth
+ * @param value The value, to also check for a URL with a secret in it at any depth
  * @returns Whether the path or value is sensitive and debug secrets mode is off
  */
 export function isRedacted(
@@ -88,10 +113,8 @@ export function isRedacted(
 ): boolean {
 	if (isDebugSecrets(debugSecrets)) return false;
 	try {
-		return (
-			shouldRedact(path) ||
-			`${JSON.stringify(value)}`.search(URL_LOGIN_PATTERN) >= 0
-		);
+		const text = `${JSON.stringify(value)}`;
+		return shouldRedact(path) || redactUrls(text, false) !== text;
 	} catch {
 		// The value can't be searched, such as an object that contains itself
 		return true;
@@ -99,7 +122,7 @@ export function isRedacted(
 }
 
 /**
- * Remove a sensitive value, or the login of a URL, from a validator's own message.
+ * Remove a sensitive value, or the secrets in a URL, from a validator's own message.
  *
  * Some validators write the value into the message, such as Valibot's
  * `Invalid URL: Received "…"`. Values of up to three characters are only
@@ -112,7 +135,7 @@ export function isRedacted(
  * @param path The environment variable name/path under validation
  * @param values The forms the value can take, with the original value first
  * @param debugSecrets Programmatic override option for debugging secrets
- * @returns The message, with each value replaced, or only the logins in it if the path isn't sensitive
+ * @returns The message, with each value replaced, or only the secrets in its URLs if the path isn't sensitive
  */
 export function redactValues(
 	message: string,
@@ -140,7 +163,7 @@ export function redactValues(
 
 	return pattern
 		? message.replace(new RegExp(pattern, "gi"), (value) =>
-				shouldRedact(path) ? "[REDACTED]" : redactUrls(value),
+				shouldRedact(path) ? "[REDACTED]" : redactUrls(value, false),
 			)
 		: message;
 }
