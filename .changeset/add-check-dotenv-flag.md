@@ -1,5 +1,5 @@
 ---
-"arkenv": patch
+"arkenv": minor
 ---
 
 #### Add `--dotenv` to `arkenv check`

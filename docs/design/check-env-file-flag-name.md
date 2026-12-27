@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
 
-**Status:** working note for [#2188](https://github.com/yamcodes/arkenv/issues/2188). **Chosen public story:** `--dotenv <file>`, with `--env-file` kept as an alias (stack A1 + B1).
+**Status:** working note for [#2188](https://github.com/yamcodes/arkenv/issues/2188). **Chosen public story:** undecided. The current proposal is `--dotenv <file>`, with `--env-file` kept as an alias (stack A1 + B1).
 
 ## Problem
 
@@ -97,7 +97,7 @@ A and B compose. The options that repair `--env-file` itself (A8 to A11) need no
 
 ## Tier list
 
-**S (chosen)**
+**S (proposed)**
 
 - **A1 + B1:** solves the problem under every runner, has precedent, and breaks nothing.
 
@@ -139,8 +139,8 @@ A and B compose. The options that repair `--env-file` itself (A8 to A11) need no
 
 ## Current lean
 
-Ship `--dotenv` and keep `--env-file` as an alias. Don't add the shebang change on top: it would make the alias behave differently per runner.
+Not decided yet, and not part of 1.0.2. The lean is to ship `--dotenv` and keep `--env-file` as an alias. Don't add the shebang change on top: it would make the alias behave differently per runner.
 
 ## Changelog of this note
 
-- 2026-12-27: First write-up.
+- 2026-12-27: First write-up. Reopened the same day: the maintainer has not settled the design.
