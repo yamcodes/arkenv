@@ -1,0 +1,23 @@
+name: Preview www (main)
+
+# Keeps arkenv-main.vercel.app on the latest docs from main.
+# arkenv.js.org and arkenv-v0.vercel.app are owned by deploy-www.yml.
+on:
+  push:
+    branches:
+      - main
+
+# Each run only checks its own push for www changes, so every run must finish.
+# Skipping one leaves its changes off the site until a later push affects www.
+concurrency:
+  group: preview-www-main
+  queue: max
+
+jobs:
+  Deploy-Preview:
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    uses: ./.github/workflows/preview-www-reusable.yml
+    secrets: inherit
