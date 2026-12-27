@@ -107,7 +107,8 @@
 		"clean": "rimraf dist node_modules",
 		"test": "vitest",
 		"fix": "nub run -w fix",
-		"changeset": "nub run -w changeset"
+		"changeset": "nub run -w changeset",
+		"size": "size-limit --json > .size-limit.json"
 	},
 	"type": "module",
 	"types": "./dist/index.d.ts",
@@ -117,5 +118,27 @@
 			"import": "./dist/empty-server-boot.js",
 			"default": "./dist/empty-server-boot.js"
 		}
-	}
+	},
+	"size-limit": [
+		{
+			"name": "@arkenv/nuxt",
+			"path": "dist/index.js",
+			"limit": "2.6 kB",
+			"import": "*"
+		},
+		{
+			"name": "@arkenv/nuxt/module",
+			"path": "dist/module.js",
+			"limit": "4.6 kB",
+			"import": "*",
+			"ignore": [
+				"@arkenv/build",
+				"@nuxt/kit",
+				"jiti",
+				"node:fs",
+				"node:path",
+				"node:url"
+			]
+		}
+	]
 }
