@@ -1,0 +1,40 @@
+# Temporary: checks the published CLI on Windows. Never merged.
+name: tmp-windows-init
+on:
+  push:
+    branches: [claude/project-thread-psubhw]
+permissions: {}
+jobs:
+  init:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [next, example]
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP: ${{ matrix.app }}
+    steps:
+      - shell: pwsh
+        run: |
+          npx -y arkenv@latest --version
+          npm view arkenv version
+          if ($env:APP -eq "example") {
+            npx -y arkenv@latest init demo --example basic --yes
+            $code = $LASTEXITCODE
+            Write-Output "RESULT example exit=$code modules=$(Test-Path demo/node_modules/@arkenv/core)"
+            exit $code
+          }
+          npx -y create-next-app@latest app --yes
+          cd app
+          git init -q; git add -A; git -c user.name=t -c user.email=t@t commit -qm app
+          npx -y arkenv@latest init --yes
+          $code = $LASTEXITCODE
+          Write-Output "RESULT init exit=$code"
+          git status --short
+          if ($code) { exit $code }
+          Select-String '"version"' node_modules/@arkenv/*/package.json
+          npm run build
+          Write-Output "RESULT build exit=$LASTEXITCODE"
+          exit $LASTEXITCODE
