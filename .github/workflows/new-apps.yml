@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   test-new-apps:
-    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'changeset-release/') || github.head_ref == 'claude/project-thread-2gdjac'
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'changeset-release/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
