@@ -205,18 +205,17 @@ async function findNonNpmInstaller(
 	let currentDir = projectDir;
 
 	while (currentDir !== path.parse(currentDir).root) {
-		const usedByNpm = await hasConfig(currentDir, [
-			"node_modules/.package-lock.json",
-		]);
-		if (usedByNpm) return null;
-
 		const isRelated =
 			currentDir === projectDir ||
 			(await hasConfig(currentDir, ["pnpm-workspace.yaml"]));
 		const installer = isRelated ? await readInstaller(currentDir) : null;
 		if (installer) return installer;
 
-		if (await hasConfig(currentDir, ["package-lock.json"])) return null;
+		const usesNpm = await hasConfig(currentDir, [
+			"node_modules/.package-lock.json",
+			"package-lock.json",
+		]);
+		if (usesNpm) return null;
 
 		currentDir = path.dirname(currentDir);
 	}
@@ -225,23 +224,44 @@ async function findNonNpmInstaller(
 }
 
 /**
- * Read which package manager wrote `node_modules/.modules.yaml`.
+ * Read whether pnpm or Nub was the last to install into `node_modules`.
  *
- * pnpm and Nub both record themselves in this file. npm never writes it.
+ * Both record themselves in `.modules.yaml`, and npm writes
+ * `.package-lock.json`. Switching package managers leaves the other file
+ * behind, so the newer one counts.
  *
  * @param dir The directory that contains `node_modules`
- * @returns The package manager, or `null` when the file is missing or names neither
+ * @returns The package manager, or `null` when neither was the last to install
  */
 async function readInstaller(dir: string): Promise<"pnpm" | "nub" | null> {
+	const modulesYaml = path.join(dir, "node_modules/.modules.yaml");
+
 	try {
-		const content = await fsp.readFile(
-			path.join(dir, "node_modules/.modules.yaml"),
-			"utf-8",
-		);
+		const content = await fsp.readFile(modulesYaml, "utf-8");
 		const name = content.match(/packageManager"?:\s*["']?(pnpm|nub)@/)?.[1];
-		return name === "pnpm" || name === "nub" ? name : null;
+		if (name !== "pnpm" && name !== "nub") return null;
+
+		const [installedAt, npmInstalledAt] = await Promise.all([
+			getModifiedTime(modulesYaml),
+			getModifiedTime(path.join(dir, "node_modules/.package-lock.json")),
+		]);
+		return installedAt > npmInstalledAt ? name : null;
 	} catch {
 		return null;
+	}
+}
+
+/**
+ * Get the time a file was last modified.
+ *
+ * @param file The file path
+ * @returns The time in milliseconds, or 0 when the file does not exist
+ */
+async function getModifiedTime(file: string): Promise<number> {
+	try {
+		return (await fsp.stat(file)).mtimeMs;
+	} catch {
+		return 0;
 	}
 }
 

@@ -792,10 +792,24 @@ API_KEY=
 				expect(await scanner.detectPackageManager(tempDir)).toBe("npm");
 			});
 
-			it("keeps npm when npm has installed over pnpm's node_modules", async () => {
+			it.each([
+				["keeps npm when npm installed after pnpm", 2, 1, "npm"],
+				["uses pnpm when pnpm installed after npm", 1, 2, "pnpm"],
+			])("%s", async (_, npmTime, pnpmTime, expected) => {
 				await createFiles("node_modules/.package-lock.json");
 				await writeModulesYaml("packageManager: pnpm@10.28.0");
-				expect(await scanner.detectPackageManager(tempDir)).toBe("npm");
+				const nodeModules = path.join(tempDir, "node_modules");
+				await fsp.utimes(
+					path.join(nodeModules, ".package-lock.json"),
+					npmTime,
+					npmTime,
+				);
+				await fsp.utimes(
+					path.join(nodeModules, ".modules.yaml"),
+					pnpmTime,
+					pnpmTime,
+				);
+				expect(await scanner.detectPackageManager(tempDir)).toBe(expected);
 			});
 
 			it.each([

@@ -56,7 +56,7 @@ The layers compose. A complete answer picks one of each.
 
 **A4** can't help `--yes`, `--agent`, or CI, and asks a question whose answer the project already gives.
 
-**A5** changes the outcome only where pnpm or Nub installed the project, which is where npm fails. A leftover lockfile, a `packageManager` field, or an unrelated parent directory can't trigger it, so it is safe in a patch. It also covers Nub projects that keep an npm or pnpm lockfile, which A2 misses. It does nothing before the first install, where npm still works but adds a second lockfile.
+**A5** changes the outcome only where pnpm or Nub installed the project, which is where npm fails or mixes two layouts. When npm has installed there too, the last one to install wins. A leftover lockfile, a `packageManager` field, or an unrelated parent directory can't trigger it, so it is safe in a patch. It also covers Nub projects that keep an npm or pnpm lockfile, which A2 misses. It does nothing before the first install, where npm still works but adds a second lockfile.
 
 **B1** approves named packages in files we review, adds no CLI code, and keeps working for later installs and for people who copy an example by hand. New examples with build scripts need the field as well.
 
