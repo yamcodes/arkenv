@@ -34,6 +34,12 @@ export default defineConfig({
 					include: ["scripts/**/*.test.js"],
 				},
 			},
+			{
+				test: {
+					name: "actions",
+					include: [".github/actions/**/*.test.ts"],
+				},
+			},
 		],
 		coverage: {
 			provider: "v8",
