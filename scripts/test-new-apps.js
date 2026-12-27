@@ -6,6 +6,9 @@
  * a production build. Workspace links hide missing dependencies and bundling
  * errors, so nothing here resolves to the workspace.
  *
+ * The `-released` apps use the new CLI with the libraries that pnpm installs from
+ * npm today, because `init` has to work with those too.
+ *
  * Usage: nub run test:new-apps [app...]   (all apps when none is given)
  */
 
@@ -40,6 +43,12 @@ const next = {
 	page: "app/page.tsx",
 	start: "node_modules/.bin/next start",
 };
+const nuxt = {
+	create:
+		"npx -y nuxi@latest init app --template minimal --no-install --packageManager npm --gitInit=false",
+	page: "app/app.vue",
+	start: "node --env-file=.env .output/server/index.mjs",
+};
 const vite = {
 	create: "npx -y create-vite@latest app --template react-ts --no-interactive",
 	page: "src/App.tsx",
@@ -49,7 +58,8 @@ const vite = {
 /**
  * `pm` installs and builds the app. `run` starts the CLI, and is `npx` where
  * people follow the docs in a project that uses another package manager. `node`
- * is the Node.js version for all of it.
+ * is the Node.js version for all of it. `released` takes the libraries from npm,
+ * with pnpm's default release age limit.
  */
 const apps = {
 	next,
@@ -66,12 +76,7 @@ const apps = {
 	// Bun leaves no trace in `node_modules`, so `init` has to go by its lockfile.
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
-	nuxt: {
-		create:
-			"npx -y nuxi@latest init app --template minimal --no-install --packageManager npm --gitInit=false",
-		page: "app/app.vue",
-		start: "node --env-file=.env .output/server/index.mjs",
-	},
+	nuxt,
 	vite,
 	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
 	rsbuild: {
@@ -89,6 +94,9 @@ const apps = {
 		buildValidates: false,
 		page: "src/App.tsx",
 	},
+	"next-released": { ...next, pm: "pnpm", released: true },
+	"nuxt-released": { ...nuxt, pm: "pnpm", released: true },
+	"vite-released": { ...vite, pm: "pnpm", released: true },
 };
 
 const names = process.argv.slice(2);
@@ -155,6 +163,20 @@ trust-policy=off
 );
 env.PNPM_CONFIG_MINIMUM_RELEASE_AGE = "0";
 
+const releasedEnv = {
+	NPM_CONFIG_USERCONFIG: join(workDir, "released.npmrc"),
+	PNPM_CONFIG_MINIMUM_RELEASE_AGE: undefined,
+	// Nuxt's template has dependencies whose build scripts nobody approved yet.
+	PNPM_CONFIG_STRICT_DEP_BUILDS: "false",
+};
+// `init` runs with the local registry as its default, so npm has to be named.
+writeFileSync(
+	releasedEnv.NPM_CONFIG_USERCONFIG,
+	`@arkenv:registry=https://registry.npmjs.org/
+cache=${join(workDir, "released-npm-cache")}
+`,
+);
+
 /** @type {string[]} */
 const failed = [];
 const verdaccio = await startRegistry();
@@ -182,14 +204,49 @@ if (failed.length > 0) {
 }
 
 /**
- * Create one app, set up ArkEnv in it, and check what a user would notice.
+ * Check whether an app fails with the CLI that is on npm too. A problem in the
+ * released libraries must not block the release that fixes it.
  */
+async function failsWithReleasedCli(name) {
+	console.log(`\n=== ${name}, with the released CLI ===`);
+	const app = { ...apps[name], releasedCli: true };
+	const created = createApp(`${name}-cli`, app);
+	try {
+		await setUpArkEnv(app, created);
+		return false;
+	} catch {
+		return true;
+	}
+}
+
 async function testApp(name, app) {
-	const { pm = "npm", run = "npx -y", initArgs = "" } = app;
-	const { variable = "DATABASE_URL" } = app;
+	const created = createApp(name, app);
+	try {
+		await setUpArkEnv(app, created);
+	} catch (error) {
+		if (!app.released) throw error;
+		if (!(await failsWithReleasedCli(name))) {
+			throw new Error(
+				`${error.message}. The released CLI works with these libraries, so init now needs a newer one. Release the library first, and use it in init at least a day later. See docs/design/init-library-versions.md.`,
+			);
+		}
+		console.log(
+			`::warning::${name} also fails with the released CLI, so this build didn't cause it: ${error.message}`,
+		);
+	}
+}
+
+/**
+ * Create one app with the framework's own command, and install it.
+ */
+function createApp(name, app) {
+	const { pm = "npm", run = "npx -y" } = app;
 	const parent = join(workDir, name);
 	mkdirSync(parent);
-	const appEnv = app.node ? useNode(app.node) : {};
+	const appEnv = {
+		...(app.node && useNode(app.node)),
+		...(app.released && releasedEnv),
+	};
 	expectSuccess(runShell(app.create, parent, appEnv));
 	// Bun sometimes creates the app in a folder named "init" inside this one.
 	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
@@ -199,13 +256,21 @@ async function testApp(name, app) {
 	const arkenv = (args) =>
 		runShell(`${run} arkenv ${args}`, cwd, {
 			...appEnv,
-			NPM_CONFIG_REGISTRY: registry,
+			...(!app.releasedCli && { NPM_CONFIG_REGISTRY: registry }),
 		});
 	expectSuccess(sh(`${pm} install`));
 	// `init` refuses to run on uncommitted changes.
 	expectSuccess(
 		sh("git init -q && git add -A && git commit -q --allow-empty -m app"),
 	);
+	return { cwd, appEnv, sh, arkenv };
+}
+
+/**
+ * Set up ArkEnv in a new app, and check what a user would notice.
+ */
+async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
+	const { pm = "npm", initArgs = "", variable = "DATABASE_URL" } = app;
 
 	// Building first also leaves build output around for `init` to trip over.
 	expectSuccess(sh(`${pm} run build`));
@@ -236,6 +301,9 @@ async function testApp(name, app) {
 	expectSuccess(arkenv("check --env-file .env"));
 	expectSuccess(arkenv("check --env-file .env --verify-example"));
 	if (app.start) await expectPage(app.start, cwd, appEnv);
+
+	// The rest tests the libraries, and the other apps do that with the new ones.
+	if (app.released) return;
 
 	// An invalid secret has to stop both, without being printed.
 	writeFileSync(

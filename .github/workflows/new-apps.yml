@@ -38,6 +38,9 @@ jobs:
           - vite-vercel
           - rsbuild
           - bun
+          - next-released
+          - nuxt-released
+          - vite-released
     steps:
       - uses: actions/checkout@v7
         with:

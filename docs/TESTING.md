@@ -203,7 +203,8 @@ When in doubt, write the test. Leave a check manual only when automating it cost
 
 **Key Characteristics:**
 
-- Publishes the packages to a local registry, so apps install exactly this build.
+- Publishes the packages to a local registry, so all apps except the `-released` ones install exactly this build.
+- The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [their design note](./design/init-library-versions.md).
 - Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.
 - To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
 - When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
