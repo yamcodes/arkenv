@@ -16,16 +16,16 @@ export const parseSizeToBytes = (sizeStr: string): SizeInBytes => {
 		return value;
 	}
 
-	// Map units to multipliers (using 1024-based)
+	// size-limit counts in decimal units, so a "3 kB" limit is 3000 bytes
 	const multipliers: Record<string, number> = {
-		k: 1024 ** 1,
-		kb: 1024 ** 1,
+		k: 1000 ** 1,
+		kb: 1000 ** 1,
 		kib: 1024 ** 1,
-		m: 1024 ** 2,
-		mb: 1024 ** 2,
+		m: 1000 ** 2,
+		mb: 1000 ** 2,
 		mib: 1024 ** 2,
-		g: 1024 ** 3,
-		gb: 1024 ** 3,
+		g: 1000 ** 3,
+		gb: 1000 ** 3,
 		gib: 1024 ** 3,
 	};
 
@@ -64,7 +64,7 @@ export const calculateDiff = (
 // Format bytes to human readable string
 export const formatBytes = (bytes: number): string => {
 	if (bytes === 0) return "0 B";
-	const k = 1024;
+	const k = 1000;
 	const sizes = ["B", "kB", "MB", "GB", "TB"];
 	const i = Math.min(
 		Math.floor(Math.log(bytes) / Math.log(k)),

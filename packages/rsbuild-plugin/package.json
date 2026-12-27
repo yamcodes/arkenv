@@ -92,7 +92,7 @@
 	"size-limit": [
 		{
 			"path": "dist/index.js",
-			"limit": "8 kB",
+			"limit": "1.7 kB",
 			"import": "*",
 			"ignore": [
 				"@rsbuild/core",
