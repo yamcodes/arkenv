@@ -238,6 +238,9 @@ describe("Executor", () => {
 		inExample,
 		removed,
 	}) => {
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
 		vi.mocked(fsp.readdir).mockResolvedValue(
 			(inExample
 				? ["package.json", "pnpm-workspace.yaml"]
