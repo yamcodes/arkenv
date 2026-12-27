@@ -8,7 +8,7 @@ without starting the app. Run it in CI, a local script, or a pre-commit
 hook when the failure should happen before boot.
 
 The bare command uses the environment already on the process. Add
-`--env-file` to load a dotenv file first (later files win). Add
+`--dotenv` to load a dotenv file first (later files win). Add
 `--schema` when the module is not `env.ts` or `src/env.ts`.
 
 ```package-install
@@ -16,11 +16,11 @@ npx arkenv check
 ```
 
 ```package-install
-npx arkenv check --env-file .env.production
+npx arkenv check --dotenv .env.production
 ```
 
 ```package-install
-npx arkenv check --schema ./src/env.ts --env-file .env --env-file .env.local
+npx arkenv check --schema ./src/env.ts --dotenv .env --dotenv .env.local
 ```
 
 [Global flags](/docs/reference#global-flags) (`--quiet`, `--json`,
@@ -77,19 +77,24 @@ paths only. Put custom locations in your scripts with `--schema` (for
 example `"check": "arkenv check --schema config/env.ts"`). The CLI
 does not read a `package.json` `"arkenv"` field for discovery.
 
-### `--env-file <file>`
+### `--dotenv <file>`
 
 Load a `.env` file before validating. This flag is repeatable; multiple
 files are loaded in sequence with later files taking precedence over
 earlier ones.
 
 ```package-install
-npx arkenv check --env-file .env --env-file .env.local
+npx arkenv check --dotenv .env --dotenv .env.local
 ```
 
-Values from `--env-file` are merged over `process.env`. Missing files fail
-fast with a non-zero exit code. Parsing is literal plain dotenv syntax
-(no variable expansion).
+Values from `--dotenv` are merged over `process.env`. A missing file
+fails fast with exit code `2`. Parsing is literal plain dotenv syntax (no
+variable expansion).
+
+`--env-file` still works as an alias. Prefer `--dotenv`: Node.js has its
+own `--env-file` flag, and Node.js 22 and 24 also read it from the
+`arkenv` command. When the file is missing, they exit with code `9`
+before `check` starts, so you get no `check` error or JSON output.
 
 ### `--verify-example [file]`
 
@@ -130,7 +135,7 @@ Write a settlement envelope to stdout. Success is `ok: true` with
 
 Validation findings are still `ok: true` — the command completed — with
 `exitCode: 4` and `diagnostics` / `nextActions` for each key. Missing
-schema or a missing `--env-file` is `ok: false` with a dotted `CLI.*`
+schema or a missing `--dotenv` is `ok: false` with a dotted `CLI.*`
 code and exit `2`.
 
 ```json

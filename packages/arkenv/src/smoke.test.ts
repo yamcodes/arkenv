@@ -190,6 +190,39 @@ describe("cli smoke tests", () => {
 		}
 	});
 
+	it("check --dotenv with a missing file exits with 2 and the CLI's own error", async () => {
+		const uuid = Math.random().toString(36).substring(7);
+		const tempDir = path.resolve(__dirname, `../tmp-smoke-check-${uuid}`);
+		await fs.mkdir(tempDir, { recursive: true });
+		await fs.writeFile(
+			path.join(tempDir, "env.ts"),
+			'import arkenv from "@arkenv/core";\nexport const env = arkenv({ PORT: "number" });\n',
+		);
+
+		try {
+			const command = `node ${cliPath} check --dotenv missing.env`;
+
+			const json = await exec(`${command} --json`, { cwd: tempDir }).catch(
+				(err) => err,
+			);
+			expect(json.code).toBe(2);
+			expect(JSON.parse(json.stdout)).toMatchObject({
+				ok: false,
+				commandId: "check",
+				error: {
+					code: "CLI.INVALID_ARGUMENT",
+					where: { path: "missing.env" },
+				},
+			});
+
+			const text = await exec(command, { cwd: tempDir }).catch((err) => err);
+			expect(text.code).toBe(2);
+			expect(text.stdout + text.stderr).toContain("Environment file not found");
+		} finally {
+			await fs.rm(tempDir, { recursive: true, force: true });
+		}
+	}, 20_000);
+
 	it("scaffolds Vite projects without generating ambient d.ts files", async () => {
 		const uuid = Math.random().toString(36).substring(7);
 		const tempDir = path.resolve(__dirname, `../tmp-smoke-vite-${uuid}`);

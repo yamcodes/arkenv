@@ -118,6 +118,12 @@ describe("HelpUseCase", () => {
 		);
 		expect(presetHeaderIndex).toBe(-1);
 
+		const dotenvOptionLog = logs.find((l) => l.includes("--dotenv <file>"));
+		expect(dotenvOptionLog).toBeDefined();
+		expect(logs.indexOf(dotenvOptionLog as string)).toBeGreaterThan(
+			checkHeaderIndex,
+		);
+
 		const verifyExampleOptionLog = logs.find((l) =>
 			l.includes("--verify-example [file]"),
 		);

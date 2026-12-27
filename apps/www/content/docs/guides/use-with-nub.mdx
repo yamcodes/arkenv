@@ -141,12 +141,12 @@ nubx arkenv check
 ```
 
 Without Nub (or when you need a specific file set), pass
-`--env-file`. Check's own parser is literal dotenv — no `${VAR}`
+`--dotenv`. Check's own parser is literal dotenv — no `${VAR}`
 expansion — which matches Node's `--env-file`, not Nub's expanding
 loader:
 
 ```package-install
-npx arkenv check --env-file .env --env-file .env.local
+npx arkenv check --dotenv .env --dotenv .env.local
 ```
 
 ### Build and script gates

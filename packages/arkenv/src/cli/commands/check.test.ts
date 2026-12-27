@@ -122,7 +122,7 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		).toBe(true);
 	});
 
-	it("returns exit code 2 when --env-file specifies a non-existent file", async () => {
+	it("returns exit code 2 when --dotenv specifies a non-existent file", async () => {
 		const envPath = path.join(tempDir, "env.ts");
 		await fs.writeFile(
 			envPath,
@@ -253,7 +253,7 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		}
 	});
 
-	it("loads and merges multiple --env-file parameters correctly", async () => {
+	it("loads and merges multiple --dotenv parameters correctly", async () => {
 		const envPath = path.join(tempDir, "env.ts");
 		await fs.writeFile(
 			envPath,

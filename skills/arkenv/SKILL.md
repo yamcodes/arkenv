@@ -116,7 +116,7 @@ pnpm arkenv check [options]
 #### Options:
 - `--schema, -s <path>`: Explicit path to the schema module (overrides convention discovery).
 - `--verify-example [file]`: Verify that all declared schema keys are present in `.env.example` (or a custom example file path) without mutating files.
-- `--env-file <path>`: Specify one or more custom environment files to load.
+- `--dotenv <file>`: Load a `.env` file before validating. Repeatable; later files win.
 - `--json`: Output structured JSON diagnostics to stdout.
 
 ---

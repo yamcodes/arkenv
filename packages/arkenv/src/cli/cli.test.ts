@@ -317,14 +317,14 @@ describe("CLI parser", () => {
 			expect(cli.validationError).toBeUndefined();
 		});
 
-		it("should parse check with --schema and --env-file", () => {
+		it("should parse check with --schema and --dotenv", () => {
 			const cli = new CLI([
 				"node",
 				"arkenv",
 				"check",
 				"--schema",
 				"./src/env.ts",
-				"--env-file",
+				"--dotenv",
 				".env.local",
 			]);
 			expect(cli.command).toBe("check");
@@ -334,14 +334,34 @@ describe("CLI parser", () => {
 			expect(cli.validationError).toBeUndefined();
 		});
 
-		it("should parse multiple repeatable --env-file flags in sequence", () => {
+		it("should parse multiple repeatable --dotenv flags in sequence", () => {
+			const cli = new CLI([
+				"node",
+				"arkenv",
+				"check",
+				"--dotenv",
+				".env",
+				"--dotenv",
+				".env.local",
+				"--dotenv",
+				".env.test",
+			]);
+			expect(cli.checkInput.envFiles).toEqual([
+				".env",
+				".env.local",
+				".env.test",
+			]);
+			expect(cli.validationError).toBeUndefined();
+		});
+
+		it("should accept --env-file as an alias and keep the order of mixed flags", () => {
 			const cli = new CLI([
 				"node",
 				"arkenv",
 				"check",
 				"--env-file",
 				".env",
-				"--env-file",
+				"--dotenv",
 				".env.local",
 				"--env-file",
 				".env.test",
@@ -352,6 +372,11 @@ describe("CLI parser", () => {
 				".env.test",
 			]);
 			expect(cli.validationError).toBeUndefined();
+		});
+
+		it("should reject --dotenv without a value", () => {
+			const cli = new CLI(["node", "arkenv", "check", "--dotenv"]);
+			expect(cli.validationError).toBe("Missing value for option: --dotenv");
 		});
 
 		it("should parse short -s for --schema", () => {

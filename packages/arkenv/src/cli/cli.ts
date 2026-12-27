@@ -17,6 +17,10 @@ const FLAG_CONFIG = {
 	noCodegen: { long: "--no-codegen", short: "", kind: "boolean" },
 	preset: { long: "--preset", short: "-P", kind: "value" },
 	schema: { long: "--schema", short: "-s", kind: "value" },
+	dotenv: { long: "--dotenv", short: "", kind: "value" },
+	// Alias of `--dotenv`. Node.js 22 and 24 also read `--env-file` when it comes
+	// after the script name, and exit with 9 before the CLI starts if the file is
+	// missing.
 	envFile: { long: "--env-file", short: "", kind: "value" },
 	verifyExample: {
 		long: "--verify-example",
@@ -192,9 +196,15 @@ export class CLI {
 		return this.getFlagValue(flag.long, flag.short);
 	}
 
+	/**
+	 * Return the files passed with `--dotenv` or its `--env-file` alias, in the
+	 * order they were given.
+	 */
 	get envFiles(): string[] {
-		const flag = FLAG_CONFIG.envFile;
-		return this.getFlagValues(flag.long, flag.short);
+		return this.getFlagValues(
+			FLAG_CONFIG.dotenv.long,
+			FLAG_CONFIG.envFile.long,
+		);
 	}
 
 	get verifyExample(): boolean | string | undefined {
@@ -279,16 +289,12 @@ export class CLI {
 	}
 
 	/**
-	 * Returns all values passed to a repeatable long or short CLI flag, in order.
+	 * Return all values passed to a repeatable CLI flag under any of its names, in order.
 	 */
-	private getFlagValues(long: string, short?: string): string[] {
+	private getFlagValues(...names: string[]): string[] {
 		const values: string[] = [];
 		for (let i = 0; i < this.args.length - 1; i++) {
-			const arg = this.args[i];
-			if (
-				(arg === long || (Boolean(short) && arg === short)) &&
-				!this.args[i + 1].startsWith("-")
-			) {
+			if (names.includes(this.args[i]) && !this.args[i + 1].startsWith("-")) {
 				values.push(this.args[i + 1]);
 			}
 		}

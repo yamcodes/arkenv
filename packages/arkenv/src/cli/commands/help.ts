@@ -95,7 +95,7 @@ export class HelpUseCase {
 				right: "Path to schema file (overrides convention discovery)",
 			},
 			{
-				left: "--env-file <file>",
+				left: "--dotenv <file>",
 				right:
 					"Path to .env file to load (repeatable; merged in order over process.env)",
 			},
