@@ -9,6 +9,58 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Fix `arkenv check` in Nuxt projects _[`#2255`](https://github.com/yamcodes/arkenv/pull/2255) [`268b3d4`](https://github.com/yamcodes/arkenv/commit/268b3d44cfb15206e6c5d7fa494c28f85932060f) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv check` and `arkenv check --verify-example` now read schemas that use `@arkenv/nuxt` or `@arkenv/nuxt/standard`. Before, both commands reported that no schema was found.
+	
+	```bash
+	npx arkenv check --env-file .env
+	```
+- #### Match the env files and schema `arkenv init` writes _[`#2252`](https://github.com/yamcodes/arkenv/pull/2252) [`826b316`](https://github.com/yamcodes/arkenv/commit/826b3165b3ae65dcdea7e69310050a53cd8c0faf) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	In new Vite, Rsbuild and Bun full-stack apps, `arkenv init` now writes the same variables to `env.ts`, `.env` and `.env.example`. `env.ts` used to declare `PORT`, which the env files didn't have, so `arkenv check --verify-example` failed right after setup.
+	
+	For example, the schema in a new Vite app is now:
+	
+	```ts
+	export const env = arkenv({
+	  DATABASE_URL: "string = 'postgres://localhost:5432/mydb'",
+	  VITE_API_URL: "string = 'https://api.example.com'",
+	  NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+	});
+	```
+	
+	With a hosting preset, the env files now also include the default variables, not only the preset's.
+- #### Redact more secrets in validation errors _[`#2258`](https://github.com/yamcodes/arkenv/pull/2258) [`41e543e`](https://github.com/yamcodes/arkenv/commit/41e543e24d7c2b79b043bf6e8b5d917d06b8573a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Values of variables such as `DB_PWD`, `PGPASSWORD`, `dbPassword` and `apiKey` are now redacted. `PWD` on its own is still shown.
+	
+	For variables that aren't recognized as sensitive, the login in a URL is now redacted and the host is still shown:
+	
+	```diff
+	- REDIS_URL must be a number (was "redis://:my-password@localhost")
+	+ REDIS_URL must be a number (was "redis://[REDACTED]@localhost")
+	```
+	
+	This also covers logged `error.issues` and `arkenv check --json`.
+- #### Support Nub in `arkenv init` _[`#2261`](https://github.com/yamcodes/arkenv/pull/2261) [`d035b52`](https://github.com/yamcodes/arkenv/commit/d035b52229b207dce20eade83fd8eb4a157cad96) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now installs with Nub in projects that use it. It used to run `npm install`, which can't install into the `node_modules` that Nub creates, so `init` stopped halfway.
+	
+	```sh
+	nubx arkenv init
+	```
+	
+	Nub is detected from the command that started `init`, the `packageManager` field in `package.json`, or `nub.lock`. In a Nub project, `npx arkenv init` also installs with Nub. New projects created from an example install with `nub install`.
+
 ## 1.0.1
 
 ### Patch Changes

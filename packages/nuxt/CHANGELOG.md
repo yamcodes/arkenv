@@ -1,5 +1,37 @@
 # @arkenv/nuxt
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Fix ignored `logger` and `logLevel` options in the Nuxt module _[`#2254`](https://github.com/yamcodes/arkenv/pull/2254) [`dfc2b38`](https://github.com/yamcodes/arkenv/commit/dfc2b382c07beca578eef3a44e0b3f26cd9cbd2a) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The Nuxt module now sends validation errors from dev and build to your `logger`, and filters them by `logLevel`. Both options were accepted before but had no effect.
+	
+	```ts
+	export default defineNuxtConfig({
+	  modules: ["@arkenv/nuxt/module"],
+	  arkenv: {
+	    logLevel: "silent",
+	  },
+	});
+	```
+	
+	With either option set, the error that stops Nuxt no longer repeats the details. Without them, the output is unchanged.
+<details><summary>Updated 2 dependencies</summary>
+
+<small>
+
+[`a3a9604`](https://github.com/yamcodes/arkenv/commit/a3a96044fea10ed0ce23a616ab2d665293629aa2) [`41e543e`](https://github.com/yamcodes/arkenv/commit/41e543e24d7c2b79b043bf6e8b5d917d06b8573a) [`7eebad0`](https://github.com/yamcodes/arkenv/commit/7eebad0e8d747a88a89b7cda37255fea31936f9a)
+
+</small>
+
+- `@arkenv/core@1.0.2`
+- `@arkenv/standard@1.0.2`
+
+</details>
+
 ## 1.0.1
 
 ### Patch Changes

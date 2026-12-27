@@ -357,3 +357,53 @@ describe("redaction of the login in a URL", () => {
 		expect(error.issues[0].received).toBe(value);
 	});
 });
+
+describe("missing variables with sensitive names", () => {
+	const issueFor = (def: any, env: Record<string, string | undefined>) => {
+		try {
+			arkenv(def, { env });
+		} catch (error) {
+			if (!(error instanceof ArkEnvError)) throw error;
+			const message = stripAnsi(error.issues[0]?.message ?? "");
+			expect(stripAnsi(error.message)).toContain(message);
+			return { ...error.issues[0], message };
+		}
+		throw new Error("Expected validation to fail");
+	};
+
+	it.each([
+		["string", "a string"],
+		["string.url", "a string"],
+		["number", "a number"],
+	])("says a missing %s is missing", (def, expected) => {
+		expect(issueFor({ MY_TOKEN: def }, {})).toMatchObject({
+			code: "MISSING_VARIABLE",
+			message: `must be ${expected} (was missing)`,
+		});
+	});
+
+	it("says a variable passed as undefined is missing", () => {
+		expect(
+			issueFor({ MY_TOKEN: "string" }, { MY_TOKEN: undefined }).message,
+		).toBe("must be a string (was missing)");
+	});
+
+	it("shows no other value when a nested key is missing", () => {
+		const { message } = issueFor(
+			{ MY_TOKEN: { id: "string", url: "string" } },
+			{ MY_TOKEN: '{"id":"hunter2"}' },
+		);
+
+		expect(message).toBe("must be a string (was missing)");
+	});
+
+	it.each([
+		"missing",
+		"undefined",
+		"",
+	])("still redacts a variable set to %j", (value) => {
+		expect(
+			issueFor({ MY_TOKEN: "string.url" }, { MY_TOKEN: value }).message,
+		).toBe("must be a URL string (was [REDACTED])");
+	});
+});

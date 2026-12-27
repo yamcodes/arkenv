@@ -920,12 +920,25 @@ describe("Planner", () => {
 			expect(envTs?.content).toContain("VERCEL_ENV");
 
 			expect(dotenv).toBeDefined();
-			expect(dotenv?.content).toContain("VERCEL_ENV=");
+			expect(dotenv?.content).toContain("VERCEL_ENV=development");
 			expect(dotenv?.content).toContain("VERCEL_URL=");
 
 			expect(dotenvExample).toBeDefined();
-			expect(dotenvExample?.content).toContain("VERCEL_ENV=");
+			expect(dotenvExample?.content).toContain("VERCEL_ENV=development");
 			expect(dotenvExample?.content).toContain("VERCEL_URL=");
+		});
+
+		it("writes the local Netlify context to the env files", () => {
+			const plan = createPlan({
+				...defaultState,
+				existingFiles: [],
+				options: { ...defaultState.options, hostPreset: "netlify" },
+			});
+
+			for (const name of [".env", ".env.example"]) {
+				const file = plan.files.find((f) => path.basename(f.path) === name);
+				expect.soft(file?.content, name).toContain("CONTEXT=dev\n");
+			}
 		});
 
 		it("includes cloudflare preset keys in generated config and .env templates", () => {
