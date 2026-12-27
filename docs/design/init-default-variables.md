@@ -15,33 +15,33 @@ When `arkenv init` finds no variables in a project, it writes defaults. The vari
 
 ## Metrics
 
-| Metric | Question |
-| ------ | -------- |
-| Usefulness | Would a new app on this framework use these variables? |
+| Metric       | Question                                                          |
+| ------------ | ----------------------------------------------------------------- |
+| Usefulness   | Would a new app on this framework use these variables?            |
 | Teachability | Do they show what ArkEnv does, including the client/server split? |
-| Consistency | Do they match the other frameworks and the docs? |
-| Safety | Can the two sides drift apart again? |
-| Size | Is it small enough for a patch release? |
+| Consistency  | Do they match the other frameworks and the docs?                  |
+| Safety       | Can the two sides drift apart again?                              |
+| Size         | Is it small enough for a patch release?                           |
 
 ## The hat
 
 ### Defaults
 
-| # | Option | Notes |
-| - | ------ | ----- |
-| A1 | Change the schema: `DATABASE_URL` and the client API URL | The env files already have these |
-| A2 | Change the env files: `PORT` only | The schema already has this |
-| A3 | Write all of them in both places | `PORT`, `DATABASE_URL` and the client API URL |
-| A4 | Client API URL only | |
-| A5 | No defaults | Empty schema and env files |
+| #  | Option                                                   | Notes                                         |
+| -- | -------------------------------------------------------- | --------------------------------------------- |
+| A1 | Change the schema: `DATABASE_URL` and the client API URL | The env files already have these              |
+| A2 | Change the env files: `PORT` only                        | The schema already has this                   |
+| A3 | Write all of them in both places                         | `PORT`, `DATABASE_URL` and the client API URL |
+| A4 | Client API URL only                                      |                                               |
+| A5 | No defaults                                              | Empty schema and env files                    |
 
 ### Sync
 
-| # | Option | Notes |
-| - | ------ | ----- |
-| B1 | Keep two definitions and test that they match | Covers every framework and validator |
-| B2 | Generate both from one definition | Each dialect renders fields from shared metadata |
-| B3 | Let `--verify-example` skip variables that have a default | Changes `check` instead of `init` |
+| #  | Option                                                    | Notes                                            |
+| -- | --------------------------------------------------------- | ------------------------------------------------ |
+| B1 | Keep two definitions and test that they match             | Covers every framework and validator             |
+| B2 | Generate both from one definition                         | Each dialect renders fields from shared metadata |
+| B3 | Let `--verify-example` skip variables that have a default | Changes `check` instead of `init`                |
 
 ## Evaluation
 
