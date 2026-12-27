@@ -93,6 +93,13 @@ Values from `--env-file` are merged over `process.env`. Missing files fail
 fast with a non-zero exit code. Parsing is literal plain dotenv syntax
 (no variable expansion).
 
+<Callout type="warn">
+  Node.js has its own `--env-file` flag. On Node.js 22, 24 and 26, if the
+  file is missing, Node.js stops with exit code `9` before `check` starts. You
+  see `node: <file>: not found` instead of the ArkEnv error, and `--json`
+  prints nothing.
+</Callout>
+
 ### `--verify-example [file]`
 
 Verify that every environment variable declared in the schema is present in
@@ -133,7 +140,8 @@ Write a settlement envelope to stdout. Success is `ok: true` with
 Validation findings are still `ok: true` — the command completed — with
 `exitCode: 4` and `diagnostics` / `nextActions` for each key. Missing
 schema or a missing `--env-file` is `ok: false` with a dotted `CLI.*`
-code and exit `2`.
+code and exit `2`. On Node.js 22, 24 and 26, a missing
+`--env-file` [exits with `9` and no JSON](#--env-file-file) instead.
 
 ```json
 {
