@@ -7,7 +7,7 @@
  * @see {@link shouldRedact}
  */
 const SENSITIVE_PATTERN =
-	/secret|token|password|api_?key|(_|\b)(key|pass|auth)(_|\b)|[_\W]pwd|pwd_|jwt|cert|credential|(database|db)_url/i;
+	/secret|token|password|api_?key|(_|\b)(key|pass|auth)(_|\b)|[_\W]pwd|pwd_|jwt|cert|credential|(database|db)[_-]url/i;
 
 /**
  * Matches the login in a URL, in one of two ways:
@@ -33,11 +33,11 @@ const URL_LOGIN_PATTERN =
 /**
  * Matches a query parameter, with its name captured. Also matches parameters
  * after a `#`, and after a `;` as in SQL Server's JDBC URLs. In a value, these
- * two only end it when another `name=` follows, because they can also be
- * unescaped characters of a password.
+ * two and a `?`, which starts the query of a nested URL, only end it when another
+ * `name=` follows, because they can also be unescaped characters of a password.
  */
 const URL_PARAMETER_PATTERN =
-	/([?&;#][^=?&;#\s]+=)(?:[^&;#\s"]|[;#](?![^=?&;#\s]+=))+/g;
+	/([?&;#][^=?&;#\s]+=)(?:[^?&;#\s"]|[?;#](?![^=?&;#\s]+=))+/g;
 
 /**
  * Check if debug secrets mode is enabled.

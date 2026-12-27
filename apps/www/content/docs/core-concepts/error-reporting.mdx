@@ -82,7 +82,8 @@ This also works for most malformed URLs, such as `redis://user:password` with no
 
 - A secret in the path, such as a webhook URL.
 - A token with an unescaped `/` or space before the `@`, which looks like a host and a path.
-- A password with no `@` after it that looks like a port, such as `redis://user:12345`. With no `@`, a space or `"` in the password also ends the redacted part.
+- A password with no `@` after it that looks like a port, such as `redis://user:12345`.
+- The rest of a query parameter, or of a password with no `@` after it, from the first unescaped space or `"`. An unescaped `&` in a query parameter does the same, because the next parameter starts there.
 
 That covers `error.issues` too. When a value is sensitive or is a URL with a secret in it, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
 

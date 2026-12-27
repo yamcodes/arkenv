@@ -294,6 +294,12 @@ describe("redaction of the secrets in a URL", () => {
 		["?apiKey=hunter2", "?apiKey=[REDACTED]"],
 		["?key=hunter2", "?key=[REDACTED]"],
 		["?pwd=hunter2", "?pwd=[REDACTED]"],
+		["?db-url=hunter2", "?db-url=[REDACTED]"],
+		["?password=hunter1?hunter2", "?password=[REDACTED]"],
+		[
+			"?next=https://a.dev/?token=hunter2",
+			"?next=https://a.dev/?token=[REDACTED]",
+		],
 		[
 			"?sslmode=require&password=hunter2&schema=app",
 			"?sslmode=require&password=[REDACTED]&schema=app",
