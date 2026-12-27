@@ -79,56 +79,40 @@ export const findCoercionPaths = (
 	if (!node || typeof node !== "object" || Array.isArray(node)) return results;
 
 	const n = node as JsonSchemaNode;
+	const { type } = n;
+	const add = (type: CoercionTarget["type"]) => results.push({ path, type });
+	const visit = (child: unknown, ...keys: string[]) =>
+		results.push(...findCoercionPaths(child, [...path, ...keys]));
 
-	if ("const" in n) {
-		const t = typeof n.const;
-		if (t === "number" || t === "boolean") {
-			results.push({ path: [...path], type: "primitive" });
-		}
-	}
-
-	if ("enum" in n && Array.isArray(n.enum)) {
-		if (n.enum.some((v) => typeof v === "number" || typeof v === "boolean")) {
-			results.push({ path: [...path], type: "primitive" });
-		}
-	}
-
-	const type = n.type;
-	if (type === "number" || type === "integer" || type === "boolean") {
-		results.push({ path: [...path], type: "primitive" });
-	} else if (
-		type === "string" &&
-		"format" in n &&
-		(n.format === "date-time" || n.format === "date")
+	if (
+		[n.const, ...(Array.isArray(n.enum) ? n.enum : [])].some(
+			(v) => typeof v === "number" || typeof v === "boolean",
+		) ||
+		["number", "integer", "boolean"].includes(type as string)
 	) {
-		results.push({ path: [...path], type: "date" });
+		add("primitive");
+	}
+
+	if (type === "string" && (n.format === "date-time" || n.format === "date")) {
+		add("date");
 	} else if (type === "object") {
-		if (n.properties && Object.keys(n.properties).length > 0) {
-			results.push({ path: [...path], type: "object" });
-			for (const key in n.properties) {
-				results.push(...findCoercionPaths(n.properties[key], [...path, key]));
-			}
+		const properties = Object.entries(n.properties ?? {});
+		if (properties.length > 0) {
+			add("object");
+			for (const [key, child] of properties) visit(child, key);
 		}
 	} else if (type === "array") {
-		results.push({ path: [...path], type: "array" });
-		if (n.items) {
-			if (Array.isArray(n.items)) {
-				n.items.forEach((item, index) => {
-					results.push(...findCoercionPaths(item, [...path, String(index)]));
-				});
-			} else {
-				results.push(
-					...findCoercionPaths(n.items, [...path, ARRAY_ITEM_MARKER]),
-				);
-			}
-		}
+		add("array");
+		if (Array.isArray(n.items)) {
+			n.items.forEach((item, index) => {
+				visit(item, String(index));
+			});
+		} else visit(n.items, ARRAY_ITEM_MARKER);
 	}
 
-	for (const comb of ["anyOf", "allOf", "oneOf"] as const) {
-		if (n[comb] && Array.isArray(n[comb])) {
-			for (const branch of n[comb]) {
-				results.push(...findCoercionPaths(branch, path));
-			}
+	for (const branches of [n.anyOf, n.allOf, n.oneOf]) {
+		if (Array.isArray(branches)) {
+			for (const branch of branches) visit(branch);
 		}
 	}
 
@@ -169,14 +153,10 @@ export const applyCoercion = <T = unknown>(
 		if (type === "array" && typeof val === "string") {
 			return splitString(val);
 		}
-		if (type === "object" && typeof val === "string") {
-			return coerceJson(val);
-		}
-		if (type === "date" && typeof val === "string") {
-			return coerceDate(val);
-		}
+		// Each helper returns a value it can't convert unchanged
+		if (type === "object") return coerceJson(val);
+		if (type === "date") return coerceDate(val);
 		if (type === "primitive") {
-			// Each returns a value it can't convert unchanged
 			const coercePrimitive = (item: unknown) =>
 				coerceBoolean(coerceNumber(item));
 			return Array.isArray(val)
@@ -194,7 +174,9 @@ export const applyCoercion = <T = unknown>(
 		return data;
 	}
 
-	const sorted = [...targets].sort((a, b) => a.path.length - b.path.length);
+	const sorted = targets
+		.filter((t) => t.path.length > 0)
+		.sort((a, b) => a.path.length - b.path.length);
 
 	const updateAtPath = (
 		current: any,
@@ -204,59 +186,31 @@ export const applyCoercion = <T = unknown>(
 		if (path.length === 0) {
 			return fn(current);
 		}
-
-		const [key, ...rest] = path;
-
-		if (key === ARRAY_ITEM_MARKER) {
-			if (Array.isArray(current)) {
-				let changed = false;
-				const nextArr = current.map((item) => {
-					const nextVal = updateAtPath(item, rest, fn);
-					if (nextVal !== item) {
-						changed = true;
-					}
-					return nextVal;
-				});
-				return changed ? nextArr : current;
-			}
-			return current;
-		}
-
 		if (!current || typeof current !== "object") {
 			return current;
 		}
 
-		if (Array.isArray(current)) {
-			const index = Number(key);
-			if (!Number.isNaN(index) && index >= 0 && index < current.length) {
-				const nextVal = updateAtPath(current[index], rest, fn);
-				if (nextVal !== current[index]) {
-					const copy = [...current];
-					copy[index] = nextVal;
-					return copy;
-				}
-			}
-			return current;
-		}
+		const [key, ...rest] = path;
+		const isArray = Array.isArray(current);
+		const keys =
+			isArray && key === ARRAY_ITEM_MARKER ? Object.keys(current) : [key];
 
-		if (Object.hasOwn(current, key)) {
-			const nextVal = updateAtPath(current[key], rest, fn);
-			if (nextVal !== current[key]) {
-				return {
-					...current,
-					[key]: nextVal,
-				};
+		// Copy only when a value changes
+		let next = current;
+		for (const k of keys) {
+			if (!Object.hasOwn(current, k)) continue;
+			const value = updateAtPath(current[k], rest, fn);
+			if (value !== current[k]) {
+				if (next === current) next = isArray ? [...current] : { ...current };
+				next[k] = value;
 			}
 		}
-
-		return current;
+		return next;
 	};
 
 	let result = data;
 	for (const t of sorted) {
-		if (t.path.length > 0) {
-			result = updateAtPath(result, t.path, (val) => coerceValue(val, t.type));
-		}
+		result = updateAtPath(result, t.path, (val) => coerceValue(val, t.type));
 	}
 	return result;
 };

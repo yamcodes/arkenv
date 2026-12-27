@@ -10,7 +10,7 @@ import {
 	getArkTypeMeta,
 	mapArkTypeCode,
 } from "./arktype-issues";
-import { isRedacted, safeStringify } from "./redact";
+import { isRedacted, redactUrls, safeStringify } from "./redact";
 import { styleText } from "./style-text";
 
 /**
@@ -153,7 +153,7 @@ export function safeExecute<T>(parseFn: () => T): SafeArkEnvResult<T> {
  * @param code The normalized classification code for the issue
  * @param meta Additional validation metadata and engine codes
  * @param expected The expected type or value shape description
- * @param received The raw value received, not enumerable if the path is sensitive
+ * @param received The raw value received, not enumerable if the path is sensitive or it has a URL with a login
  * @param debugSecrets Programmatic override option for debugging secrets
  * @returns A fully populated EnvIssue
  * @internal
@@ -167,10 +167,15 @@ export function buildEnvIssue(
 	received?: unknown,
 	debugSecrets?: boolean,
 ): EnvIssue {
-	const issue: EnvIssue = { path, message, code, meta: meta ?? {} };
-	if (expected) issue.expected = expected;
+	const issue: EnvIssue = {
+		path,
+		message: redactUrls(message, debugSecrets),
+		code,
+		meta: meta ?? {},
+	};
+	if (expected) issue.expected = redactUrls(expected, debugSecrets);
 	if (received !== undefined) {
-		if (isRedacted(path, debugSecrets)) {
+		if (isRedacted(path, debugSecrets, received)) {
 			// Node prints an uncaught error's enumerable properties, and loggers copy
 			// them. Bun also prints hidden values, but doesn't call getters
 			let current = received;

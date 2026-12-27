@@ -56,6 +56,7 @@ export {
 export {
 	isDebugSecrets,
 	isRedacted,
+	redactUrls,
 	redactValues,
 	safeStringify,
 	shouldRedact,

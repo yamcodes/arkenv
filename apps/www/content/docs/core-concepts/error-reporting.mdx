@@ -58,9 +58,28 @@ Use these codes in CI scripts and health checks instead of scraping message text
 
 ## Secret redaction
 
-Values for sensitive keys are redacted in error output by default. Leave that alone in CI and production.
+Sensitive values are redacted in error output by default. Leave that alone in CI and production.
 
-That covers `error.issues` too. For a sensitive key, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
+ArkEnv goes by the variable's name, in `SNAKE_CASE` or `camelCase`:
+
+| Matches | Examples |
+| --- | --- |
+| `secret`, `token`, `password`, `api_key`, `jwt`, `cert` or `credential` anywhere in the name | `SESSION_SECRET`, `PGPASSWORD`, `dbPassword` |
+| `key`, `pass` or `auth` as a whole word | `STRIPE_KEY`, `apiKey`, but not `KEYBOARD_LAYOUT` |
+| `pwd` next to another word | `DB_PWD`, but not `PWD`, the shell's current directory |
+| `database_url` or `db_url` | `DATABASE_URL` |
+
+A name that contains `public`, such as `NEXT_PUBLIC_API_KEY`, is always shown.
+
+For any other variable, only the login in a URL is redacted, so you can still see which host it points to:
+
+```txt
+REDIS_URL must be a number (was "redis://[REDACTED]@localhost:6379")
+```
+
+Secrets elsewhere in a URL, such as `?token=…`, are still shown unless the name matches.
+
+That covers `error.issues` too. When a value is sensitive or has a login in it, `issue.received` still holds the raw value when you read it directly, but it is left out when an issue is logged, copied, or turned into JSON.
 
 `debugSecrets: true` (or `ARKENV_DEBUG_SECRETS=1`) prints the raw value. Treat it as a local escape hatch only.
 

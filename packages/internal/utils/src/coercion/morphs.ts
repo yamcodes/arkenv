@@ -10,7 +10,6 @@
  * @returns The coerced number or the original value
  */
 export const coerceNumber = (s: unknown) => {
-	if (typeof s === "number") return s;
 	if (typeof s !== "string" || !s.trim()) return s;
 	if (s.trim() === "NaN") return Number.NaN;
 	const n = Number(s);
@@ -66,7 +65,6 @@ export const coerceJson = (s: unknown) => {
  * @returns The coerced Date or the original value
  */
 export const coerceDate = (s: unknown) => {
-	if (s instanceof Date) return s;
 	if (typeof s !== "string" || !s.trim()) return s;
 	const d = new Date(s);
 	return Number.isNaN(d.getTime()) ? s : d;

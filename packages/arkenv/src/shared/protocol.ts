@@ -1,4 +1,4 @@
-import { isDebugSecrets, shouldRedact } from "@repo/utils";
+import { isDebugSecrets, redactUrls, shouldRedact } from "@repo/utils";
 
 /**
  * Severity level for diagnostic entries.
@@ -280,5 +280,6 @@ export function sanitizeSecretText(
 		return clean.replace(/\(was .*\)/g, "(was [REDACTED])");
 	}
 
-	return clean;
+	// Other texts, such as stack traces, can have an unrelated "@" after a URL
+	return key ? redactUrls(clean) : clean;
 }

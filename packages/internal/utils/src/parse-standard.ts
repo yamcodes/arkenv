@@ -265,7 +265,11 @@ export function parseStandard(
 				if (iss.validation !== undefined) meta.validation = iss.validation;
 				if (traversalError !== undefined) {
 					// A JSON parse error quotes part of the value
-					meta.traversalError = isRedacted(issuePath, config.debugSecrets)
+					meta.traversalError = isRedacted(
+						issuePath,
+						config.debugSecrets,
+						processedEnv[key],
+					)
 						? traversalError.replace(/: [\s\S]*\]$/, "]")
 						: traversalError;
 				}
