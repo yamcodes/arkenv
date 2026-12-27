@@ -83,7 +83,7 @@ Wire the Next.js config plugin so codegen and build-time exclusion run.
 The generated client factory lives in gitignored `.arkenv/`, imported as
 `@/.arkenv`.
 
-```ts title="./next.config.ts"
+```ts title="./next.config.ts" twoslash
 import type { NextConfig } from "next";
 import { withArkEnv } from "@arkenv/nextjs/config";
 
@@ -158,7 +158,7 @@ so Next fails the build if that file enters a client graph.
     });
     ```
 
-    ```ts title="./env/server.ts"
+    ```ts title="./env/server.ts" twoslash
     import "server-only";
     import arkenv from "@arkenv/core";
 
@@ -179,7 +179,7 @@ so Next fails the build if that file enters a client graph.
     });
     ```
 
-    ```ts title="./env/server.ts"
+    ```ts title="./env/server.ts" twoslash
     import "server-only";
     import arkenv from "@arkenv/standard";
     import * as z from "zod";
@@ -205,7 +205,7 @@ so Next fails the build if that file enters a client graph.
     });
     ```
 
-    ```ts title="./env/server.ts"
+    ```ts title="./env/server.ts" twoslash
     import "server-only";
     import { arkenv } from "@arkenv/standard/valibot";
     import * as v from "valibot";
@@ -237,7 +237,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
 
 <Tabs items={["ArkType", "Zod", "Valibot"]}>
   <Tab value="ArkType">
-    ```ts title="./env/client.ts"
+    ```ts title="./env/client.ts" twoslash
     import arkenv from "@arkenv/nuxt";
 
     export const env = arkenv({
@@ -245,7 +245,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
     });
     ```
 
-    ```ts title="./server/utils/env.ts"
+    ```ts title="./server/utils/env.ts" twoslash
     import arkenv from "@arkenv/core";
 
     // Auto-imported by Nitro across server/api/* and server/routes/*
@@ -254,7 +254,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
   </Tab>
 
   <Tab value="Zod">
-    ```ts title="./env/client.ts"
+    ```ts title="./env/client.ts" twoslash
     import arkenv from "@arkenv/nuxt/standard";
     import * as z from "zod";
 
@@ -263,7 +263,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
     });
     ```
 
-    ```ts title="./server/utils/env.ts"
+    ```ts title="./server/utils/env.ts" twoslash
     import arkenv from "@arkenv/standard";
     import * as z from "zod";
 
@@ -273,7 +273,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
   </Tab>
 
   <Tab value="Valibot">
-    ```ts title="./env/client.ts"
+    ```ts title="./env/client.ts" twoslash
     import arkenv from "@arkenv/nuxt/standard";
     import * as v from "valibot";
 
@@ -285,7 +285,7 @@ In Nuxt, place the server module inside `server/utils/env.ts`. Nitro automatical
     });
     ```
 
-    ```ts title="./server/utils/env.ts"
+    ```ts title="./server/utils/env.ts" twoslash
     import { arkenv } from "@arkenv/standard/valibot";
     import * as v from "valibot";
 

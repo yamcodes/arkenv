@@ -79,6 +79,8 @@ export const arktypeTwoslashVfs = {
 		types: ["node"],
 	},
 	extraFiles: {
+		// Next.js provides this module at build time, without types.
+		"server-only.d.ts": `declare module "server-only";`,
 		"global.d.ts": `import type * as a from "arktype"
 
 declare global {

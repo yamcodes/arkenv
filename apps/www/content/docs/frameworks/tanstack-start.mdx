@@ -148,7 +148,7 @@ TanStack Start's React recipe on Vite expects `viteReact()` after
 `tanstackStart()` (for JSX / Fast Refresh). Add `arkenvPlugin()` to
 the same `plugins` array:
 
-```ts title="./vite.config.ts"
+```ts title="./vite.config.ts" twoslash
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import arkenvPlugin from "@arkenv/vite-plugin";
@@ -180,7 +180,7 @@ TanStack Start also supports [Rsbuild](https://rsbuild.dev) via
 `@tanstack/react-start/plugin/rsbuild`. Register
 `arkenvPlugin()` in your `rsbuild.config.ts`:
 
-```ts title="./rsbuild.config.ts"
+```ts title="./rsbuild.config.ts" twoslash
 import { pluginReact } from "@rsbuild/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/rsbuild";
 import { arkenvPlugin } from "@arkenv/rsbuild-plugin";
