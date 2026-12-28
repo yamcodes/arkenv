@@ -35,9 +35,14 @@ jobs:
           - next-nub
           - nuxt
           - vite
+          - vite-yarn
           - vite-vercel
           - rsbuild
           - bun
+          - next-released
+          - nuxt-released
+          - vite-released
+          - example-pnpm
     steps:
       - uses: actions/checkout@v7
         with:

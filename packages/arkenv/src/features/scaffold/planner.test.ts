@@ -31,7 +31,7 @@ describe("Planner", () => {
 		expect(plan.files[0].content).toContain("export");
 		// Strict linting and `noUnusedLocals` reject imports the schema never uses.
 		expect(plan.files[0].content).not.toContain("{ type }");
-		expect(plan.install?.dependencies).toContain("@arkenv/core");
+		expect(plan.install?.dependencies).toContain("@arkenv/core@1");
 		expect(plan.install?.dependencies).toContain("arktype");
 	});
 
@@ -42,7 +42,7 @@ describe("Planner", () => {
 			detectedFramework: "vite",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/vite-plugin");
+		expect(plan.install?.dependencies).toContain("@arkenv/vite-plugin@1");
 		expect(plan.files.some((f) => f.path.endsWith("vite-env.d.ts"))).toBe(
 			false,
 		);
@@ -56,8 +56,8 @@ describe("Planner", () => {
 			detectedFramework: "rsbuild",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/rsbuild-plugin");
-		expect(plan.install?.dependencies).toContain("@arkenv/core");
+		expect(plan.install?.dependencies).toContain("@arkenv/rsbuild-plugin@1");
+		expect(plan.install?.dependencies).toContain("@arkenv/core@1");
 		expect(plan.install?.dependencies).toContain("arktype");
 		expect(plan.bootstrap?.framework).toBe("rsbuild");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
@@ -71,7 +71,7 @@ describe("Planner", () => {
 			detectedFramework: "nextjs",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/nextjs");
+		expect(plan.install?.dependencies).toContain("@arkenv/nextjs@1");
 		expect(plan.files.some((f) => f.path.endsWith("env.d.ts"))).toBe(false);
 		expect(plan.bootstrap).toBeDefined();
 		expect(plan.bootstrap?.framework).toBe("nextjs");
@@ -88,7 +88,7 @@ describe("Planner", () => {
 			detectedFramework: "nextjs",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/nextjs");
+		expect(plan.install?.dependencies).toContain("@arkenv/nextjs@1");
 		expect(plan.bootstrap).toBeDefined();
 		expect(plan.bootstrap?.disableCodegen).toBe(true);
 		expect(plan.metadata.disableCodegen).toBe(true);
@@ -104,7 +104,7 @@ describe("Planner", () => {
 			detectedFramework: "nuxt",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/nuxt");
+		expect(plan.install?.dependencies).toContain("@arkenv/nuxt@1");
 		expect(plan.bootstrap).toBeDefined();
 		expect(plan.bootstrap?.framework).toBe("nuxt");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
@@ -147,11 +147,11 @@ describe("Planner", () => {
 			detectedFramework: "nextjs",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/nextjs");
-		expect(plan.install?.dependencies).toContain("@arkenv/standard");
+		expect(plan.install?.dependencies).toContain("@arkenv/nextjs@1");
+		expect(plan.install?.dependencies).toContain("@arkenv/standard@1");
 		expect(plan.install?.dependencies).toContain("zod");
 		expect(plan.install?.dependencies).not.toContain("arktype");
-		expect(plan.install?.dependencies).not.toContain("@arkenv/core");
+		expect(plan.install?.dependencies).not.toContain("@arkenv/core@1");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
 		expect(envFile?.content).toContain('import arkenv from "@/.arkenv"');
 		expect(envFile?.content).toContain('import * as z from "zod"');
@@ -187,8 +187,8 @@ describe("Planner", () => {
 			detectedFramework: "nuxt",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/nuxt");
-		expect(plan.install?.dependencies).toContain("@arkenv/standard");
+		expect(plan.install?.dependencies).toContain("@arkenv/nuxt@1");
+		expect(plan.install?.dependencies).toContain("@arkenv/standard@1");
 		expect(plan.install?.dependencies).toContain("zod");
 		expect(plan.install?.dependencies).not.toContain("arktype");
 		const envFile = plan.files.find((f) => f.path.endsWith("env.ts"));
@@ -204,10 +204,10 @@ describe("Planner", () => {
 				options: { ...defaultState.options, framework, validator: "zod" },
 				detectedFramework: framework,
 			});
-			expect(plan.install?.dependencies).toContain("@arkenv/standard");
+			expect(plan.install?.dependencies).toContain("@arkenv/standard@1");
 			expect(plan.install?.dependencies).toContain("zod");
 			expect(plan.install?.dependencies).not.toContain("arktype");
-			expect(plan.install?.dependencies).not.toContain("@arkenv/core");
+			expect(plan.install?.dependencies).not.toContain("@arkenv/core@1");
 		}
 	});
 
@@ -220,9 +220,9 @@ describe("Planner", () => {
 		"bun-fullstack",
 	] as const)("installs the matching engine directly on %s", (framework) => {
 		for (const [validator, engine, otherEngine] of [
-			["arktype", "@arkenv/core", "@arkenv/standard"],
-			["zod", "@arkenv/standard", "@arkenv/core"],
-			["valibot", "@arkenv/standard", "@arkenv/core"],
+			["arktype", "@arkenv/core@1", "@arkenv/standard@1"],
+			["zod", "@arkenv/standard@1", "@arkenv/core@1"],
+			["valibot", "@arkenv/standard@1", "@arkenv/core@1"],
 		] as const) {
 			const deps = createPlan({
 				...defaultState,
@@ -443,7 +443,7 @@ describe("Planner", () => {
 			},
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/standard");
+		expect(plan.install?.dependencies).toContain("@arkenv/standard@1");
 		expect(plan.install?.dependencies).toContain("valibot");
 		expect(plan.install?.dependencies).toContain("@valibot/to-json-schema");
 		expect(plan.files[0]?.content).toContain(
@@ -463,7 +463,7 @@ describe("Planner", () => {
 			detectedFramework: "bun-fullstack",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).toContain("@arkenv/bun-plugin");
+		expect(plan.install?.dependencies).toContain("@arkenv/bun-plugin@1");
 		expect(plan.files.some((f) => f.path.endsWith("bun-env.d.ts"))).toBe(false);
 		expect(plan.bootstrap?.framework).toBe("bun-fullstack");
 		expect(plan.bootstrap?.bunFeatures).toContain("serve");
@@ -480,7 +480,7 @@ describe("Planner", () => {
 			detectedFramework: "bun-fullstack",
 		};
 		const plan = createPlan(state);
-		expect(plan.install?.dependencies).not.toContain("@arkenv/bun-plugin");
+		expect(plan.install?.dependencies).not.toContain("@arkenv/bun-plugin@1");
 		expect(plan.files.some((f) => f.path.endsWith("bun-env.d.ts"))).toBe(false);
 		expect(plan.bootstrap?.framework).toBe("bun-fullstack");
 	});

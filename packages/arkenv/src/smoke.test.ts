@@ -1,6 +1,7 @@
 import { exec as execCallback } from "node:child_process";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -151,6 +152,33 @@ describe("cli smoke tests", () => {
 			expect(envFileExists).toBe(true);
 		} finally {
 			await fs.rm(tempDir, { recursive: true, force: true });
+		}
+	});
+
+	it("uses the working directory in yarn dlx, which sets INIT_CWD to a temporary project", async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), "arkenv-yarn-dlx-"));
+		const project = path.join(root, "project");
+		const dlx = path.join(root, "dlx");
+		for (const dir of [project, dlx]) {
+			await fs.mkdir(dir);
+			await fs.writeFile(path.join(dir, "package.json"), "{}");
+		}
+
+		try {
+			await exec(`node ${cliPath} init --agent --yes --force`, {
+				cwd: project,
+				env: {
+					...process.env,
+					INIT_CWD: dlx,
+					PROJECT_CWD: dlx,
+					SKIP_INSTALL: "true",
+				},
+			});
+
+			expect(await fs.readdir(project)).toContain("env.ts");
+			expect(await fs.readdir(dlx)).toEqual(["package.json"]);
+		} finally {
+			await fs.rm(root, { recursive: true, force: true });
 		}
 	});
 

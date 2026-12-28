@@ -190,7 +190,7 @@ describe("NodeWorkspace", () => {
 		vi.stubEnv("PATH", `${tempDir}${path.delimiter}${process.env.PATH}`);
 
 		try {
-			const args = ["install", "@arkenv/core", "arktype@2"];
+			const args = ["install", "@arkenv/core@1", "arktype@2"];
 			await workspace.execute("npm", args, tempDir);
 			const received = await fsp.readFile(
 				path.join(tempDir, "args.txt"),
