@@ -149,8 +149,33 @@ validates the ones on the machine where it runs.
 ### Ahead-of-time compilation
 
 Elysia 2 can compile your routes during the build with its `aot` plugin.
-To do that, it imports your app, and that import validates the environment
-variables. Give the build placeholder values for the required ones:
+The plugin needs the entry file to export your app:
+
+```ts title="src/index.ts"
+import { app } from "./app";
+import { env } from "./env";
+
+app.listen(env.PORT);
+
+export { app };
+```
+
+```ts title="build.ts"
+import { aot } from "elysia/plugin/aot/bun";
+
+await Bun.build({
+  entrypoints: ["src/index.ts"],
+  outdir: "dist",
+  target: "bun",
+  plugins: [aot("src/index.ts", { target: "bun" })],
+});
+
+process.exit(0);
+```
+
+To compile the routes, the plugin imports your app, and that import
+validates the environment variables. Give the build placeholder values for
+the required ones:
 
 ```bash title="Terminal"
 DATABASE_URL=postgres://localhost:5432/build bun run build.ts
@@ -195,9 +220,24 @@ passes on only the variables that start with `BUN_PUBLIC_`. Follow
 
 ## 7. Node.js
 
-Elysia runs on Node.js with its `@elysia/node` adapter, and `src/env.ts`
-stays the same. Node.js doesn't load `.env` by itself, so pass the file:
+On Node.js, Elysia needs its adapter. `src/env.ts` stays the same:
+
+```package-install
+npm install @elysia/node@rc
+```
+
+```ts title="src/app.ts"
+import { node } from "@elysia/node";
+import { Elysia } from "elysia";
+
+export const app = new Elysia({ adapter: node() }).get("/", () => "Hello");
+```
+
+Node.js doesn't load `.env` by itself, so pass the file to your runner:
 
 ```bash title="Terminal"
-node --env-file=.env dist/index.js
+npx tsx --env-file=.env src/index.ts
 ```
+
+For a production build, follow
+[Elysia's Node.js guide](https://elysiajs.com/integrations/node).

@@ -2,9 +2,9 @@
 "arkenv": patch
 ---
 
-#### Add an Elysia 2 example
+#### Support the new Elysia 2 example in `arkenv init`
 
-`arkenv init --example with-elysia` now sets up an [Elysia 2](https://elysiajs.com) server that validates its environment variables before it starts:
+`arkenv init --example with-elysia` now fills in `.env` for the new [Elysia 2](https://elysiajs.com) example, so the server starts right away. The example is also listed when you're offline.
 
 ```bash
 bunx arkenv init my-server --example with-elysia
