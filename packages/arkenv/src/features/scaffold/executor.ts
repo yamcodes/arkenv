@@ -34,7 +34,11 @@ export class Executor {
 				s.stop("Starting new project scaffolding...");
 				this.reporter.step(`Cloning example ${code(plan.clone.example)}...`);
 
-				await cloneExample(this.workspace, plan.clone);
+				await cloneExample(
+					this.workspace,
+					plan.clone,
+					plan.metadata.packageManager,
+				);
 
 				s.start("Scaffolding complete, finalizing...");
 			}

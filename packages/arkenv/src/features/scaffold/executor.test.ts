@@ -229,6 +229,43 @@ describe("Executor", () => {
 		);
 	});
 
+	it.each([
+		{ packageManager: "pnpm", inExample: true, removed: false },
+		{ packageManager: "nub", inExample: true, removed: true },
+		{ packageManager: "nub", inExample: false, removed: false },
+	] as const)("handles an example's pnpm-workspace.yaml: $packageManager, in example: $inExample", async ({
+		packageManager,
+		inExample,
+		removed,
+	}) => {
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue(
+			(inExample
+				? ["package.json", "pnpm-workspace.yaml"]
+				: ["package.json"]) as never,
+		);
+
+		await executor.execute({
+			...defaultPlan,
+			metadata: { ...defaultPlan.metadata, mode: "new", packageManager },
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "basic",
+				targetName: "my-project",
+				targetDir: "/some/parent/my-project",
+			},
+		});
+
+		const removedPaths = vi.mocked(fsp.rm).mock.calls.map(([file]) => file);
+		expect(
+			removedPaths.includes(
+				path.join("/some/parent/my-project", "pnpm-workspace.yaml"),
+			),
+		).toBe(removed);
+	});
+
 	it("executes a plan for a new project with name '.' (cloned into cwd)", async () => {
 		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
 			JSON.stringify({ name: "old-name" }),

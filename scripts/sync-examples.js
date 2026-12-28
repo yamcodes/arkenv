@@ -11,6 +11,9 @@
  * Examples without a playground are maintained by hand. For those, only the
  * ArkEnv package versions are updated.
  *
+ * Examples whose dependencies need a build script also get a
+ * `pnpm-workspace.yaml` that approves it, based on `allowScripts`.
+ *
  * Usage:
  *   node scripts/sync-examples.js           # Sync all examples
  *   node scripts/sync-examples.js --check   # Check if examples are in sync (for CI)
@@ -20,6 +23,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { argv } from "node:process";
 import { PLAYGROUNDS_DIR } from "./sync-lib/constants.js";
+import { syncPnpmWorkspaces } from "./sync-lib/pnpm-workspace.js";
 import { syncRenovateConfig } from "./sync-lib/renovate.js";
 import { syncStandaloneExamples } from "./sync-lib/standalone.js";
 import { syncPlayground } from "./sync-lib/sync.js";
@@ -94,6 +98,14 @@ function main() {
 		hasChanges = true;
 		for (const name of outdated) {
 			console.log(`\n  ✗ ${name} has outdated ArkEnv versions.`);
+		}
+	}
+
+	const outdatedWorkspaces = syncPnpmWorkspaces(checkOnly);
+	if (checkOnly && outdatedWorkspaces.length > 0) {
+		hasChanges = true;
+		for (const name of outdatedWorkspaces) {
+			console.log(`\n  ✗ ${name} has an outdated pnpm-workspace.yaml.`);
 		}
 	}
 
