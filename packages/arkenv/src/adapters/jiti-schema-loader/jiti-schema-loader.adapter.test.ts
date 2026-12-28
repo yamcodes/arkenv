@@ -583,6 +583,105 @@ describe("JitiSchemaLoaderAdapter", {
 		});
 	});
 
+	describe.each([
+		{
+			packageName: "@arkenv/nextjs",
+			source: `
+			import arkenv from "@/.arkenv";
+			export const env = arkenv({
+				DATABASE_URL: "string",
+				NEXT_PUBLIC_PORT: "number",
+				APP_NAME: "string",
+				NODE_ENV: "'test' | 'production' = 'test'",
+			}, { exposeToClient: ["APP_NAME"] });
+			`,
+		},
+		{
+			packageName: "@arkenv/nextjs/standard",
+			source: `
+			import { arkenv } from "@/.arkenv";
+			import * as z from "zod";
+			export const env = arkenv({
+				DATABASE_URL: z.string(),
+				NEXT_PUBLIC_PORT: z.coerce.number(),
+				APP_NAME: z.string(),
+				NODE_ENV: z.enum(["test", "production"]).default("test"),
+			}, { exposeToClient: ["APP_NAME"] });
+			`,
+		},
+	])("generated $packageName factory", ({ packageName, source }) => {
+		// Fails on import, so the tests also prove which entry is used.
+		const otherEntry =
+			packageName === "@arkenv/nextjs"
+				? "@arkenv/nextjs/standard"
+				: "@arkenv/nextjs";
+		const loader = new JitiSchemaLoaderAdapter({
+			jitiAliases: { ...jitiAliases, [otherEntry]: "/wrong-entry" },
+		});
+		let schemaPath: string;
+
+		beforeEach(async () => {
+			schemaPath = path.join(tempDir, "src/env.ts");
+			await fsp.mkdir(path.dirname(schemaPath));
+			await fsp.writeFile(schemaPath, source);
+			await fsp.writeFile(
+				path.join(tempDir, "next.config.ts"),
+				`import { withArkEnv } from "${packageName}/config";\nexport default withArkEnv({});\n`,
+			);
+			await fsp.writeFile(
+				path.join(tempDir, "tsconfig.json"),
+				JSON.stringify({
+					compilerOptions: {
+						paths: { "@/*": ["./src/*"], "@/.arkenv": ["./.arkenv/index.ts"] },
+					},
+				}),
+			);
+		});
+
+		async function expectSchemaWorks() {
+			const result = await loader.load({ schemaPath });
+			expect(result.ok && result.keys.map((key) => key.name).sort()).toEqual([
+				"APP_NAME",
+				"DATABASE_URL",
+				"NEXT_PUBLIC_PORT",
+				"NODE_ENV",
+			]);
+
+			const valid = {
+				DATABASE_URL: "db",
+				NEXT_PUBLIC_PORT: "3000",
+				APP_NAME: "app",
+			};
+			expect(await loader.validate({ schemaPath }, valid)).toEqual({
+				ok: true,
+			});
+
+			const invalid = await loader.validate(
+				{ schemaPath },
+				{ NEXT_PUBLIC_PORT: "not-a-number" },
+			);
+			expect(
+				!invalid.ok &&
+					invalid.kind === "validation" &&
+					invalid.issues.map((issue) => issue.path).sort(),
+			).toEqual(["APP_NAME", "DATABASE_URL", "NEXT_PUBLIC_PORT"]);
+		}
+
+		it("works without the .arkenv folder, and doesn't create it", async () => {
+			await expectSchemaWorks();
+			expect(fs.existsSync(path.join(tempDir, ".arkenv"))).toBe(false);
+		});
+
+		it("ignores an .arkenv folder that is out of date", async () => {
+			await fsp.mkdir(path.join(tempDir, ".arkenv"));
+			await fsp.writeFile(
+				path.join(tempDir, ".arkenv/index.ts"),
+				`throw new Error("out of date");`,
+			);
+			await expectSchemaWorks();
+		});
+	});
+
 	describe("validate", () => {
 		it("validates an ArkType schema successfully against a matching environment", async () => {
 			const schemaPath = path.join(tempDir, "env.ts");
