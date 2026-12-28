@@ -1,8 +1,8 @@
 # Keeping `arkenv init` and the libraries it installs compatible
 
-Living evaluation, not an ADR. The decision itself is recorded in [ADR 0038](../adr/0038-init-respects-release-age-limits.md).
+Living evaluation, not an ADR. Update this file if the options are reopened.
 
-**Status:** working note for [#2299](https://github.com/yamcodes/arkenv/issues/2299). **Chosen public story:** `A3 + B2 + C1`.
+**Status:** accepted as [ADR 0038](../adr/0038-init-respects-release-age-limits.md) for [#2299](https://github.com/yamcodes/arkenv/issues/2299). **Chosen public story:** `A3 + B2 + C1`.
 
 ## Problem
 
