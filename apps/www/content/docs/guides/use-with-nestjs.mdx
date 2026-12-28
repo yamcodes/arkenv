@@ -9,6 +9,28 @@ Nest builds modules, providers, and database connections inside
 
 ## 1. Setup
 
+Install ArkEnv with the validator you use:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```package-install
+    npm install @arkenv/core arktype
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```package-install
+    npm install @arkenv/standard zod
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```package-install
+    npm install @arkenv/standard valibot @valibot/to-json-schema
+    ```
+  </Tab>
+</Tabs>
+
 Declare the schema in `src/env.ts` and export `env`. Importing that
 module is the validation step. Controllers and services then read the
 typed object directly.
@@ -63,17 +85,21 @@ typed object directly.
 
 Import `env` directly across your controllers, services, and modules:
 
-```ts title="src/app.service.ts"
+```ts title="src/database.service.ts"
 import { Injectable } from "@nestjs/common";
-import { env } from "./env";
+import { env } from "./env.js";
 
 @Injectable()
-export class AppService {
-  getDatabaseUrl(): string {
-    return env.DATABASE_URL;
-  }
+export class DatabaseService {
+  readonly url = env.DATABASE_URL;
 }
 ```
+
+<Callout type="info" title="Using CommonJS?">
+  New NestJS 12 projects are ES modules, where relative imports end in
+  `.js`. In a CommonJS project, such as one made with NestJS 11, leave
+  the extension out: `./env`.
+</Callout>
 
 ## 2. Fail-fast entrypoint
 
@@ -81,16 +107,19 @@ Import `env` at the top of `src/main.ts`, before
 `NestFactory.create()`, so a bad variable stops the process first.
 
 ```ts title="src/main.ts"
-import { env } from "./env";
+import { env } from "./env.js";
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app.module";
+import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   await app.listen(env.PORT);
 }
-bootstrap();
+await bootstrap();
 ```
+
+CommonJS has no top-level `await`, so end the file with
+`void bootstrap();` there.
 
 ## 3. Execution
 
@@ -98,17 +127,66 @@ ArkEnv does not load `.env` files. Nest has to put those values on
 `process.env` before `src/env.ts` evaluates. On Node.js 20.6+ and
 `@nestjs/cli` 11+, pass the native `--env-file` flag:
 
-```bash
-nest start --env-file .env
+```json title="package.json"
+{
+  "scripts": {
+    "start": "nest start --env-file .env",
+    "start:dev": "nest start --watch --env-file .env",
+    "start:debug": "nest start --debug --watch --env-file .env"
+  }
+}
 ```
 
 On `@nestjs/cli` 10 and earlier, build the app first and run
 `node --env-file=.env dist/main.js`.
 
 In production, the platform or container injects the variables before
-the Node process starts.
+the Node process starts, so `start:prod` stays as it is. To try the
+production build on your machine, run
+`node --env-file=.env dist/main.js`.
 
-## 4. Optional DI provider
+## 4. Tests
+
+A test that imports a service also imports `src/env.ts`, so validation
+runs there too. Without values for the required variables, the test file
+fails before its first test.
+
+### Vitest
+
+New NestJS 12 projects use Vitest. Set the values in `vitest.config.ts`
+and `vitest.config.e2e.ts`:
+
+```ts title="vitest.config.ts"
+export default defineConfig({
+  test: {
+    env: {
+      DATABASE_URL: "postgres://localhost:5432/test",
+    },
+    // ...the options you already have
+  },
+});
+```
+
+### Jest
+
+CommonJS projects use Jest. ArkEnv is published as ES modules, which Jest
+can load from CommonJS on Node.js 24.9+ with the
+`--experimental-vm-modules` flag. Put the test values in `.env.test` and
+pass both flags to Node.js:
+
+```json title="package.json"
+{
+  "scripts": {
+    "test": "node --env-file=.env.test --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:e2e": "node --env-file=.env.test --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
+  }
+}
+```
+
+The other Jest scripts, such as `test:watch` and `test:cov`, need both flags
+too.
+
+## 5. Optional DI provider
 
 <Callout type="info" title="Happy importing env directly?">
   Skip this section. A normal import is the default. A provider is for
@@ -119,7 +197,7 @@ Register `env` with a `Symbol` token when a service should receive it
 through `@Inject` instead of importing the module:
 
 ```ts title="src/env.provider.ts"
-import { env } from "./env";
+import { env } from "./env.js";
 
 export const ENV = Symbol("ENV");
 export type Env = typeof env;
@@ -130,9 +208,24 @@ export const EnvProvider = {
 };
 ```
 
-Register `EnvProvider` in your module's `providers` array (and `exports` if used across modules), then inject `ENV` into services using `@Inject(ENV) private readonly env: Env`.
+Register `EnvProvider` in your module's `providers` array (and `exports`
+if other modules use it), then inject `ENV`:
 
-## 5. Why avoid ConfigModule validation
+```ts title="src/database.service.ts"
+import { Inject, Injectable } from "@nestjs/common";
+import { ENV, type Env } from "./env.provider.js";
+
+@Injectable()
+export class DatabaseService {
+  constructor(@Inject(ENV) private readonly env: Env) {}
+}
+```
+
+Keep `type` in the `Env` import. NestJS projects compile with
+`isolatedModules` and `emitDecoratorMetadata`, and TypeScript rejects a
+plain import of a type in a decorated constructor.
+
+## 6. Why avoid ConfigModule validation
 
 <Callout type="warn" title="Leave validationSchema alone">
   Do not pass an ArkEnv schema into `@nestjs/config`'s
@@ -140,7 +233,7 @@ Register `EnvProvider` in your module's `providers` array (and `exports` if used
   instead.
 </Callout>
 
-Starting in `@nestjs/config` 12, `validationSchema` supports Standard Schema validators, but `@nestjs/config` passes raw string environment variables directly to the schema without automatic type coercion. A non-coercing validator (like ArkType's `number.port` or Zod's `z.number()`) rejects `"3000"` with a type error instead of parsing it. In `@nestjs/config` 11 and earlier, `validationSchema` doesn't support Standard Schema validators.
+Starting in `@nestjs/config` 12, `validationSchema` supports Standard Schema validators, but `@nestjs/config` passes raw string environment variables directly to the schema without automatic type coercion. A non-coercing validator (like ArkType's `number` or Zod's `z.number()`) rejects `"3000"` with a type error instead of parsing it. In `@nestjs/config` 11 and earlier, `validationSchema` doesn't support Standard Schema validators.
 
 Using ArkEnv directly in `src/env.ts` handles string coercion automatically and fails immediately before NestJS initializes.
 
