@@ -119,6 +119,21 @@ pnpm arkenv check [options]
 - `--env-file <path>`: Specify one or more custom environment files to load.
 - `--json`: Output structured JSON diagnostics to stdout.
 
+### `audit`
+
+Check the code against your schema file. Finds variables that are missing from the schema, server variables in client code, public secrets, direct `process.env` reads, and unused variables. Needs `arkenv` 1.1 or later, but no environment values.
+
+```bash
+pnpm arkenv audit [options]
+```
+
+#### Options:
+- `--schema, -s <path>`: Explicit path to the schema module (overrides convention discovery).
+- `--ignore <glob>`: Leave files or folders out of the results (repeatable). Tests and `*.config.*` files are always left out.
+- `--json`: Output structured JSON diagnostics to stdout.
+
+Exit code `4` means there are errors. Warnings alone exit `0`.
+
 ---
 
 ## Defining Schemas & Importing `env`

@@ -1,0 +1,185 @@
+---
+title: audit
+description: Compare the environment variables your code reads with your schema.
+---
+
+[`arkenv check`](/docs/reference/check) tells you whether your environment
+matches the schema. `arkenv audit` tells you whether your code does. It
+reads your source files and finds variables that are missing from
+`env.ts`, server variables that ended up in client code, and variables
+that nothing uses anymore.
+
+Run it in CI to catch a new `process.env` read before it reaches
+production. It doesn't need any environment values, so the job needs no
+secrets.
+
+```package-install
+npx arkenv audit
+```
+
+[Global flags](/docs/reference#global-flags) (`--quiet`, `--json`,
+`--agent`, `--help`) apply here too.
+
+## Usage
+
+```txt title="Terminal"
+arkenv audit [options]
+```
+
+Each finding shows the file, the line, and what's wrong:
+
+```txt title="Terminal"
+✘ 2 errors
+  app/checkout/page.tsx:14  STRIPE_KEY isn't in env.ts
+  components/status.tsx:8   DATABASE_URL is only available on the server
+⚠ 1 warning
+  env.ts:9  OLD_API_URL is never used
+```
+
+Errors exit with code `4`, the same code that `check` uses for findings.
+Warnings alone exit with code `0`, so they never fail CI. When the schema
+is missing or can't be loaded, `audit` exits with code `2`.
+
+When there is nothing to report, you see one line:
+
+```txt title="Terminal"
+✔ No issues found — your code matches the schema
+```
+
+## What it finds
+
+Errors are problems that are worth stopping a build for. Warnings are
+worth a look, but can be fine in your project.
+
+| Finding                       | Level   | Code                              |
+| ----------------------------- | ------- | --------------------------------- |
+| Missing from the schema       | Error   | `AUDIT.MISSING_FROM_SCHEMA`       |
+| Server variable in client code | Error  | `AUDIT.SERVER_VARIABLE_IN_CLIENT` |
+| Public secret                 | Error   | `AUDIT.PUBLIC_SECRET`             |
+| Direct access                 | Warning | `AUDIT.DIRECT_ACCESS`             |
+| Unused variable               | Warning | `AUDIT.UNUSED_VARIABLE`           |
+| Unreadable file               | Warning | `AUDIT.UNREADABLE_FILE`           |
+
+- **Missing from the schema**: the code reads `process.env.STRIPE_KEY`, but
+  `env.ts` doesn't declare it, so nothing validates it.
+- **Server variable in client code**: a client file reads a variable that
+  has no public prefix and isn't in
+  [`exposeToClient`](/docs/reference/options).
+- **Public secret**: a variable such as `NEXT_PUBLIC_DATABASE_URL` or
+  `VITE_STRIPE_SECRET_KEY` has a prefix that ships it to the browser. Names
+  that end in `API_KEY` or `TOKEN` are allowed, because services such as
+  Firebase and Mapbox give you keys that are meant for the browser.
+- **Direct access**: the variable is in the schema, but the code reads it
+  from `process.env` or `import.meta.env`. You get the raw string instead
+  of the validated value.
+- **Unused variable**: nothing in the project reads it. Another package or a
+  deploy script might, so check before you remove it.
+- **Unreadable file**: the file has a syntax error, so `audit` skipped it.
+
+`audit` reads JavaScript and TypeScript files, and the scripts and templates
+of Vue, Svelte, and Astro files. Variables that Node.js, Next.js, or Vite set
+themselves, such as `NODE_ENV` and `import.meta.env.DEV`, don't have to be in
+the schema.
+
+### What it can't see
+
+Some reads can't be found by looking at the code:
+
+- A computed name, such as `process.env[name]`, isn't reported.
+- A read through another library, such as NestJS's
+  `configService.get("PORT")`, doesn't count as a use of `PORT`.
+- When a file passes the whole `env` object to something else, any variable
+  could be used there, so `audit` doesn't report unused variables.
+
+## Options
+
+These flags are specific to `audit`.
+
+### `--schema <path>` / `-s`
+
+Explicit path to the schema module. It works
+[the same way as in `check`](/docs/reference/check#--schema-path---s).
+
+```package-install
+npx arkenv audit --schema ./src/config/env.ts
+```
+
+### `--ignore <glob>`
+
+Leave files or folders out of the results. You can repeat this flag. Use it
+for build scripts that run before `env.ts` can be imported:
+
+```package-install
+npx arkenv audit --ignore "bin/**" --ignore "scripts/**"
+```
+
+Tests and `*.config.*` files are always left out. A variable that an ignored
+file reads still counts as used.
+
+### `--json` / `-j`
+
+Write a settlement envelope to stdout. As with `check`, findings are
+`ok: true`, because the command completed. Read `exitCode` to tell whether
+there are errors:
+
+```json
+{
+  "ok": true,
+  "commandId": "audit",
+  "result": {
+    "schema": { "path": "env.ts" },
+    "files": 42,
+    "errors": 1,
+    "warnings": 0
+  },
+  "exitCode": 4,
+  "diagnostics": [
+    {
+      "code": "AUDIT.MISSING_FROM_SCHEMA",
+      "severity": "error",
+      "summary": "STRIPE_KEY isn't in env.ts",
+      "where": { "path": "app/checkout/page.tsx", "line": 14 },
+      "meta": { "key": "STRIPE_KEY" },
+      "nextActions": [
+        {
+          "kind": "edit-file",
+          "label": "Add STRIPE_KEY to env.ts and read it from env",
+          "where": { "path": "app/checkout/page.tsx", "line": 14 }
+        }
+      ]
+    }
+  ],
+  "nextActions": [
+    {
+      "kind": "edit-file",
+      "label": "Add STRIPE_KEY to env.ts and read it from env",
+      "where": { "path": "app/checkout/page.tsx", "line": 14 }
+    }
+  ]
+}
+```
+
+## CI/CD integration
+
+Add a step after your install step:
+
+```yaml title=".github/workflows/ci.yml"
+- run: npm ci
+- name: Check the code against env.ts
+  run: npx arkenv audit
+```
+
+<Callout type="info" title="On Next.js?">
+  `env.ts` imports the generated `.arkenv` folder, which isn't in git. Run
+  `audit` after `next build`, so the folder exists.
+</Callout>
+
+## Next steps
+
+<Cards>
+  <Card href="/docs/reference/check" title="check" description="Validate environment variables against the schema." />
+
+  <Card href="/docs/core-concepts/client-vs-server" title="Client vs server" description="Keep server variables out of client code." />
+
+  <Card href="/docs/reference/agent-plugin" title="@arkenv/agent-plugin" description="Let your coding agent find raw access and secret leaks." />
+</Cards>

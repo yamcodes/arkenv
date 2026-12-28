@@ -935,13 +935,16 @@ importers:
 
   packages/agent-plugin:
     dependencies:
+      '@babel/parser':
+        specifier: ^7.29.7
+        version: 7.29.9
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.30.1(zod@4.6.6)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.2
     devDependencies:
+      '@repo/audit':
+        specifier: workspace:*
+        version: link:../internal/audit
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
@@ -951,12 +954,18 @@ importers:
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vitest:
         specifier: 'catalog:'
         version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/arkenv:
     dependencies:
+      '@babel/parser':
+        specifier: ^7.29.7
+        version: 7.29.9
       '@clack/prompts':
         specifier: ^1.3.0
         version: 1.8.1
@@ -985,6 +994,9 @@ importers:
         specifier: ^2.4.5
         version: 2.9.1
     devDependencies:
+      '@repo/audit':
+        specifier: workspace:*
+        version: link:../internal/audit
       '@repo/log':
         specifier: workspace:*
         version: link:../internal/log
@@ -994,9 +1006,15 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
+      '@types/picomatch':
+        specifier: ^4.0.2
+        version: 4.0.3
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0
+      picomatch:
+        specifier: ^4.0.3
+        version: 4.0.7
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)
@@ -1201,6 +1219,28 @@ importers:
       tailwindcss:
         specifier: 4.2.4
         version: 4.2.4
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.11(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.5(@types/node@26.6.5)(@vitest/expect@4.1.5)(@vitest/ui@4.1.5)(jsdom@29.1.1)(vite@8.0.10(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/internal/audit:
+    dependencies:
+      '@babel/parser':
+        specifier: ^7.29.7
+        version: 7.29.9
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.5
+      rimraf:
+        specifier: 'catalog:'
+        version: 6.1.3
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)
@@ -7407,6 +7447,9 @@ packages:
 
   '@types/node@26.6.5':
     resolution: {integrity: sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==}
+
+  '@types/picomatch@4.0.3':
+    resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
   '@types/react-dom@19.2.3':
     resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
@@ -19659,6 +19702,8 @@ snapshots:
   '@types/node@26.6.5':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/picomatch@4.0.3': {}
 
   '@types/react-dom@19.2.3(@types/react@19.2.14)':
     dependencies:

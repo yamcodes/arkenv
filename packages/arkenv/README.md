@@ -23,6 +23,11 @@ npm install @arkenv/core
 npm install -D arkenv
 ```
 
+```sh
+npx arkenv check # does the environment match the schema?
+npx arkenv audit # does the code match the schema?
+```
+
 ## Related
 
 - [ArkEnv](https://arkenv.js.org) - Core library and docs

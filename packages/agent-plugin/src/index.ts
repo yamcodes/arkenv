@@ -4,7 +4,7 @@ export {
 	isEnvModule,
 	isPrefixViolation,
 	looksLikeSecret,
-} from "./audit/rules";
+} from "@repo/audit";
 export { auditProject, auditSource } from "./audit/scan";
 export type {
 	AuditDiagnostic,

@@ -9,7 +9,14 @@ export default defineConfig({
 	shims: true,
 	sourcemap: false,
 	deps: {
-		alwaysBundle: ["@repo/log", "@clack/prompts", "@repo/utils", "picocolors"],
+		alwaysBundle: [
+			"@repo/audit",
+			"@repo/log",
+			"@clack/prompts",
+			"@repo/utils",
+			"picocolors",
+			"picomatch",
+		],
 		// Opt out of tsdown's bundled-deps hint; alwaysBundle is the single policy.
 		onlyBundle: false,
 	},

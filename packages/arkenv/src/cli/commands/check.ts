@@ -9,13 +9,11 @@ import {
 	shouldRedact,
 } from "@repo/utils";
 import { parseDotenv } from "@/features/check/dotenv";
-import { resolveSchemaPath } from "@/features/schema-loader";
-import {
-	type LoggerPort,
-	type ProjectScannerPort,
-	SCHEMA_LOAD_ERROR_CODES,
-	type SchemaLoaderPort,
-	type WorkspacePort,
+import type {
+	LoggerPort,
+	ProjectScannerPort,
+	SchemaLoaderPort,
+	WorkspacePort,
 } from "@/shared/ports";
 import {
 	type Diagnostic,
@@ -23,6 +21,7 @@ import {
 	PROTOCOL_ERROR_CODES,
 	sanitizeSecretText,
 } from "@/shared/protocol";
+import { loadSchema } from "./load-schema";
 
 /**
  * Input parameters for the 'check' command.
@@ -53,10 +52,10 @@ export class CheckUseCase {
 	 * @param schemaLoader Port for importing, capturing, and validating schemas
 	 */
 	constructor(
-		private readonly logger: LoggerPort,
-		private readonly workspace: WorkspacePort,
-		private readonly scanner: ProjectScannerPort,
-		private readonly schemaLoader: SchemaLoaderPort,
+		readonly logger: LoggerPort,
+		readonly workspace: WorkspacePort,
+		readonly scanner: ProjectScannerPort,
+		readonly schemaLoader: SchemaLoaderPort,
 	) {}
 
 	/**
@@ -67,7 +66,6 @@ export class CheckUseCase {
 	 */
 	async execute(input: CheckInput): Promise<number> {
 		const cwd = input.cwd ?? process.cwd();
-		const requestedSchema = input.schema;
 		const isJson = Boolean(this.logger.isJson || input.isJson || input.isAgent);
 
 		// 1. Detect framework to suggest appropriate .env file (e.g. .env.local for Next.js)
@@ -81,123 +79,20 @@ export class CheckUseCase {
 			// Default to .env if scanner fails
 		}
 
-		// 2. Locate schema file
-		const schemaPath = await resolveSchemaPath(
-			cwd,
-			this.workspace,
-			this.scanner,
-			requestedSchema,
+		// 2. Locate the schema and load it under capture mode
+		const loaded = await loadSchema(
+			{
+				commandId: "check",
+				cwd,
+				isJson,
+				...(input.schema !== undefined ? { schema: input.schema } : {}),
+			},
+			this,
 		);
-		if (!schemaPath) {
-			const summary = requestedSchema
-				? `Schema file not found at "${path.resolve(cwd, requestedSchema)}".`
-				: "Could not locate your schema file. Place it at a convention path (env.ts or src/env.ts) or specify --schema <path>.";
+		if (!loaded.ok) return loaded.exitCode;
+		const { schemaPath, relSchemaPath } = loaded;
 
-			const nextActions: NextAction[] = [
-				{
-					kind: "run-command",
-					label: "Initialize a new ArkEnv schema",
-					command: "{bin} init",
-				},
-			];
-
-			if (isJson) {
-				this.logger.reportErrored({
-					ok: false,
-					commandId: "check",
-					error: {
-						code: PROTOCOL_ERROR_CODES.CLI_SCHEMA_NOT_FOUND,
-						severity: "error",
-						summary,
-						why: "The schema file could not be found via --schema or convention paths.",
-						docsUrl: "https://arkenv.js.org/docs/reference/check",
-						nextActions,
-					},
-					diagnostics: [],
-					nextActions,
-				});
-			} else {
-				this.logger.error(summary);
-			}
-			return 2;
-		}
-
-		const relSchemaPath = path.relative(cwd, schemaPath) || schemaPath;
-
-		// 3. Load schema under capture mode to verify validity
-		const loadResult = await this.schemaLoader.load({ schemaPath });
-		if (!loadResult.ok) {
-			const summary = sanitizeSecretText(loadResult.message);
-			if (loadResult.code === SCHEMA_LOAD_ERROR_CODES.ERR_INSPECT_NO_CALL) {
-				const nextActions: NextAction[] = [
-					{
-						kind: "run-command",
-						label: "Initialize a new ArkEnv schema",
-						command: "{bin} init",
-					},
-				];
-
-				if (isJson) {
-					this.logger.reportErrored({
-						ok: false,
-						commandId: "check",
-						error: {
-							code: PROTOCOL_ERROR_CODES.CLI_SCHEMA_NOT_FOUND,
-							severity: "error",
-							summary,
-							where: { path: relSchemaPath },
-							nextActions,
-						},
-						diagnostics: [],
-						nextActions,
-					});
-				} else {
-					this.logger.error(summary);
-				}
-				return 2;
-			}
-
-			const whyText = loadResult.cause
-				? sanitizeSecretText(
-						loadResult.cause instanceof Error
-							? (loadResult.cause.stack ?? loadResult.cause.message)
-							: String(loadResult.cause),
-					)
-				: undefined;
-
-			const nextActions: NextAction[] = [
-				{
-					kind: "edit-file",
-					label: `Fix errors in ${relSchemaPath}`,
-					where: { path: relSchemaPath },
-				},
-			];
-
-			if (isJson) {
-				this.logger.reportErrored({
-					ok: false,
-					commandId: "check",
-					error: {
-						code: PROTOCOL_ERROR_CODES.CLI_SCHEMA_NOT_FOUND,
-						severity: "error",
-						summary,
-						...(whyText ? { why: whyText } : {}),
-						where: { path: relSchemaPath },
-						nextActions,
-					},
-					diagnostics: [],
-					nextActions,
-				});
-			} else {
-				this.logger.error(summary);
-				if (whyText) {
-					this.logger.warn(whyText);
-				}
-			}
-			return 2;
-		}
-
-		// 4. Verify .env.example if --verify-example flag is present
+		// 3. Verify .env.example if --verify-example flag is present
 		if (input.verifyExample !== undefined) {
 			const exampleFile =
 				typeof input.verifyExample === "string"
@@ -213,7 +108,7 @@ export class CheckUseCase {
 			}
 
 			const parsedExample = parseDotenv(exampleContent);
-			const declaredKeys = loadResult.keys.map((k) => k.name);
+			const declaredKeys = loaded.keys.map((k) => k.name);
 			// Runtimes and bundlers set NODE_ENV, and `arkenv init` leaves it out of
 			// the example file because a value in `.env` breaks production builds.
 			const missingKeys = declaredKeys.filter(
@@ -296,7 +191,7 @@ export class CheckUseCase {
 			return 0;
 		}
 
-		// 5. Resolve environment variables
+		// 4. Resolve environment variables
 		const resolvedEnv: Record<string, string | undefined> = {
 			...process.env,
 		};

@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
 
-**Status:** working note for [#2325](https://github.com/yamcodes/arkenv/issues/2325). **Proposed public story:** N1 + F1 + S1 + I1 + P1, waiting for the maintainer's yes on N and F. They are public and hard to change, so the choice gets an ADR in the same pull request as the command.
+**Status:** working note for [#2325](https://github.com/yamcodes/arkenv/issues/2325). **Public story:** N1 + F1 + S1 + I1 + P1, approved by the maintainer on 2026-12-28 and recorded in [ADR 0039](../adr/0039-audit-command.md).
 
 ## Problem
 
@@ -59,7 +59,7 @@ Items on different layers compose.
 
 **I1** covers build scripts, the main source of noise in a trial on `apps/www` (9 of 13 findings). **I2** is useful for one-off cases, and can be added later without breaking anything. **I3** adds a file for one setting, and [ADR 0033](../adr/0033-cli-schema-location-no-package-json.md) already keeps CLI settings out of `package.json`.
 
-**P1** is already installed with the CLI, through `magicast`. **P2** adds a large dependency. **P3** also matches comments and strings, and can't see how `env` is used.
+**P1** is already installed with the CLI, through `magicast`. **P2** adds a large dependency to `npx arkenv`. **P3** also matches comments and strings, and can't see how `env` is used.
 
 ## Trial
 
@@ -96,3 +96,4 @@ arkenv audit --ignore "bin/**"
 ## Changelog of this note
 
 - 2026-12-28: First write-up, with a trial on this repo.
+- 2026-12-28: N1 and F1 approved. Promoted to ADR 0039.

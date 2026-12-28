@@ -1,5 +1,6 @@
 import { Logger } from "@/adapters";
 import { type HostPreset, isHostPreset } from "@/features/scaffold/presets";
+import type { AuditInput } from "./commands/audit";
 import type { CheckInput } from "./commands/check";
 import type { InitInput } from "./commands/init";
 
@@ -18,6 +19,7 @@ const FLAG_CONFIG = {
 	preset: { long: "--preset", short: "-P", kind: "value" },
 	schema: { long: "--schema", short: "-s", kind: "value" },
 	envFile: { long: "--env-file", short: "", kind: "value" },
+	ignore: { long: "--ignore", short: "", kind: "value" },
 	verifyExample: {
 		long: "--verify-example",
 		short: "",
@@ -132,7 +134,7 @@ export class CLI {
 		this.positionalArgs = positionalArgs;
 
 		if (!this.validationError) {
-			if (this.command === "check") {
+			if (this.command === "check" || this.command === "audit") {
 				if (positionalArgs.length > 0) {
 					this.validationError = `Unknown argument: ${positionalArgs[0]}`;
 				}
@@ -194,6 +196,11 @@ export class CLI {
 
 	get envFiles(): string[] {
 		const flag = FLAG_CONFIG.envFile;
+		return this.getFlagValues(flag.long, flag.short);
+	}
+
+	get ignore(): string[] {
+		const flag = FLAG_CONFIG.ignore;
 		return this.getFlagValues(flag.long, flag.short);
 	}
 
@@ -260,6 +267,18 @@ export class CLI {
 			isAgent: this.isAgent,
 			isYes: this.isYes,
 			isForce: this.isForce,
+		};
+	}
+
+	/**
+	 * Return the parsed input consumed by the audit command.
+	 */
+	get auditInput(): AuditInput {
+		return {
+			...(this.schema !== undefined ? { schema: this.schema } : {}),
+			...(this.ignore.length > 0 ? { ignore: this.ignore } : {}),
+			isJson: this.isJson,
+			isAgent: this.isAgent,
 		};
 	}
 

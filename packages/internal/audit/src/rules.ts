@@ -11,6 +11,9 @@ const SECRET_NAME =
 const SKIP_DIR_NAMES = new Set([
 	"node_modules",
 	"dist",
+	"build",
+	"out",
+	"public",
 	".git",
 	"coverage",
 	".next",
@@ -22,7 +25,7 @@ const SKIP_DIR_NAMES = new Set([
 	".cache",
 ]);
 
-const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|d\.ts)$/;
+const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;
 
 /**
  * Return whether `key` uses a framework public env prefix.
@@ -85,10 +88,10 @@ export function shouldSkipDir(name: string): boolean {
 }
 
 /**
- * Return whether a file is a TypeScript or JavaScript source we should parse.
+ * Return whether a file can contain JavaScript or TypeScript code.
  *
  * @param filePath File path
- * @returns True for JS/TS sources including declaration files
+ * @returns True for JS/TS sources, declaration files, and Vue, Svelte and Astro files
  */
 export function isSourceFile(filePath: string): boolean {
 	return SOURCE_EXT.test(filePath.replace(/\\/g, "/"));
@@ -111,21 +114,5 @@ export function isClientFile(filePath: string, source: string): boolean {
 		head.startsWith('"use client"') ||
 		head.startsWith("'use client'") ||
 		head.startsWith("`use client`")
-	);
-}
-
-/**
- * Return whether source still uses v0 ambient ProcessEnv / ImportMetaEnv
- * augmentations.
- *
- * @param source File contents
- * @returns True when a legacy ambient pattern is present
- */
-export function hasLegacyAmbient(source: string): boolean {
-	return (
-		/ProcessEnvAugmented/.test(source) ||
-		/ImportMetaEnvAugmented/.test(source) ||
-		/interface\s+ProcessEnv\b/.test(source) ||
-		/interface\s+ImportMetaEnv\b/.test(source)
 	);
 }

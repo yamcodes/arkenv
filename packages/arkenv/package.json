@@ -2,7 +2,7 @@
 	"name": "arkenv",
 	"type": "module",
 	"version": "1.0.5",
-	"description": "Interactive CLI for scaffolding ArkEnv projects",
+	"description": "CLI that sets up ArkEnv and checks your environment variables and code",
 	"bin": {
 		"arkenv": "./bin.mjs"
 	},
@@ -49,6 +49,7 @@
 	"bugs": "https://github.com/yamcodes/arkenv/labels/arkenv-cli",
 	"author": "Yam Borodetsky <yam@yam.codes>",
 	"dependencies": {
+		"@babel/parser": "^7.29.7",
 		"@clack/prompts": "^1.3.0",
 		"dedent": "^1.7.2",
 		"jiti": "catalog:",
@@ -60,10 +61,13 @@
 		"yaml": "^2.4.5"
 	},
 	"devDependencies": {
+		"@repo/audit": "workspace:*",
 		"@repo/log": "workspace:*",
 		"@repo/utils": "workspace:*",
 		"@types/node": "catalog:",
+		"@types/picomatch": "^4.0.2",
 		"@types/semver": "^7.8.0",
+		"picomatch": "^4.0.3",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

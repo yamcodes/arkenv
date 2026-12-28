@@ -39,9 +39,8 @@ async function main() {
 		}
 	}
 
-	const { cli, logger, initUseCase, helpUseCase, checkUseCase } = compose(
-		process.argv,
-	);
+	const { cli, logger, initUseCase, helpUseCase, checkUseCase, auditUseCase } =
+		compose(process.argv);
 	globalLogger = logger;
 
 	setupGracefulShutdown(logger, cli.command);
@@ -62,6 +61,7 @@ async function main() {
 	const commands = {
 		init: () => initUseCase.execute(shake(cli.initInput)),
 		check: () => checkUseCase.execute(cli.checkInput),
+		audit: () => auditUseCase.execute(cli.auditInput),
 	} as const;
 
 	const handler = cli.command
