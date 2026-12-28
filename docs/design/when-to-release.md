@@ -14,30 +14,30 @@ When we are done, a maintainer or an agent can look at that pull request and say
 
 Stable releases on the newest version line, from the npm registry, for the 12 months up to 2026-12-28. "Gap" is the median number of days between a patch and the release before it.
 
-| Project              | Minors | Patches | Gap  | Patches within 24 hours |
-| -------------------- | ------ | ------- | ---- | ----------------------- |
-| turbo                | 4      | 72      | 3.0  | 24%                     |
-| nuxt                 | 4      | 14      | 8.9  | 0%                      |
-| vite                 | 5      | 38      | 5.7  | 14%                     |
-| vitest               | 3      | 20      | 11.8 | 0%                      |
-| @nestjs/core         | 9      | 44      | 3.6  | 33%                     |
-| @sveltejs/kit        | 29     | 32      | 3.6  | 16%                     |
-| @hey-api/openapi-ts  | 10     | 27      | 3.1  | 26%                     |
-| fumadocs-core        | 1      | 18      | 2.5  | 18%                     |
-| nuqs                 | 2      | 12      | 5.3  | 0%                      |
-| @clack/prompts       | 10     | 4       | 10.6 | 0%                      |
-| publint              | 0      | 9       | 27.0 | 0%                      |
+| Project             | Minors | Patches | Gap  | Patches within 24 hours |
+| ------------------- | ------ | ------- | ---- | ----------------------- |
+| turbo               | 4      | 72      | 3.0  | 24%                     |
+| nuxt                | 4      | 14      | 8.9  | 0%                      |
+| vite                | 5      | 38      | 5.7  | 14%                     |
+| vitest              | 3      | 20      | 11.8 | 0%                      |
+| @nestjs/core        | 9      | 44      | 3.6  | 33%                     |
+| @sveltejs/kit       | 29     | 32      | 3.6  | 16%                     |
+| @hey-api/openapi-ts | 10     | 27      | 3.1  | 26%                     |
+| fumadocs-core       | 1      | 18      | 2.5  | 18%                     |
+| nuqs                | 2      | 12      | 5.3  | 0%                      |
+| @clack/prompts      | 10     | 4       | 10.6 | 0%                      |
+| publint             | 0      | 9       | 27.0 | 0%                      |
 
 Changelog entries per patch, for the patches among the last 40 versions in each changelog:
 
-| Project         | Median | Patches with one entry or none |
-| --------------- | ------ | ------------------------------ |
-| vite            | 11     | 3%                             |
-| hey-api         | 5      | 17%                            |
-| publint         | 2      | 40%                            |
-| @clack/prompts  | 1      | 75%                            |
-| fumadocs-core   | 1      | 72%                            |
-| t3-env          | 1      | 92%                            |
+| Project        | Median | Patches with one entry or none |
+| -------------- | ------ | ------------------------------ |
+| vite           | 11     | 3%                             |
+| hey-api        | 5      | 17%                            |
+| publint        | 2      | 40%                            |
+| @clack/prompts | 1      | 75%                            |
+| fumadocs-core  | 1      | 72%                            |
+| t3-env         | 1      | 92%                            |
 
 What they write down:
 
@@ -68,37 +68,37 @@ We couldn't count the changes per release for Turborepo, Nuxt and NestJS.
 
 ## Metrics
 
-| Metric      | Question                                               |
-| ----------- | ------------------------------------------------------ |
-| Speed       | Does a serious fix reach users right away?             |
-| Worth it    | Is each update worth a user's attention?               |
-| Flexible    | Does it leave room for judgment?                       |
-| Clear       | Would two agents reach the same answer?                |
-| Upkeep      | How much work does it add for one maintainer?          |
+| Metric   | Question                                      |
+| -------- | --------------------------------------------- |
+| Speed    | Does a serious fix reach users right away?    |
+| Worth it | Is each update worth a user's attention?      |
+| Flexible | Does it leave room for judgment?              |
+| Clear    | Would two agents reach the same answer?       |
+| Upkeep   | How much work does it add for one maintainer? |
 
 ## The hat
 
 ### Layer A: trigger
 
-| #  | Option                                        | Notes                                       |
-| -- | --------------------------------------------- | ------------------------------------------- |
-| A1 | After every merged fix                        | Close to 1.0.0 to 1.0.4                     |
-| A2 | A minimum number of changes                   | The first reaction to a thin 1.0.5          |
-| A3 | A fixed calendar                              | For example, every Monday                   |
-| A4 | Only when the release has a theme             | An early idea, softened by Yam              |
-| A5 | By urgency, with a loose weekly rhythm        | Vite, Vitest and Nuxt, plus an urgent path  |
-| A6 | "As needed", and nothing more                 | Turborepo and NestJS, in effect             |
+| #  | Option                                 | Notes                                      |
+| -- | -------------------------------------- | ------------------------------------------ |
+| A1 | After every merged fix                 | Close to 1.0.0 to 1.0.4                    |
+| A2 | A minimum number of changes            | The first reaction to a thin 1.0.5         |
+| A3 | A fixed calendar                       | For example, every Monday                  |
+| A4 | Only when the release has a theme      | An early idea, softened by Yam             |
+| A5 | By urgency, with a loose weekly rhythm | Vite, Vitest and Nuxt, plus an urgent path |
+| A6 | "As needed", and nothing more          | Turborepo and NestJS, in effect            |
 
 ### Layer B: placement
 
-| #  | Option                                                    | Notes                           |
-| -- | --------------------------------------------------------- | ------------------------------- |
-| B1 | A section in `CONTRIBUTING.md`, one pointer in `AGENTS.md` | Next to the release steps       |
-| B2 | The full text in `AGENTS.md`                              | Loaded in every agent session   |
-| B3 | A new release skill                                       |                                 |
-| B4 | An ADR                                                    |                                 |
-| B5 | A public "Releases" page on arkenv.js.org                 | Vite and Vitest have one        |
-| B6 | A script or workflow that decides                         | Ruled out by Yam                |
+| #  | Option                                                     | Notes                         |
+| -- | ---------------------------------------------------------- | ----------------------------- |
+| B1 | A section in `CONTRIBUTING.md`, one pointer in `AGENTS.md` | Next to the release steps     |
+| B2 | The full text in `AGENTS.md`                               | Loaded in every agent session |
+| B3 | A new release skill                                        |                               |
+| B4 | An ADR                                                     |                               |
+| B5 | A public "Releases" page on arkenv.js.org                  | Vite and Vitest have one      |
+| B6 | A script or workflow that decides                          | Ruled out by Yam              |
 
 ## Evaluation
 
