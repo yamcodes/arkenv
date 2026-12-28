@@ -210,7 +210,6 @@ A bug fix gets a regression test by default. Leave a check manual only when auto
 - Publishes the packages to a local registry, so all apps except the `-released` ones install exactly this build.
 - The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [Package manager age limits](#package-manager-age-limits).
 - `example-pnpm` runs `arkenv init --example basic` and starts the project. `init` downloads the example from `main` on GitHub, so changes to `examples/` count after they're merged.
-- `elysia` uses the Elysia 2 release candidate. Remove `bun add elysia@rc` from its `create` command once Elysia 2 is `latest`.
 - `vite-yarn` runs the CLI with `yarn dlx` from Yarn 4, which starts it in a temporary project instead of the app.
 - `next-docker` builds and runs a Docker image with the code from the [Next.js and Docker guide](../apps/www/content/docs/guides/nextjs-docker.mdx), and checks that the local `.env` stays out of it. It needs Docker.
 - Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.

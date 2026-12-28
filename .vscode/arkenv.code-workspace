@@ -151,6 +151,10 @@
 			"name": "🛝 bun"
 		},
 		{
+			"path": "../apps/playgrounds/elysia",
+			"name": "🛝 elysia"
+		},
+		{
 			"path": "../apps/playgrounds/solid",
 			"name": "🛝 solid"
 		},

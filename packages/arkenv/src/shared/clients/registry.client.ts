@@ -71,7 +71,7 @@ export class RegistryClient {
 					{
 						id: "with-elysia",
 						name: "Elysia",
-						description: "Elysia 2 server on Bun with ArkType",
+						description: "Elysia server on Bun with ArkType",
 						framework: "vanilla",
 					},
 					{

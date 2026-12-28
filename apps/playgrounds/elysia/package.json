@@ -1,0 +1,30 @@
+{
+	"name": "elysia-playground",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"dev": "bun run --watch src/index.ts",
+		"start": "bun run src/index.ts",
+		"build": "bun build src/index.ts --target bun --outdir dist",
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"fix": "nub run -w fix",
+		"clean": "rimraf dist node_modules"
+	},
+	"dependencies": {
+		"@arkenv/core": "workspace:*",
+		"arktype": "catalog:",
+		"elysia": "^1.4.34"
+	},
+	"devDependencies": {
+		"@types/bun": "catalog:",
+		"rimraf": "catalog:",
+		"typescript": "catalog:"
+	},
+	"arkenvExamples": [
+		{
+			"name": "with-elysia",
+			"packageManager": "bun"
+		}
+	]
+}

@@ -91,6 +91,7 @@
 				"examples/mix-and-match/**",
 				"examples/with-bun/**",
 				"examples/with-bun-react/**",
+				"examples/with-elysia/**",
 				"examples/with-nextjs/**",
 				"examples/with-nuxt/**",
 				"examples/with-solid/**",

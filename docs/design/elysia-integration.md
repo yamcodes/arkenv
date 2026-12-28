@@ -6,17 +6,18 @@ Living evaluation, not an ADR. Update this file as options enter or leave the ha
 
 ## Problem
 
-Someone building an [Elysia 2](https://elysiajs.com) server should get typed, validated environment variables with as little setup as possible, in the way Elysia's own docs structure an app.
+Someone building an [Elysia](https://elysiajs.com) server should get typed, validated environment variables with as little setup as possible, in the way Elysia's own docs structure an app.
 
 ## What we found
 
-Checked with Elysia 2.0.0-rc.13 and ArkEnv 1.0.4 on Bun 1.4.5, on 2026-12-28:
+Checked on 2026-12-28 with ArkEnv 1.0.4 on Bun 1.4.5, on the stable Elysia 1.4.34 and on Elysia 2.0.0-rc.13:
 
-- ArkEnv already works, with ArkType, Zod and Valibot. That covers starting the server, `bun test`, `bun build --compile`, the `aot` build plugin, the fullstack dev server with `@arkenv/bun-plugin`, and Node.js with `@elysia/node`.
+- ArkEnv already works on both. With ArkType, Zod and Valibot, that covers starting the server, `bun test`, and `bun build --compile`. With ArkType only, it also covers the fullstack dev server with `@arkenv/bun-plugin`, and Node.js with `@elysia/node`.
+- The `aot` build plugin is new in Elysia 2. It imports the app, so the build needs placeholder values.
 - Elysia 2 removed its own `.env()` method.
-- The best practice page of the Elysia 2 docs lists `src/env.ts` as "Validated environment variables" and imports `env` from it. It doesn't say how to write that file.
+- The best practice page of the Elysia 2 docs lists `src/env.ts` as "Validated environment variables" and imports `env` from it.
 - `decorate` copies the object, so `env` in a handler isn't the same object as the import. The values and types are the same.
-- Elysia's `t` schemas don't implement Standard Schema, so ArkEnv refuses them.
+- Elysia 2's `t` schemas don't implement Standard Schema, so ArkEnv refuses them.
 - `init` refuses the `tsconfig.json` from `bun create elysia`, because of `"moduleResolution": "node"`. TypeScript 7 refuses it too.
 
 ## Layer map
@@ -77,8 +78,9 @@ The layers compose.
 
 ## Current lean
 
-Ship `S`, with `A2` as an optional section. The example isn't made from a playground: npm has no provenance for the Elysia 2 release candidates, unlike 1.4, so Nub refuses to install them in this repo. Move it to `apps/playgrounds` once a version with provenance is out.
+Ship `S`, with `A2` as an optional section. The example, the playground and the new-app check use Elysia 1.4, because it's the stable version. The guide covers Elysia 2 where it differs. [#2334](https://github.com/yamcodes/arkenv/issues/2334) lists what to change when Elysia 2 is stable.
 
 ## Changelog of this note
 
-- 2026-12-28: First write-up.
+- 2026-12-28: First write-up, on the Elysia 2 release candidate.
+- 2026-12-28: Moved the example to Elysia 1.4 until Elysia 2 is stable.

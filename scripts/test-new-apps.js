@@ -96,7 +96,7 @@ const apps = {
 	// The template has no build script, always uses port 3000, and has a TypeScript
 	// setting that `init` refuses.
 	elysia: {
-		create: `bun create elysia app && cd app && bun add elysia@rc && npm pkg set scripts.build="bun build --target bun --outdir dist src/index.ts" && perl -pi -e 's/listen\\(3000\\)/listen(env.PORT)/' src/index.ts && perl -pi -e 's/"moduleResolution": "node"/"moduleResolution": "bundler"/' tsconfig.json && printf "\\ndist\\n" >> .gitignore`,
+		create: `bun create elysia app && cd app && npm pkg set scripts.build="bun build --target bun --outdir dist src/index.ts" && perl -pi -e 's/listen\\(3000\\)/listen(env.PORT)/' src/index.ts && perl -pi -e 's/"moduleResolution": "node"/"moduleResolution": "bundler"/' tsconfig.json && printf "\\ndist\\n" >> .gitignore`,
 		pm: "bun",
 		run: "bunx",
 		variable: "PORT",

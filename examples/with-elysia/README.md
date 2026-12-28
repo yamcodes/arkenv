@@ -1,6 +1,6 @@
 # ArkEnv with Elysia example
 
-An [Elysia 2](https://elysiajs.com) server that validates its environment variables with ArkEnv before it starts. The files follow the structure that Elysia recommends:
+An [Elysia](https://elysiajs.com) server that validates its environment variables with ArkEnv before it starts. The files follow the structure that Elysia recommends:
 
 - `src/env.ts` validates the environment variables and exports `env`.
 - `src/app.ts` creates the Elysia app, so the test can import it without opening a port.

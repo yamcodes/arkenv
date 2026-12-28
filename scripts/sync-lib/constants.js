@@ -26,5 +26,4 @@ export const DEFAULT_EXCLUDES = [
 	".env.local",
 	".env.development",
 	".env.production",
-	".env.test",
 ];

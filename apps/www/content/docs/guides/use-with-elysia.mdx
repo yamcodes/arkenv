@@ -1,15 +1,18 @@
 ---
 title: Using ArkEnv with Elysia
-description: Validate and type environment variables in Elysia 2 before the server starts.
+description: Validate and type environment variables in Elysia before the server starts.
 ---
 
-Elysia recommends keeping validated environment variables in
-`src/env.ts` and importing `env` wherever you need it. ArkEnv is that
-file: it validates the variables when the server starts, and gives you
-typed values.
+ArkEnv validates your environment variables before Elysia opens a port.
+You declare them once in `src/env.ts`, and import typed values from there
+wherever you need them.
 
-This guide is written for Elysia 2. The same setup works on Elysia 1.4,
-except for [ahead-of-time compilation](#ahead-of-time-compilation).
+<Callout type="info" title="On the Elysia 2 release candidate?">
+  This guide is for Elysia 1.4, and the same code works on Elysia 2. Its
+  docs recommend the same `src/env.ts` file. Only
+  [ahead-of-time compilation](#ahead-of-time-compilation-in-elysia-2)
+  needs an extra step.
+</Callout>
 
 <Callout type="info" title="Starting from scratch?">
   Run `bunx arkenv init my-server --example with-elysia` to get a small
@@ -146,7 +149,7 @@ ArkEnv reads the variables when the server starts, not when you build it.
 A binary from `bun build --compile` holds none of your values, and
 validates the ones on the machine where it runs.
 
-### Ahead-of-time compilation
+### Ahead-of-time compilation in Elysia 2
 
 Elysia 2 can compile your routes during the build with its `aot` plugin.
 The plugin needs the entry file to export your app:
@@ -223,7 +226,7 @@ passes on only the variables that start with `BUN_PUBLIC_`. Follow
 On Node.js, Elysia needs its adapter. `src/env.ts` stays the same:
 
 ```package-install
-npm install @elysia/node@rc
+npm install @elysia/node
 ```
 
 ```ts title="src/app.ts"
@@ -232,6 +235,8 @@ import { Elysia } from "elysia";
 
 export const app = new Elysia({ adapter: node() }).get("/", () => "Hello");
 ```
+
+On Elysia 2, install `@elysia/node@rc` instead.
 
 Node.js doesn't load `.env` by itself, so pass the file to your runner:
 
