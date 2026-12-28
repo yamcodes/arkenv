@@ -9,6 +9,7 @@ import {
 	type SchemaLoadTarget,
 	type SchemaValidationResult,
 } from "@/shared/ports";
+import { nextjsFactoryModules } from "./nextjs-factory";
 import {
 	formatEvalThrowMessage,
 	formatNoCallMessage,
@@ -187,12 +188,22 @@ export class JitiSchemaLoaderAdapter implements SchemaLoaderPort {
 		const jitiOptions = {
 			moduleCache: false,
 			fsCache: false,
-			tsconfigPaths: true,
 			alias: { ...NUXT_VALIDATOR_ALIASES, ...this.options.jitiAliases },
 		} as const;
 
+		const importSchema = (tsconfigPaths: boolean) => {
+			const options = { ...jitiOptions, tsconfigPaths };
+			createJiti(schemaPath, {
+				...options,
+				virtualModules: nextjsFactoryModules(
+					schemaPath,
+					createJiti(schemaPath, options),
+				),
+			})(schemaPath);
+		};
+
 		try {
-			createJiti(schemaPath, jitiOptions)(schemaPath);
+			importSchema(true);
 		} catch (error: unknown) {
 			const message = error instanceof Error ? error.message : String(error);
 			const isTsconfigNotFound =
@@ -204,10 +215,7 @@ export class JitiSchemaLoaderAdapter implements SchemaLoaderPort {
 			if (!isTsconfigNotFound) {
 				throw error;
 			}
-			createJiti(schemaPath, {
-				...jitiOptions,
-				tsconfigPaths: false,
-			})(schemaPath);
+			importSchema(false);
 		}
 	}
 }
