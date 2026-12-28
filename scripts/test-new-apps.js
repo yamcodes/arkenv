@@ -336,6 +336,8 @@ async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
 		sizeAfter <= sizeBefore + 100_000,
 		`client JavaScript grew from ${sizeBefore} to ${sizeAfter} bytes`,
 	);
+	// A fresh clone doesn't have the generated Next.js folder.
+	rmSync(join(cwd, ".arkenv"), { recursive: true, force: true });
 	expectSuccess(arkenv("check --env-file .env"));
 	expectSuccess(arkenv("check --env-file .env --verify-example"));
 	if (app.start) await expectPage(app.start, cwd, appEnv);
