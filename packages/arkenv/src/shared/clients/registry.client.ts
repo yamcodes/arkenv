@@ -75,6 +75,12 @@ export class RegistryClient {
 						framework: "vanilla",
 					},
 					{
+						id: "with-hono",
+						name: "Hono",
+						description: "Hono app on Cloudflare Workers with ArkType",
+						framework: "vanilla",
+					},
+					{
 						id: "with-zod",
 						name: "Zod",
 						description: "ArkEnv with Zod in Node.js",
