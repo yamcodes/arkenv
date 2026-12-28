@@ -4,6 +4,13 @@ import type { ParsedTsConfig } from "@/shared/ports";
 import { walk } from "./env-scanner";
 import { findTsConfig, loadTsConfig } from "./tsconfig";
 
+const VITE_CONFIGS = [
+	"vite.config.ts",
+	"vite.config.js",
+	"vite.config.mts",
+	"vite.config.mjs",
+];
+
 async function hasConfig(cwd: string, files: string[]): Promise<boolean> {
 	for (const file of files) {
 		try {
@@ -43,7 +50,10 @@ export async function detectFramework(
 		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
 			return "vite";
 		}
-		if (allDeps.vite) return "vite";
+		// New NestJS apps have `vite` only to run their tests with Vitest.
+		const onlyTestsUseVite =
+			allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
+		if (allDeps.vite && !onlyTestsUseVite) return "vite";
 		if (allDeps.next) return "nextjs";
 		if (allDeps.nuxt) return "nuxt";
 		if (allDeps["@rsbuild/core"]) return "rsbuild";
@@ -52,7 +62,7 @@ export async function detectFramework(
 	}
 
 	// Check for config files
-	if (await hasConfig(cwd, ["vite.config.ts", "vite.config.js"])) {
+	if (await hasConfig(cwd, VITE_CONFIGS)) {
 		return "vite";
 	}
 	if (
@@ -178,7 +188,6 @@ export async function suggestDefaultEnvPath(
 		if (rel && rel !== "." && !rel.startsWith("..") && !path.isAbsolute(rel)) {
 			return `./${rel}/env.ts`;
 		}
-		return "./env.ts";
 	}
 
 	try {

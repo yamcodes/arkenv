@@ -39,6 +39,7 @@ jobs:
           - vite-vercel
           - rsbuild
           - bun
+          - nest
           - next-released
           - nuxt-released
           - vite-released
