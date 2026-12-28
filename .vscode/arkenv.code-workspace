@@ -223,6 +223,10 @@
 			"name": "💡 with-bun-react"
 		},
 		{
+			"path": "../examples/with-elysia",
+			"name": "💡 with-elysia"
+		},
+		{
 			"path": "../examples/with-solid",
 			"name": "💡 with-solid"
 		},
