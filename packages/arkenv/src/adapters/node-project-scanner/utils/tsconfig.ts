@@ -155,7 +155,8 @@ async function readTypescriptSpecifier(
  *
  * A config that only lists `references` (Nuxt) takes them from the first
  * referenced config. TypeScript 6 and later turn `strict` on and resolve
- * modules as `bundler` by default.
+ * modules as `bundler` by default. When TypeScript isn't listed, only
+ * `moduleResolution` gets that default: `strict` stays the user's choice.
  *
  * @param config The loaded root config.
  * @param typescript The TypeScript specifier from package.json.
@@ -184,11 +185,13 @@ async function withEffectiveOptions(
 		typescript !== undefined && validRange(typescript) !== null
 			? minVersion(typescript)
 			: null;
-	if (lowest && gte(lowest, "6.0.0-0")) {
-		compilerOptions.strict ??= true;
-		if (!impliesNodeResolution(compilerOptions.module)) {
-			compilerOptions.moduleResolution ??= "bundler";
-		}
+	const hasModernDefaults = lowest !== null && gte(lowest, "6.0.0-0");
+	if (hasModernDefaults) compilerOptions.strict ??= true;
+	if (
+		(hasModernDefaults || typescript === undefined) &&
+		!impliesNodeResolution(compilerOptions.module)
+	) {
+		compilerOptions.moduleResolution ??= "bundler";
 	}
 
 	return { ...config, compilerOptions };
