@@ -9,6 +9,37 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.6
+
+### Patch Changes
+
+- #### Support the new Elysia example in `arkenv init` _[`#2335`](https://github.com/yamcodes/arkenv/pull/2335) [`4c00918`](https://github.com/yamcodes/arkenv/commit/4c00918e414ba3e256f5dd9b4e78f08f0fb409d0) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init --example with-elysia` now fills in `.env` for the new [Elysia](https://elysiajs.com) example, so the server starts right away. The example is also listed when you're offline.
+	
+	```bash
+	bunx arkenv init my-server --example with-elysia
+	```
+- #### Fix `arkenv init` in NestJS projects _[`#2331`](https://github.com/yamcodes/arkenv/pull/2331) [`d933ede`](https://github.com/yamcodes/arkenv/commit/d933ede61484a341fd53b20a282b1fc9a495641f) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer installs `@arkenv/vite-plugin` in NestJS 12 apps, which have Vite only to run their tests.
+	
+	It also creates the schema in `src/env.ts` when `tsconfig.json` sets `"rootDir": "."` and the project has a `src` folder. Before, `env.ts` ended up outside the folder that NestJS builds.
+- #### Fix `arkenv check` in fresh clones of Next.js projects _[`#2330`](https://github.com/yamcodes/arkenv/pull/2330) [`0b3209c`](https://github.com/yamcodes/arkenv/commit/0b3209c0bb63cde1fe74cd0c702be8cc9f5b3b17) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv check` now works before `next dev` or `next build` has created the `.arkenv` folder. It also works right after you add a `NEXT_PUBLIC_` variable, when that folder is out of date. Both cases failed with exit code `2`, which broke this build script on CI:
+	
+	```json
+	{
+	  "scripts": {
+	    "build": "arkenv check && next build"
+	  }
+	}
+	```
+
 ## 1.0.5
 
 ### Patch Changes
