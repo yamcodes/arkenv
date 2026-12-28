@@ -2,6 +2,9 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import type { PackageManager, Workspace } from "./plan";
 
+/** A caret range on a stable release, such as `^1.0.4`. */
+const STABLE_CARET_RANGE = /^\^([1-9]\d*)\.\d+\.\d+$/;
+
 /**
  * Clones a example example into the target directory and rewrites its package name.
  * When `cloneInfo.targetDir` is set the files are placed there; otherwise they
@@ -91,11 +94,27 @@ export async function cloneExample(
 			const pkg = JSON.parse(pkgContent);
 			pkg.name = cloneInfo.targetName;
 			delete pkg.packageManager;
+			allowOlderArkEnvVersions(pkg.dependencies);
+			allowOlderArkEnvVersions(pkg.devDependencies);
 			await workspace.writeFile(pkgPath, JSON.stringify(pkg, null, 2));
 		}
 	} finally {
 		// Cleanup temp dir
 		await fsp.rm(tempDir, { recursive: true, force: true });
+	}
+}
+
+/**
+ * Lowers the ArkEnv ranges of an example to the start of their major version.
+ *
+ * The examples ask for the newest release. While that release is under a day
+ * old, package managers with a release age limit can't install it.
+ */
+function allowOlderArkEnvVersions(dependencies: Record<string, string> = {}) {
+	for (const [name, range] of Object.entries(dependencies)) {
+		if (name.startsWith("@arkenv/")) {
+			dependencies[name] = range.replace(STABLE_CARET_RANGE, "^$1.0.0");
+		}
 	}
 }
 
