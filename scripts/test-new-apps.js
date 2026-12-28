@@ -528,7 +528,8 @@ async function expectPage(command, cwd, appEnv, text = "") {
 		let last = "no answer";
 		for (let attempt = 0; attempt < 60; attempt++) {
 			try {
-				const response = await fetch(`http://127.0.0.1:${appPort}/`);
+				// Vite only listens on what `localhost` means, which can be IPv6.
+				const response = await fetch(`http://localhost:${appPort}/`);
 				const body = await response.text();
 				if (response.ok && body.includes(text)) return;
 				last = `status ${response.status}${response.ok ? ` without "${text}"` : ""}`;
