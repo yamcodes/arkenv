@@ -682,6 +682,41 @@ describe("JitiSchemaLoaderAdapter", {
 		});
 	});
 
+	it("ignores a commented-out standard entry in the Next.js config", async () => {
+		const schemaPath = path.join(tempDir, "env.ts");
+		await fsp.writeFile(
+			schemaPath,
+			`import arkenv from "@/.arkenv";\nexport const env = arkenv({ PORT: "number" });`,
+		);
+		await fsp.writeFile(
+			path.join(tempDir, "next.config.ts"),
+			`// import { withArkEnv } from "@arkenv/nextjs/standard/config";\nimport { withArkEnv } from "@arkenv/nextjs/config";`,
+		);
+
+		const loader = new JitiSchemaLoaderAdapter({ jitiAliases });
+		expect(await loader.validate({ schemaPath }, { PORT: "1" })).toEqual({
+			ok: true,
+		});
+	});
+
+	it("uses the standard entry when @arkenv/core isn't installed", async () => {
+		const schemaPath = path.join(tempDir, "env.ts");
+		await fsp.writeFile(
+			schemaPath,
+			`import arkenv from "@/.arkenv";\nimport * as z from "zod";\nexport const env = arkenv({ HOST: z.string() });`,
+		);
+		await fsp.writeFile(
+			path.join(tempDir, "next.config.ts"),
+			`export { default } from "@acme/next-config";`,
+		);
+		const { "@arkenv/core": _, ...withoutCore } = jitiAliases;
+
+		const loader = new JitiSchemaLoaderAdapter({ jitiAliases: withoutCore });
+		expect(await loader.validate({ schemaPath }, { HOST: "a" })).toEqual({
+			ok: true,
+		});
+	});
+
 	describe("validate", () => {
 		it("validates an ArkType schema successfully against a matching environment", async () => {
 			const schemaPath = path.join(tempDir, "env.ts");

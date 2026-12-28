@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Jiti } from "jiti";
 
 /**
  * Imports of the factory that `withArkEnv` generates, such as `@/.arkenv`,
@@ -7,6 +8,10 @@ import path from "node:path";
  */
 const GENERATED_FACTORY_IMPORT =
 	/(?:^|\/)\.arkenv(?:\/(?:index|env\.gen)(?:\.[jt]s)?)?$|^#arkenv\/(?:env|env\.gen|index)$/;
+
+/** A mention of the Standard Schema config entry, outside a line comment. */
+const STANDARD_CONFIG_IMPORT =
+	/^(?!\s*(?:\/\/|\*)).*["']@arkenv\/nextjs\/standard\/config["']/m;
 
 const NEXT_CONFIG_FILES = [
 	"next.config.ts",
@@ -29,12 +34,12 @@ type Factory = (
  * in a fresh clone and out of date right after a schema edit.
  *
  * @param schemaPath Absolute path to the schema module
- * @param importFromProject Import a package the way the schema module would
+ * @param project Jiti instance that imports packages as the schema module would
  * @returns Jiti virtual modules that match every import of the generated factory
  */
 export function nextjsFactoryModules(
 	schemaPath: string,
-	importFromProject: (id: string) => unknown,
+	project: Jiti,
 ): Record<string, unknown> {
 	return new Proxy<Record<string, unknown>>(
 		{},
@@ -42,8 +47,8 @@ export function nextjsFactoryModules(
 			has: (_, id) =>
 				typeof id === "string" && GENERATED_FACTORY_IMPORT.test(id),
 			get: () => {
-				const { arkenv: validate } = importFromProject(
-					usesStandardSchema(schemaPath)
+				const { arkenv: validate } = project(
+					usesStandardSchema(schemaPath, project)
 						? "@arkenv/nextjs/standard"
 						: "@arkenv/nextjs",
 				) as { arkenv: Factory };
@@ -78,22 +83,24 @@ function createFactory(validate: Factory): Factory {
 }
 
 /**
- * Report whether codegen would import `@arkenv/nextjs/standard`.
+ * Report whether the generated factory would import `@arkenv/nextjs/standard`.
  *
- * `withArkEnv` decides this by the entry it is imported from, or by a mention
- * of `@arkenv/standard` in the schema module.
+ * Codegen decides this by the entry `withArkEnv` is imported from, or by a
+ * mention of `arkenv/standard` in the schema module. A config that gets
+ * `withArkEnv` from another file shows neither, but the default entry can't
+ * work without `@arkenv/core`.
  *
  * @param schemaPath Absolute path to the schema module
+ * @param project Jiti instance that resolves packages as the schema module would
  * @returns `true` for the Standard Schema factory
  */
-function usesStandardSchema(schemaPath: string): boolean {
+function usesStandardSchema(schemaPath: string, project: Jiti): boolean {
 	const configPath = findNextConfig(path.dirname(schemaPath));
 	return (
 		(configPath !== undefined &&
-			fs
-				.readFileSync(configPath, "utf8")
-				.includes("@arkenv/nextjs/standard/config")) ||
-		fs.readFileSync(schemaPath, "utf8").includes("arkenv/standard")
+			STANDARD_CONFIG_IMPORT.test(fs.readFileSync(configPath, "utf8"))) ||
+		fs.readFileSync(schemaPath, "utf8").includes("arkenv/standard") ||
+		!project.esmResolve("@arkenv/core", { try: true })
 	);
 }
 
