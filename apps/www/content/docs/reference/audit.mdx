@@ -51,14 +51,14 @@ When there is nothing to report, you see one line:
 Errors are problems that are worth stopping a build for. Warnings are
 worth a look, but can be fine in your project.
 
-| Finding                       | Level   | Code                              |
-| ----------------------------- | ------- | --------------------------------- |
-| Missing from the schema       | Error   | `AUDIT.MISSING_FROM_SCHEMA`       |
-| Server variable in client code | Error  | `AUDIT.SERVER_VARIABLE_IN_CLIENT` |
-| Public secret                 | Error   | `AUDIT.PUBLIC_SECRET`             |
-| Direct access                 | Warning | `AUDIT.DIRECT_ACCESS`             |
-| Unused variable               | Warning | `AUDIT.UNUSED_VARIABLE`           |
-| Unreadable file               | Warning | `AUDIT.UNREADABLE_FILE`           |
+| Finding                        | Level   | Code                              |
+| ------------------------------ | ------- | --------------------------------- |
+| Missing from the schema        | Error   | `AUDIT.MISSING_FROM_SCHEMA`       |
+| Server variable in client code | Error   | `AUDIT.SERVER_VARIABLE_IN_CLIENT` |
+| Public secret                  | Error   | `AUDIT.PUBLIC_SECRET`             |
+| Direct access                  | Warning | `AUDIT.DIRECT_ACCESS`             |
+| Unused variable                | Warning | `AUDIT.UNUSED_VARIABLE`           |
+| Unreadable file                | Warning | `AUDIT.UNREADABLE_FILE`           |
 
 - **Missing from the schema**: the code reads `process.env.STRIPE_KEY`, but
   `env.ts` doesn't declare it, so nothing validates it.

@@ -30,24 +30,24 @@ Items on different layers compose.
 
 ## The hat
 
-| #  | Option                                                              |
-| -- | ------------------------------------------------------------------- |
-| N1 | `arkenv audit`                                                      |
-| N2 | `arkenv check --code`                                               |
-| N3 | `arkenv lint`                                                       |
-| N4 | An ESLint plugin (Discussion #1691)                                 |
-| F1 | Errors for certain problems, warnings for the rest                  |
-| F2 | Every finding fails                                                 |
-| F3 | Nothing fails unless `--strict` is set                              |
-| S1 | A private workspace package, bundled into both                      |
-| S2 | The plugin runs `npx arkenv audit --json`                           |
-| S3 | The CLI depends on `@arkenv/agent-plugin`                           |
-| I1 | `--ignore <glob>`, with tests and config files skipped by default   |
-| I2 | A comment in the code                                               |
-| I3 | A config file                                                       |
-| P1 | `@babel/parser`                                                     |
-| P2 | `typescript`, as the plugin does today                              |
-| P3 | Regular expressions, as `init` does today                           |
+| #  | Option                                                            |
+| -- | ----------------------------------------------------------------- |
+| N1 | `arkenv audit`                                                    |
+| N2 | `arkenv check --code`                                             |
+| N3 | `arkenv lint`                                                     |
+| N4 | An ESLint plugin (Discussion #1691)                               |
+| F1 | Errors for certain problems, warnings for the rest                |
+| F2 | Every finding fails                                               |
+| F3 | Nothing fails unless `--strict` is set                            |
+| S1 | A private workspace package, bundled into both                    |
+| S2 | The plugin runs `npx arkenv audit --json`                         |
+| S3 | The CLI depends on `@arkenv/agent-plugin`                         |
+| I1 | `--ignore <glob>`, with tests and config files skipped by default |
+| I2 | A comment in the code                                             |
+| I3 | A config file                                                     |
+| P1 | `@babel/parser`                                                   |
+| P2 | `typescript`, as the plugin does today                            |
+| P3 | Regular expressions, as `init` does today                         |
 
 ## Evaluation
 
