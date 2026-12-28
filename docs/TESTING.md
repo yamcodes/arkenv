@@ -13,6 +13,8 @@ This project uses a comprehensive testing approach that combines unit tests, int
 
 This ensures the library works in real scenarios while keeping examples clean and validating user experiences.
 
+**"Serve most users, not completeness"** - Add a test when it protects something most users rely on, or when it stops a bug we had from coming back. Don't add one only to cover every combination.
+
 ## Tests for bug fixes
 
 Every bug that reaches us got past our tests, so a fix improves the tests too. This applies to reported bugs and to bugs you find by hand while building a feature.
@@ -38,7 +40,7 @@ Use the first level in this table that shows the real bug. A unit test that mock
 
 ### Leave it manual
 
-When in doubt, write the test. Leave a check manual only when automating it costs more than the bug would, for example when it depends on an outside service, or when it's about how something looks. Say so in the pull request, with the reason and how you checked the fix.
+A bug fix gets a regression test by default. Leave a check manual only when automating it costs more than the bug would, for example when it depends on an outside service, or when it's about how something looks. Say so in the pull request, with the reason and how you checked the fix.
 
 ## Component testing philosophy
 
@@ -204,11 +206,24 @@ When in doubt, write the test. Leave a check manual only when automating it cost
 **Key Characteristics:**
 
 - Publishes the packages to a local registry, so all apps except the `-released` ones install exactly this build.
-- The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [their design note](./design/init-library-versions.md).
+- The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [Package manager age limits](#package-manager-age-limits).
 - `example-pnpm` runs `arkenv init --example basic` and starts the project. `init` downloads the example from `main` on GitHub, so changes to `examples/` count after they're merged.
 - Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.
 - To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
 - When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
+
+#### Package manager age limits
+
+Some package managers skip versions that were published too recently, so on the day of a release people get different ArkEnv libraries with the same new CLI. `init` respects that limit ([ADR 0038](./adr/0038-init-respects-release-age-limits.md)). We test the two defaults:
+
+| Limit                       | Who has it                             | Tested by                                                     |
+| --------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| None                        | npm and Bun by default                 | All apps except the `-released` ones                          |
+| 24 hours                    | pnpm 11 and later, and Nub, by default | `next-released`, `nuxt-released` and `vite-released`, on pnpm |
+| Longer, such as 3 to 7 days | People who set it themselves           | Not tested                                                    |
+
+- **Longer limits:** every stable 1.x library has everything `init` uses today, so an app with the oldest one would have nothing to catch. Reconsider it the first time `init` needs a newer library.
+- **Nub with its limit on:** it follows the same 24-hour rule as pnpm, so it gets the same libraries. `next-nub` covers the rest of Nub, with the limit off.
 
 ### Docs code samples (`twoslash` fences in `apps/www/content`)
 

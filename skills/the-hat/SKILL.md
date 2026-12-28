@@ -24,6 +24,7 @@ If the problem itself is still mushy, grill first (`grilling`, plus `domain-mode
 7. **Show usage for S and A** across each real use case so the ranking is not abstract.
 8. **Keep a living note.** New ideas get slotted; do not restart the write-up.
 9. **Do not ship A-tier extras** that are not needed to close the current change.
+10. **Once an option is chosen, check whether it needs an ADR**, using [When to write an ADR](../../docs/adr/README.md#when-to-write-an-adr). If it fits, write the ADR in the same pull request as the change, and link the ADR and the note to each other. If it doesn't, name the missing criterion in the note's status line.
 
 ## Living note
 
