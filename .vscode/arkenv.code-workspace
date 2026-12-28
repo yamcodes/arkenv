@@ -231,6 +231,10 @@
 			"name": "💡 with-elysia"
 		},
 		{
+			"path": "../examples/with-hono",
+			"name": "💡 with-hono"
+		},
+		{
 			"path": "../examples/with-solid",
 			"name": "💡 with-solid"
 		},

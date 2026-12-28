@@ -356,6 +356,61 @@ API_KEY=
 			expect(await scanner.detectFramework(tempDir)).toBe("vite");
 		});
 
+		describe("with Cloudflare's Vite plugin", () => {
+			const viteTypes = {
+				path: "tsconfig.json",
+				compilerOptions: { types: ["vite/client"] },
+			};
+
+			async function writeWorker(viteConfig: string) {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({
+						devDependencies: {
+							"@cloudflare/vite-plugin": "^2.2.3",
+							vite: "^8.3.0",
+						},
+					}),
+				);
+				await fsp.writeFile(path.join(tempDir, "vite.config.ts"), viteConfig);
+			}
+
+			const workerConfig = `import { resolve } from "node:path";
+import { cloudflare } from '@cloudflare/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [cloudflare()] })
+`;
+
+			it("doesn't detect vite in a Worker without a frontend", async () => {
+				await writeWorker(workerConfig);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+				expect(await scanner.detectFramework(tempDir, viteTypes)).toBe(
+					"vanilla",
+				);
+			});
+
+			it("detects vite in a Worker with an index.html", async () => {
+				await writeWorker(workerConfig);
+				await fsp.writeFile(path.join(tempDir, "index.html"), "");
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			// React Router apps have a frontend, but no index.html.
+			it("detects vite in a Worker that uses other Vite plugins", async () => {
+				await writeWorker(`import { reactRouter } from "@react-router/dev/vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [cloudflare(), reactRouter()] });
+`);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+		});
+
 		it("detects nextjs from package.json dependencies", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),

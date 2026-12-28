@@ -15,6 +15,7 @@ This directory contains a collection of example projects that demonstrate variou
 | [with-bun](https://github.com/yamcodes/arkenv/tree/main/examples/with-bun)                       | Minimal example of *using ArkEnv in a [Bun](https://bun.sh/) app*.                                                                              |
 | [with-bun-react](https://github.com/yamcodes/arkenv/tree/main/examples/with-bun-react)           | Minimal example of *using ArkEnv in a [Bun + React](https://bun.com/docs/guides/ecosystem/react) full-stack app*.                               |
 | [with-elysia](https://github.com/yamcodes/arkenv/tree/main/examples/with-elysia)                 | Minimal example of *using ArkEnv in an [Elysia](https://elysiajs.com/) server*.                                                                 |
+| [with-hono](https://github.com/yamcodes/arkenv/tree/main/examples/with-hono)                     | Minimal example of *using ArkEnv in a [Hono](https://hono.dev/) app on Cloudflare Workers*.                                                     |
 | [with-solid](https://github.com/yamcodes/arkenv/tree/main/examples/with-solid)                   | Minimal example of *using ArkEnv in a [Solid](https://docs.solidjs.com) app*.                                                                   |
 | [with-zod](https://github.com/yamcodes/arkenv/tree/main/examples/with-zod)                       | Example of *using ArkEnv with [Zod](https://zod.dev/)* for validation (without ArkType).                                                        |
 | [with-valibot](https://github.com/yamcodes/arkenv/tree/main/examples/with-valibot)               | Example of *using ArkEnv with [Valibot](https://valibot.dev/)* for validation (without ArkType).                                                |
@@ -53,7 +54,7 @@ To modify an example:
 
 ### Examples without a playground
 
-`stackblitz`, `with-nextjs-zod`, `with-valibot`, `with-vite-react-zod`, and `with-zod` have no playground, so you edit them directly. `nub run sync:examples` updates only their ArkEnv versions.
+`stackblitz`, `with-hono`, `with-nextjs-zod`, `with-valibot`, `with-vite-react-zod`, and `with-zod` have no playground, so you edit them directly. `nub run sync:examples` updates only their ArkEnv versions.
 
 ### Adding a new example
 

@@ -136,6 +136,15 @@ const apps = {
 		importExtension: ".js",
 		start: "node --env-file=.env dist/main.js",
 	},
+	"hono-workers": {
+		create:
+			"npx -y create-hono@latest app --template cloudflare-workers --pm npm --install",
+		variable: "PORT",
+		// A Worker gets its secrets when it starts, so its build can't need them.
+		buildValidates: false,
+		page: "src/index.ts",
+		start: "node_modules/.bin/cf dev --port $PORT",
+	},
 	// These also cover `npx` in a pnpm project.
 	"next-released": { ...next, pm: "pnpm", released: true },
 	"nuxt-released": { ...nuxt, pm: "pnpm", released: true },
@@ -453,7 +462,9 @@ async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
 	);
 	appendFileSync(join(cwd, ".env"), `\nDB_PWD=${LEAK}\n`);
 	expectInvalid(arkenv("check --env-file .env"));
-	if (app.buildValidates !== false) expectInvalid(sh(`${pm} run build`));
+	const rebuild = sh(`${pm} run build`);
+	if (app.buildValidates === false) expectSuccess(rebuild);
+	else expectInvalid(rebuild);
 }
 
 /**

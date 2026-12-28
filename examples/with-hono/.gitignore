@@ -1,0 +1,17 @@
+# dependencies
+node_modules
+
+# output
+.cloudflare
+.wrangler
+dist
+
+# local environment variables
+.env
+.dev.vars
+
+# logs
+*.log
+
+# misc
+.DS_Store

@@ -1,4 +1,5 @@
 import fsp from "node:fs/promises";
+import { isBuiltin } from "node:module";
 import path from "node:path";
 import type { ParsedTsConfig } from "@/shared/ports";
 import { walk } from "./env-scanner";
@@ -22,6 +23,41 @@ async function hasConfig(cwd: string, files: string[]): Promise<boolean> {
 }
 
 /**
+ * Check whether Vite only builds a Cloudflare Worker here, without a frontend.
+ *
+ * Some frontend frameworks have no `index.html`, but they do bring their own Vite
+ * plugin. So any import that isn't Cloudflare's plugin, Vite or Node.js counts as
+ * a frontend.
+ *
+ * @param cwd The target directory path
+ * @returns Whether the project is a Worker without a frontend
+ */
+async function isWorkerWithoutFrontend(cwd: string): Promise<boolean> {
+	if (await hasConfig(cwd, ["index.html"])) return false;
+
+	for (const file of VITE_CONFIGS) {
+		let config: string;
+		try {
+			config = await fsp.readFile(path.join(cwd, file), "utf-8");
+		} catch {
+			continue;
+		}
+		const imports = [
+			...config.matchAll(/(?:from|import|import\()\s*["']([^"']+)["']/g),
+		].map(([, name]) => name);
+		return (
+			imports.includes("@cloudflare/vite-plugin") &&
+			imports.every(
+				(name) =>
+					["@cloudflare/vite-plugin", "vite", "vitest/config"].includes(name) ||
+					isBuiltin(name),
+			)
+		);
+	}
+	return false;
+}
+
+/**
  * Detect the build or runtime framework used by the project at the target directory.
  *
  * @param cwd The target directory path
@@ -34,6 +70,10 @@ export async function detectFramework(
 ): Promise<
 	"vite" | "bun-fullstack" | "vanilla" | "nextjs" | "nuxt" | "rsbuild"
 > {
+	// The Vite plugin validates during the build, but a Worker only gets its secrets
+	// when it starts.
+	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
+
 	if (tsConfig?.compilerOptions?.types) {
 		const types = tsConfig.compilerOptions.types;
 		if (types.includes("vite") || types.includes("vite/client")) return "vite";
