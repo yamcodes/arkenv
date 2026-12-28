@@ -1,6 +1,6 @@
 # Keeping `arkenv init` and the libraries it installs compatible
 
-Living evaluation, not an ADR. Update this file as options enter or leave the hat. Promoted decisions belong in `docs/adr/`.
+Living evaluation, not an ADR. The decision itself is recorded in [ADR 0038](../adr/0038-init-respects-release-age-limits.md).
 
 **Status:** working note for [#2299](https://github.com/yamcodes/arkenv/issues/2299). **Chosen public story:** `A3 + B2 + C1`.
 
@@ -151,3 +151,4 @@ For 2.0.0, publish the libraries before the CLI and change `ARKENV_MAJOR` in the
 
 - 2026-12-27: First write-up.
 - 2026-12-27: Chosen, with a second run on failure so that a broken library can't block its own fix.
+- 2026-12-28: Decision promoted to [ADR 0038](../adr/0038-init-respects-release-age-limits.md).
