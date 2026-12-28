@@ -192,6 +192,9 @@ needed a build-time public literal. Without `await connection()`, Next.js
 can prerender the page during the build, and the image keeps showing the
 placeholder.
 
+`connection()` needs Next.js 15 or later. On Next.js 13 and 14, add
+`export const dynamic = "force-dynamic"` to the page instead.
+
 The build still needs a placeholder for every required server key, same as
 above.
 
