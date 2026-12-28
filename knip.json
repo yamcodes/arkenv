@@ -15,6 +15,7 @@
 	"ignoreDependencies": ["esbuild", "bun"],
 	"ignoreBinaries": ["nub", "nubx", "size-limit"],
 	"ignoreIssues": {
+		"packages/{arkenv,agent-plugin}/package.json": ["dependencies"],
 		"packages/bun-plugin/src/index.ts": ["duplicates"],
 		"packages/core/src/arktype/index.ts": ["types"],
 		"packages/core/package.json": ["devDependencies"]
