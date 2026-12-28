@@ -151,6 +151,10 @@
 			"name": "🛝 bun"
 		},
 		{
+			"path": "../apps/playgrounds/elysia",
+			"name": "🛝 elysia"
+		},
+		{
 			"path": "../apps/playgrounds/solid",
 			"name": "🛝 solid"
 		},
@@ -221,6 +225,10 @@
 		{
 			"path": "../examples/with-bun-react",
 			"name": "💡 with-bun-react"
+		},
+		{
+			"path": "../examples/with-elysia",
+			"name": "💡 with-elysia"
 		},
 		{
 			"path": "../examples/with-solid",

@@ -27,6 +27,7 @@ export default defineConfig({
 			"!packages/cli",
 			"!apps/playwright-www",
 			"!apps/dash",
+			"!apps/playgrounds",
 			"!**/*.md",
 			{
 				test: {

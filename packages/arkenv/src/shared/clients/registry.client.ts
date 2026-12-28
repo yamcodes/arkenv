@@ -69,6 +69,12 @@ export class RegistryClient {
 						framework: "bun-fullstack",
 					},
 					{
+						id: "with-elysia",
+						name: "Elysia",
+						description: "Elysia server on Bun with ArkType",
+						framework: "vanilla",
+					},
+					{
 						id: "with-zod",
 						name: "Zod",
 						description: "ArkEnv with Zod in Node.js",

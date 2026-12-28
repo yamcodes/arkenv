@@ -39,6 +39,7 @@ jobs:
           - vite-yarn
           - vite-vercel
           - rsbuild
+          - elysia
           - bun
           - nest
           - next-released

@@ -1,0 +1,248 @@
+---
+title: Using ArkEnv with Elysia
+description: Validate and type environment variables in Elysia before the server starts.
+---
+
+ArkEnv validates your environment variables before Elysia opens a port.
+You declare them once in `src/env.ts`, and import typed values from there
+wherever you need them.
+
+<Callout type="info" title="On the Elysia 2 release candidate?">
+  This guide is for Elysia 1.4, and the same code works on Elysia 2. Its
+  docs recommend the same `src/env.ts` file. Only
+  [ahead-of-time compilation](#ahead-of-time-compilation-in-elysia-2)
+  needs an extra step.
+</Callout>
+
+<Callout type="info" title="Starting from scratch?">
+  Run `bunx arkenv init my-server --example with-elysia` to get a small
+  server with everything on this page, including a test.
+</Callout>
+
+## 1. Setup
+
+Install ArkEnv with the validator you use:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```package-install
+    npm install @arkenv/core arktype
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```package-install
+    npm install @arkenv/standard zod
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```package-install
+    npm install @arkenv/standard valibot @valibot/to-json-schema
+    ```
+  </Tab>
+</Tabs>
+
+Declare the schema in `src/env.ts`:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```ts title="src/env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv({
+    	DATABASE_URL: "string.url",
+    	PORT: "number.port = 3000",
+    });
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```ts title="src/env.ts" twoslash
+    import arkenv from "@arkenv/standard";
+    import * as z from "zod";
+
+    export const env = arkenv({
+    	DATABASE_URL: z.url(),
+    	PORT: z.int().min(0).max(65535).default(3000),
+    });
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```ts title="src/env.ts" twoslash
+    import { arkenv } from "@arkenv/standard/valibot";
+    import * as v from "valibot";
+
+    export const env = arkenv({
+    	DATABASE_URL: v.pipe(v.string(), v.url()),
+    	PORT: v.optional(
+    		v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(65535)),
+    		3000,
+    	),
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Callout type="warn" title="Created your app with bun create elysia?">
+  Its `tsconfig.json` has `"moduleResolution": "node"`, which TypeScript 7
+  removed and ArkEnv doesn't support. Change it to `"bundler"`.
+</Callout>
+
+## 2. Start the server
+
+Import `env` in `src/index.ts` and pass it the port:
+
+```ts title="src/index.ts"
+import { app } from "./app";
+import { env } from "./env";
+
+app.listen(env.PORT);
+```
+
+Bun loads `.env` by itself. When a variable is missing or invalid, the
+process stops before it opens a port, and the error names the variable:
+
+```text
+ArkEnvError: Errors found while validating environment variables
+  DATABASE_URL must be a string (was missing)
+```
+
+Handlers, services, and database clients import the same object:
+
+```ts title="src/app.ts"
+import { SQL } from "bun";
+import { Elysia } from "elysia";
+import { env } from "./env";
+
+const sql = new SQL(env.DATABASE_URL);
+
+export const app = new Elysia().get("/users", () => sql`SELECT * FROM users`);
+
+export type App = typeof app;
+```
+
+## 3. Tests
+
+A test that imports `app` also imports `src/env.ts`, so the variables
+need values there too. `bun test` loads `.env.test`:
+
+```bash title=".env.test"
+DATABASE_URL=postgres://localhost:5432/test
+```
+
+```ts title="test/app.test.ts"
+import { expect, test } from "bun:test";
+import { app } from "../src/app";
+
+test("unknown routes return 404", async () => {
+  const response = await app.handle(new Request("http://localhost/nope"));
+
+  expect(response.status).toBe(404);
+});
+```
+
+## 4. Production builds
+
+ArkEnv reads the variables when the server starts, not when you build it.
+A binary from `bun build --compile` holds none of your values, and
+validates the ones on the machine where it runs.
+
+### Ahead-of-time compilation in Elysia 2
+
+Elysia 2 can compile your routes during the build with its `aot` plugin.
+The plugin needs the entry file to export your app:
+
+```ts title="src/index.ts"
+import { app } from "./app";
+import { env } from "./env";
+
+app.listen(env.PORT);
+
+export { app };
+```
+
+```ts title="build.ts"
+import { aot } from "elysia/plugin/aot/bun";
+
+await Bun.build({
+  entrypoints: ["src/index.ts"],
+  outdir: "dist",
+  target: "bun",
+  plugins: [aot("src/index.ts", { target: "bun" })],
+});
+
+process.exit(0);
+```
+
+To compile the routes, the plugin imports your app, and that import
+validates the environment variables. Give the build placeholder values for
+the required ones:
+
+```bash title="Terminal"
+DATABASE_URL=postgres://localhost:5432/build bun run build.ts
+```
+
+ArkEnv doesn't write the placeholders into the bundle. The server
+validates the real values when it starts.
+
+## 5. Optional plugin
+
+<Callout type="info" title="Happy importing env directly?">
+  Skip this section. An import also works outside handlers, where you
+  create database clients and call `.listen()`.
+</Callout>
+
+To read `env` from the handler context instead, add it with `decorate`:
+
+```ts title="src/env.plugin.ts"
+import { Elysia } from "elysia";
+import { env } from "./env";
+
+export const envPlugin = new Elysia({ name: "env" }).decorate("env", env);
+```
+
+Every instance that uses the plugin gets the typed object:
+
+```ts title="src/routes/status.ts"
+import { Elysia } from "elysia";
+import { envPlugin } from "../env.plugin";
+
+export const status = new Elysia()
+  .use(envPlugin)
+  .get("/status", ({ env }) => ({ port: env.PORT }));
+```
+
+## 6. Frontend code
+
+If Elysia also serves your frontend through Bun's fullstack dev server,
+add `@arkenv/bun-plugin`. It keeps server secrets out of the browser and
+passes on only the variables that start with `BUN_PUBLIC_`. Follow
+[Bun fullstack dev server](/docs/frameworks/bun).
+
+## 7. Node.js
+
+On Node.js, Elysia needs its adapter. `src/env.ts` stays the same:
+
+```package-install
+npm install @elysia/node
+```
+
+```ts title="src/app.ts"
+import { node } from "@elysia/node";
+import { Elysia } from "elysia";
+
+export const app = new Elysia({ adapter: node() }).get("/", () => "Hello");
+```
+
+On Elysia 2, install `@elysia/node@rc` instead.
+
+Node.js doesn't load `.env` by itself, so pass the file to your runner:
+
+```bash title="Terminal"
+npx tsx --env-file=.env src/index.ts
+```
+
+For a production build, follow
+[Elysia's Node.js guide](https://elysiajs.com/integrations/node).

@@ -3,6 +3,7 @@
 	"pages": [
 		"index",
 		"ai",
+		"use-with-elysia",
 		"use-with-nestjs",
 		"use-with-nub",
 		"nextjs-docker",
