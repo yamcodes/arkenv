@@ -42,6 +42,9 @@ jobs:
       - name: Install dependencies
         run: nub install
 
+      - name: Generate contributors
+        run: nub run --no-check contributors:generate
+
       # Note: We only skip manypkg for Changesets-driven version bumps.
       # This avoids touching versions that haven't been published yet,
       # while still letting autofix handle normal PRs and pushes.
