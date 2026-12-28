@@ -303,6 +303,20 @@ API_KEY=
 			expect(result).toBe("vite");
 		});
 
+		it("doesn't detect vite in a NestJS app that only tests with it", async () => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({
+					dependencies: { "@nestjs/core": "^12.0.1" },
+					devDependencies: { vite: "^8.0.0", vitest: "^5.1.2" },
+				}),
+			);
+			expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+
+			await fsp.writeFile(path.join(tempDir, "vite.config.mts"), "");
+			expect(await scanner.detectFramework(tempDir)).toBe("vite");
+		});
+
 		it("detects nextjs from package.json dependencies", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),
@@ -559,6 +573,21 @@ API_KEY=
 			await fsp.mkdir(path.join(tempDir, "src"));
 			const result = await scanner.suggestDefaultEnvPath(tempDir, null);
 			expect(result).toBe("./src/env.ts");
+		});
+
+		it("suggests ./src/env.ts if rootDir is the project directory", async () => {
+			const tsConfig = {
+				path: path.join(tempDir, "tsconfig.json"),
+				compilerOptions: { rootDir: tempDir },
+			};
+			expect(await scanner.suggestDefaultEnvPath(tempDir, tsConfig)).toBe(
+				"./env.ts",
+			);
+
+			await fsp.mkdir(path.join(tempDir, "src"));
+			expect(await scanner.suggestDefaultEnvPath(tempDir, tsConfig)).toBe(
+				"./src/env.ts",
+			);
 		});
 
 		it("fallbacks to ./env.ts if no src exists", async () => {

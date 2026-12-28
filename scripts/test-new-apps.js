@@ -32,7 +32,7 @@ import {
 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { resolveSystemNpmInvocation } from "./npm-invocation.js";
@@ -102,6 +102,16 @@ const apps = {
 		// `bun build` on the command line doesn't run plugins.
 		buildValidates: false,
 		page: "src/App.tsx",
+	},
+	nest: {
+		create:
+			"npx -y @nestjs/cli@latest new app -p npm --skip-install --no-observe --skip-skills",
+		variable: "PORT",
+		// `nest build` compiles the code without running it.
+		buildValidates: false,
+		page: "src/main.ts",
+		importExtension: ".js",
+		start: "node --env-file=.env dist/main.js",
 	},
 	// These also cover `npx` in a pnpm project.
 	"next-released": { ...next, pm: "pnpm", released: true },
@@ -378,7 +388,12 @@ async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
 	const sizeBefore = clientSize(app, cwd);
 
 	const lockfilesBefore = lockfiles(cwd);
-	expectSuccess(arkenv(`init --yes ${initArgs}`));
+	const init = arkenv(`init --yes ${initArgs}`);
+	expectSuccess(init);
+	assert(
+		!init.output.includes("config found - please add"),
+		"init added a plugin for a framework that the app doesn't use",
+	);
 	const lockfilesAfter = lockfiles(cwd);
 	assert(
 		lockfilesAfter === lockfilesBefore,
@@ -439,8 +454,8 @@ function useNode(version) {
 function readEnvInPage(app, cwd, envFile) {
 	const page = join(cwd, app.page);
 	const source = readFileSync(page, "utf8");
-	const depth = app.page.split("/").length - 1;
-	const module = `${"../".repeat(depth)}${envFile.replace(/\.ts$/, "")}`;
+	const path = relative(dirname(app.page), envFile).replaceAll("\\", "/");
+	const module = `${path.startsWith(".") ? "" : "./"}${path.replace(/\.ts$/, app.importExtension ?? "")}`;
 	const code = `import { env } from "${module}";\nconsole.log(Object.keys(env).length);\n`;
 	writeFileSync(
 		page,
