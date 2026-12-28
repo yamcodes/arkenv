@@ -826,22 +826,13 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		});
 	});
 
-	describe("Next.js project with a generated factory", () => {
+	describe("Next.js project in a fresh clone, without the generated factory", () => {
 		beforeEach(async () => {
 			const files = {
 				"package.json": JSON.stringify({ dependencies: { next: "16.0.0" } }),
 				"tsconfig.json": JSON.stringify({
 					compilerOptions: { paths: { "@/.arkenv": ["./.arkenv/index.ts"] } },
 				}),
-				".arkenv/index.ts": `
-					import { arkenv as coreArkenv } from "@arkenv/nextjs";
-					export default function arkenv(schema, options) {
-						return coreArkenv(schema, {
-							...options,
-							runtimeEnv: { NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL },
-						});
-					}
-				`,
 				"env.ts": `
 					import arkenv from "@/.arkenv";
 					export const env = arkenv({
@@ -853,7 +844,6 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 				".env.bad": "POOL_SIZE=abc\nNEXT_PUBLIC_API_URL=https://example.com\n",
 				".env.example": "NEXT_PUBLIC_API_URL=\n",
 			};
-			await fs.mkdir(path.join(tempDir, ".arkenv"));
 			for (const [name, content] of Object.entries(files)) {
 				await fs.writeFile(path.join(tempDir, name), content);
 			}

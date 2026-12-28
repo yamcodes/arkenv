@@ -33,6 +33,7 @@ jobs:
           - next-pnpm
           - next-bun
           - next-nub
+          - next-docker
           - nuxt
           - vite
           - vite-yarn

@@ -211,6 +211,7 @@ A bug fix gets a regression test by default. Leave a check manual only when auto
 - The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [Package manager age limits](#package-manager-age-limits).
 - `example-pnpm` runs `arkenv init --example basic` and starts the project. `init` downloads the example from `main` on GitHub, so changes to `examples/` count after they're merged.
 - `vite-yarn` runs the CLI with `yarn dlx` from Yarn 4, which starts it in a temporary project instead of the app.
+- `next-docker` builds and runs a Docker image with the code from the [Next.js and Docker guide](../apps/www/content/docs/guides/nextjs-docker.mdx), and checks that the local `.env` stays out of it. It needs Docker.
 - Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.
 - To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
 - When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
