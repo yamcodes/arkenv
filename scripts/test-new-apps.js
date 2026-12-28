@@ -105,6 +105,17 @@ const apps = {
 		page: "src/index.ts",
 		start: "bun dist/index.js",
 	},
+	// The template has no build script, and doesn't list TypeScript.
+	"hono-bun": {
+		create: `npx -y create-hono@latest app --template bun --pm bun --install && cd app && npm pkg set scripts.build="bun build --target bun --outdir dist src/index.ts" && printf "\\ndist\\n" >> .gitignore`,
+		pm: "bun",
+		run: "bunx",
+		variable: "PORT",
+		// `bun build` bundles the code without running it.
+		buildValidates: false,
+		page: "src/index.ts",
+		start: "bun dist/index.js",
+	},
 	bun: {
 		create: "mkdir app && cd app && bun init --react",
 		pm: "bun",

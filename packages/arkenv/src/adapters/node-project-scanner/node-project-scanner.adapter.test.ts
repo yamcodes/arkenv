@@ -130,7 +130,6 @@ API_KEY=
 			">=5.1.0",
 			"^5 || ^6",
 			"latest",
-			undefined,
 		])("requires both options on TypeScript %s", async (typescript) => {
 			expect(
 				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
@@ -138,6 +137,46 @@ API_KEY=
 				failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
 				status: "not_strict",
 			});
+		});
+
+		// Bun runs TypeScript itself, so its templates don't always list it.
+		it("accepts a new Hono app on Bun, which doesn't list TypeScript", async () => {
+			expect(
+				await check(undefined, {
+					"tsconfig.json": {
+						compilerOptions: {
+							strict: true,
+							types: ["bun"],
+							jsx: "react-jsx",
+							jsxImportSource: "hono/jsx",
+						},
+					},
+				}),
+			).toEqual({ failed: [], status: "strict" });
+		});
+
+		it("still requires strict when TypeScript isn't listed", async () => {
+			expect(
+				await check(undefined, { "tsconfig.json": { compilerOptions: {} } }),
+			).toEqual({ failed: ["TypeScript Strict Mode"], status: "not_strict" });
+		});
+
+		it("refuses an explicit unsupported moduleResolution when TypeScript isn't listed", async () => {
+			for (const moduleResolution of ["node", "classic"]) {
+				expect
+					.soft(
+						await check(undefined, {
+							"tsconfig.json": {
+								compilerOptions: { strict: true, moduleResolution },
+							},
+						}),
+						moduleResolution,
+					)
+					.toEqual({
+						failed: ["TypeScript moduleResolution"],
+						status: "strict",
+					});
+			}
 		});
 
 		it("refuses explicit unsupported options on TypeScript 7", async () => {
