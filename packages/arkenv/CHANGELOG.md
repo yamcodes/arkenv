@@ -9,6 +9,33 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.5
+
+### Patch Changes
+
+- #### Fix `arkenv init --example` with pnpm _[`#2309`](https://github.com/yamcodes/arkenv/pull/2309) [`0a89d5b`](https://github.com/yamcodes/arkenv/commit/0a89d5b79c6593b2eddc0d842f3a020cbba884cf) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With pnpm 11 and later, `arkenv init --example basic` failed with `ERR_PNPM_IGNORED_BUILDS`. The examples now approve the build scripts they need in `pnpm-workspace.yaml`. With other package managers, `init` leaves that file out.
+- #### Fix `arkenv init --example` on the day of a release _[`#2312`](https://github.com/yamcodes/arkenv/pull/2312) [`c5a286c`](https://github.com/yamcodes/arkenv/commit/c5a286c34f179d80cf7a7d855fcd9c771471111e) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init --example` no longer requires the newest ArkEnv version. When that version was less than a day old, Nub couldn't install the example, and pnpm bypassed its own release age limit.
+- #### Install the 1.x libraries in `arkenv init` _[`#2305`](https://github.com/yamcodes/arkenv/pull/2305) [`f9748c3`](https://github.com/yamcodes/arkenv/commit/f9748c3cc14c8c3091e5b6d601367038b4da5ba9) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`init` now asks for version 1 of each ArkEnv library instead of the latest version:
+	
+	```sh
+	pnpm add @arkenv/core@1 arktype
+	```
+	
+	Package managers that skip versions published in the last day, such as pnpm and Nub, could otherwise install a version from before 1.0.
+- #### Fix `yarn dlx arkenv` with Yarn 2 and later _[`#2317`](https://github.com/yamcodes/arkenv/pull/2317) [`053b1d0`](https://github.com/yamcodes/arkenv/commit/053b1d078f5eacb69d9e7244d984d35821b4b1b2) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`yarn dlx arkenv init` reported success but set up ArkEnv in Yarn's temporary folder, so nothing changed in the project. `yarn dlx arkenv check` couldn't find the schema for the same reason. Both now use the folder you run them in.
+
 ## 1.0.4
 
 ### Patch Changes
