@@ -73,6 +73,9 @@ function spawnProcess(
 	return new Promise((resolve, reject) => {
 		const child = spawn(command, args, {
 			cwd: options.cwd,
+			// `npx` sets INIT_CWD to the folder this server started in, and the CLI
+			// prefers it over the working directory.
+			env: { ...process.env, INIT_CWD: options.cwd },
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		let stdout = "";
