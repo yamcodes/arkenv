@@ -131,7 +131,8 @@ ArkEnv does not load `.env` files. Nest has to put those values on
 {
   "scripts": {
     "start": "nest start --env-file .env",
-    "start:dev": "nest start --watch --env-file .env"
+    "start:dev": "nest start --watch --env-file .env",
+    "start:debug": "nest start --debug --watch --env-file .env"
   }
 }
 ```
@@ -181,6 +182,9 @@ pass both flags to Node.js:
   }
 }
 ```
+
+The other Jest scripts, such as `test:watch` and `test:cov`, need both flags
+too.
 
 ## 5. Optional DI provider
 
