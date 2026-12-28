@@ -41,6 +41,7 @@ jobs:
           - next-released
           - nuxt-released
           - vite-released
+          - example-pnpm
     steps:
       - uses: actions/checkout@v7
         with:

@@ -71,7 +71,7 @@ The layers compose. Layer A can use more than one option.
 
 **B1** hid the bugs in the first place. **B2** can't work with `init`, which installs packages by name. **B3** has the same limit, and that service has outages. **B4** behaves like npm for every package manager. Except in the `-released` apps, which use the libraries on npm on purpose, ArkEnv's own packages are never fetched from npm, so an app can't install an older version by accident. Everything else comes from npm directly.
 
-**C1** tests what a user has today. It can fail because a framework released something, which is what we want to know. **C2** is steadier but goes out of date unnoticed. **C3** skips `init`, and `test-e2e-package.js` already covers it.
+**C1** tests what a user has today. It can fail because a framework released something, which is what we want to know. **C2** is steadier but goes out of date unnoticed. **C3** skips `init`, and `test-e2e-package.js` already covers it. `init --example` is a different path, so one app, `example-pnpm`, creates the `basic` example with pnpm and starts it.
 
 ## Tier list
 
@@ -101,3 +101,4 @@ A framework release or an npm outage can turn it red without a change of ours. F
 - 2026-12-27: First write-up.
 - 2026-12-27: The check can be required, through `new-apps-result`.
 - 2026-12-27: Three apps use the libraries from npm instead of `B4`, to check that `init` works with older ones. See [Keeping `arkenv init` and the libraries it installs compatible](./init-library-versions.md).
+- 2026-12-28: Added `example-pnpm`, because `init --example` had failed with pnpm and no test noticed ([#2308](https://github.com/yamcodes/arkenv/issues/2308)). It's one app on purpose: other examples and package managers would mostly repeat the same path.
