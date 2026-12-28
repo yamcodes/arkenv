@@ -81,6 +81,8 @@ const apps = {
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
 	nuxt,
 	vite,
+	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
+	"vite-yarn": { ...vite, pm: "yarn", run: "yarn dlx" },
 	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
 	rsbuild: {
 		create: "npx -y create-rsbuild@latest -d app -t react-ts",
@@ -167,6 +169,17 @@ trust-policy=off
 `,
 );
 env.PNPM_CONFIG_MINIMUM_RELEASE_AGE = "0";
+// Yarn doesn't read npm's config.
+Object.assign(env, {
+	YARN_ENABLE_IMMUTABLE_INSTALLS: "false",
+	YARN_ENABLE_TELEMETRY: "0",
+	YARN_GLOBAL_FOLDER: join(workDir, "yarn"),
+	// The template's `tsc` doesn't work with Plug'n'Play.
+	YARN_NODE_LINKER: "node-modules",
+	YARN_NPM_MINIMAL_AGE_GATE: "0",
+	YARN_NPM_REGISTRY_SERVER: registry,
+	YARN_UNSAFE_HTTP_WHITELIST: "127.0.0.1",
+});
 
 const releasedEnv = {
 	NPM_CONFIG_USERCONFIG: join(workDir, "released.npmrc"),
@@ -429,7 +442,10 @@ log: { type: stdout, level: error }
 	);
 	mkdirSync(toolsDir);
 	expectSuccess(
-		runShell("npm install --prefix . verdaccio@7.2.0 pnpm@12.31.0", toolsDir),
+		runShell(
+			"npm install --prefix . verdaccio@7.2.0 pnpm@12.31.0 @yarnpkg/cli-dist@4.19.0",
+			toolsDir,
+		),
 	);
 	const child = spawn(
 		"verdaccio",

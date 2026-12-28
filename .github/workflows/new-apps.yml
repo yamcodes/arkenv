@@ -35,6 +35,7 @@ jobs:
           - next-nub
           - nuxt
           - vite
+          - vite-yarn
           - vite-vercel
           - rsbuild
           - bun
