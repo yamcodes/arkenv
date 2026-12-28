@@ -75,7 +75,7 @@ const apps = {
 	// CI only uses the version in `.node-version`. These are the other supported ones.
 	"next-node-22": { ...next, node: "22" },
 	"next-node-24": { ...next, node: "24" },
-	"next-pnpm": { ...next, pm: "pnpm" },
+	"next-pnpm": { ...next, pm: "pnpm", run: "pnpm dlx" },
 	// Bun leaves no trace in `node_modules`, so `init` has to go by its lockfile.
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
@@ -99,6 +99,7 @@ const apps = {
 		buildValidates: false,
 		page: "src/App.tsx",
 	},
+	// These also cover `npx` in a pnpm project.
 	"next-released": { ...next, pm: "pnpm", released: true },
 	"nuxt-released": { ...nuxt, pm: "pnpm", released: true },
 	"vite-released": { ...vite, pm: "pnpm", released: true },
@@ -263,7 +264,6 @@ function testExample(name, { example, pm, run }) {
 	mkdirSync(parent);
 	expectSuccess(
 		runShell(`${run} arkenv init app --example ${example} --yes`, parent, {
-			// pnpm ignores the npm variable, and would run the CLI that is on npm.
 			PNPM_CONFIG_REGISTRY: registry,
 		}),
 	);
@@ -290,7 +290,11 @@ function createApp(name, app) {
 	const arkenv = (args) =>
 		runShell(`${run} arkenv ${args}`, cwd, {
 			...appEnv,
-			...(!app.releasedCli && { NPM_CONFIG_REGISTRY: registry }),
+			// pnpm ignores the npm variable, and would run the CLI that is on npm.
+			...(!app.releasedCli && {
+				NPM_CONFIG_REGISTRY: registry,
+				PNPM_CONFIG_REGISTRY: registry,
+			}),
 		});
 	expectSuccess(sh(`${pm} install`));
 	// `init` refuses to run on uncommitted changes.
