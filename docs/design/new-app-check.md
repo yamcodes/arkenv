@@ -102,3 +102,4 @@ A framework release or an npm outage can turn it red without a change of ours. F
 - 2026-12-27: The check can be required, through `new-apps-result`.
 - 2026-12-27: Three apps use the libraries from npm instead of `B4`, to check that `init` works with older ones. See [Keeping `arkenv init` and the libraries it installs compatible](./init-library-versions.md).
 - 2026-12-28: Added `example-pnpm`, because `init --example` had failed with pnpm and no test noticed ([#2308](https://github.com/yamcodes/arkenv/issues/2308)). It's one app on purpose: other examples and package managers would mostly repeat the same path.
+- 2026-12-28: Added `vite-yarn`, because `yarn dlx arkenv init` said it worked but left the app unchanged ([#2316](https://github.com/yamcodes/arkenv/issues/2316)). One Yarn 4 app is enough. Yarn 1 has no `dlx`, and its users run `npx` like everyone else.

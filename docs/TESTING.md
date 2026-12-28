@@ -15,6 +15,8 @@ This ensures the library works in real scenarios while keeping examples clean an
 
 **"Serve most users, not completeness"** - Add a test when it protects something most users rely on, or when it stops a bug we had from coming back. Don't add one only to cover every combination.
 
+**"Run every command our docs show"** - Each command the docs tell people to run gets tested for real once, not in every combination. So `yarn dlx arkenv init` is tested in one app, not with every framework and Yarn version.
+
 ## Tests for bug fixes
 
 Every bug that reaches us got past our tests, so a fix improves the tests too. This applies to reported bugs and to bugs you find by hand while building a feature.
@@ -208,6 +210,7 @@ A bug fix gets a regression test by default. Leave a check manual only when auto
 - Publishes the packages to a local registry, so all apps except the `-released` ones install exactly this build.
 - The `-released` apps use this build's CLI with the libraries pnpm installs from npm that day, because `init` has to work with older ones too. If the CLI on npm fails with them as well, they only print a warning. See [Package manager age limits](#package-manager-age-limits).
 - `example-pnpm` runs `arkenv init --example basic` and starts the project. `init` downloads the example from `main` on GitHub, so changes to `examples/` count after they're merged.
+- `vite-yarn` runs the CLI with `yarn dlx` from Yarn 4, which starts it in a temporary project instead of the app.
 - Takes one to two minutes per app, so it doesn't run on ordinary pull requests. `new-apps.yml` runs it on the "Version Packages" pull request and every Monday.
 - To try a branch before merging, start the `new-apps` workflow on it from the Actions tab, or run `nub run test:new-apps vite` locally.
 - When a bug only shows up in a new app, add the case or the assertion here, next to the unit test. See [the design note](./design/new-app-check.md).
