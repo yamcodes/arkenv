@@ -54,7 +54,21 @@ WORKDIR /app
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# Docker sets HOSTNAME to the container ID, and Next.js would listen only there
+ENV HOSTNAME=0.0.0.0
 CMD ["node", "server.js"]
+```
+
+Add a `.dockerignore` next to it. Without one, `COPY . .` puts your local
+`.env` in the build, and Next.js copies it into `.next/standalone`. Your
+local secrets would then ship in the image, and the app would use them
+whenever a real value is missing.
+
+```text title=".dockerignore"
+.env*
+.git
+.next
+node_modules
 ```
 
 ```bash title="Terminal"
@@ -63,7 +77,7 @@ docker build \
   --build-arg NEXT_PUBLIC_API_URL=https://api.staging.example.com \
   -t app:staging .
 
-docker run -e DATABASE_URL=postgres://… app:staging
+docker run -p 3000:3000 -e DATABASE_URL=postgres://… app:staging
 
 # Production — different public URL means a different build
 docker build \
@@ -114,11 +128,14 @@ Keep the schema ordinary. `withArkEnv` codegen maps client keys to
 `DATABASE_URL` can change on `docker run`. `NEXT_PUBLIC_API_URL` cannot —
 it was replaced at build time.
 
-<Callout type="info" title="Skipping validation at build">
-  If you refuse to pass even a placeholder secret into the build stage, set
-  `withArkEnv(nextConfig, { validate: false })`. You lose fail-fast checks
-  during `next build`; runtime (or a separate `arkenv check` in CI) must
-  catch missing keys instead.
+A missing or invalid secret doesn't stop the container from starting. The
+error appears on the first request to a page or route that imports `env`.
+
+<Callout type="warn" title="validate: false doesn't replace placeholders">
+  `withArkEnv(nextConfig, { validate: false })` only skips the check that
+  runs while Next.js loads its config. `next build` also imports your pages
+  and routes, and each one that imports `env` validates the full schema. Keep
+  the placeholders.
 </Callout>
 
 ## Dynamic public config: keeping it off `NEXT_PUBLIC_*`
@@ -168,11 +185,23 @@ as props (or serve it from a Route Handler).
 </Tabs>
 
 ```tsx title="app/page.tsx"
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { env } from "../env";
 import { ClientWidget } from "./client-widget";
 
-export default function Page() {
+async function ApiWidget() {
+  // Render per request, so API_URL comes from the running container
+  await connection();
   return <ClientWidget apiUrl={env.API_URL} />;
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <ApiWidget />
+    </Suspense>
+  );
 }
 ```
 
@@ -185,8 +214,16 @@ export function ClientWidget({ apiUrl }: { apiUrl: string }) {
 ```
 
 One image can then swap `API_URL` at container start. The browser never
-needed a build-time public literal. Build still needs placeholders (or
-`validate: false`) for every required server key, same as above.
+needed a build-time public literal. Without `await connection()`, Next.js
+can prerender the page during the build, and the image keeps showing the
+placeholder. `<Suspense>` is required when `cacheComponents` is on, as it is
+in new Next.js apps.
+
+`connection()` needs Next.js 15 or later. On Next.js 13 and 14, add
+`export const dynamic = "force-dynamic"` to the page instead.
+
+The build still needs a placeholder for every required server key, so add
+`API_URL` to the Dockerfile the same way as `DATABASE_URL`.
 
 ## Runtime public injection without rebuilds
 
