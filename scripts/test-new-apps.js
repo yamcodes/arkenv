@@ -9,6 +9,9 @@
  * The `-released` apps use the new CLI with the libraries that pnpm installs from
  * npm today, because `init` has to work with those too.
  *
+ * The `example-` app starts from `init --example`, which downloads the example
+ * from `main` on GitHub, not from this checkout.
+ *
  * Usage: nub run test:new-apps [app...]   (all apps when none is given)
  */
 
@@ -97,6 +100,8 @@ const apps = {
 	"next-released": { ...next, pm: "pnpm", released: true },
 	"nuxt-released": { ...nuxt, pm: "pnpm", released: true },
 	"vite-released": { ...vite, pm: "pnpm", released: true },
+	// pnpm stops on build scripts that nobody approved, and this example has one.
+	"example-pnpm": { example: "basic", pm: "pnpm", run: "pnpm dlx" },
 };
 
 const names = process.argv.slice(2);
@@ -220,6 +225,7 @@ async function failsWithReleasedCli(name) {
 }
 
 async function testApp(name, app) {
+	if (app.example) return testExample(name, app);
 	const created = createApp(name, app);
 	try {
 		await setUpArkEnv(app, created);
@@ -234,6 +240,21 @@ async function testApp(name, app) {
 			`::warning::${name} also fails with the released CLI, so this build didn't cause it: ${error.message}`,
 		);
 	}
+}
+
+/**
+ * Create a project from an example, and start it.
+ */
+function testExample(name, { example, pm, run }) {
+	const parent = join(workDir, name);
+	mkdirSync(parent);
+	expectSuccess(
+		runShell(`${run} arkenv init app --example ${example} --yes`, parent, {
+			// pnpm ignores the npm variable, and would run the CLI that is on npm.
+			PNPM_CONFIG_REGISTRY: registry,
+		}),
+	);
+	expectSuccess(runShell(`${pm} run start`, join(parent, "app")));
 }
 
 /**
