@@ -104,6 +104,13 @@ describe("scanSource", () => {
 		expect(scanSource("/repo/a.ts", source).usesWholeEnv).toBe(true);
 	});
 
+	it.each([
+		'export { type Env } from "./env";',
+		'export type { Env } from "./env";',
+	])("doesn't count a type export as passing env on: %s", (source) => {
+		expect(scanSource("/repo/a.ts", source).usesWholeEnv).toBe(false);
+	});
+
 	it("collects the keys of an env module", () => {
 		const scan = scanSource(
 			"/repo/env.ts",

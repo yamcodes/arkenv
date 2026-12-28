@@ -106,7 +106,9 @@ export function isSourceFile(filePath: string): boolean {
  */
 export function isClientFile(filePath: string, source: string): boolean {
 	const normalized = filePath.replace(/\\/g, "/");
-	if (/(?:^|\/)[^/]+\.client\.(?:[cm]?[jt]sx?)$/.test(normalized)) {
+	if (
+		/(?:^|\/)[^/]+\.client\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/.test(normalized)
+	) {
 		return true;
 	}
 	const head = source.slice(0, 256).trimStart();

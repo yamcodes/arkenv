@@ -183,6 +183,13 @@ function isEnvSpecifier(
 		: path.posix.basename(target) === path.basename(schema);
 }
 
+/**
+ * Names in PascalCase are types or schemas, not the `env` object.
+ */
+function isTypeName(name: string | undefined): boolean {
+	return name !== undefined && /^[A-Z]/.test(name);
+}
+
 function collectImports(
 	statement: AstNode,
 	filePath: string,
@@ -201,7 +208,10 @@ function collectImports(
 
 	if (statement.type !== "ImportDeclaration") {
 		// `export { env } from "./env"` hands the object to files we can't follow.
-		if (isEnv) scan.usesWholeEnv = true;
+		const names: AstNode[] | undefined = statement.specifiers;
+		const isValue = ({ exportKind, local }: AstNode) =>
+			exportKind !== "type" && !isTypeName(local?.name);
+		if (isEnv && (!names || names.some(isValue))) scan.usesWholeEnv = true;
 		return;
 	}
 
@@ -214,8 +224,7 @@ function collectImports(
 			if (imported === "env") rawNames.set(local, rawSource);
 		} else if (item.type === "ImportNamespaceSpecifier") {
 			scan.usesWholeEnv = true;
-		} else if (!imported || !/^[A-Z]/.test(imported)) {
-			// Names in PascalCase are types or schemas, not the `env` object.
+		} else if (!isTypeName(imported)) {
 			envNames.add(local);
 		}
 	}
