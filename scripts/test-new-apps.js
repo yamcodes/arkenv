@@ -12,6 +12,9 @@
  * The `example-` app starts from `init --example`, which downloads the example
  * from `main` on GitHub, not from this checkout.
  *
+ * The `next-docker` app follows the Next.js and Docker guide, with the code on that
+ * page. It needs Docker.
+ *
  * Usage: nub run test:new-apps [app...]   (all apps when none is given)
  */
 
@@ -79,6 +82,7 @@ const apps = {
 	// Bun leaves no trace in `node_modules`, so `init` has to go by its lockfile.
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
+	"next-docker": { ...next, docker: true },
 	nuxt,
 	vite,
 	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
@@ -241,6 +245,7 @@ async function failsWithReleasedCli(name) {
 async function testApp(name, app) {
 	if (app.example) return testExample(name, app);
 	const created = createApp(name, app);
+	if (app.docker) return testDockerGuide(created);
 	try {
 		await setUpArkEnv(app, created);
 	} catch (error) {
@@ -268,6 +273,64 @@ function testExample(name, { example, pm, run }) {
 		}),
 	);
 	expectSuccess(runShell(`${pm} run start`, join(parent, "app")));
+}
+
+/**
+ * Build and run a Docker image with the code from the Next.js and Docker guide.
+ */
+async function testDockerGuide({ cwd, appEnv, sh, arkenv }) {
+	const guide = readFileSync(
+		join(rootDir, "apps/www/content/docs/guides/nextjs-docker.mdx"),
+		"utf8",
+	);
+	const codeFor = (file) => {
+		const start = guide.indexOf(` title="${file}"\n`);
+		assert(start !== -1, `The guide has no ${file}`);
+		const code = guide.slice(guide.indexOf("\n", start) + 1);
+		return code.slice(0, code.search(/^ *```/m));
+	};
+	const edit = (file, from, to) => {
+		const source = readFileSync(join(cwd, file), "utf8");
+		assert(source.includes(from), `${file} doesn't include "${from}"`);
+		writeFileSync(join(cwd, file), source.replace(from, to));
+	};
+
+	expectSuccess(arkenv("init --yes"));
+	assert(existsSync(join(cwd, ".env")), "init created no .env to leave out");
+	for (const file of [
+		"Dockerfile",
+		".dockerignore",
+		"env.ts",
+		"app/page.tsx",
+		"app/client-widget.tsx",
+	]) {
+		writeFileSync(join(cwd, file), codeFor(file));
+	}
+	edit("next.config.ts", "NextConfig = {", '$&\n\toutput: "standalone",');
+	// The page is from a later section, which adds this variable.
+	edit("env.ts", "arkenv({", '$&\n\tAPI_URL: "string.url",');
+	edit("Dockerfile", "RUN npm ci", "ENV API_URL=https://build.example.com\n$&");
+
+	const image = `arkenv-new-apps-${port}`;
+	try {
+		// The lockfile points to the local registry, which only the host can reach.
+		expectSuccess(
+			sh(
+				`docker build --network host --build-arg NEXT_PUBLIC_API_URL=https://public.example.com -t ${image} .`,
+			),
+		);
+		const files = sh(`docker run --rm ${image} ls -A`);
+		expectSuccess(files);
+		assert(!/^\.env/m.test(files.output), "The image contains .env");
+		await expectPage(
+			`docker run --rm -p $PORT:3000 -e DATABASE_URL=postgres://db/app -e API_URL=https://container.example.com ${image}`,
+			cwd,
+			appEnv,
+			"https://container.example.com",
+		);
+	} finally {
+		sh(`docker image rm --force ${image}`);
+	}
 }
 
 /**
@@ -401,9 +464,9 @@ function clientSize(app, cwd) {
 }
 
 /**
- * Start the built app and wait for its main page.
+ * Start the built app and wait for its main page, which has to include `text`.
  */
-async function expectPage(command, cwd, appEnv) {
+async function expectPage(command, cwd, appEnv, text = "") {
 	const appPort = await freePort();
 	const server = spawn(command, {
 		cwd,
@@ -417,8 +480,9 @@ async function expectPage(command, cwd, appEnv) {
 		for (let attempt = 0; attempt < 60; attempt++) {
 			try {
 				const response = await fetch(`http://127.0.0.1:${appPort}/`);
-				if (response.ok) return;
-				last = `status ${response.status}`;
+				const body = await response.text();
+				if (response.ok && body.includes(text)) return;
+				last = `status ${response.status}${response.ok ? ` without "${text}"` : ""}`;
 			} catch {
 				// Still starting.
 			}
