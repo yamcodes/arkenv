@@ -79,6 +79,12 @@
 			"framework": "vanilla"
 		},
 		{
+			"id": "with-hono",
+			"name": "Hono",
+			"description": "Hono app on Cloudflare Workers with ArkType",
+			"framework": "vanilla"
+		},
+		{
 			"id": "with-zod",
 			"name": "Zod",
 			"description": "Minimal Node.js project using Zod instead of ArkType",
