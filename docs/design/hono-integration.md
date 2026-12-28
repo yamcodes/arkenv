@@ -29,37 +29,37 @@ The layers compose.
 
 ## Metrics
 
-| Metric     | Question                                                       |
-| ---------- | -------------------------------------------------------------- |
-| Portable   | Does the same code work on every platform?                     |
-| Reach      | Does it work outside handlers, such as in middleware options?  |
-| Fail-fast  | Does a bad variable stop the app before it answers a request?  |
-| Simplicity | How much does a user learn, and how much do we maintain?       |
+| Metric     | Question                                                      |
+| ---------- | ------------------------------------------------------------- |
+| Portable   | Does the same code work on every platform?                    |
+| Reach      | Does it work outside handlers, such as in middleware options? |
+| Fail-fast  | Does a bad variable stop the app before it answers a request? |
+| Simplicity | How much does a user learn, and how much do we maintain?      |
 
 ## The hat
 
 ### Layer A: access
 
-| #  | Option                                       | Notes                                   |
-| -- | -------------------------------------------- | --------------------------------------- |
-| A1 | Import `env` from `src/env.ts`               | Same as every other server              |
-| A2 | `arkenv(schema, { env: bindings })`          | `bindings` is from `cloudflare:workers` |
-| A3 | Middleware that validates `c.env`            | `c.get("env")` in handlers              |
+| #  | Option                              | Notes                                   |
+| -- | ----------------------------------- | --------------------------------------- |
+| A1 | Import `env` from `src/env.ts`      | Same as every other server              |
+| A2 | `arkenv(schema, { env: bindings })` | `bindings` is from `cloudflare:workers` |
+| A3 | Middleware that validates `c.env`   | `c.get("env")` in handlers              |
 
 ### Layer B: delivery
 
-| #  | Option                       | Notes                 |
-| -- | ---------------------------- | --------------------- |
-| B1 | A guide and an example       |                       |
-| B2 | An `@arkenv/hono` package    | Would contain A3      |
+| #  | Option                    | Notes            |
+| -- | ------------------------- | ---------------- |
+| B1 | A guide and an example    |                  |
+| B2 | An `@arkenv/hono` package | Would contain A3 |
 
 ### Layer C: example
 
-| #  | Option                                  | Notes                              |
-| -- | --------------------------------------- | ---------------------------------- |
-| C1 | Workers, without a playground           | Like `with-zod`                    |
-| C2 | Workers, generated from a playground    | Like `with-elysia`                 |
-| C3 | Node.js                                 |                                    |
+| #  | Option                               | Notes              |
+| -- | ------------------------------------ | ------------------ |
+| C1 | Workers, without a playground        | Like `with-zod`    |
+| C2 | Workers, generated from a playground | Like `with-elysia` |
+| C3 | Node.js                              |                    |
 
 ## Evaluation
 
@@ -77,13 +77,13 @@ The layers compose.
 
 ## S usage
 
-| Use case                  | S                                                       |
-| ------------------------- | ------------------------------------------------------- |
-| Middleware option         | `bearerAuth({ token: env.API_TOKEN })`                  |
-| Value inside a handler    | `(c) => c.json(books.slice(0, env.MAX_ITEMS))`          |
-| Port on Node.js           | `serve({ fetch: app.fetch, port: env.PORT })`           |
-| Port on Bun               | `export default { port: env.PORT, fetch: app.fetch }`   |
-| KV, D1, and other objects | `c.env`, as in Hono's docs                              |
+| Use case                  | S                                                     |
+| ------------------------- | ----------------------------------------------------- |
+| Middleware option         | `bearerAuth({ token: env.API_TOKEN })`                |
+| Value inside a handler    | `(c) => c.json(books.slice(0, env.MAX_ITEMS))`        |
+| Port on Node.js           | `serve({ fetch: app.fetch, port: env.PORT })`         |
+| Port on Bun               | `export default { port: env.PORT, fetch: app.fetch }` |
+| KV, D1, and other objects | `c.env`, as in Hono's docs                            |
 
 ## Current lean
 
