@@ -9,6 +9,40 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.7
+
+### Patch Changes
+
+- #### Fix `arkenv init` in new Hono apps on Bun _[`#2340`](https://github.com/yamcodes/arkenv/pull/2340) [`4f82b52`](https://github.com/yamcodes/arkenv/commit/4f82b525457831d60e5311e25c43e90396db5bce) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer stops when `package.json` doesn't list `typescript` and `tsconfig.json` doesn't set `moduleResolution`, as in Hono's Bun template. It still stops on an unsupported value, such as `"moduleResolution": "node"`.
+- #### Support the new Hono example in `arkenv init` _[`#2339`](https://github.com/yamcodes/arkenv/pull/2339) [`828cdfb`](https://github.com/yamcodes/arkenv/commit/828cdfb9fd87a3112d213bf86b456009dfaafb71) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init --example with-hono` now fills in `.env` for the new [Hono](https://hono.dev) example, so the Worker starts right away. The example is also listed when you're offline.
+	
+	```bash
+	npx arkenv init my-app --example with-hono
+	```
+- #### Fix `arkenv init` in Cloudflare Workers without a frontend _[`#2341`](https://github.com/yamcodes/arkenv/pull/2341) [`0f93702`](https://github.com/yamcodes/arkenv/commit/0f93702e9c4a899839b6275618bf1ffe8175eeb3) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` no longer installs `@arkenv/vite-plugin` in Workers that use Vite only to build the Worker, such as new [Hono](https://hono.dev) apps. The plugin validated during the build, but a Worker gets its secrets when it starts, so the build failed as soon as the schema had a required secret.
+	
+	Workers with a frontend still get the plugin.
+	
+	If `init` already added it to a Worker without a frontend, remove it from `vite.config.ts`:
+	
+	```diff
+	-import arkenvPlugin from "@arkenv/vite-plugin";
+	
+	 export default defineConfig({
+	-  plugins: [cloudflare(), arkenvPlugin()],
+	+  plugins: [cloudflare()],
+	 });
+	```
+
 ## 1.0.6
 
 ### Patch Changes
