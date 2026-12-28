@@ -17,7 +17,7 @@ Checked on 2026-12-28 with ArkEnv 1.0.4, Hono 5.0.6, `cf` 1.4.0, Wrangler 4.177.
 - With an invalid value, `cf dev` stops and names the variable. The built Worker answers every request with an error.
 - `cf build` doesn't need the values. JSON bindings arrive as JSON strings, which ArkEnv parses.
 - Older Workers can pass the bindings from `cloudflare:workers` with the `env` option. That runs, but needs a cast ([#2337](https://github.com/yamcodes/arkenv/issues/2337)).
-- `init` breaks new Workers apps ([#2336](https://github.com/yamcodes/arkenv/issues/2336)) and refuses new Bun apps ([#2338](https://github.com/yamcodes/arkenv/issues/2338)).
+- `init` broke new Workers apps ([#2336](https://github.com/yamcodes/arkenv/issues/2336), fixed since) and refuses new Bun apps ([#2338](https://github.com/yamcodes/arkenv/issues/2338)).
 
 ## Layer map
 
@@ -87,8 +87,9 @@ The layers compose.
 
 ## Current lean
 
-Ship `S`. A new Workers app joins the new-app check together with the fix for #2336, because `init` breaks that app today.
+Ship `S`. The new-app check covers a new Workers app.
 
 ## Changelog of this note
 
 - 2026-12-28: First write-up.
+- 2026-12-29: `init` works in new Workers apps, so the guide recommends it there.

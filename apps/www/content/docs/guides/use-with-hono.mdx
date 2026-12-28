@@ -157,15 +157,17 @@ app.get("/books/:id", async (c) => {
 });
 ```
 
-### Add ArkEnv by hand
+### Add ArkEnv to an existing Worker
 
-<Callout type="warn" title="Don't add the Vite plugin to a Worker without a frontend">
-  `arkenv init` sees Vite in a new Workers app and adds
-  `@arkenv/vite-plugin`, which needs your secrets during the build. Until
-  [this is fixed](https://github.com/yamcodes/arkenv/issues/2336), create
-  `src/env.ts` yourself. If you already ran `init`, remove the plugin
-  from `vite.config.ts`.
-</Callout>
+`arkenv init` installs ArkEnv and creates `src/env.ts` for you:
+
+```package-install
+npx arkenv init
+```
+
+It doesn't add `@arkenv/vite-plugin` to a Worker without a frontend. The
+plugin needs your variables during the build, but a Worker gets its
+secrets when it starts.
 
 The plugin is for frontend code that Vite bundles. If your Worker also
 serves a frontend, follow [Vite](/docs/frameworks/vite).
