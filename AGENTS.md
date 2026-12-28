@@ -9,6 +9,7 @@ ArkEnv is a Nub + Turborepo monorepo for a TypeScript env-var validation library
 ### Read first, when it applies
 
 - Before adding or editing a changeset or changelog, including choosing the bump: `skills/changeset/SKILL.md`.
+- Before suggesting, planning or preparing a release: "When to release" in `docs/CONTRIBUTING.md`. Say whether you'd release or hold, and why. A maintainer decides.
 - Before changing public API, generated code, or exported types: the ADRs for that area in `docs/adr/`, and `docs/CONTEXT.md`. How to use them: `.agents/docs/domain.md`.
 - Once a design decision is made, including one made in chat: check it against "When to write an ADR" in `docs/adr/README.md`. If it fits, write the ADR in the same pull request as the change.
 - Before changing anything under `apps/www`, including docs and homepage copy: `apps/www/AGENTS.md`.

@@ -2,7 +2,7 @@
 
 Living evaluation, not an ADR. Update this file as options enter or leave the hat.
 
-**Status:** working note. **Chosen public story:** undecided. The current lean is `A5 + B1`. It doesn't need an ADR, because changing our mind later costs nothing (the "hard to reverse" criterion).
+**Status:** accepted, and written up in [When to release](../CONTRIBUTING.md#when-to-release). **Chosen public story:** `A5 + B1`. It doesn't need an ADR, because changing our mind later costs nothing (the "hard to reverse" criterion).
 
 ## Problem
 
@@ -126,22 +126,7 @@ We couldn't count the changes per release for Turborepo, Nuxt and NestJS.
 
 ## S usage
 
-Proposed text for `CONTRIBUTING.md`, after "Releasing Packages to npm":
-
-> #### When to release
->
-> This is a guideline to strive towards, not a rule. Release when updating is worth it for users. There is no minimum number of changes.
->
-> - **Serious problems** (a broken install, a crash, a leaked secret, wrong validation): release as soon as the fix is ready, even if it's the only change.
-> - **Other fixes:** let them collect for about a week. If nothing in them is worth an update yet, wait longer.
-> - **Features:** release a minor version when they're finished and documented. Several features together, or a theme, make a nicer release and blog post, but neither is required.
-> - **Docs, tests, CI and refactors** aren't a reason to release.
->
-> Everything on `main` ships together, so keep a feature's pull request open until it's fine to release it. Before announcing a version, let it be on npm for a day, because pnpm and Nub skip newer ones by default.
-
-Proposed line for "Read first, when it applies" in `AGENTS.md`:
-
-> - Before suggesting, planning or preparing a release: "When to release" in `docs/CONTRIBUTING.md`. Say whether you'd release or hold, and why. A maintainer decides.
+The text is [When to release](../CONTRIBUTING.md#when-to-release) in the contributing guide. `AGENTS.md` points agents to it.
 
 ### Use cases
 
@@ -151,4 +136,4 @@ Proposed line for "Read first, when it applies" in `AGENTS.md`:
 
 ## Changelog of this note
 
-- 2026-12-28: First write-up. Themes are optional, at Yam's request.
+- 2026-12-28: First write-up. Themes are optional, at Yam's request. Accepted the same day.

@@ -146,6 +146,19 @@ Don't open pull requests against `release` or push to it. After each stable publ
 2. Merge it. `release.yml` publishes the packages to npm, then moves `release` to the published commit, which deploys the live docs.
 3. After the new versions resolve on npm, the same workflow syncs generated examples and opens or updates a bot pull request against `main`. Merge that one yourself. The examples sync check fails other pull requests until the examples match npm.
 
+#### When to release
+
+This is a guideline to strive towards, not a rule. Release when updating is worth it for users. There is no minimum number of changes.
+
+- **Serious problems** (a broken install, a crash, a leaked secret, wrong validation): release as soon as the fix is ready, even if it's the only change.
+- **Other fixes:** let them collect for about a week. If nothing in them is worth an update yet, wait longer.
+- **Features:** release a minor version when they're finished and documented. Several features together, or a theme, make a nicer release and blog post, but neither is required.
+- **Docs, tests, CI and refactors** aren't a reason to release.
+
+Everything on `main` ships together, so keep a feature's pull request open until it's fine to release it. Before announcing a version, let it be on npm for a day, because pnpm and Nub skip newer ones by default.
+
+[The design note](./design/when-to-release.md) compares the options and shows how similar projects release.
+
 #### Use Case 3: Fixing the Live Docs Without a Release
 
 1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label.
