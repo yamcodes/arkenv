@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import path from "node:path";
 import { shake } from "radashi";
 import { Logger } from "./adapters/logger.adapter";
 import { compose } from "./cli/composition";
@@ -9,12 +10,30 @@ let globalLogger: Logger | undefined;
 let isShuttingDown = false;
 
 /**
+ * Get the folder that a script runner such as `npm run` was started in.
+ *
+ * `yarn dlx` sets `INIT_CWD` to its own temporary project, and only the working
+ * directory points to the user's project.
+ */
+function getInitCwd(): string | undefined {
+	const { INIT_CWD, PROJECT_CWD } = process.env;
+	if (!INIT_CWD || INIT_CWD !== PROJECT_CWD) return INIT_CWD;
+
+	const cwdFromProject = path.relative(PROJECT_CWD, process.cwd());
+	const isOutside =
+		cwdFromProject.split(path.sep)[0] === ".." ||
+		path.isAbsolute(cwdFromProject);
+	return isOutside ? undefined : INIT_CWD;
+}
+
+/**
  * Compose the CLI, dispatch the requested command, and handle fatal failures.
  */
 async function main() {
-	if (process.env.INIT_CWD) {
+	const initCwd = getInitCwd();
+	if (initCwd) {
 		try {
-			process.chdir(process.env.INIT_CWD);
+			process.chdir(initCwd);
 		} catch {
 			// Fallback to process.cwd() if directory change fails
 		}
