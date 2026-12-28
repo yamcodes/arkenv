@@ -42,6 +42,7 @@ jobs:
           - elysia
           - bun
           - nest
+          - hono-workers
           - next-released
           - nuxt-released
           - vite-released
