@@ -122,14 +122,18 @@ Zod and Valibot import `withArkEnv` from
 
 Pass a second argument to change codegen or validation.
 
-| Option       | Default | Meaning                      |
-| ------------ | ------- | ---------------------------- |
-| `codegen`    | `true`  | Write `env.gen.ts`           |
-| `validate`   | `true`  | Validate during config/build |
-| `schemaPath` | auto    | Schema entry path            |
-| `outputPath` | auto    | Generated file path          |
-| `logger`     | console | Build-time logger            |
-| `logLevel`   | (none)  | Minimum log level            |
+| Option       | Default | Meaning                                |
+| ------------ | ------- | -------------------------------------- |
+| `codegen`    | `true`  | Write `env.gen.ts`                     |
+| `validate`   | `true`  | Validate when Next.js loads its config |
+| `schemaPath` | auto    | Schema entry path                      |
+| `outputPath` | auto    | Generated file path                    |
+| `logger`     | console | Build-time logger                      |
+| `logLevel`   | (none)  | Minimum log level                      |
+
+With `validate: false`, `next build` still fails on missing variables when a
+page or route imports `env`. To build an image without real secrets, see
+[Next.js and Docker](/docs/guides/nextjs-docker).
 
 A custom `outputPath` still imports as `@/.arkenv`. Next.js aliases the
 specifier; codegen keeps `.arkenv/index.ts` re-exporting that file so

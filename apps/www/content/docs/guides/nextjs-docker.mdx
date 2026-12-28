@@ -114,11 +114,11 @@ Keep the schema ordinary. `withArkEnv` codegen maps client keys to
 `DATABASE_URL` can change on `docker run`. `NEXT_PUBLIC_API_URL` cannot —
 it was replaced at build time.
 
-<Callout type="info" title="Skipping validation at build">
-  If you refuse to pass even a placeholder secret into the build stage, set
-  `withArkEnv(nextConfig, { validate: false })`. You lose fail-fast checks
-  during `next build`; runtime (or a separate `arkenv check` in CI) must
-  catch missing keys instead.
+<Callout type="warn" title="validate: false doesn't replace placeholders">
+  `withArkEnv(nextConfig, { validate: false })` only skips the check that
+  runs while Next.js loads its config. `next build` also imports your pages
+  and routes, and each one that imports `env` validates the full schema. Keep
+  the placeholders.
 </Callout>
 
 ## Dynamic public config: keeping it off `NEXT_PUBLIC_*`
@@ -168,10 +168,13 @@ as props (or serve it from a Route Handler).
 </Tabs>
 
 ```tsx title="app/page.tsx"
+import { connection } from "next/server";
 import { env } from "../env";
 import { ClientWidget } from "./client-widget";
 
-export default function Page() {
+export default async function Page() {
+  // Render per request, so API_URL comes from the running container
+  await connection();
   return <ClientWidget apiUrl={env.API_URL} />;
 }
 ```
@@ -185,8 +188,12 @@ export function ClientWidget({ apiUrl }: { apiUrl: string }) {
 ```
 
 One image can then swap `API_URL` at container start. The browser never
-needed a build-time public literal. Build still needs placeholders (or
-`validate: false`) for every required server key, same as above.
+needed a build-time public literal. Without `await connection()`, Next.js
+can prerender the page during the build, and the image keeps showing the
+placeholder.
+
+The build still needs a placeholder for every required server key, same as
+above.
 
 ## Runtime public injection without rebuilds
 
