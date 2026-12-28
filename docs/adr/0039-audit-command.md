@@ -54,4 +54,3 @@ hard to change. [#2325](https://github.com/yamcodes/arkenv/issues/2325) and
   someone's CI. Add new findings as warnings, or save them for a major release.
 - A new framework that uses its own file format needs support in
   `@repo/audit` before its unused variables can be trusted.
-- On Next.js, `audit` needs the generated `.arkenv` folder, as `check` does.
