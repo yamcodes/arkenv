@@ -88,6 +88,15 @@ const apps = {
 	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
 	"vite-yarn": { ...vite, pm: "yarn", run: "yarn dlx" },
 	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
+	// Its Vite config exports a variable. Installing also writes the route tree, which
+	// would otherwise be an uncommitted change after the first build.
+	"tanstack-start": {
+		create:
+			"npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes",
+		page: "src/routes/index.tsx",
+		clientJs: "dist/client/**/*.js",
+		start: "node_modules/.bin/vite preview --port $PORT",
+	},
 	rsbuild: {
 		create: "npx -y create-rsbuild@latest -d app -t react-ts",
 		page: "src/App.tsx",

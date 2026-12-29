@@ -38,6 +38,7 @@ jobs:
           - vite
           - vite-yarn
           - vite-vercel
+          - tanstack-start
           - rsbuild
           - elysia
           - hono-bun
