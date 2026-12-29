@@ -76,6 +76,13 @@ npx arkenv init
 and installs `@arkenv/vite-plugin` the same way it does for Vite
 projects.
 
+<Callout type="info" title="Using Rsbuild?">
+  ArkEnv fully supports Rsbuild via `@arkenv/rsbuild-plugin`.
+  `@tanstack/cli` can create Rsbuild apps, but it doesn't support add-ons
+  in them. Configure via [Manual installation](#manual-installation) and
+  [Rsbuild](#rsbuild).
+</Callout>
+
 ### Set up with a coding agent
 
 You can also hand the setup to Claude Code, Cursor, or another coding
@@ -96,13 +103,6 @@ Guide: https://arkenv.js.org/docs/frameworks/tanstack-start.md
 
 For the ArkEnv plugin and skill, which teach your agent to write and
 audit the schema, see [Using AI with ArkEnv](/docs/guides/ai).
-
-<Callout type="info" title="Using Rsbuild?">
-  ArkEnv fully supports Rsbuild via `@arkenv/rsbuild-plugin`.
-  `@tanstack/cli` can create Rsbuild apps, but it doesn't support add-ons
-  in them. Configure via [Manual installation](#manual-installation) and
-  [Rsbuild](#rsbuild).
-</Callout>
 
 ## Manual installation
 
