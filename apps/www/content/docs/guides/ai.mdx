@@ -86,7 +86,7 @@ public prefixes, and skip a `runtimeEnv` map.
 **Greenfield setup**
 
 ```text
-Add ArkEnv to this repo. Run `npx arkenv init --agent`, parse the JSON on stdout, and only retry with `--force` if the refusal's `nextActions` include a `run-command` with `--force`. Do not hand-write next.config or env.ts unless init fails.
+Add ArkEnv to this repo. Run `npx arkenv init --agent`, parse the JSON on stdout, and only retry with `--force` if the refusal's `nextActions` include a `run-command` with `--force`. If the result has `edit-file` entries in `nextActions`, make those edits. Otherwise, do not hand-write next.config or env.ts unless init fails.
 ```
 
 **Existing keys**

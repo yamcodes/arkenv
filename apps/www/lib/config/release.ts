@@ -153,6 +153,7 @@ export function getAgentPrompt(
 	const skillsSource = getSkillsAddSource();
 	return [
 		`Set up ArkEnv with \`${command}\`.`,
+		"If its JSON result lists `edit-file` steps in `nextActions`, make those edits.",
 		`For docs/reference, start from ${docsUrl}/llms.txt and fetch any linked pages as markdown (append \`.md\`).`,
 		"Install the runtime engine as a dependency: `@arkenv/core` (with `arktype`) if ArkType is already in the project or there is no env validator yet; otherwise `@arkenv/standard` for use with the project's existing Standard Schema library (Zod, Valibot, etc.).",
 		"Install the `arkenv` CLI as a devDependency.",

@@ -1,7 +1,11 @@
 import { spinner as clackSpinner, note, outro } from "@clack/prompts";
 import pc from "picocolors";
 import type { Refusal } from "@/shared/errors";
-import type { CompletedEnvelope, ErroredEnvelope } from "@/shared/protocol";
+import type {
+	CompletedEnvelope,
+	Diagnostic,
+	ErroredEnvelope,
+} from "@/shared/protocol";
 import type { Reporter, Spinner } from "./types";
 
 /**
@@ -67,6 +71,7 @@ export class TextReporter implements Reporter {
 		message: string,
 		_details?: Record<string, unknown>,
 		_commandId?: string,
+		_diagnostics?: Diagnostic[],
 	) {
 		outro(message);
 	}
