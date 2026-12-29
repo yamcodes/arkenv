@@ -83,6 +83,27 @@ projects.
   [Rsbuild](#rsbuild).
 </Callout>
 
+### Set up with a coding agent
+
+You can also hand the setup to Claude Code, Cursor, or another coding
+agent. Paste this prompt in an existing app:
+
+```text
+Set up ArkEnv in this TanStack Start app.
+
+1. Run `npx arkenv init --agent`.
+2. Check that the Vite config registers `arkenvPlugin()` from `@arkenv/vite-plugin` (on Rsbuild, the Rsbuild config and `@arkenv/rsbuild-plugin`), and add it if it doesn't.
+3. Declare the environment variables this app uses in `src/env.ts`. Don't copy values from `.env` into code.
+4. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
+5. Read server-only variables inside `createServerFn`, not directly in loaders or components.
+6. Run a build, and fix what ArkEnv reports.
+
+Guide: https://arkenv.js.org/docs/frameworks/tanstack-start.md
+```
+
+For the ArkEnv plugin and skill, which teach your agent to write and
+audit the schema, see [Using AI with ArkEnv](/docs/guides/ai).
+
 ## Manual installation
 
 <Callout type="info" title="Already used the add-on or init?">
@@ -267,6 +288,11 @@ inside `createServerFn`.
 Import `{ env }` in routes and server functions. The server graph runs
 the real validator. The client graph only keeps public keys.
 
+<Callout type="info" title="No #/ alias in your app?">
+  Apps made with the TanStack CLI map `#/` to `src/`. If yours doesn't, use
+  your own alias (many apps have `~/env`) or a relative path like `../env`.
+</Callout>
+
 ### Server keys in createServerFn
 
 Server-only keys work inside `createServerFn` handlers. The handler runs
@@ -278,7 +304,7 @@ against your process environment:
     ```tsx title="./src/routes/index.tsx"
     import { createFileRoute } from "@tanstack/react-router";
     import { createServerFn } from "@tanstack/react-start";
-    import { env } from "../env";
+    import { env } from "#/env";
 
     const getDatabaseHost = createServerFn({ method: "GET" }).handler(() => {
       const url = new URL(env.DATABASE_URL); // server-only: validated at boot
@@ -307,7 +333,7 @@ against your process environment:
     ```tsx title="./src/routes/index.tsx"
     import { createFileRoute } from "@tanstack/react-router";
     import { createServerFn } from "@tanstack/react-start";
-    import { env } from "../env";
+    import { env } from "#/env";
 
     const getDatabaseHost = createServerFn({ method: "GET" }).handler(() => {
       const url = new URL(env.DATABASE_URL); // server-only: validated at boot
