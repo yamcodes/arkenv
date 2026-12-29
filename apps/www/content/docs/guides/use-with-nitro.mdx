@@ -163,7 +163,13 @@ Worker starts. Workers with a compatibility date of `2025-04-01` or later
 fill `process.env` before that, with settings that Nitro adds for you.
 
 Set your secrets with `npx wrangler secret put API_TOKEN`. For
-`wrangler dev`, put them in `.dev.vars`.
+`wrangler dev`, put them in `.dev.vars`. Nitro's templates don't ignore
+that file, so add it to `.gitignore` first:
+
+```text title=".gitignore"
+.dev.vars
+.wrangler
+```
 
 Databases, KV namespaces, and buckets are objects, not environment
 variables. Keep reading those from `event.req.runtime.cloudflare.env`.
