@@ -46,7 +46,6 @@ import {
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const LEAK = "hunter2leak";
-const addOnPort = await freePort();
 
 const next = {
 	create: "npx -y create-next-app@latest app --yes --skip-install",
@@ -111,9 +110,9 @@ const apps = {
 		start: "node_modules/.bin/vite preview --port $PORT",
 	},
 	// The add-on sets up everything, so `init` doesn't run. It's the only app here with
-	// Valibot, and the number shows that values are converted.
+	// Valibot, and the two added keys show that values are converted.
 	"tanstack-addon": {
-		create: `python3 -m http.server ${addOnPort} --bind 127.0.0.1 --directory "${join(rootDir, "apps/www/public/tanstack")}" & server=$!; npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes --add-ons http://127.0.0.1:${addOnPort}/info.json --add-on-config '{"arkenv":{"validator":"valibot"}}'; status=$?; kill $server; [ $status = 0 ] && cd app && echo RETRIES=3 >> .env.example && cp .env.example .env && perl -pi -e 's/arkenv\\(\\{/arkenv({\\n  RETRIES: v.number(),/' src/env.ts`,
+		create: `python3 -m http.server $PORT --bind 127.0.0.1 --directory "${join(rootDir, "apps/www/public/tanstack")}" & server=$!; npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes --add-ons http://127.0.0.1:$PORT/info.json --add-on-config '{"arkenv":{"validator":"valibot"}}'; status=$?; kill $server; [ $status = 0 ] && cd app && printf 'RETRIES=3\\nDEBUG=true\\n' >> .env.example && cp .env.example .env && perl -pi -e 's/arkenv\\(\\{/arkenv({\\n  RETRIES: v.number(),\\n  DEBUG: v.boolean(),/' src/env.ts`,
 		init: false,
 		variable: "RETRIES",
 		integer: "v.number()",
@@ -325,7 +324,7 @@ if (failed.length > 0) {
 async function failsWithReleasedCli(name) {
 	console.log(`\n=== ${name}, with the released CLI ===`);
 	const app = { ...apps[name], releasedCli: true };
-	const created = createApp(`${name}-cli`, app);
+	const created = await createApp(`${name}-cli`, app);
 	try {
 		await setUpArkEnv(app, created);
 		return false;
@@ -336,7 +335,7 @@ async function failsWithReleasedCli(name) {
 
 async function testApp(name, app) {
 	if (app.example) return testExample(name, app);
-	const created = createApp(name, app);
+	const created = await createApp(name, app);
 	if (app.docker) return testDockerGuide(created);
 	try {
 		await setUpArkEnv(app, created);
@@ -428,7 +427,7 @@ async function testDockerGuide({ cwd, appEnv, sh, arkenv }) {
 /**
  * Create one app with the framework's own command, and install it.
  */
-function createApp(name, app) {
+async function createApp(name, app) {
 	const { pm = "npm", run = "npx -y" } = app;
 	const parent = join(workDir, name);
 	mkdirSync(parent);
@@ -436,7 +435,8 @@ function createApp(name, app) {
 		...(app.node && useNode(app.node)),
 		...(app.released && releasedEnv),
 	};
-	expectSuccess(runShell(app.create, parent, appEnv));
+	const createPort = String(await freePort());
+	expectSuccess(runShell(app.create, parent, { ...appEnv, PORT: createPort }));
 	// Bun sometimes creates the app in a folder named "init" inside this one.
 	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
 	assert(manifest, `"${app.create}" created no package.json`);
