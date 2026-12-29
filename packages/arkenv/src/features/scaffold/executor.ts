@@ -1,8 +1,10 @@
 import path from "node:path";
 import { isMap, parseDocument } from "yaml";
+import type { Diagnostic } from "@/shared/protocol";
 import { code, symbol } from "@/shared/visuals";
 import { cloneExample } from "./cloner";
 import { integrationEntry, usesStandardEngine } from "./engine";
+import { pluginNotRegistered, tsConfigNotUpdated } from "./manual-steps";
 import type { Reporter, ScaffoldingPlan, Workspace } from "./plan";
 import { getInstallCommand, getNextStepsNote } from "./utils";
 
@@ -73,6 +75,9 @@ export class Executor {
 				await this.workspace.execute(cmd, args, plan.install.cwd ?? plan.cwd);
 			}
 
+			// Steps the user still has to do by hand
+			const diagnostics: Diagnostic[] = [];
+
 			// 3. TS Config
 			let tsConfigUpdated = false;
 			if (plan.tsConfig) {
@@ -88,6 +93,7 @@ export class Executor {
 					this.reporter.warn(
 						`Could not automatically update ${code(tsResult.file || "tsconfig.json")}. Please ensure 'strict: true' is set manually.`,
 					);
+					diagnostics.push(tsConfigNotUpdated(plan.cwd, plan.tsConfig.path));
 				}
 			}
 
@@ -117,10 +123,27 @@ export class Executor {
 								`Could not automatically update ${code(path.basename(viteConfigPath))}: ${result.error}`,
 							);
 							this.reporter.info(`Please add ${code(vitePlugin)} manually.`);
+							diagnostics.push(
+								pluginNotRegistered({
+									framework: "vite",
+									cwd: plan.cwd,
+									standard,
+									configPath: viteConfigPath,
+									error: result.error,
+								}),
+							);
 						}
 					} else {
 						this.reporter.info(
 							`No Vite config found - please add ${code(vitePlugin)} to your Vite config manually.`,
+						);
+						diagnostics.push(
+							pluginNotRegistered({
+								framework: "vite",
+								cwd: plan.cwd,
+								standard,
+								configPath: null,
+							}),
 						);
 					}
 				} else if (plan.bootstrap.framework === "bun-fullstack") {
@@ -188,10 +211,29 @@ export class Executor {
 								this.reporter.warn(
 									`Could not automatically update ${code(path.basename(nextjsConfigPath))}: ${result.error}`,
 								);
+								diagnostics.push(
+									pluginNotRegistered({
+										framework: "nextjs",
+										cwd: plan.cwd,
+										standard,
+										disableCodegen: plan.bootstrap.disableCodegen,
+										configPath: nextjsConfigPath,
+										error: result.error,
+									}),
+								);
 							}
 						} else {
 							this.reporter.info(
 								`No Next.js config found. Please wrap your config with ${code("withArkEnv")} manually.`,
+							);
+							diagnostics.push(
+								pluginNotRegistered({
+									framework: "nextjs",
+									cwd: plan.cwd,
+									standard,
+									disableCodegen: plan.bootstrap.disableCodegen,
+									configPath: null,
+								}),
 							);
 						}
 					}
@@ -224,10 +266,27 @@ export class Executor {
 							this.reporter.warn(
 								`Could not automatically update ${code(path.basename(nuxtConfigPath))}: ${result.error}`,
 							);
+							diagnostics.push(
+								pluginNotRegistered({
+									framework: "nuxt",
+									cwd: plan.cwd,
+									standard,
+									configPath: nuxtConfigPath,
+									error: result.error,
+								}),
+							);
 						}
 					} else {
 						this.reporter.info(
 							`No Nuxt config found. Please register ${code(nuxtModule)} manually.`,
+						);
+						diagnostics.push(
+							pluginNotRegistered({
+								framework: "nuxt",
+								cwd: plan.cwd,
+								standard,
+								configPath: null,
+							}),
 						);
 					}
 				} else if (plan.bootstrap.framework === "rsbuild") {
@@ -260,10 +319,27 @@ export class Executor {
 								`Could not automatically update ${code(path.basename(rsbuildConfigPath))}: ${result.error}`,
 							);
 							this.reporter.info(`Please add ${code(rsbuildPlugin)} manually.`);
+							diagnostics.push(
+								pluginNotRegistered({
+									framework: "rsbuild",
+									cwd: plan.cwd,
+									standard,
+									configPath: rsbuildConfigPath,
+									error: result.error,
+								}),
+							);
 						}
 					} else {
 						this.reporter.info(
 							`No Rsbuild config found - please add ${code(rsbuildPlugin)} to your Rsbuild config manually.`,
+						);
+						diagnostics.push(
+							pluginNotRegistered({
+								framework: "rsbuild",
+								cwd: plan.cwd,
+								standard,
+								configPath: null,
+							}),
 						);
 					}
 				}
@@ -282,6 +358,7 @@ export class Executor {
 					tsConfigUpdated,
 				},
 				"init",
+				diagnostics,
 			);
 		} catch (error) {
 			s.stop("Scaffolding failed.");
