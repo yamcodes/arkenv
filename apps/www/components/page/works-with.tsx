@@ -72,7 +72,7 @@ const worksWith: LogoItem[] = [
 		icon: ({ className }) => <SolidIcon className={className} />,
 	},
 	{
-		name: "TanStack Start",
+		name: "TanStack",
 		icon: ({ className }) => <SiTanstack className={className} />,
 	},
 	{
