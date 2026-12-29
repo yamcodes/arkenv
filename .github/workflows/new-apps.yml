@@ -44,7 +44,8 @@ jobs:
           - bun
           - nest
           - hono-workers
-          - nitro-vitest
+          - nitro
+          - nitro-vite
           - next-released
           - nuxt-released
           - vite-released

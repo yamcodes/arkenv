@@ -1,0 +1,27 @@
+{
+	"name": "arkenv-example-with-nitro",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"dev": "nitro dev",
+		"build": "nitro build",
+		"preview": "nitro preview",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"clean": "rimraf .output node_modules"
+	},
+	"dependencies": {
+		"@arkenv/core": "^1.0.4",
+		"arktype": "^3.0.6",
+		"nitro": "^3.0.26122300"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.5",
+		"rimraf": "^6.1.3",
+		"rolldown": "^1.5.1",
+		"typescript": "^7.1.2",
+		"vite": "8.3.7",
+		"vitest": "^4.1.5"
+	},
+	"packageManager": "npm@11.9.0"
+}

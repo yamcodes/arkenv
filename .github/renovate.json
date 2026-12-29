@@ -93,6 +93,7 @@
 				"examples/with-bun-react/**",
 				"examples/with-elysia/**",
 				"examples/with-nextjs/**",
+				"examples/with-nitro/**",
 				"examples/with-nuxt/**",
 				"examples/with-solid/**",
 				"examples/with-tanstack-start/**",
