@@ -1,14 +1,14 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { stripComments } from "@/adapters/node-project-scanner/utils/comments";
 import { usesBunBuild } from "@/adapters/node-project-scanner/utils/detector";
 import { walk } from "@/adapters/node-project-scanner/utils/env-scanner";
 import type { BunFeature, MissingBunPlugin } from "@/shared/ports";
 
 const PLUGIN = /^@arkenv\/bun-plugin(\/standard)?$/;
 
-/** An import of the plugin that isn't commented out. */
 const PLUGIN_IMPORT =
-	/^(?!\s*(?:\/\/|\/?\*)).*["']@arkenv\/bun-plugin(?:\/standard)?["']/m;
+	/\b(?:from|import|require)\s*\(?\s*["']@arkenv\/bun-plugin(?:\/standard)?["']/;
 
 /** A TOML string, or a comment. */
 const TOML_STRING_OR_COMMENT = /"(?:[^"\\\n]|\\.)*"|'[^'\n]*'|#.*/g;
@@ -62,7 +62,7 @@ export async function findMissingBunPlugins(
 		const scripts: string[] = [];
 		let registered = false;
 		for (const file of await walk(cwd)) {
-			const content = await readOrEmpty(file);
+			const content = stripComments(await readOrEmpty(file));
 			if (!usesBunBuild(content)) continue;
 			scripts.push(file);
 			registered ||= PLUGIN_IMPORT.test(content);

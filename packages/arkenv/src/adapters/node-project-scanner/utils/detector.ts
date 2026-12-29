@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import path from "node:path";
 import type { ParsedTsConfig } from "@/shared/ports";
+import { stripComments } from "./comments";
 import { walk } from "./env-scanner";
 import { findTsConfig, loadTsConfig } from "./tsconfig";
 
@@ -208,7 +209,7 @@ async function hasDependency(cwd: string, name: string): Promise<boolean> {
 /**
  * Crude check for a `Bun.build` call, or for `build` imported from `bun`.
  *
- * @param content Source code to check
+ * @param content Source code to check, without comments
  * @returns Whether the code seems to build with Bun
  */
 export function usesBunBuild(content: string): boolean {
@@ -248,7 +249,7 @@ export async function detectBunFeatures(
 
 	for (const file of files) {
 		try {
-			const content = await fsp.readFile(file, "utf-8");
+			const content = stripComments(await fsp.readFile(file, "utf-8"));
 			if (
 				!foundServe &&
 				(content.includes("Bun.serve") || content.includes("serve("))

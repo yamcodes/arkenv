@@ -83,10 +83,25 @@ describe("findMissingBunPlugins", () => {
 		]);
 	});
 
-	it("ignores a commented-out import", async () => {
-		await write("build.ts", `// import p from "@arkenv/bun-plugin";\n${build}`);
+	it.each([
+		["a line comment", `// import p from "@arkenv/bun-plugin";`],
+		["a block comment", `/*\nimport p from "@arkenv/bun-plugin";\n*/`],
+		["a trailing comment", `const a = 1; // from "@arkenv/bun-plugin"`],
+		["a string", `console.log("add @arkenv/bun-plugin");`],
+	])("doesn't count the plugin in %s as registered", async (_, line) => {
+		await write("build.ts", `${line}\n${build}`);
 
 		expect(await findMissingBunPlugins(cwd, ["build"])).toHaveLength(1);
+	});
+
+	it.each([
+		`import "./a"; import p from "@arkenv/bun-plugin/standard";`,
+		`const glob = "src/**/*.ts"; const p = await import("@arkenv/bun-plugin"); /* x */`,
+		`const { arkenvPlugin } = require('@arkenv/bun-plugin');`,
+	])("accepts %s", async (line) => {
+		await write("build.ts", `${line}\n${build}`);
+
+		expect(await findMissingBunPlugins(cwd, ["build"])).toEqual([]);
 	});
 
 	it("names no file when it can't tell which build needs the plugin", async () => {

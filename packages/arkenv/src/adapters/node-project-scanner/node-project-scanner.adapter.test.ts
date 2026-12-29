@@ -601,6 +601,15 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			expect(result).toContain("build");
 		});
 
+		it("ignores Bun APIs that are only mentioned in comments", async () => {
+			await fsp.writeFile(
+				path.join(tempDir, "server.ts"),
+				"// Bundle with Bun.build later\n/* or\nBun.build */\nBun.serve({});",
+			);
+
+			expect(await scanner.detectBunFeatures(tempDir)).toEqual(["serve"]);
+		});
+
 		it("returns empty array when no bun features are used", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "index.ts"),
