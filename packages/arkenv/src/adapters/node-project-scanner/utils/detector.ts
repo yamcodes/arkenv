@@ -74,6 +74,10 @@ export async function detectFramework(
 	// when it starts.
 	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
 
+	// vinext runs Next.js apps on Vite, with or without `next` installed. Their
+	// `tsconfig.json` can list Vite's types too, so this comes before that check.
+	if (await hasDependency(cwd, "vinext")) return "nextjs";
+
 	if (tsConfig?.compilerOptions?.types) {
 		const types = tsConfig.compilerOptions.types;
 		if (types.includes("vite") || types.includes("vite/client")) return "vite";
@@ -143,6 +147,24 @@ export async function detectFramework(
 	if (features.length > 0) return "bun-fullstack";
 
 	return "vanilla";
+}
+
+/**
+ * Check whether the project's `package.json` lists a package.
+ *
+ * @param cwd The target directory path
+ * @param name The package name
+ * @returns Whether it's a dependency or a dev dependency
+ */
+async function hasDependency(cwd: string, name: string): Promise<boolean> {
+	try {
+		const pkg = JSON.parse(
+			await fsp.readFile(path.join(cwd, "package.json"), "utf-8"),
+		);
+		return name in { ...pkg.dependencies, ...pkg.devDependencies };
+	} catch {
+		return false;
+	}
 }
 
 export async function detectBunFeatures(

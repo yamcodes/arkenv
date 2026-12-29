@@ -48,6 +48,9 @@
 		},
 		"arktype": {
 			"optional": true
+		},
+		"next": {
+			"optional": true
 		}
 	},
 	"exports": {
