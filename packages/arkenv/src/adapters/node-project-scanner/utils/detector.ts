@@ -85,6 +85,9 @@ export async function detectFramework(
 		const pkg = JSON.parse(content);
 		const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
+		// vinext runs Next.js apps on Vite, with or without `next` installed.
+		if (allDeps.vinext) return "nextjs";
+
 		// TanStack Start runs on native Vite, so `arkenv init` recommends
 		// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
 		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {

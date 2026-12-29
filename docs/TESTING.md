@@ -195,7 +195,7 @@ A bug fix gets a regression test by default. Leave a check manual only when auto
 
 ### New-app check (`scripts/test-new-apps.js`)
 
-**What:** Set up ArkEnv in brand-new Next.js, Nuxt, Vite, Rsbuild, Bun, NestJS and Hono apps, the way a user would.
+**What:** Set up ArkEnv in brand-new Next.js, vinext, Nuxt, Vite, Rsbuild, Bun, NestJS and Hono apps, the way a user would.
 
 **Focus:**
 

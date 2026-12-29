@@ -426,6 +426,23 @@ export default defineConfig({ plugins: [cloudflare(), reactRouter()] });
 			expect(result).toBe("nextjs");
 		});
 
+		// vinext runs Next.js apps on Vite. Its new apps don't have `next`.
+		it.each([
+			{ vinext: "^1.4.9" },
+			{ vinext: "^1.4.9", next: "^16.5.3" },
+		])("detects nextjs in a vinext app with %o", async (dependencies) => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({ dependencies, devDependencies: { vite: "^8.4.6" } }),
+			);
+			await fsp.writeFile(
+				path.join(tempDir, "vite.config.ts"),
+				`import vinext from "vinext";`,
+			);
+
+			expect(await scanner.detectFramework(tempDir)).toBe("nextjs");
+		});
+
 		it("detects vite from @tanstack/react-start dependencies", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),

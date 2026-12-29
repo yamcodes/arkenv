@@ -83,6 +83,15 @@ const apps = {
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
 	"next-docker": { ...next, docker: true },
+	// vinext runs Next.js apps on Vite, and its new apps don't have `next`.
+	vinext: {
+		create:
+			"npx -y create-vinext-app@latest app --platform node --use-npm --skip-install --disable-git --yes",
+		// The Vite setup would add a `VITE_` starter variable instead.
+		variable: "NEXT_PUBLIC_API_URL",
+		page: "app/page.tsx",
+		start: "node_modules/.bin/vinext start",
+	},
 	nuxt,
 	vite,
 	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
