@@ -4,7 +4,9 @@ import pc from "picocolors";
 import { isPackageManager } from "@/shared/package-manager";
 import type {
 	BootstrapResult,
+	BunFeature,
 	LoggerPort,
+	MissingBunPlugin,
 	WorkspacePort,
 } from "@/shared/ports";
 import {
@@ -19,6 +21,7 @@ import {
 	findRsbuildConfig,
 	findViteConfig,
 } from "./utils/bootstrappers";
+import { findMissingBunPlugins } from "./utils/bun-registration";
 import {
 	ensureNextjsArkEnvTsConfig,
 	updateTsConfigToStrict,
@@ -126,6 +129,13 @@ export class NodeWorkspace implements WorkspacePort {
 
 	async findBunConfig(cwd?: string): Promise<string | null> {
 		return findBunConfig(cwd);
+	}
+
+	async findMissingBunPlugins(
+		cwd: string,
+		features?: BunFeature[],
+	): Promise<MissingBunPlugin[]> {
+		return findMissingBunPlugins(cwd, features);
 	}
 
 	async findNextjsConfig(cwd?: string): Promise<string | null> {

@@ -13,6 +13,18 @@ export type BootstrapResult =
 			error: string;
 	  };
 
+/** A Bun API that bundles client code. */
+export type BunFeature = "serve" | "build";
+
+/**
+ * A place in a Bun project where the ArkEnv plugin isn't registered yet.
+ */
+export type MissingBunPlugin = {
+	feature: BunFeature;
+	/** File that needs the edit. It may not exist. Left out when unknown. */
+	path?: string;
+};
+
 /**
  * Port interface for basic file system operations.
  */
@@ -44,6 +56,10 @@ export type ConfigPort = {
 	}>;
 	findViteConfig(cwd?: string): Promise<string | null>;
 	findBunConfig(cwd?: string): Promise<string | null>;
+	findMissingBunPlugins(
+		cwd: string,
+		features?: BunFeature[],
+	): Promise<MissingBunPlugin[]>;
 	findNextjsConfig(cwd?: string): Promise<string | null>;
 	findNuxtConfig(cwd?: string): Promise<string | null>;
 	findRsbuildConfig(cwd?: string): Promise<string | null>;

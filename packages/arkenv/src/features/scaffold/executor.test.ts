@@ -31,6 +31,7 @@ describe("Executor", () => {
 			.mockResolvedValue({ status: "updated", file: "tsconfig.json" }),
 		findViteConfig: vi.fn().mockResolvedValue("vite.config.ts"),
 		findBunConfig: vi.fn().mockResolvedValue("bunfig.toml"),
+		findMissingBunPlugins: vi.fn().mockResolvedValue([]),
 		findNextjsConfig: vi.fn().mockResolvedValue("next.config.ts"),
 		findNuxtConfig: vi.fn().mockResolvedValue("nuxt.config.ts"),
 		findRsbuildConfig: vi.fn().mockResolvedValue("rsbuild.config.ts"),
@@ -458,6 +459,36 @@ describe("Executor", () => {
 			expect(reported()?.[0]?.nextActions[0]?.label).toContain(
 				'"@arkenv/vite-plugin/standard"',
 			);
+		});
+
+		it.each([
+			["arktype", "@arkenv/bun-plugin"],
+			["zod", "@arkenv/bun-plugin/standard"],
+		] as const)("reports where a Bun project with %s needs the plugin", async (validator, plugin) => {
+			vi.mocked(mockWorkspace.findMissingBunPlugins).mockResolvedValueOnce([
+				{ feature: "serve", path: path.resolve("/app/bunfig.toml") },
+				{ feature: "build", path: path.resolve("/app/bin/build.ts") },
+				{ feature: "build" },
+			]);
+
+			await executor.execute(planFor("bun-fullstack", validator));
+
+			expect(reported()?.flatMap((d) => d.nextActions)).toEqual([
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+					where: { path: "bunfig.toml" },
+				},
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+					where: { path: "bin/build.ts" },
+				},
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+				},
+			]);
 		});
 
 		it("reports a tsconfig.json it could not update", async () => {
