@@ -342,17 +342,27 @@ API_KEY=
 			expect(result).toBe("vite");
 		});
 
-		it("doesn't detect vite in a NestJS app that only tests with it", async () => {
+		it("doesn't detect vite in an app that only tests with it", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),
 				JSON.stringify({
-					dependencies: { "@nestjs/core": "^12.0.1" },
 					devDependencies: { vite: "^8.0.0", vitest: "^5.1.2" },
 				}),
 			);
+			await fsp.writeFile(path.join(tempDir, "vitest.config.ts"), "");
 			expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+		});
 
-			await fsp.writeFile(path.join(tempDir, "vite.config.mts"), "");
+		// The `vanilla-ts` template of create-vite has no Vite config.
+		it.each([
+			"index.html",
+			"vite.config.mts",
+		])("detects vite from the dependency and %s", async (file) => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({ devDependencies: { vite: "^8.0.0" } }),
+			);
+			await fsp.writeFile(path.join(tempDir, file), "");
 			expect(await scanner.detectFramework(tempDir)).toBe("vite");
 		});
 
@@ -408,6 +418,65 @@ export default defineConfig({ plugins: [cloudflare(), reactRouter()] });
 `);
 
 				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+		});
+
+		describe("with Nitro's Vite plugin", () => {
+			async function writeNitro(options = "") {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({
+						dependencies: { nitro: "^3.0.0" },
+						devDependencies: { vite: "^8.4.6", vitest: "^5.1.2" },
+					}),
+				);
+				await fsp.writeFile(
+					path.join(tempDir, "vite.config.ts"),
+					`import { defineConfig } from "vite";
+import { nitro } from "nitro/vite";
+
+export default defineConfig({ plugins: [nitro()], ${options} });
+`,
+				);
+			}
+
+			it("doesn't detect vite in an API server", async () => {
+				await writeNitro();
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+			});
+
+			it.each([
+				"index.html",
+				"server/index.html",
+				"entry-server.js",
+				"app/entry-server.ts",
+				"src/entry-server.tsx",
+			])("detects vite in an app with %s", async (file) => {
+				await writeNitro();
+				await fsp.mkdir(path.dirname(path.join(tempDir, file)), {
+					recursive: true,
+				});
+				await fsp.writeFile(path.join(tempDir, file), "");
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			it.each([
+				`client: { build: { rollupOptions: { input: "./web/main.ts" } } }`,
+				`"ssr": { build: { rollupOptions: { output: {}, input: "./web/main.ts" } } }`,
+			])("detects vite in an app with %s in its environments", async (entry) => {
+				await writeNitro(`environments: { ${entry} }`);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			it("doesn't take the server's own input for a frontend", async () => {
+				await writeNitro(
+					`ssr: { noExternal: true }, build: { rollupOptions: { input: "./server.ts" } }`,
+				);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
 			});
 		});
 

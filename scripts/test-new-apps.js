@@ -163,13 +163,13 @@ const apps = {
 		page: "src/index.ts",
 		start: "node_modules/.bin/cf dev --port $PORT",
 	},
-	// The API server template. Its static page would answer `/` even with a broken
-	// server, so the route takes its place.
+	// The API server template, with the Vite config from Nitro's testing guide. Its
+	// static page would answer `/` even with a broken server, so the route takes its
+	// place.
 	nitro: {
-		create:
-			"npx -y nitro@latest create app --template rolldown --no-install && cd app && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts",
+		create: `npx -y nitro@latest create app --template rolldown --no-install && cd app && npm pkg set devDependencies.vite=latest devDependencies.vitest=latest && printf 'import { nitro } from "nitro/vite";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [nitro()] });\n' > vite.config.ts && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts`,
 		variable: "PORT",
-		// The server validates when it starts.
+		// The server validates when it starts, so its build can't need the secrets.
 		buildValidates: false,
 		page: "server/routes/index.ts",
 		start: "node --env-file=.env .output/server/index.mjs",

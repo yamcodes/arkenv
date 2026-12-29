@@ -149,12 +149,6 @@ The browser only gets variables that start with `VITE_`. See
 from step 2, because the Vite plugin only checks the build, not the
 server that runs later.
 
-<Callout type="warn" title="No frontend?">
-  `@arkenv/vite-plugin` needs all your variables during the build,
-  including secrets. If your app has a `vite.config.ts` but no frontend,
-  remove `arkenvPlugin()` from it.
-</Callout>
-
 ## 5. Cloudflare Workers
 
 The same `env.ts` works on Workers. Nitro's docs say to read variables
