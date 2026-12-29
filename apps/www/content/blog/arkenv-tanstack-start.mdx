@@ -1,79 +1,131 @@
 ---
-title: Typesafe environment variables in TanStack Start with ArkEnv
-description: ArkEnv validates environment variables in TanStack Start. One typed env object, a fail-fast check at boot, and server secrets that stay inside createServerFn.
+title: Typesafe environment variables in TanStack Start
+description: TanStack Start loaders run on the server and in the browser. Here's how ArkEnv validates your environment variables and keeps server secrets out of the client bundle.
 author: Yam Borodetsky
 authorGithub: yamcodes
-date: 2026-09-21
+date: 2026-12-29
 draft: true
 ---
 
-TanStack Start reads config in the browser and inside
-`createServerFn`. ArkEnv gives those apps one typed `env` object,
-checks it before the dev server is ready, and keeps server secrets
-inside the server functions.
+Say you have a TanStack Start route that loads posts from an API. The API needs
+a secret token, so you read `API_TOKEN` right there in the loader. You open the
+page and it works. Then someone reaches the same page by clicking a link, and
+it breaks.
 
-Public keys such as `VITE_API_URL` belong in the client. `DATABASE_URL`
-does not. The same contract you already use on Vite, Next.js, and Nuxt
-now has Start wiring.
+That's because loaders run in both places. The first page load runs them on the
+server, where `API_TOKEN` exists. After that, navigation happens in the browser,
+where it doesn't (and shouldn't).
 
-## Why this matters
+ArkEnv works with TanStack Start, and this mix of server and client code is
+where it helps most.
 
-One `env.ts` declares both kinds of key. When the Vite plugin is
-registered, it validates that file while Vite resolves config. Public
-keys are inlined into the client bundle. Server keys become throwing
-getters on the client graph, so a component that reads `DATABASE_URL`
-throws instead of shipping the secret. `createServerFn` still sees the
-real value, because that handler runs on the server.
+## One file for both sides
 
-## What's available
+You declare your environment variables once, in `src/env.ts`:
 
-Add ArkEnv from the TanStack CLI, or from `arkenv init` if the app is
-already on disk.
-
-- **TanStack CLI add-on.** Scaffold a new app or add the integration
-  with `https://arkenv.js.org/tanstack/info.json` (`@tanstack/cli
-  create` or `add`).
-- **`arkenv init`.** Detects `@tanstack/react-start` or
-  `@tanstack/start` and installs `@arkenv/vite-plugin`.
-- **`@arkenv/vite-plugin`.** Validates at config resolution, inlines
-  public keys, and throws if client code reads a server key.
-
-<Callout type="info" title="On Rsbuild instead?">
-  Use `@arkenv/rsbuild-plugin`. The matching example is
-  `with-tanstack-start-rsbuild`. The CLI add-on above is the Vite path.
-</Callout>
-
-The worked example is
-[`examples/with-tanstack-start`](https://github.com/yamcodes/arkenv/tree/main/examples/with-tanstack-start).
-
-## A taste of the schema
-
-One schema, then a server function that is allowed to read the secret.
-The [TanStack Start guide](/docs/frameworks/tanstack-start) has the full
-snippets, including Zod and Valibot.
-
-```ts
-// src/env.ts
+```ts title="./src/env.ts" twoslash
 import arkenv from "@arkenv/core";
 
 export const env = arkenv({
-  DATABASE_URL: "string",
-  VITE_API_URL: "string = 'https://api.example.com'",
+  API_TOKEN: "string > 0",
+  VITE_API_URL: "string.url",
+  VITE_PAGE_SIZE: "number.integer = 20",
 });
 ```
 
-```ts
-// inside createServerFn — server-only key is fine
-const host = new URL(env.DATABASE_URL).host;
+Then you import `env` wherever you need it. The names decide who can read what:
+anything starting with `VITE_` is public, and everything else stays on the
+server.
+
+```tsx title="./src/routes/index.tsx"
+import { createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { env } from "../env";
+
+type Post = { id: number; title: string };
+
+const getPosts = createServerFn({ method: "GET" }).handler(async () => {
+  const response = await fetch(
+    `${env.VITE_API_URL}/posts?limit=${env.VITE_PAGE_SIZE}`,
+    { headers: { Authorization: `Bearer ${env.API_TOKEN}` } },
+  );
+  return (await response.json()) as Post[];
+});
+
+export const Route = createFileRoute("/")({
+  loader: () => getPosts(),
+  component: Home,
+});
+
+function Home() {
+  const posts = Route.useLoaderData();
+
+  return (
+    <main>
+      <h1>Posts from {env.VITE_API_URL}</h1>
+      <ul>
+        {posts.map((post) => (
+          <li key={post.id}>{post.title}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
 ```
 
-The client may read `env.VITE_API_URL`. Reading `env.DATABASE_URL` in
-client code throws.
+The loader now calls a server function, so `API_TOKEN` is only read on the
+server, even when the navigation happens in the browser.
 
-## Read next
+If you forget and read it in the loader directly, clicking through to that page
+throws an error that names the variable:
 
-The walkthrough is the
-[TanStack Start guide](/docs/frameworks/tanstack-start). Boundary rules
-live in [Client vs. server](/docs/core-concepts/client-vs-server), and
-plugin options are in the
-[`@arkenv/vite-plugin` reference](/docs/reference/vite-plugin).
+```text
+Do not access server-only key 'API_TOKEN' on the client since it will leak sensitive data (prevented by ArkEnv)
+```
+
+The value itself never reaches the browser. ArkEnv's Vite plugin rewrites
+`env.ts` for the client bundle: public values are written in, and server-only
+ones are replaced with that error. ArkType isn't in there either, so validation
+adds nothing to what your users download.
+
+Public values also keep their types. `import.meta.env.VITE_PAGE_SIZE` is a
+string when you set it in `.env`, but `env.VITE_PAGE_SIZE` is a number.
+
+## Missing variables stop the build
+
+The plugin checks your variables when Vite starts, for both `vite dev` and
+`vite build`. If something is missing, you see all of it at once:
+
+```text
+ArkEnvError: Errors found while validating environment variables
+  API_TOKEN must be a string (was missing)
+  VITE_API_URL must be a string (was missing)
+```
+
+That means your build needs the server variables too, so set them in CI as well
+as on your host.
+
+## Try it
+
+The TanStack CLI can create a new app with ArkEnv already set up:
+
+```package-install
+npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.json
+```
+
+If you already have an app that you made with the CLI, add ArkEnv to it:
+
+```package-install
+npx @tanstack/cli add https://arkenv.js.org/tanstack/info.json
+```
+
+Both give you the plugin, a starter `src/env.ts`, and a demo page at
+`/demo/arkenv` where you can trigger the error yourself.
+
+The examples here use ArkType, but Zod and Valibot work too. The
+[TanStack Start guide](/docs/frameworks/tanstack-start) covers those, along with
+manual installation and Rsbuild. If you'd rather start from a finished app, there's
+[one on GitHub](https://github.com/yamcodes/arkenv/tree/main/examples/with-tanstack-start).
+
+If you try it and something feels off, tell us on
+[GitHub Discussions](https://github.com/yamcodes/arkenv/discussions).
