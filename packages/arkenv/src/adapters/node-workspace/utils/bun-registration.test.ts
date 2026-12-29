@@ -97,6 +97,7 @@ describe("findMissingBunPlugins", () => {
 	it.each([
 		`import "./a"; import p from "@arkenv/bun-plugin/standard";`,
 		`const glob = "src/**/*.ts"; const p = await import("@arkenv/bun-plugin"); /* x */`,
+		`const url = /https?:\\/\\//; const p = await import("@arkenv/bun-plugin");`,
 		`const { arkenvPlugin } = require('@arkenv/bun-plugin');`,
 	])("accepts %s", async (line) => {
 		await write("build.ts", `${line}\n${build}`);

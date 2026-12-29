@@ -1,6 +1,9 @@
-/** A string, a template literal, or a comment. */
+/**
+ * A string, a template literal, an escaped character, or a comment. Escapes
+ * outside strings are in regular expressions, where `\/\/` is no comment.
+ */
 const STRING_OR_COMMENT =
-	/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\[\s\S])*`|\/\*[\s\S]*?\*\/|\/\/.*/g;
+	/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\[\s\S])*`|\\.|\/\*[\s\S]*?\*\/|\/\/.*/g;
 
 /**
  * Remove comments from JavaScript or TypeScript, for checks that only search
