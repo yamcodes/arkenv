@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ejs from "ejs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	compileAddon,
 	readWorkspaceCatalog,
@@ -75,10 +75,12 @@ describe("Template Rendering", () => {
 			const rendered = ejs.render(envTemplate, {
 				addOnOption: { arkenv: { validator: "valibot" } },
 			});
-			expect(rendered).toContain('import arkenv from "@arkenv/standard";');
+			expect(rendered).toContain(
+				'import arkenv from "@arkenv/standard/valibot";',
+			);
 			expect(rendered).toContain('import * as v from "valibot";');
 			expect(rendered).toContain(
-				"v.optional(v.pipe(v.unknown(), v.transform(Number), v.integer()), 3000)",
+				"v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(65535)), 3000)",
 			);
 			expect(rendered).not.toContain("@arkenv/core");
 		});
@@ -101,8 +103,44 @@ describe("Template Rendering", () => {
 					},
 				},
 			});
-			expect(rendered).toContain('import arkenv from "@arkenv/standard";');
+			expect(rendered).toContain(
+				'import arkenv from "@arkenv/standard/valibot";',
+			);
 			expect(rendered).toContain('import * as v from "valibot";');
+		});
+	});
+
+	describe("generated src/env.ts at runtime", () => {
+		const fixtureDir = resolve(__dirname, ".generated");
+
+		afterEach(() => {
+			rmSync(fixtureDir, { recursive: true, force: true });
+		});
+
+		it.each([
+			{ validator: "arktype", keys: 'RETRIES: "number", DEBUG: "boolean",' },
+			{ validator: "zod", keys: "RETRIES: z.number(), DEBUG: z.boolean()," },
+			{
+				validator: "valibot",
+				keys: "RETRIES: v.number(), DEBUG: v.boolean(),",
+			},
+		])("coerces number and boolean keys added to the $validator schema", async ({
+			validator,
+			keys,
+		}) => {
+			const rendered = ejs
+				.render(envTemplate, { addOnOption: { arkenv: { validator } } })
+				.replace("arkenv({", `arkenv({ ${keys}`);
+			const envFile = resolve(fixtureDir, `${validator}.ts`);
+			mkdirSync(fixtureDir, { recursive: true });
+			writeFileSync(envFile, rendered);
+			vi.stubEnv("PORT", "4000");
+			vi.stubEnv("RETRIES", "3");
+			vi.stubEnv("DEBUG", "true");
+
+			const { env } = await import(envFile);
+
+			expect(env).toMatchObject({ PORT: 4000, RETRIES: 3, DEBUG: true });
 		});
 	});
 
@@ -137,6 +175,7 @@ describe("Template Rendering", () => {
 
 			expect(parsed.dependencies["@arkenv/standard"]).toBe(ARKENV_RANGE);
 			expect(parsed.dependencies.valibot).toBe(expectedValidatorRanges.valibot);
+			expect(parsed.dependencies["@valibot/to-json-schema"]).toBe("^1.6.0");
 			expect(parsed.dependencies["@arkenv/core"]).toBeUndefined();
 			expect(parsed.devDependencies["@arkenv/vite-plugin"]).toBe(ARKENV_RANGE);
 		});

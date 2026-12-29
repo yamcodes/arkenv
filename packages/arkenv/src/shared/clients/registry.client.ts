@@ -81,6 +81,12 @@ export class RegistryClient {
 						framework: "vanilla",
 					},
 					{
+						id: "with-nitro",
+						name: "Nitro",
+						description: "Nitro 3 API server with ArkType",
+						framework: "vanilla",
+					},
+					{
 						id: "with-zod",
 						name: "Zod",
 						description: "ArkEnv with Zod in Node.js",
