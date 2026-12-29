@@ -20,8 +20,6 @@ function withReleaseTag(specifier: string, tag: string): string {
  * - npm install / pnpm add / yarn add / bun install / nub add (not npm i,
  *   not bun add).
  * - bun x -> bunx.
- * - yarn dlx arkenv -> npx arkenv. Yarn 1 has no `dlx`, and the CLI uses the
- *   wrong folder in it up to 1.0.4 (#2316).
  * - arkenv CLI runner commands use bare `arkenv` when {@link INSTALL_TAG} is
  *   empty (intended once product `latest` → RC), or `@${tag}` when an override
  *   is passed.
@@ -50,7 +48,7 @@ export function normalizePackageManagerCommand(
 	const withRunners = normalized.replaceAll(
 		RUNNER_COMMAND_REGEX,
 		(_: string, runner: string, flags: string) =>
-			`${runner.startsWith("yarn") ? "npx" : runner}${flags}${arkenvReplacement}`,
+			`${runner}${flags}${arkenvReplacement}`,
 	);
 
 	return withRunners.replaceAll(
