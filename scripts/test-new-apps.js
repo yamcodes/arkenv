@@ -12,6 +12,9 @@
  * The `example-` app starts from `init --example`, which downloads the example
  * from `main` on GitHub, not from this checkout.
  *
+ * The `tanstack-addon` app gets ArkEnv from our TanStack CLI add-on instead of
+ * `init`. It needs Python, to serve the add-on's files.
+ *
  * The `next-docker` app follows the Next.js and Docker guide, with the code on that
  * page. It needs Docker.
  *
@@ -104,6 +107,16 @@ const apps = {
 			"npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes",
 		page: "src/routes/index.tsx",
 		clientJs: "dist/client/**/*.js",
+		start: "node_modules/.bin/vite preview --port $PORT",
+	},
+	// The add-on sets up everything, so `init` doesn't run. It's the only app here with
+	// Valibot, and the two added keys show that values are converted.
+	"tanstack-addon": {
+		create: `python3 -m http.server $PORT --bind 127.0.0.1 --directory "${join(rootDir, "apps/www/public/tanstack")}" & server=$!; npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes --add-ons http://127.0.0.1:$PORT/info.json --add-on-config '{"arkenv":{"validator":"valibot"}}'; status=$?; kill $server; [ $status = 0 ] && cd app && printf 'RETRIES=3\\nDEBUG=true\\n' >> .env.example && cp .env.example .env && perl -pi -e 's/arkenv\\(\\{/arkenv({\\n  RETRIES: v.number(),\\n  DEBUG: v.boolean(),/' src/env.ts`,
+		init: false,
+		variable: "RETRIES",
+		integer: "v.number()",
+		page: "src/routes/index.tsx",
 		start: "node_modules/.bin/vite preview --port $PORT",
 	},
 	rsbuild: {
@@ -311,7 +324,7 @@ if (failed.length > 0) {
 async function failsWithReleasedCli(name) {
 	console.log(`\n=== ${name}, with the released CLI ===`);
 	const app = { ...apps[name], releasedCli: true };
-	const created = createApp(`${name}-cli`, app);
+	const created = await createApp(`${name}-cli`, app);
 	try {
 		await setUpArkEnv(app, created);
 		return false;
@@ -322,7 +335,7 @@ async function failsWithReleasedCli(name) {
 
 async function testApp(name, app) {
 	if (app.example) return testExample(name, app);
-	const created = createApp(name, app);
+	const created = await createApp(name, app);
 	if (app.docker) return testDockerGuide(created);
 	try {
 		await setUpArkEnv(app, created);
@@ -414,7 +427,7 @@ async function testDockerGuide({ cwd, appEnv, sh, arkenv }) {
 /**
  * Create one app with the framework's own command, and install it.
  */
-function createApp(name, app) {
+async function createApp(name, app) {
 	const { pm = "npm", run = "npx -y" } = app;
 	const parent = join(workDir, name);
 	mkdirSync(parent);
@@ -422,7 +435,8 @@ function createApp(name, app) {
 		...(app.node && useNode(app.node)),
 		...(app.released && releasedEnv),
 	};
-	expectSuccess(runShell(app.create, parent, appEnv));
+	const createPort = String(await freePort());
+	expectSuccess(runShell(app.create, parent, { ...appEnv, PORT: createPort }));
 	// Bun sometimes creates the app in a folder named "init" inside this one.
 	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
 	assert(manifest, `"${app.create}" created no package.json`);
@@ -449,24 +463,17 @@ function createApp(name, app) {
  * Set up ArkEnv in a new app, and check what a user would notice.
  */
 async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
-	const { pm = "npm", initArgs = "", variable = "DATABASE_URL" } = app;
+	const {
+		pm = "npm",
+		variable = "DATABASE_URL",
+		integer = '"string.integer"',
+	} = app;
 
 	// Building first also leaves build output around for `init` to trip over.
 	expectSuccess(sh(`${pm} run build`));
 	const sizeBefore = clientSize(app, cwd);
 
-	const lockfilesBefore = lockfiles(cwd);
-	const init = arkenv(`init --yes ${initArgs}`);
-	expectSuccess(init);
-	assert(
-		!init.output.includes("config found - please add"),
-		"init added a plugin for a framework that the app doesn't use",
-	);
-	const lockfilesAfter = lockfiles(cwd);
-	assert(
-		lockfilesAfter === lockfilesBefore,
-		`init changed the lockfiles from "${lockfilesBefore}" to "${lockfilesAfter}"`,
-	);
+	if (app.init !== false) runInit(app, cwd, arkenv);
 	const envFile = existsSync(join(cwd, "src/env.ts")) ? "src/env.ts" : "env.ts";
 	const schema = readFileSync(join(cwd, envFile), "utf8");
 	assert(schema.includes(variable), `${envFile} doesn't declare ${variable}`);
@@ -494,13 +501,31 @@ async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
 	// An invalid secret has to stop both, without being printed.
 	writeFileSync(
 		join(cwd, envFile),
-		schema.replace("arkenv({", '$&\n\tDB_PWD: "string.integer",'),
+		schema.replace("arkenv({", `$&\n\tDB_PWD: ${integer},`),
 	);
 	appendFileSync(join(cwd, ".env"), `\nDB_PWD=${LEAK}\n`);
 	expectInvalid(arkenv("check --env-file .env"));
 	const rebuild = sh(`${pm} run build`);
 	if (app.buildValidates === false) expectSuccess(rebuild);
 	else expectInvalid(rebuild);
+}
+
+/**
+ * Run `init`, which must not touch the wrong framework or lockfile.
+ */
+function runInit({ initArgs = "" }, cwd, arkenv) {
+	const lockfilesBefore = lockfiles(cwd);
+	const init = arkenv(`init --yes ${initArgs}`);
+	expectSuccess(init);
+	assert(
+		!init.output.includes("config found - please add"),
+		"init added a plugin for a framework that the app doesn't use",
+	);
+	const lockfilesAfter = lockfiles(cwd);
+	assert(
+		lockfilesAfter === lockfilesBefore,
+		`init changed the lockfiles from "${lockfilesBefore}" to "${lockfilesAfter}"`,
+	);
 }
 
 /**
