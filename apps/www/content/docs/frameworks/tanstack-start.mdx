@@ -91,12 +91,13 @@ agent. Paste this prompt in an existing app:
 ```text
 Set up ArkEnv in this TanStack Start app.
 
-1. Run `npx arkenv init --agent`.
-2. Check that the Vite config registers `arkenvPlugin()` from `@arkenv/vite-plugin` (on Rsbuild, the Rsbuild config and `@arkenv/rsbuild-plugin`), and add it if it doesn't.
-3. Declare the environment variables this app uses in `src/env.ts`. Don't copy values from `.env` into code.
-4. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
-5. Read server-only variables inside `createServerFn`, not directly in loaders or components.
-6. Run a build, and fix what ArkEnv reports.
+1. Run `npx arkenv init --agent`, then make every `edit-file` change it lists in `nextActions`. If it refuses to run, tell me why before you use `--force`.
+2. Declare the environment variables this app uses in `src/env.ts`. Don't copy values from `.env` into code.
+3. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
+4. Read server-only variables inside `createServerFn`, not directly in loaders or components.
+5. Run a build, and fix what ArkEnv reports.
+
+If this app uses Rsbuild, skip step 1 and follow "Manual installation" in the guide.
 
 Guide: https://arkenv.js.org/docs/frameworks/tanstack-start.md
 ```
