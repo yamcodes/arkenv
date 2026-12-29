@@ -74,33 +74,36 @@ export async function detectFramework(
 	// when it starts.
 	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
 
-	let allDeps: Record<string, string> = {};
+	// vinext runs Next.js apps on Vite, with or without `next` installed. New ones
+	// list Vite's types in `tsconfig.json`, so this comes before that check.
+	if (await hasDependency(cwd, "vinext")) return "nextjs";
+
+	if (tsConfig?.compilerOptions?.types) {
+		const types = tsConfig.compilerOptions.types;
+		if (types.includes("vite") || types.includes("vite/client")) return "vite";
+	}
+
 	try {
-		const content = await fsp.readFile(path.join(cwd, "package.json"), "utf-8");
+		const pkgJsonPath = path.join(cwd, "package.json");
+		const content = await fsp.readFile(pkgJsonPath, "utf-8");
 		const pkg = JSON.parse(content);
-		allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+		const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
+
+		// TanStack Start runs on native Vite, so `arkenv init` recommends
+		// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
+		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
+			return "vite";
+		}
+		// New NestJS apps have `vite` only to run their tests with Vitest.
+		const onlyTestsUseVite =
+			allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
+		if (allDeps.vite && !onlyTestsUseVite) return "vite";
+		if (allDeps.next) return "nextjs";
+		if (allDeps.nuxt) return "nuxt";
+		if (allDeps["@rsbuild/core"]) return "rsbuild";
 	} catch {
 		// ignore missing or invalid package.json
 	}
-
-	// vinext runs Next.js apps on Vite, with or without `next` installed.
-	if (allDeps.vinext) return "nextjs";
-
-	const types = tsConfig?.compilerOptions?.types;
-	if (types?.includes("vite") || types?.includes("vite/client")) return "vite";
-
-	// TanStack Start runs on native Vite, so `arkenv init` recommends
-	// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
-	if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
-		return "vite";
-	}
-	// New NestJS apps have `vite` only to run their tests with Vitest.
-	const onlyTestsUseVite =
-		allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
-	if (allDeps.vite && !onlyTestsUseVite) return "vite";
-	if (allDeps.next) return "nextjs";
-	if (allDeps.nuxt) return "nuxt";
-	if (allDeps["@rsbuild/core"]) return "rsbuild";
 
 	// Check for config files
 	if (await hasConfig(cwd, VITE_CONFIGS)) {
@@ -144,6 +147,24 @@ export async function detectFramework(
 	if (features.length > 0) return "bun-fullstack";
 
 	return "vanilla";
+}
+
+/**
+ * Check whether the project's `package.json` lists a package.
+ *
+ * @param cwd The target directory path
+ * @param name The package name
+ * @returns Whether it's a dependency or a dev dependency
+ */
+async function hasDependency(cwd: string, name: string): Promise<boolean> {
+	try {
+		const pkg = JSON.parse(
+			await fsp.readFile(path.join(cwd, "package.json"), "utf-8"),
+		);
+		return name in { ...pkg.dependencies, ...pkg.devDependencies };
+	} catch {
+		return false;
+	}
 }
 
 export async function detectBunFeatures(
