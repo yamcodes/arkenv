@@ -36,6 +36,26 @@ const FRONTEND_FILES = ["", "server/"].flatMap((base) => [
 ]);
 
 /**
+ * Check whether a Vite config names a frontend's entry, as
+ * `environments: { client: { build: { rollupOptions: { input } } } }` does.
+ *
+ * @param config The source of the Vite config
+ * @returns Whether a `client` or `ssr` object contains an `input`
+ */
+function hasFrontendEntry(config: string): boolean {
+	for (const match of config.matchAll(/\b(?:client|ssr)["']?\s*:\s*\{/g)) {
+		const start = match.index + match[0].length;
+		let end = start;
+		for (let depth = 1; depth > 0 && end < config.length; end++) {
+			if (config[end] === "{") depth++;
+			if (config[end] === "}") depth--;
+		}
+		if (/\binput\b/.test(config.slice(start, end))) return true;
+	}
+	return false;
+}
+
+/**
  * Check whether Vite only builds a server here, without a frontend.
  *
  * Some frontend frameworks have no `index.html`, but they do bring their own Vite
@@ -55,8 +75,7 @@ async function isServerWithoutFrontend(cwd: string): Promise<boolean> {
 		} catch {
 			continue;
 		}
-		// The config can also name the frontend's entry, in `environments`.
-		if (/\b(?:client|ssr)\s*:[^}]*\binput\s*:/.test(config)) return false;
+		if (hasFrontendEntry(config)) return false;
 
 		const imports = [
 			...config.matchAll(/(?:from|import|import\()\s*["']([^"']+)["']/g),

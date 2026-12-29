@@ -463,16 +463,20 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			});
 
 			it.each([
-				"client",
-				"ssr",
-			])("detects vite in an app that sets its %s entry in the config", async (name) => {
-				await writeNitro(
-					`environments: {
-	${name}: { build: { rollupOptions: { input: "./web/main.ts" } } },
-}`,
-				);
+				`client: { build: { rollupOptions: { input: "./web/main.ts" } } }`,
+				`"ssr": { build: { rollupOptions: { output: {}, input: "./web/main.ts" } } }`,
+			])("detects vite in an app with %s in its environments", async (entry) => {
+				await writeNitro(`environments: { ${entry} }`);
 
 				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			it("doesn't take the server's own input for a frontend", async () => {
+				await writeNitro(
+					`ssr: { noExternal: true }, build: { rollupOptions: { input: "./server.ts" } }`,
+				);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
 			});
 		});
 
