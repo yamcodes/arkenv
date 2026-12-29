@@ -40,10 +40,15 @@ npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.js
   `--add-ons arkenv` fails. Use the URL above.
 </Callout>
 
-When the CLI runs, it asks a few setup questions — including which
-validator engine to use (ArkType, Zod, or Valibot) and whether to
-include the `/demo/arkenv` route. You can accept the defaults or pick
-what fits your project.
+The add-on uses ArkType and includes a `/demo/arkenv` route by default.
+The CLI doesn't ask about these options when you pass a URL, so set them
+with `--add-on-config`. For example, use Valibot and skip the demo route:
+
+```package-install
+npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.json --add-on-config '{"arkenv":{"validator":"valibot","demo":"false"}}'
+```
+
+`validator` can be `arktype`, `zod`, or `valibot`.
 
 The add-on installs the validator runtime, registers
 `arkenvPlugin()` in `vite.config.ts`, writes `src/env.ts`, and
@@ -62,20 +67,19 @@ npx @tanstack/cli add https://arkenv.js.org/tanstack/info.json
 npx arkenv init
 ```
 
+`tanstack add` always sets up ArkType. For Zod or Valibot, use
+`arkenv init`, which asks for your validator. If it can't update your
+`vite.config.ts`, it says so, and you add the plugin as shown in
+[Configuration](#configuration).
+
 `arkenv init` detects `@tanstack/react-start` (or `@tanstack/start`)
 and installs `@arkenv/vite-plugin` the same way it does for Vite
 projects.
 
-<Callout type="info" title="Created your app with the TanStack CLI?">
-  Use the add-on instead. `arkenv init` can't edit the `vite.config.ts` that the
-  TanStack CLI writes yet, so you'd have to add `arkenvPlugin()` yourself
-  ([#2345](https://github.com/yamcodes/arkenv/issues/2345)).
-</Callout>
-
 <Callout type="info" title="Using Rsbuild?">
   ArkEnv fully supports Rsbuild via `@arkenv/rsbuild-plugin`.
-  `@tanstack/cli` can create an Rsbuild app (`--build-tool rsbuild`), but it
-  doesn't accept add-ons there yet. Configure via [Manual installation](#manual-installation) and
+  `@tanstack/cli` can create Rsbuild apps, but it doesn't support add-ons
+  in them. Configure via [Manual installation](#manual-installation) and
   [Rsbuild](#rsbuild).
 </Callout>
 

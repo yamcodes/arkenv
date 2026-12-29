@@ -1,0 +1,18 @@
+# dependencies
+node_modules
+
+# output
+.data
+.output
+.wrangler
+
+# local environment variables
+.env
+.env.local
+.dev.vars
+
+# logs
+*.log
+
+# misc
+.DS_Store
