@@ -1,0 +1,33 @@
+{
+	"name": "nitro-playground",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"dev": "nitro dev",
+		"build": "nitro build",
+		"preview": "nitro preview",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"fix": "nub run -w fix",
+		"clean": "rimraf .output node_modules"
+	},
+	"dependencies": {
+		"@arkenv/core": "workspace:*",
+		"arktype": "catalog:",
+		"nitro": "^3.0.26122300"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"rimraf": "catalog:",
+		"rolldown": "^1.5.1",
+		"typescript": "catalog:",
+		"vite": "8.3.7",
+		"vitest": "catalog:"
+	},
+	"arkenvExamples": [
+		{
+			"name": "with-nitro",
+			"packageManager": "npm"
+		}
+	]
+}

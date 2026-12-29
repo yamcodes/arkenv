@@ -51,6 +51,9 @@ export const exampleEnvDefaults: Record<string, Record<string, string>> = {
 	"with-hono": {
 		API_TOKEN: "replace-with-a-long-token",
 	},
+	"with-nitro": {
+		API_TOKEN: "replace-with-a-long-token",
+	},
 	"with-tanstack-start": {
 		DATABASE_URL: "postgres://localhost:5432/tanstackstart",
 		PORT: "3000",
