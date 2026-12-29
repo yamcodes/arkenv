@@ -205,6 +205,19 @@ async function hasDependency(cwd: string, name: string): Promise<boolean> {
 	}
 }
 
+/**
+ * Crude check for a `Bun.build` call, or for `build` imported from `bun`.
+ *
+ * @param content Source code to check
+ * @returns Whether the code seems to build with Bun
+ */
+export function usesBunBuild(content: string): boolean {
+	return (
+		content.includes("Bun.build") ||
+		(content.includes("build(") && /from\s+['"]bun['"]/.test(content))
+	);
+}
+
 export async function detectBunFeatures(
 	cwd = process.cwd(),
 	_tsConfig?: ParsedTsConfig | null,
@@ -249,17 +262,9 @@ export async function detectBunFeatures(
 					features.push("serve");
 				}
 			}
-			if (
-				!foundBuild &&
-				(content.includes("Bun.build") || content.includes("build("))
-			) {
-				if (
-					/from\s+['"]bun['"]/.test(content) ||
-					content.includes("Bun.build")
-				) {
-					foundBuild = true;
-					features.push("build");
-				}
+			if (!foundBuild && usesBunBuild(content)) {
+				foundBuild = true;
+				features.push("build");
 			}
 			if (foundServe && foundBuild) break;
 		} catch {

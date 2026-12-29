@@ -42,7 +42,7 @@ export const ERROR_CODES = {
 	 */
 	INVALID_ARGUMENT: "CLI.INVALID_ARGUMENT",
 	/**
-	 * `init` finished, but could not add ArkEnv to the framework config.
+	 * `init` finished, but the ArkEnv plugin still has to be registered by hand.
 	 */
 	PLUGIN_NOT_REGISTERED: "CLI.PLUGIN_NOT_REGISTERED",
 	/**

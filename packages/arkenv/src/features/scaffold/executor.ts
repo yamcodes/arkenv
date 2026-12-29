@@ -4,7 +4,11 @@ import type { Diagnostic } from "@/shared/protocol";
 import { code, symbol } from "@/shared/visuals";
 import { cloneExample } from "./cloner";
 import { integrationEntry, usesStandardEngine } from "./engine";
-import { pluginNotRegistered, tsConfigNotUpdated } from "./manual-steps";
+import {
+	bunPluginNotRegistered,
+	pluginNotRegistered,
+	tsConfigNotUpdated,
+} from "./manual-steps";
 import type { Reporter, ScaffoldingPlan, Workspace } from "./plan";
 import { getInstallCommand, getNextStepsNote } from "./utils";
 
@@ -158,6 +162,15 @@ export class Executor {
 					} else if (!result.success) {
 						this.reporter.error(result.error || "Bun bootstrap failed");
 					}
+					const missing = await this.workspace.findMissingBunPlugins(
+						plan.cwd,
+						plan.bootstrap.bunFeatures,
+					);
+					diagnostics.push(
+						...missing.map((place) =>
+							bunPluginNotRegistered(plan.cwd, standard, place),
+						),
+					);
 				} else if (plan.bootstrap.framework === "nextjs") {
 					// Only generate env.gen.ts when codegen is enabled
 					if (!plan.bootstrap.disableCodegen) {

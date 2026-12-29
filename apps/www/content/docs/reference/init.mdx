@@ -120,6 +120,10 @@ This example leaves out some fields. Setup is complete once every
 `edit-file` action is done. `CLI.TSCONFIG_NOT_UPDATED` works the same way
 for strict mode in `tsconfig.json`.
 
+In a Bun project, `init` never registers `@arkenv/bun-plugin` itself. It
+reports `CLI.PLUGIN_NOT_REGISTERED` until the plugin is in `bunfig.toml`
+for `Bun.serve()`, and in the build script for `Bun.build()`.
+
 ### `--example <name>`
 
 Scaffold from a named example when creating a new project. Short `-e` is
@@ -142,8 +146,10 @@ Depending on the detected framework and flags, `init` writes:
   defaults. If `.env` is missing, init may copy `.env.example` into it.
 - Next.js: `withArkEnv` in `next.config.*`, `.arkenv/` in `.gitignore`,
   optional `.arkenv/env.gen.ts` (import as `@/.arkenv`)
-- Vite / Bun / Rsbuild: plugin configuration in `vite.config.*` /
-  `bunfig.toml` / `rsbuild.config.*`
+- Vite / Rsbuild: plugin configuration in `vite.config.*` /
+  `rsbuild.config.*`
+- Bun: no config changes. `init` tells you how to register the plugin in
+  `bunfig.toml` or your `Bun.build()` script.
 - Dependency installs for the chosen dialect (`@arkenv/core`, plugins,
   Zod/Valibot)
 
