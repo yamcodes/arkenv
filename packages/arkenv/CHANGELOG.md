@@ -9,6 +9,59 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.8
+
+### Patch Changes
+
+- #### Support the new Nitro example in `arkenv init` _[`#2348`](https://github.com/yamcodes/arkenv/pull/2348) [`912a00f`](https://github.com/yamcodes/arkenv/commit/912a00f356d89a7a500c7623c766dc84c21f5415) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init --example with-nitro` now fills in `.env` for the new [Nitro](https://nitro.build) 3 example, so the server starts right away. The example is also listed when you're offline.
+	
+	```bash
+	npx arkenv init my-app --example with-nitro
+	```
+- #### Fix `arkenv init` in servers that use Vite without a frontend _[`#2354`](https://github.com/yamcodes/arkenv/pull/2354) [`f1eaa87`](https://github.com/yamcodes/arkenv/commit/f1eaa87ad77c151f69e6ce991bc7df06210bd26b) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` added `@arkenv/vite-plugin` to [Nitro](https://nitro.build) API servers with a `vite.config.ts`, so their build failed without the server's secrets. It now only creates `env.ts` there, and the variables are validated when the server starts.
+	
+	Projects that have `vite` only to run Vitest, without a Vite config or an `index.html`, are no longer set up as Vite apps either.
+- #### Fix `arkenv init` for Vite and Rsbuild configs stored in a variable _[`#2352`](https://github.com/yamcodes/arkenv/pull/2352) [`75df356`](https://github.com/yamcodes/arkenv/commit/75df3569f3640f692359c89ed793a6b6d4491cd8) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now adds the plugin when the config is assigned to a `const` before it's exported, as in new TanStack CLI apps. Before, it printed a warning and left that step to you.
+	
+	```ts
+	const config = defineConfig({
+	  plugins: [tanstackStart(), viteReact(), arkenvPlugin()],
+	});
+	
+	export default config;
+	```
+- #### Report unfinished setup steps in `arkenv init --agent` _[`#2364`](https://github.com/yamcodes/arkenv/pull/2364) [`e51e7cc`](https://github.com/yamcodes/arkenv/commit/e51e7ccdda1c30c01e713b3a055c4bd4175c8c16) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	When `arkenv init` can't add ArkEnv to your framework config or turn on strict mode in `tsconfig.json`, the `--agent` and `--json` output now says so in `diagnostics`, and `nextActions` describes the edit to make. Before, the result looked like a full success.
+	
+	```json
+	{
+	  "ok": true,
+	  "diagnostics": [
+	    { "code": "CLI.PLUGIN_NOT_REGISTERED", "where": { "path": "vite.config.ts" } }
+	  ],
+	  "nextActions": [
+	    { "kind": "edit-file", "where": { "path": "vite.config.ts" } }
+	  ]
+	}
+	```
+- #### Fix `arkenv init` in vinext apps _[`#2349`](https://github.com/yamcodes/arkenv/pull/2349) [`f0ce6cd`](https://github.com/yamcodes/arkenv/commit/f0ce6cd66bab0b91eca4234bbb902819c831bc69) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` now sets up [vinext](https://github.com/cloudflare/vinext) apps like Next.js apps, with `withArkEnv` in `next.config.ts`. Before, it set them up as plain Vite apps, so the page crashed in the browser when a Client Component read a `NEXT_PUBLIC_` variable.
+	
+	If `init` already added `@arkenv/vite-plugin` to a vinext app, remove it from `vite.config.ts` and follow the [Next.js guide](https://arkenv.js.org/docs/frameworks/nextjs#manual-installation).
+
 ## 1.0.7
 
 ### Patch Changes
