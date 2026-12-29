@@ -208,5 +208,40 @@ describe("scaffold utils", () => {
 				`Import and use: ${code('import { env } from "./src/env"')}`,
 			);
 		});
+
+		it("omits schema and import steps when no schema file is known", () => {
+			const plan: ScaffoldingPlan = {
+				...basePlan,
+				metadata: {
+					framework: "vanilla",
+					validator: "arktype",
+					packageManager: "pnpm",
+					mode: "new",
+					example: "with-bun",
+				},
+			};
+			const note = getNextStepsNote(plan);
+			expect(note.message).not.toContain("refine your environment schema");
+			expect(note.message).not.toContain("Import and use");
+			expect(note.message).toBe(
+				`1. (Recommended) Install the AI skill: ${code("npx skills add yamcodes/arkenv")}\n`,
+			);
+		});
+
+		it("returns an empty message when no schema file is known and the skill is detected", () => {
+			const plan: ScaffoldingPlan = {
+				...basePlan,
+				metadata: {
+					framework: "vanilla",
+					validator: "arktype",
+					packageManager: "pnpm",
+					mode: "new",
+					example: "with-bun",
+					skillDetected: true,
+				},
+			};
+			const note = getNextStepsNote(plan);
+			expect(note.message).toBe("");
+		});
 	});
 });

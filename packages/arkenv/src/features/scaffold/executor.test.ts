@@ -229,6 +229,121 @@ describe("Executor", () => {
 		);
 	});
 
+	it("names root ./env.ts in next steps when a cloned example has env.ts in the root", async () => {
+		const targetDir = path.resolve("/some/parent/with-nitro-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue([
+			"package.json",
+			"env.ts",
+		] as never);
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "with-nitro",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "with-nitro",
+				targetName: "with-nitro-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("./env.ts");
+		expect(noteMessage).toContain('import { env } from "./env"');
+		expect(noteMessage).not.toContain("./src/env");
+		expect(mockReporter.finish).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({ path: "./env.ts" }),
+			"init",
+			[],
+		);
+	});
+
+	it("names ./src/env.ts in next steps when a cloned example has src/env.ts", async () => {
+		const targetDir = path.resolve("/some/parent/basic-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue(["package.json"] as never);
+		mockExistingFiles.add(path.resolve(targetDir, "src/env.ts"));
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "basic",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "basic",
+				targetName: "basic-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("./src/env.ts");
+		expect(noteMessage).toContain('import { env } from "./src/env"');
+		expect(mockReporter.finish).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({ path: "./src/env.ts" }),
+			"init",
+			[],
+		);
+	});
+
+	it("omits schema and import steps when a cloned example has no flat schema file", async () => {
+		const targetDir = path.resolve("/some/parent/with-bun-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue(["package.json"] as never);
+		mockExistingFiles.add(path.resolve(targetDir, "server/plugins/env.ts"));
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "with-bun",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "with-bun",
+				targetName: "with-bun-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).not.toContain("refine your environment schema");
+		expect(noteMessage).not.toContain("Import and use");
+		expect(noteMessage).toMatch(/^1\. \(Recommended\) Install the AI skill:/);
+
+		const finishDetails = vi.mocked(mockReporter.finish).mock.calls[0]?.[1];
+		expect(finishDetails).not.toHaveProperty("path");
+	});
+
 	it.each([
 		{ packageManager: "pnpm", inExample: true, removed: false },
 		{ packageManager: "nub", inExample: true, removed: true },
