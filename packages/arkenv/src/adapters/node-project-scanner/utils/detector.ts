@@ -74,35 +74,33 @@ export async function detectFramework(
 	// when it starts.
 	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
 
-	if (tsConfig?.compilerOptions?.types) {
-		const types = tsConfig.compilerOptions.types;
-		if (types.includes("vite") || types.includes("vite/client")) return "vite";
-	}
-
+	let allDeps: Record<string, string> = {};
 	try {
-		const pkgJsonPath = path.join(cwd, "package.json");
-		const content = await fsp.readFile(pkgJsonPath, "utf-8");
+		const content = await fsp.readFile(path.join(cwd, "package.json"), "utf-8");
 		const pkg = JSON.parse(content);
-		const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
-
-		// vinext runs Next.js apps on Vite, with or without `next` installed.
-		if (allDeps.vinext) return "nextjs";
-
-		// TanStack Start runs on native Vite, so `arkenv init` recommends
-		// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
-		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
-			return "vite";
-		}
-		// New NestJS apps have `vite` only to run their tests with Vitest.
-		const onlyTestsUseVite =
-			allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
-		if (allDeps.vite && !onlyTestsUseVite) return "vite";
-		if (allDeps.next) return "nextjs";
-		if (allDeps.nuxt) return "nuxt";
-		if (allDeps["@rsbuild/core"]) return "rsbuild";
+		allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 	} catch {
 		// ignore missing or invalid package.json
 	}
+
+	// vinext runs Next.js apps on Vite, with or without `next` installed.
+	if (allDeps.vinext) return "nextjs";
+
+	const types = tsConfig?.compilerOptions?.types;
+	if (types?.includes("vite") || types?.includes("vite/client")) return "vite";
+
+	// TanStack Start runs on native Vite, so `arkenv init` recommends
+	// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
+	if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
+		return "vite";
+	}
+	// New NestJS apps have `vite` only to run their tests with Vitest.
+	const onlyTestsUseVite =
+		allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
+	if (allDeps.vite && !onlyTestsUseVite) return "vite";
+	if (allDeps.next) return "nextjs";
+	if (allDeps.nuxt) return "nuxt";
+	if (allDeps["@rsbuild/core"]) return "rsbuild";
 
 	// Check for config files
 	if (await hasConfig(cwd, VITE_CONFIGS)) {

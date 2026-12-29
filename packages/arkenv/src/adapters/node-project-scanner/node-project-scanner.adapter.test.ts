@@ -441,6 +441,12 @@ export default defineConfig({ plugins: [cloudflare(), reactRouter()] });
 			);
 
 			expect(await scanner.detectFramework(tempDir)).toBe("nextjs");
+			expect(
+				await scanner.detectFramework(tempDir, {
+					path: "tsconfig.json",
+					compilerOptions: { types: ["vinext/types", "vite/client"] },
+				}),
+			).toBe("nextjs");
 		});
 
 		it("detects vite from @tanstack/react-start dependencies", async () => {

@@ -210,8 +210,9 @@ public, so reading a `NEXT_PUBLIC_` variable in the browser would throw.
 ### Cloudflare Workers
 
 On Workers, vinext doesn't copy your `.env` values into the Worker.
-Declare each server variable in `cloudflare.config.ts` as well, or every
-request that reads `env` fails:
+Declare each server variable in `cloudflare.config.ts` as well. If you
+leave one out, `env` uses the default from your schema. Without a
+default, every request that reads `env` fails:
 
 ```ts title="./cloudflare.config.ts"
 import { bindings, defineConfig, defineWorker } from "cf/config";
