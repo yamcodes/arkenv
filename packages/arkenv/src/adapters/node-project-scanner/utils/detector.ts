@@ -74,8 +74,8 @@ export async function detectFramework(
 	// when it starts.
 	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
 
-	// vinext runs Next.js apps on Vite, with or without `next` installed. New ones
-	// list Vite's types in `tsconfig.json`, so this comes before that check.
+	// vinext runs Next.js apps on Vite, with or without `next` installed. Their
+	// `tsconfig.json` can list Vite's types too, so this comes before that check.
 	if (await hasDependency(cwd, "vinext")) return "nextjs";
 
 	if (tsConfig?.compilerOptions?.types) {
