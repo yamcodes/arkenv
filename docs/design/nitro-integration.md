@@ -21,7 +21,7 @@ Checked on 2026-12-29 with ArkEnv 1.0.6 (`@arkenv/core` 1.0.4), Nitro 3.0.261223
 - The build doesn't need the values, unless it prerenders routes or uses `@arkenv/vite-plugin`.
 - The built client of the Vite template has the `VITE_` value and not the server's.
 - Nitro's Vitest environment runs plugins, so tests need values.
-- `init` works in new apps from the `rolldown`, `runtime`, and `vite` templates. In an API server with a `vite.config.ts`, which Nitro's testing guide asks for, it adds the Vite plugin, and the build then needs the server's secrets ([#2347](https://github.com/yamcodes/arkenv/issues/2347)).
+- `init` works in new apps from the `rolldown`, `runtime`, and `vite` templates. In an API server with a `vite.config.ts`, which Nitro's testing guide asks for, it used to add the Vite plugin, and the build then needed the server's secrets ([#2347](https://github.com/yamcodes/arkenv/issues/2347)). It no longer does, and the `nitro` app in the new-app check covers this.
 
 ## Layer map
 
@@ -96,3 +96,4 @@ Ship `S`.
 ## Changelog of this note
 
 - 2026-12-29: First write-up.
+- 2026-12-29: `init` leaves the Vite plugin out of API servers with a Vite config, so the guide no longer tells people to remove it.

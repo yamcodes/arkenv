@@ -2,9 +2,11 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import dedent from "dedent";
 import {
+	type ASTNode,
 	builders,
 	detectCodeFormat,
 	generateCode,
+	type ProxifiedModule,
 	parseModule,
 } from "magicast";
 import pc from "picocolors";
@@ -100,6 +102,78 @@ function preserveTrailingNewline(code: string, originalCode: string): string {
 }
 
 /**
+ * Read a module's default export. An exported `const` from the same file is
+ * replaced by its value, so that changes to the result end up in the declaration.
+ *
+ * @param mod Parsed config module
+ * @returns The exported value, as a magicast proxy
+ */
+function resolveDefaultExport(mod: ProxifiedModule<any>) {
+	const program = mod.$ast as Extract<ASTNode, { type: "Program" }>;
+	const exportNode = program.body.find(
+		(node) => node.type === "ExportDefaultDeclaration",
+	);
+	if (exportNode?.declaration.type !== "Identifier") return mod.exports.default;
+	const exported = exportNode.declaration;
+
+	// A `let` or `var` can get another value before the export.
+	const init = program.body
+		.flatMap((node) =>
+			node.type === "VariableDeclaration" && node.kind === "const"
+				? node.declarations
+				: [],
+		)
+		.find(
+			({ id }) => id.type === "Identifier" && id.name === exported.name,
+		)?.init;
+	if (!init) return mod.exports.default;
+
+	// magicast only makes editable proxies for exported nodes.
+	exportNode.declaration = init;
+	try {
+		return mod.exports.default;
+	} finally {
+		exportNode.declaration = exported;
+	}
+}
+
+/**
+ * Find the config object that a Vite or Rsbuild config exports, directly or
+ * through `defineConfig()`.
+ *
+ * @param mod Parsed config module
+ * @param framework Framework name for the error message
+ * @returns The editable config object, or the reason it can't be edited
+ */
+function findConfigObject(
+	mod: ProxifiedModule<any>,
+	framework: "Vite" | "Rsbuild",
+): { config: any } | { error: string } {
+	let config = resolveDefaultExport(mod);
+
+	if (config?.$type === "function-call" && config.$callee === "defineConfig") {
+		const argType = config.$ast.arguments[0]?.type;
+		if (
+			argType === "ArrowFunctionExpression" ||
+			argType === "FunctionExpression"
+		) {
+			return {
+				error:
+					"The 'defineConfig' callback form is currently not supported for automatic mutation. Please add the plugin manually.",
+			};
+		}
+		config = config.$args[0];
+	}
+
+	if (!config || typeof config !== "object" || "$type" in config) {
+		return {
+			error: `Could not find default export object in ${framework} config`,
+		};
+	}
+	return { config };
+}
+
+/**
  * Transforms a Vite configuration file by injecting the ArkEnv Vite plugin.
  *
  * @param input The configuration code and optional import path.
@@ -113,62 +187,11 @@ export function transformViteConfig(
 		const initialCode = input.code;
 
 		// 1. Find the plugins array
-		let config = mod.exports.default;
-
-		// Handle defineConfig({...}) wrapper
-		if (
-			config &&
-			typeof config === "object" &&
-			"$type" in config &&
-			config.$type === "function-call"
-		) {
-			const call = config as { $callee?: string; $args?: any[] };
-			const callee = call.$callee || JSON.stringify(config);
-			if (callee === "defineConfig") {
-				const rawArg = (call as { $ast?: { arguments?: { type: string }[] } })
-					.$ast?.arguments?.[0];
-				if (
-					rawArg?.type === "ArrowFunctionExpression" ||
-					rawArg?.type === "FunctionExpression"
-				) {
-					return {
-						success: false,
-						updated: false,
-						error:
-							"The 'defineConfig' callback form is currently not supported for automatic mutation. Please add the plugin manually.",
-					};
-				}
-				const arg = call.$args?.[0];
-				// Guard against defineConfig((env) => ({...})) callback form
-				if (
-					arg &&
-					typeof arg === "object" &&
-					"$type" in arg &&
-					(arg.$type === "arrow-function-expression" ||
-						arg.$type === "function-expression")
-				) {
-					return {
-						success: false,
-						updated: false,
-						error:
-							"The 'defineConfig' callback form is currently not supported for automatic mutation. Please add the plugin manually.",
-					};
-				}
-				config = arg;
-			}
+		const found = findConfigObject(mod, "Vite");
+		if ("error" in found) {
+			return { success: false, updated: false, error: found.error };
 		}
-
-		if (
-			!config ||
-			typeof config !== "object" ||
-			(typeof config === "object" && "$type" in config)
-		) {
-			return {
-				success: false,
-				updated: false,
-				error: "Could not find default export object in Vite config",
-			};
-		}
+		const { config } = found;
 
 		if (!config.plugins) {
 			config.plugins = [];
@@ -238,62 +261,11 @@ export function transformRsbuildConfig(
 		const initialCode = input.code;
 
 		// 1. Find the plugins array
-		let config = mod.exports.default;
-
-		// Handle defineConfig({...}) wrapper
-		if (
-			config &&
-			typeof config === "object" &&
-			"$type" in config &&
-			config.$type === "function-call"
-		) {
-			const call = config as { $callee?: string; $args?: any[] };
-			const callee = call.$callee || JSON.stringify(config);
-			if (callee === "defineConfig") {
-				const rawArg = (call as { $ast?: { arguments?: { type: string }[] } })
-					.$ast?.arguments?.[0];
-				if (
-					rawArg?.type === "ArrowFunctionExpression" ||
-					rawArg?.type === "FunctionExpression"
-				) {
-					return {
-						success: false,
-						updated: false,
-						error:
-							"The 'defineConfig' callback form is currently not supported for automatic mutation. Please add the plugin manually.",
-					};
-				}
-				const arg = call.$args?.[0];
-				// Guard against defineConfig((env) => ({...})) callback form
-				if (
-					arg &&
-					typeof arg === "object" &&
-					"$type" in arg &&
-					(arg.$type === "arrow-function-expression" ||
-						arg.$type === "function-expression")
-				) {
-					return {
-						success: false,
-						updated: false,
-						error:
-							"The 'defineConfig' callback form is currently not supported for automatic mutation. Please add the plugin manually.",
-					};
-				}
-				config = arg;
-			}
+		const found = findConfigObject(mod, "Rsbuild");
+		if ("error" in found) {
+			return { success: false, updated: false, error: found.error };
 		}
-
-		if (
-			!config ||
-			typeof config !== "object" ||
-			(typeof config === "object" && "$type" in config)
-		) {
-			return {
-				success: false,
-				updated: false,
-				error: "Could not find default export object in Rsbuild config",
-			};
-		}
+		const { config } = found;
 
 		if (!config.plugins) {
 			config.plugins = [];

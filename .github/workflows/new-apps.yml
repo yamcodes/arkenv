@@ -34,10 +34,12 @@ jobs:
           - next-bun
           - next-nub
           - next-docker
+          - vinext
           - nuxt
           - vite
           - vite-yarn
           - vite-vercel
+          - tanstack-start
           - rsbuild
           - elysia
           - hono-bun

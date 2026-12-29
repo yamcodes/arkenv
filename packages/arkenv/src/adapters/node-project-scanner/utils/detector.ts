@@ -22,18 +22,51 @@ async function hasConfig(cwd: string, files: string[]): Promise<boolean> {
 	return false;
 }
 
+const SERVER_PLUGINS = ["@cloudflare/vite-plugin", "nitro/vite"];
+
+// Nitro renders pages from an `entry-server` file without an `index.html`, and also
+// looks for both files in its server folder.
+const FRONTEND_FILES = ["", "server/"].flatMap((base) => [
+	`${base}index.html`,
+	...["", "app/", "src/"].flatMap((dir) =>
+		["ts", "tsx", "js", "jsx", "mts", "mjs"].map(
+			(extension) => `${base}${dir}entry-server.${extension}`,
+		),
+	),
+]);
+
 /**
- * Check whether Vite only builds a Cloudflare Worker here, without a frontend.
+ * Check whether a Vite config names a frontend's entry, as
+ * `environments: { client: { build: { rollupOptions: { input } } } }` does.
+ *
+ * @param config The source of the Vite config
+ * @returns Whether a `client` or `ssr` object contains an `input`
+ */
+function hasFrontendEntry(config: string): boolean {
+	for (const match of config.matchAll(/\b(?:client|ssr)["']?\s*:\s*\{/g)) {
+		const start = match.index + match[0].length;
+		let end = start;
+		for (let depth = 1; depth > 0 && end < config.length; end++) {
+			if (config[end] === "{") depth++;
+			if (config[end] === "}") depth--;
+		}
+		if (/\binput\b/.test(config.slice(start, end))) return true;
+	}
+	return false;
+}
+
+/**
+ * Check whether Vite only builds a server here, without a frontend.
  *
  * Some frontend frameworks have no `index.html`, but they do bring their own Vite
- * plugin. So any import that isn't Cloudflare's plugin, Vite or Node.js counts as
- * a frontend.
+ * plugin. So any import that isn't a server plugin, Vite or Node.js counts as a
+ * frontend.
  *
  * @param cwd The target directory path
- * @returns Whether the project is a Worker without a frontend
+ * @returns Whether the project is a Cloudflare Worker or a Nitro server without a frontend
  */
-async function isWorkerWithoutFrontend(cwd: string): Promise<boolean> {
-	if (await hasConfig(cwd, ["index.html"])) return false;
+async function isServerWithoutFrontend(cwd: string): Promise<boolean> {
+	if (await hasConfig(cwd, FRONTEND_FILES)) return false;
 
 	for (const file of VITE_CONFIGS) {
 		let config: string;
@@ -42,14 +75,16 @@ async function isWorkerWithoutFrontend(cwd: string): Promise<boolean> {
 		} catch {
 			continue;
 		}
+		if (hasFrontendEntry(config)) return false;
+
 		const imports = [
 			...config.matchAll(/(?:from|import|import\()\s*["']([^"']+)["']/g),
 		].map(([, name]) => name);
 		return (
-			imports.includes("@cloudflare/vite-plugin") &&
+			imports.some((name) => SERVER_PLUGINS.includes(name)) &&
 			imports.every(
 				(name) =>
-					["@cloudflare/vite-plugin", "vite", "vitest/config"].includes(name) ||
+					[...SERVER_PLUGINS, "vite", "vitest/config"].includes(name) ||
 					isBuiltin(name),
 			)
 		);
@@ -70,9 +105,13 @@ export async function detectFramework(
 ): Promise<
 	"vite" | "bun-fullstack" | "vanilla" | "nextjs" | "nuxt" | "rsbuild"
 > {
-	// The Vite plugin validates during the build, but a Worker only gets its secrets
+	// The Vite plugin validates during the build, but a server only gets its secrets
 	// when it starts.
-	if (await isWorkerWithoutFrontend(cwd)) return "vanilla";
+	if (await isServerWithoutFrontend(cwd)) return "vanilla";
+
+	// vinext runs Next.js apps on Vite, with or without `next` installed. Their
+	// `tsconfig.json` can list Vite's types too, so this comes before that check.
+	if (await hasDependency(cwd, "vinext")) return "nextjs";
 
 	if (tsConfig?.compilerOptions?.types) {
 		const types = tsConfig.compilerOptions.types;
@@ -90,10 +129,13 @@ export async function detectFramework(
 		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
 			return "vite";
 		}
-		// New NestJS apps have `vite` only to run their tests with Vitest.
-		const onlyTestsUseVite =
-			allDeps["@nestjs/core"] && !(await hasConfig(cwd, VITE_CONFIGS));
-		if (allDeps.vite && !onlyTestsUseVite) return "vite";
+		// Without one of these files, `vite` is probably only there for Vitest.
+		if (
+			allDeps.vite &&
+			(await hasConfig(cwd, [...VITE_CONFIGS, "index.html"]))
+		) {
+			return "vite";
+		}
 		if (allDeps.next) return "nextjs";
 		if (allDeps.nuxt) return "nuxt";
 		if (allDeps["@rsbuild/core"]) return "rsbuild";
@@ -143,6 +185,24 @@ export async function detectFramework(
 	if (features.length > 0) return "bun-fullstack";
 
 	return "vanilla";
+}
+
+/**
+ * Check whether the project's `package.json` lists a package.
+ *
+ * @param cwd The target directory path
+ * @param name The package name
+ * @returns Whether it's a dependency or a dev dependency
+ */
+async function hasDependency(cwd: string, name: string): Promise<boolean> {
+	try {
+		const pkg = JSON.parse(
+			await fsp.readFile(path.join(cwd, "package.json"), "utf-8"),
+		);
+		return name in { ...pkg.dependencies, ...pkg.devDependencies };
+	} catch {
+		return false;
+	}
 }
 
 export async function detectBunFeatures(

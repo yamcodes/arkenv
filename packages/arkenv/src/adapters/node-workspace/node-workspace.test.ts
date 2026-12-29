@@ -51,6 +51,7 @@ describe("NodeWorkspace", () => {
 			pkgPath,
 			JSON.stringify({ dependencies: { vite: "*" } }),
 		);
+		await fsp.writeFile(path.join(tempDir, "index.html"), "");
 		const helper = new NodeProjectScannerAdapter();
 		const framework = await helper.detectFramework(tempDir);
 		expect(framework).toBe("vite");
@@ -73,6 +74,7 @@ describe("NodeWorkspace", () => {
 			pkgPath,
 			JSON.stringify({ dependencies: { vite: "*" } }),
 		);
+		await fsp.writeFile(path.join(tempDir, "index.html"), "");
 		await fsp.writeFile(path.join(tempDir, "bun.config.js"), "");
 
 		const scanner = new NodeProjectScannerAdapter();

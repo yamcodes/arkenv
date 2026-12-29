@@ -49,7 +49,7 @@ describe("normalizePackageManagerCommand", () => {
 			"bunx arkenv init",
 		);
 		expect(normalizePackageManagerCommand("yarn dlx arkenv init")).toBe(
-			"npx arkenv init",
+			"yarn dlx arkenv init",
 		);
 		expect(normalizePackageManagerCommand("nubx arkenv init")).toBe(
 			"nubx arkenv init",

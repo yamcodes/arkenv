@@ -83,11 +83,29 @@ const apps = {
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
 	"next-docker": { ...next, docker: true },
+	// vinext runs Next.js apps on Vite, and its new apps don't have `next`.
+	vinext: {
+		create:
+			"npx -y create-vinext-app@latest app --platform node --use-npm --skip-install --disable-git --yes",
+		// The Vite setup would add a `VITE_` starter variable instead.
+		variable: "NEXT_PUBLIC_API_URL",
+		page: "app/page.tsx",
+		start: "node_modules/.bin/vinext start",
+	},
 	nuxt,
 	vite,
 	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
 	"vite-yarn": { ...vite, pm: "yarn", run: "yarn dlx" },
 	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
+	// Its Vite config exports a variable. Installing also writes the route tree, which
+	// would otherwise be an uncommitted change after the first build.
+	"tanstack-start": {
+		create:
+			"npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes",
+		page: "src/routes/index.tsx",
+		clientJs: "dist/client/**/*.js",
+		start: "node_modules/.bin/vite preview --port $PORT",
+	},
 	rsbuild: {
 		create: "npx -y create-rsbuild@latest -d app -t react-ts",
 		page: "src/App.tsx",
@@ -145,13 +163,13 @@ const apps = {
 		page: "src/index.ts",
 		start: "node_modules/.bin/cf dev --port $PORT",
 	},
-	// The API server template. Its static page would answer `/` even with a broken
-	// server, so the route takes its place.
+	// The API server template, with the Vite config from Nitro's testing guide. Its
+	// static page would answer `/` even with a broken server, so the route takes its
+	// place.
 	nitro: {
-		create:
-			"npx -y nitro@latest create app --template rolldown --no-install && cd app && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts",
+		create: `npx -y nitro@latest create app --template rolldown --no-install && cd app && npm pkg set devDependencies.vite=latest devDependencies.vitest=latest && printf 'import { nitro } from "nitro/vite";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [nitro()] });\n' > vite.config.ts && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts`,
 		variable: "PORT",
-		// The server validates when it starts.
+		// The server validates when it starts, so its build can't need the secrets.
 		buildValidates: false,
 		page: "server/routes/index.ts",
 		start: "node --env-file=.env .output/server/index.mjs",
