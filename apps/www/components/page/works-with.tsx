@@ -5,11 +5,14 @@ import {
 	SiClaude,
 	SiCloudflare,
 	SiCursor,
+	SiHono,
 	SiJetbrains,
+	SiNestjs,
 	SiNetlify,
 	SiNextdotjs,
 	SiNodedotjs,
 	SiNuxt,
+	SiTanstack,
 	SiTypescript,
 	SiVercel,
 	SiVite,
@@ -17,6 +20,8 @@ import {
 } from "@icons-pack/react-simple-icons";
 import type { JSX } from "react";
 import { ArkTypeIcon } from "~/components/icons/arktype-icon";
+import { ElysiaIcon } from "~/components/icons/elysia-icon";
+import { NitroIcon } from "~/components/icons/nitro-icon";
 import { SolidIcon } from "~/components/icons/solid-icon";
 import { ValibotIcon } from "~/components/icons/valibot-icon";
 import { VsCodeIcon } from "~/components/icons/vscode-icon";
@@ -29,7 +34,7 @@ type LogoItem = {
 /**
  * Ecosystem logos for the full-width ticker.
  * Compatibility list — not a map of the hero tabs. Tabs preview ArkType / Zod;
- * this list includes those plus Valibot, runtimes, editors, and hosts.
+ * this list includes those plus Valibot, frameworks, runtimes, editors, and hosts.
  */
 const worksWith: LogoItem[] = [
 	{
@@ -65,6 +70,26 @@ const worksWith: LogoItem[] = [
 	{
 		name: "Solid",
 		icon: ({ className }) => <SolidIcon className={className} />,
+	},
+	{
+		name: "TanStack Start",
+		icon: ({ className }) => <SiTanstack className={className} />,
+	},
+	{
+		name: "Hono",
+		icon: ({ className }) => <SiHono className={className} />,
+	},
+	{
+		name: "Elysia",
+		icon: ({ className }) => <ElysiaIcon className={className} />,
+	},
+	{
+		name: "Nitro",
+		icon: ({ className }) => <NitroIcon className={className} />,
+	},
+	{
+		name: "NestJS",
+		icon: ({ className }) => <SiNestjs className={className} />,
 	},
 	{
 		name: "Vercel",
@@ -104,6 +129,9 @@ const worksWith: LogoItem[] = [
 	},
 ];
 
+/** Scales with the list so the ticker keeps its pace when a logo is added. */
+const marqueeDuration = `${worksWith.length * 3.5}s`;
+
 function LogoTile({ item }: { item: LogoItem }) {
 	return (
 		<span className="home-aurora__works-logo">
@@ -125,7 +153,7 @@ export function WorksWith() {
 			<div className="home-aurora__works-marquee pause-on-hover">
 				<div
 					className="home-aurora__works-track animate-marquee"
-					style={{ ["--marquee-duration" as string]: "60s" }}
+					style={{ ["--marquee-duration" as string]: marqueeDuration }}
 				>
 					<div className="home-aurora__works-set">
 						{worksWith.map((item) => (
