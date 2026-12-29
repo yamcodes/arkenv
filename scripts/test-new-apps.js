@@ -154,6 +154,24 @@ const apps = {
 		page: "src/index.ts",
 		start: "node_modules/.bin/cf dev --port $PORT",
 	},
+	// The API server template. Its static page would answer `/` even with a broken
+	// server, so the route takes its place.
+	nitro: {
+		create:
+			"npx -y nitro@latest create app --template rolldown --no-install && cd app && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts",
+		variable: "PORT",
+		// The server validates when it starts.
+		buildValidates: false,
+		page: "server/routes/index.ts",
+		start: "node --env-file=.env .output/server/index.mjs",
+	},
+	// The default template: a frontend and a server in one Vite build.
+	"nitro-vite": {
+		create: "npx -y nitro@latest create app --template vite --no-install",
+		page: "app/main.ts",
+		clientJs: ".output/public/assets/*.js",
+		start: "node --env-file=.env .output/server/index.mjs",
+	},
 	// These also cover `npx` in a pnpm project.
 	"next-released": { ...next, pm: "pnpm", released: true },
 	"nuxt-released": { ...nuxt, pm: "pnpm", released: true },
