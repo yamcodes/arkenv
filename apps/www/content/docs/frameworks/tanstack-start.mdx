@@ -66,6 +66,12 @@ npx arkenv init
 and installs `@arkenv/vite-plugin` the same way it does for Vite
 projects.
 
+<Callout type="info" title="Created your app with the TanStack CLI?">
+  Use the add-on instead. `arkenv init` can't edit the `vite.config.ts` that the
+  TanStack CLI writes yet, so you'd have to add `arkenvPlugin()` yourself
+  ([#2345](https://github.com/yamcodes/arkenv/issues/2345)).
+</Callout>
+
 <Callout type="info" title="Using Rsbuild?">
   ArkEnv fully supports Rsbuild via `@arkenv/rsbuild-plugin`.
   `@tanstack/cli` can create an Rsbuild app (`--build-tool rsbuild`), but it
