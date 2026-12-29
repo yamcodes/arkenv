@@ -9,7 +9,7 @@
 	},
 	"dependencies": {
 		"@arkenv/core": "^1.0.4",
-		"@arkenv/nextjs": "^1.0.1",
+		"@arkenv/nextjs": "^1.0.2",
 		"arktype": "^3.0.6",
 		"next": "^16.5.3",
 		"react": "^19.2.5",

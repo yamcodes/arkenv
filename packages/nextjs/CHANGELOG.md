@@ -1,5 +1,14 @@
 # @arkenv/nextjs
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Make `next` an optional peer dependency _[`#2349`](https://github.com/yamcodes/arkenv/pull/2349) [`f0ce6cd`](https://github.com/yamcodes/arkenv/commit/f0ce6cd66bab0b91eca4234bbb902819c831bc69) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	npm no longer installs `next` together with `@arkenv/nextjs`. [vinext](https://github.com/cloudflare/vinext) apps run without it. Nothing changes for Next.js apps.
+
 ## 1.0.1
 
 ### Patch Changes

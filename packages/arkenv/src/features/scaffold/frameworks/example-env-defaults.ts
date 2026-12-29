@@ -44,6 +44,16 @@ export const exampleEnvDefaults: Record<string, Record<string, string>> = {
 		BUN_PUBLIC_API_URL: "https://api.example.com",
 		BUN_PUBLIC_DEBUG: "true",
 	},
+	"with-elysia": {
+		API_TOKEN: "replace-with-a-long-token",
+		PORT: "3000",
+	},
+	"with-hono": {
+		API_TOKEN: "replace-with-a-long-token",
+	},
+	"with-nitro": {
+		API_TOKEN: "replace-with-a-long-token",
+	},
 	"with-tanstack-start": {
 		DATABASE_URL: "postgres://localhost:5432/tanstackstart",
 		PORT: "3000",

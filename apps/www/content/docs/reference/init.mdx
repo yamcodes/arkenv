@@ -88,6 +88,38 @@ means the refusal is bypassable. Only re-run with that flag after you
 confirm the bypass is safe. The same envelope shape is documented for
 [`check --json`](/docs/reference/check#json--j).
 
+`ok: true` can still leave you an edit to make. When `init` can't add
+ArkEnv to your framework config, for example because `vite.config.ts`
+passes a callback to `defineConfig`, it finishes the other steps and
+reports the missing one:
+
+```json
+{
+  "ok": true,
+  "commandId": "init",
+  "exitCode": 0,
+  "diagnostics": [
+    {
+      "code": "CLI.PLUGIN_NOT_REGISTERED",
+      "severity": "warn",
+      "summary": "Could not add @arkenv/vite-plugin to vite.config.ts.",
+      "where": { "path": "vite.config.ts" }
+    }
+  ],
+  "nextActions": [
+    {
+      "kind": "edit-file",
+      "label": "Add `import arkenvPlugin from \"@arkenv/vite-plugin\"` and put `arkenvPlugin()` in `plugins` in vite.config.ts",
+      "where": { "path": "vite.config.ts" }
+    }
+  ]
+}
+```
+
+This example leaves out some fields. Setup is complete once every
+`edit-file` action is done. `CLI.TSCONFIG_NOT_UPDATED` works the same way
+for strict mode in `tsconfig.json`.
+
 ### `--example <name>`
 
 Scaffold from a named example when creating a new project. Short `-e` is

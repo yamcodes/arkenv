@@ -151,6 +151,14 @@
 			"name": "🛝 bun"
 		},
 		{
+			"path": "../apps/playgrounds/elysia",
+			"name": "🛝 elysia"
+		},
+		{
+			"path": "../apps/playgrounds/nitro",
+			"name": "🛝 nitro"
+		},
+		{
 			"path": "../apps/playgrounds/solid",
 			"name": "🛝 solid"
 		},
@@ -221,6 +229,18 @@
 		{
 			"path": "../examples/with-bun-react",
 			"name": "💡 with-bun-react"
+		},
+		{
+			"path": "../examples/with-elysia",
+			"name": "💡 with-elysia"
+		},
+		{
+			"path": "../examples/with-hono",
+			"name": "💡 with-hono"
+		},
+		{
+			"path": "../examples/with-nitro",
+			"name": "💡 with-nitro"
 		},
 		{
 			"path": "../examples/with-solid",

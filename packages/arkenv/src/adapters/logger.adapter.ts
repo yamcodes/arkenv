@@ -1,6 +1,10 @@
 import type { Refusal } from "@/shared/errors";
 import type { LoggerPort } from "@/shared/ports";
-import type { CompletedEnvelope, ErroredEnvelope } from "@/shared/protocol";
+import type {
+	CompletedEnvelope,
+	Diagnostic,
+	ErroredEnvelope,
+} from "@/shared/protocol";
 import {
 	JsonReporter,
 	type Reporter,
@@ -115,8 +119,9 @@ export class Logger implements LoggerPort {
 		message: string,
 		details?: Record<string, unknown>,
 		commandId = "init",
+		diagnostics?: Diagnostic[],
 	) {
-		this.reporter.finish(message, details, commandId);
+		this.reporter.finish(message, details, commandId, diagnostics);
 	}
 
 	reportCompleted(envelope: CompletedEnvelope) {

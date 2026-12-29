@@ -130,7 +130,6 @@ API_KEY=
 			">=5.1.0",
 			"^5 || ^6",
 			"latest",
-			undefined,
 		])("requires both options on TypeScript %s", async (typescript) => {
 			expect(
 				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
@@ -138,6 +137,46 @@ API_KEY=
 				failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
 				status: "not_strict",
 			});
+		});
+
+		// Bun runs TypeScript itself, so its templates don't always list it.
+		it("accepts a new Hono app on Bun, which doesn't list TypeScript", async () => {
+			expect(
+				await check(undefined, {
+					"tsconfig.json": {
+						compilerOptions: {
+							strict: true,
+							types: ["bun"],
+							jsx: "react-jsx",
+							jsxImportSource: "hono/jsx",
+						},
+					},
+				}),
+			).toEqual({ failed: [], status: "strict" });
+		});
+
+		it("still requires strict when TypeScript isn't listed", async () => {
+			expect(
+				await check(undefined, { "tsconfig.json": { compilerOptions: {} } }),
+			).toEqual({ failed: ["TypeScript Strict Mode"], status: "not_strict" });
+		});
+
+		it("refuses an explicit unsupported moduleResolution when TypeScript isn't listed", async () => {
+			for (const moduleResolution of ["node", "classic"]) {
+				expect
+					.soft(
+						await check(undefined, {
+							"tsconfig.json": {
+								compilerOptions: { strict: true, moduleResolution },
+							},
+						}),
+						moduleResolution,
+					)
+					.toEqual({
+						failed: ["TypeScript moduleResolution"],
+						status: "strict",
+					});
+			}
 		});
 
 		it("refuses explicit unsupported options on TypeScript 7", async () => {
@@ -303,6 +342,144 @@ API_KEY=
 			expect(result).toBe("vite");
 		});
 
+		it("doesn't detect vite in an app that only tests with it", async () => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({
+					devDependencies: { vite: "^8.0.0", vitest: "^5.1.2" },
+				}),
+			);
+			await fsp.writeFile(path.join(tempDir, "vitest.config.ts"), "");
+			expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+		});
+
+		// The `vanilla-ts` template of create-vite has no Vite config.
+		it.each([
+			"index.html",
+			"vite.config.mts",
+		])("detects vite from the dependency and %s", async (file) => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({ devDependencies: { vite: "^8.0.0" } }),
+			);
+			await fsp.writeFile(path.join(tempDir, file), "");
+			expect(await scanner.detectFramework(tempDir)).toBe("vite");
+		});
+
+		describe("with Cloudflare's Vite plugin", () => {
+			const viteTypes = {
+				path: "tsconfig.json",
+				compilerOptions: { types: ["vite/client"] },
+			};
+
+			async function writeWorker(viteConfig: string) {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({
+						devDependencies: {
+							"@cloudflare/vite-plugin": "^2.2.3",
+							vite: "^8.3.0",
+						},
+					}),
+				);
+				await fsp.writeFile(path.join(tempDir, "vite.config.ts"), viteConfig);
+			}
+
+			const workerConfig = `import { resolve } from "node:path";
+import { cloudflare } from '@cloudflare/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [cloudflare()] })
+`;
+
+			it("doesn't detect vite in a Worker without a frontend", async () => {
+				await writeWorker(workerConfig);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+				expect(await scanner.detectFramework(tempDir, viteTypes)).toBe(
+					"vanilla",
+				);
+			});
+
+			it("detects vite in a Worker with an index.html", async () => {
+				await writeWorker(workerConfig);
+				await fsp.writeFile(path.join(tempDir, "index.html"), "");
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			// React Router apps have a frontend, but no index.html.
+			it("detects vite in a Worker that uses other Vite plugins", async () => {
+				await writeWorker(`import { reactRouter } from "@react-router/dev/vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [cloudflare(), reactRouter()] });
+`);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+		});
+
+		describe("with Nitro's Vite plugin", () => {
+			async function writeNitro(options = "") {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({
+						dependencies: { nitro: "^3.0.0" },
+						devDependencies: { vite: "^8.4.6", vitest: "^5.1.2" },
+					}),
+				);
+				await fsp.writeFile(
+					path.join(tempDir, "vite.config.ts"),
+					`import { defineConfig } from "vite";
+import { nitro } from "nitro/vite";
+
+export default defineConfig({ plugins: [nitro()], ${options} });
+`,
+				);
+			}
+
+			it("doesn't detect vite in an API server", async () => {
+				await writeNitro();
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+			});
+
+			it.each([
+				"index.html",
+				"server/index.html",
+				"entry-server.js",
+				"app/entry-server.ts",
+				"src/entry-server.tsx",
+			])("detects vite in an app with %s", async (file) => {
+				await writeNitro();
+				await fsp.mkdir(path.dirname(path.join(tempDir, file)), {
+					recursive: true,
+				});
+				await fsp.writeFile(path.join(tempDir, file), "");
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			it.each([
+				`client: { build: { rollupOptions: { input: "./web/main.ts" } } }`,
+				`"ssr": { build: { rollupOptions: { output: {}, input: "./web/main.ts" } } }`,
+			])("detects vite in an app with %s in its environments", async (entry) => {
+				await writeNitro(`environments: { ${entry} }`);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			});
+
+			it("doesn't take the server's own input for a frontend", async () => {
+				await writeNitro(
+					`ssr: { noExternal: true }, build: { rollupOptions: { input: "./server.ts" } }`,
+				);
+
+				expect(await scanner.detectFramework(tempDir)).toBe("vanilla");
+			});
+		});
+
 		it("detects nextjs from package.json dependencies", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),
@@ -316,6 +493,29 @@ API_KEY=
 			await fsp.writeFile(path.join(tempDir, "next.config.ts"), "");
 			const result = await scanner.detectFramework(tempDir);
 			expect(result).toBe("nextjs");
+		});
+
+		// vinext runs Next.js apps on Vite. Its new apps don't have `next`.
+		it.each([
+			{ vinext: "^1.4.9" },
+			{ vinext: "^1.4.9", next: "^16.5.3" },
+		])("detects nextjs in a vinext app with %o", async (dependencies) => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({ dependencies, devDependencies: { vite: "^8.4.6" } }),
+			);
+			await fsp.writeFile(
+				path.join(tempDir, "vite.config.ts"),
+				`import vinext from "vinext";`,
+			);
+
+			expect(await scanner.detectFramework(tempDir)).toBe("nextjs");
+			expect(
+				await scanner.detectFramework(tempDir, {
+					path: "tsconfig.json",
+					compilerOptions: { types: ["vinext/types", "vite/client"] },
+				}),
+			).toBe("nextjs");
 		});
 
 		it("detects vite from @tanstack/react-start dependencies", async () => {
@@ -559,6 +759,21 @@ API_KEY=
 			await fsp.mkdir(path.join(tempDir, "src"));
 			const result = await scanner.suggestDefaultEnvPath(tempDir, null);
 			expect(result).toBe("./src/env.ts");
+		});
+
+		it("suggests ./src/env.ts if rootDir is the project directory", async () => {
+			const tsConfig = {
+				path: path.join(tempDir, "tsconfig.json"),
+				compilerOptions: { rootDir: tempDir },
+			};
+			expect(await scanner.suggestDefaultEnvPath(tempDir, tsConfig)).toBe(
+				"./env.ts",
+			);
+
+			await fsp.mkdir(path.join(tempDir, "src"));
+			expect(await scanner.suggestDefaultEnvPath(tempDir, tsConfig)).toBe(
+				"./src/env.ts",
+			);
 		});
 
 		it("fallbacks to ./env.ts if no src exists", async () => {

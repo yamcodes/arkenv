@@ -1,5 +1,9 @@
 import type { Refusal } from "@/shared/errors";
-import type { CompletedEnvelope, ErroredEnvelope } from "@/shared/protocol";
+import type {
+	CompletedEnvelope,
+	Diagnostic,
+	ErroredEnvelope,
+} from "@/shared/protocol";
 
 /**
  * Represents a CLI spinner for long-running tasks.
@@ -31,10 +35,16 @@ export type LoggerPort = {
 	 * Emits structured JSON in `--json`/`--agent` mode; a no-op for human output.
 	 */
 	refuse(refusal: Refusal, commandId?: string): void;
+	/**
+	 * Reports a completed command. `diagnostics` are steps that did not work and
+	 * need a manual edit. Only JSON output uses them; report them to humans with
+	 * `warn()` or `info()`.
+	 */
 	finish(
 		message: string,
 		details?: Record<string, unknown>,
 		commandId?: string,
+		diagnostics?: Diagnostic[],
 	): void;
 	reportCompleted(envelope: CompletedEnvelope): void;
 	reportErrored(envelope: ErroredEnvelope): void;

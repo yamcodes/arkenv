@@ -1,7 +1,7 @@
 {
 	"name": "arkenv",
 	"type": "module",
-	"version": "1.0.5",
+	"version": "1.0.8",
 	"description": "CLI that sets up ArkEnv and checks your environment variables and code",
 	"bin": {
 		"arkenv": "./bin.mjs"

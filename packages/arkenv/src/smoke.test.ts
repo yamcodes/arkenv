@@ -295,6 +295,8 @@ const api = import.meta.env.VITE_API_URL;
 
 			const envelope = JSON.parse(stdout);
 			expect(envelope.ok).toBe(true);
+			expect(envelope.diagnostics).toEqual([]);
+			expect(envelope.nextActions).toEqual([]);
 
 			const envFileExists = await fs
 				.access(path.join(tempDir, "env.ts"))
@@ -307,6 +309,62 @@ const api = import.meta.env.VITE_API_URL;
 				.then(() => true)
 				.catch(() => false);
 			expect(viteEnvExists).toBe(false);
+		} finally {
+			await fs.rm(tempDir, { recursive: true, force: true });
+		}
+	});
+
+	it("init --agent reports the plugin it could not add to a Vite config callback", async () => {
+		const tempDir = await fs.mkdtemp(
+			path.resolve(__dirname, "../tmp-smoke-vite-callback-"),
+		);
+		const viteConfig =
+			"import { defineConfig } from 'vite';\nexport default defineConfig(() => ({ plugins: [] }));\n";
+		await fs.writeFile(
+			path.join(tempDir, "package.json"),
+			JSON.stringify({
+				name: "temp-vite-callback",
+				private: true,
+				dependencies: { vite: "^5.0.0" },
+			}),
+		);
+		await fs.writeFile(path.join(tempDir, "vite.config.ts"), viteConfig);
+
+		try {
+			const { stdout } = await exec(
+				`node ${cliPath} init --agent --yes --force`,
+				{
+					env: {
+						...process.env,
+						INIT_CWD: tempDir,
+						SKIP_INSTALL: "true",
+					},
+				},
+			);
+
+			const envelope = JSON.parse(stdout);
+			expect(envelope).toMatchObject({
+				ok: true,
+				exitCode: 0,
+				diagnostics: [
+					{
+						code: "CLI.PLUGIN_NOT_REGISTERED",
+						severity: "warn",
+						why: expect.stringContaining("callback form"),
+						where: { path: "vite.config.ts" },
+					},
+				],
+				nextActions: [
+					{
+						kind: "edit-file",
+						label: expect.stringContaining("@arkenv/vite-plugin"),
+						where: { path: "vite.config.ts" },
+					},
+				],
+			});
+			expect(
+				await fs.readFile(path.join(tempDir, "vite.config.ts"), "utf8"),
+			).toBe(viteConfig);
 		} finally {
 			await fs.rm(tempDir, { recursive: true, force: true });
 		}

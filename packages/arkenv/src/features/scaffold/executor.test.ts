@@ -385,6 +385,106 @@ describe("Executor", () => {
 		);
 	});
 
+	describe("steps left to the user", () => {
+		const error = "callback form";
+		const failed = { success: false as const, error };
+
+		const planFor = (
+			framework: NonNullable<ScaffoldingPlan["bootstrap"]>["framework"],
+			validator: "arktype" | "zod" = "arktype",
+		): ScaffoldingPlan => ({
+			...defaultPlan,
+			cwd: path.resolve("/app"),
+			bootstrap: { framework, disableCodegen: true },
+			metadata: { ...defaultPlan.metadata, framework, validator },
+		});
+
+		const reported = () => vi.mocked(mockReporter.finish).mock.calls[0]?.[3];
+
+		it.each([
+			["vite", "Vite", "@arkenv/vite-plugin"],
+			["rsbuild", "Rsbuild", "@arkenv/rsbuild-plugin"],
+			["nextjs", "Nextjs", "@arkenv/nextjs/config"],
+			["nuxt", "Nuxt", "@arkenv/nuxt/module"],
+		] as const)("reports a %s config it could not edit or find", async (framework, name, plugin) => {
+			const find = vi.mocked(mockWorkspace[`find${name}Config`]);
+			const bootstrap = vi.mocked(mockWorkspace[`bootstrap${name}Config`]);
+			const file = `${name.toLowerCase()}.config.mjs`;
+			find.mockResolvedValueOnce(path.resolve("/app/web", file));
+			bootstrap.mockResolvedValueOnce(failed);
+
+			await executor.execute(planFor(framework));
+
+			const where = { path: `web/${file}` };
+			expect(reported()).toEqual([
+				{
+					code: "CLI.PLUGIN_NOT_REGISTERED",
+					severity: "warn",
+					summary: `Could not add ${plugin} to web/${file}.`,
+					why: error,
+					where,
+					meta: { framework, plugin },
+					nextActions: [
+						{
+							kind: "edit-file",
+							label: expect.stringContaining(`"${plugin}"`),
+							where,
+						},
+					],
+				},
+			]);
+
+			vi.mocked(mockReporter.finish).mockClear();
+			find.mockResolvedValueOnce(null);
+
+			await executor.execute(planFor(framework));
+
+			expect(reported()).toMatchObject([
+				{
+					code: "CLI.PLUGIN_NOT_REGISTERED",
+					summary: expect.stringContaining("config found"),
+					where: { path: expect.stringMatching(/^\w+\.config\.ts$/) },
+				},
+			]);
+		});
+
+		it("names the standard entry for Zod", async () => {
+			vi.mocked(mockWorkspace.bootstrapViteConfig).mockResolvedValueOnce(
+				failed,
+			);
+
+			await executor.execute(planFor("vite", "zod"));
+
+			expect(reported()?.[0]?.nextActions[0]?.label).toContain(
+				'"@arkenv/vite-plugin/standard"',
+			);
+		});
+
+		it("reports a tsconfig.json it could not update", async () => {
+			vi.mocked(mockWorkspace.updateTsConfigToStrict).mockResolvedValueOnce({
+				status: "error",
+				file: "tsconfig.json",
+			});
+
+			await executor.execute({
+				...defaultPlan,
+				cwd: path.resolve("/app"),
+				tsConfig: {
+					path: path.resolve("/app/tsconfig.json"),
+					action: "strict",
+				},
+			});
+
+			expect(reported()).toMatchObject([
+				{
+					code: "CLI.TSCONFIG_NOT_UPDATED",
+					where: { path: "tsconfig.json" },
+					nextActions: [{ kind: "edit-file" }],
+				},
+			]);
+		});
+	});
+
 	it("does not spawn skills add", async () => {
 		await executor.execute(defaultPlan);
 		const calls = vi.mocked(mockWorkspace.execute).mock.calls;

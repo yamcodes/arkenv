@@ -1,5 +1,9 @@
 import type { Refusal } from "@/shared/errors";
-import type { CompletedEnvelope, ErroredEnvelope } from "@/shared/protocol";
+import type {
+	CompletedEnvelope,
+	Diagnostic,
+	ErroredEnvelope,
+} from "@/shared/protocol";
 import type { Reporter, Spinner } from "./types";
 
 /**
@@ -70,11 +74,12 @@ export class MemoryReporter implements Reporter {
 		message: string,
 		details?: Record<string, unknown>,
 		commandId?: string,
+		diagnostics?: Diagnostic[],
 	) {
 		this.logs.push({
 			type: "finish",
 			message,
-			data: { details, commandId },
+			data: { details, commandId, diagnostics },
 		});
 	}
 

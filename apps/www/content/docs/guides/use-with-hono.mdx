@@ -1,0 +1,251 @@
+---
+title: Using ArkEnv with Hono
+description: Validate and type environment variables in Hono on Cloudflare Workers, Node.js, and Bun.
+---
+
+Hono runs the same app on many platforms. ArkEnv validates your
+environment variables the same way on Cloudflare Workers, Node.js, and
+Bun, so one `src/env.ts` works on all three.
+
+<Callout type="info" title="Starting from scratch?">
+  Run `npx arkenv init my-app --example with-hono` to get a small app for
+  Cloudflare Workers, including a test.
+</Callout>
+
+## 1. Setup
+
+Install ArkEnv with the validator you use:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```package-install
+    npm install @arkenv/core arktype
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```package-install
+    npm install @arkenv/standard zod
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```package-install
+    npm install @arkenv/standard valibot @valibot/to-json-schema
+    ```
+  </Tab>
+</Tabs>
+
+Declare the schema in `src/env.ts`:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```ts title="src/env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv({
+    	API_TOKEN: "string >= 16",
+    	MAX_ITEMS: "1 <= number.integer <= 100 = 10",
+    });
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```ts title="src/env.ts" twoslash
+    import arkenv from "@arkenv/standard";
+    import * as z from "zod";
+
+    export const env = arkenv({
+    	API_TOKEN: z.string().min(16),
+    	MAX_ITEMS: z.int().min(1).max(100).default(10),
+    });
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```ts title="src/env.ts" twoslash
+    import { arkenv } from "@arkenv/standard/valibot";
+    import * as v from "valibot";
+
+    export const env = arkenv({
+    	API_TOKEN: v.pipe(v.string(), v.minLength(16)),
+    	MAX_ITEMS: v.optional(
+    		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)),
+    		10,
+    	),
+    });
+    ```
+  </Tab>
+</Tabs>
+
+Import `env` wherever you need it. It also works outside handlers, where
+you set up middleware:
+
+```ts title="src/index.ts"
+import { Hono } from "hono";
+import { bearerAuth } from "hono/bearer-auth";
+import { env } from "./env";
+
+const books = ["Dune", "Emma", "Ulysses"];
+
+const app = new Hono();
+
+app.use("/books", bearerAuth({ token: env.API_TOKEN }));
+app.get("/books", (c) => c.json(books.slice(0, env.MAX_ITEMS)));
+
+export default app;
+```
+
+## 2. Cloudflare Workers
+
+Workers get their variables and secrets from Cloudflare. Declare them in
+`cloudflare.config.ts`:
+
+```ts title="cloudflare.config.ts"
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: {
+    name: "my-app",
+    compatibilityDate: "2026-12-17",
+    entrypoint,
+    env: {
+      API_TOKEN: bindings.secret(),
+      MAX_ITEMS: bindings.text("20"),
+    },
+  },
+});
+```
+
+For local development, put the secret in `.env` or `.dev.vars`:
+
+```bash title=".env"
+API_TOKEN=replace-with-a-long-token
+```
+
+Cloudflare copies these values to `process.env`, where ArkEnv reads them
+when the Worker starts. If one is missing or invalid, `cf dev` stops, and
+the error names the variable:
+
+```text
+ArkEnvError: Errors found while validating environment variables
+  API_TOKEN must be a string (was missing)
+```
+
+Building the Worker doesn't need the values.
+
+<Callout type="warn" title="Is every variable missing?">
+  Workers with a compatibility date before `2026-08-04` don't fill
+  `process.env` by default. Use a newer date, or add the `nodejs_compat`
+  flag. The flag needs a date of `2025-04-01` or later.
+</Callout>
+
+### Other bindings
+
+Databases, KV namespaces, and buckets are objects, not environment
+variables. Keep reading those from `c.env`. Here, `BOOKS` is a KV
+namespace:
+
+```ts title="src/index.ts"
+const app = new Hono<{ Bindings: Env }>();
+
+app.get("/books/:id", async (c) => {
+  const book = await c.env.BOOKS.get(c.req.param("id"));
+
+  return book ? c.text(book) : c.notFound();
+});
+```
+
+### Add ArkEnv to an existing Worker
+
+`arkenv init` installs ArkEnv and creates `src/env.ts` for you:
+
+```package-install
+npx arkenv init
+```
+
+It doesn't add `@arkenv/vite-plugin` to a Worker without a frontend. The
+plugin needs your variables during the build, but a Worker gets its
+secrets when it starts.
+
+The plugin is for frontend code that Vite bundles. If your Worker also
+serves a frontend, follow [Vite](/docs/frameworks/vite).
+
+## 3. Node.js
+
+On Node.js, pass the port to `serve`. Hono's Node.js template uses the
+`.js` extension in imports:
+
+```ts title="src/index.ts"
+import { serve } from "@hono/node-server";
+import app from "./app.js";
+import { env } from "./env.js";
+
+serve({ fetch: app.fetch, port: env.PORT });
+```
+
+Add `PORT` to the schema, for example as `"number.port = 3000"` with
+ArkType. Node.js doesn't load `.env` by itself, so pass the file in your
+scripts:
+
+```json title="package.json"
+{
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  }
+}
+```
+
+The `start` script reads the variables that your host sets. To try the
+build on your computer, run `node --env-file=.env dist/index.js`.
+
+## 4. Bun
+
+Bun loads `.env` by itself. Add `PORT` to the schema, and export it next
+to `fetch`:
+
+```ts title="src/index.ts"
+import { Hono } from "hono";
+import { env } from "./env";
+
+const app = new Hono();
+
+app.get("/", (c) => c.text("Hello Hono!"));
+
+export default { port: env.PORT, fetch: app.fetch };
+```
+
+## 5. Tests
+
+A test that imports your app also imports `src/env.ts`, so the variables
+need values there too. With Vitest, set them in `vitest.config.ts`:
+
+```ts title="vitest.config.ts"
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: { env: { API_TOKEN: "token-for-the-tests" } },
+});
+```
+
+```ts title="test/index.test.ts"
+import { expect, test } from "vitest";
+import app from "../src";
+
+test("the books need a token", async () => {
+  const response = await app.request("/books");
+
+  expect(response.status).toBe(401);
+});
+```
+
+The third argument of `app.request()` only sets `c.env`. It doesn't
+change the values in `env`.
+
+These tests run in Node.js, also for a Worker. To run them in the Workers
+runtime instead, use
+[Cloudflare's Vitest plugin](https://hono.dev/examples/cloudflare-vitest).
+With `bun test`, put the values in `.env.test`.

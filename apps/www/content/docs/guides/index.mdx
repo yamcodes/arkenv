@@ -3,7 +3,8 @@ title: Guides
 description: Stack recipes, AI tooling, and migration paths for ArkEnv.
 ---
 
-Assistants, NestJS, Nub, Docker, and migrations sit in this section.
+Assistants, Elysia, Hono, NestJS, Nitro, Nub, Docker, and migrations sit
+in this section.
 ArkEnv's guides cover those paths, from T3 Env and a `getEnv` helper
 through v0.
 
@@ -11,7 +12,13 @@ Framework and validator setups live in their own sections. Start here
 when the question is a migration or a host recipe.
 
 <Cards>
+  <Card href="/docs/guides/use-with-elysia" title="Using ArkEnv with Elysia" description="Validate environment variables before an Elysia server starts." />
+
+  <Card href="/docs/guides/use-with-hono" title="Using ArkEnv with Hono" description="Use one env file on Cloudflare Workers, Node.js, and Bun." />
+
   <Card href="/docs/guides/use-with-nestjs" title="Using ArkEnv with NestJS" description="Validate environment variables in NestJS with a fail-fast env module." />
+
+  <Card href="/docs/guides/use-with-nitro" title="Using ArkEnv with Nitro" description="Validate environment variables before a Nitro 3 server takes requests." />
 
   <Card href="/docs/guides/use-with-nub" title="Using ArkEnv with Nub" description="Load .env with Nub and validate earlier with preload, arkenv check, or script gates." />
 

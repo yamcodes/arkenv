@@ -50,6 +50,7 @@ AI agents SHOULD always use the CLI for project initialization to ensure consist
   - **`--quiet`**: Suppresses spinners and ANSI formatting for cleaner terminal logs.
   - **`--json`**: Emits a structured JSON summary to `stdout` upon completion (all other output is sent to `stderr`).
 - **Success Verification**: Parse the JSON settlement envelope on `stdout`. Success is `ok: true` with `commandId: "init"`; details (e.g. scaffolded paths) live under `result`.
+- **Unfinished steps**: `ok: true` can still come with `diagnostics`, such as `CLI.PLUGIN_NOT_REGISTERED` or `CLI.TSCONFIG_NOT_UPDATED`. Make every `edit-file` edit in `nextActions` before you call the setup done.
 
 #### Handling refusals (`ok: false`)
 

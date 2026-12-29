@@ -2,6 +2,7 @@ import pc from "picocolors";
 import { ERROR_CODES, type Refusal } from "@/shared/errors";
 import {
 	type CompletedEnvelope,
+	type Diagnostic,
 	type ErroredEnvelope,
 	resolveNextActionBin,
 	sanitizeSecretText,
@@ -169,6 +170,7 @@ export class JsonReporter implements Reporter {
 		message: string,
 		details?: Record<string, unknown>,
 		commandId = "init",
+		diagnostics: Diagnostic[] = [],
 	) {
 		this.reportCompleted({
 			ok: true,
@@ -178,8 +180,8 @@ export class JsonReporter implements Reporter {
 				...(details ?? {}),
 			},
 			exitCode: 0,
-			diagnostics: [],
-			nextActions: [],
+			diagnostics,
+			nextActions: diagnostics.flatMap((d) => d.nextActions),
 		});
 	}
 

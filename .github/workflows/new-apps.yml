@@ -33,12 +33,22 @@ jobs:
           - next-pnpm
           - next-bun
           - next-nub
+          - next-docker
+          - vinext
           - nuxt
           - vite
           - vite-yarn
           - vite-vercel
+          - tanstack-start
+          - tanstack-addon
           - rsbuild
+          - elysia
+          - hono-bun
           - bun
+          - nest
+          - hono-workers
+          - nitro
+          - nitro-vite
           - next-released
           - nuxt-released
           - vite-released

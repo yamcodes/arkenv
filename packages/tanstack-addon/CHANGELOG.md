@@ -1,5 +1,24 @@
 # @arkenv/tanstack-addon
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Fix number and boolean keys in the TanStack add-on's Valibot schema _[`#2350`](https://github.com/yamcodes/arkenv/pull/2350) [`d8a2928`](https://github.com/yamcodes/arkenv/commit/d8a2928f9b160813df3f219427c6e7fe80769601) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	With the Valibot option, adding a key such as `v.number()` or `v.boolean()` to the generated `src/env.ts` failed validation, because the value stayed a string. The add-on now imports `arkenv` from `@arkenv/standard/valibot` and installs `@valibot/to-json-schema`, so these keys are coerced:
+	
+	```ts
+	import arkenv from "@arkenv/standard/valibot";
+	import * as v from "valibot";
+	
+	export const env = arkenv({
+	  RETRIES: v.optional(v.number(), 1),
+	  DEBUG: v.optional(v.boolean(), false),
+	});
+	```
+
 ## 1.0.1
 
 ### Patch Changes

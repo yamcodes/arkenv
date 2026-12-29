@@ -196,6 +196,53 @@ export default function Page() {
 Reading `env.DATABASE_URL` from a Client Component throws. See
 [Client vs. server](/docs/core-concepts/client-vs-server).
 
+## vinext
+
+[vinext](https://github.com/cloudflare/vinext) runs Next.js apps on Vite.
+`@arkenv/nextjs` works there too, with the same `env.ts` and
+`next.config.ts`. An app that already uses ArkEnv needs no changes when
+you move it with `vinext init`. In a new vinext app, run `arkenv init` as
+in the [Quickstart](#quickstart).
+
+You don't need `@arkenv/vite-plugin`. It only treats `VITE_` variables as
+public, so reading a `NEXT_PUBLIC_` variable in the browser would throw.
+
+### Cloudflare Workers
+
+On Workers, vinext doesn't copy your `.env` values into the Worker.
+Declare each server variable in `cloudflare.config.ts` as well. If you
+leave one out, `env` uses the default from your schema. Without a
+default, every request that reads `env` fails:
+
+```ts title="./cloudflare.config.ts"
+import { bindings, defineConfig, defineWorker } from "cf/config";
+
+export default defineConfig({
+  worker: defineWorker({
+    // ...the settings that vinext generated
+    env: {
+      ASSETS: bindings.assets(),
+      DATABASE_URL: bindings.secret(),
+    },
+  }),
+});
+```
+
+`NEXT_PUBLIC_` variables don't go there, because the build inlines them.
+
+`withArkEnv` also validates during the build. If your secrets aren't
+available then, for example because they are only in `.dev.vars` or on
+Cloudflare, turn that off. The Worker still validates when it runs:
+
+```ts title="./next.config.ts" twoslash
+import type { NextConfig } from "next";
+import { withArkEnv } from "@arkenv/nextjs/config";
+
+const nextConfig: NextConfig = {};
+
+export default withArkEnv(nextConfig, { validate: false });
+```
+
 ## Next steps
 
 <Cards>

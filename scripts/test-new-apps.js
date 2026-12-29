@@ -12,6 +12,12 @@
  * The `example-` app starts from `init --example`, which downloads the example
  * from `main` on GitHub, not from this checkout.
  *
+ * The `tanstack-addon` app gets ArkEnv from our TanStack CLI add-on instead of
+ * `init`. It needs Python, to serve the add-on's files.
+ *
+ * The `next-docker` app follows the Next.js and Docker guide, with the code on that
+ * page. It needs Docker.
+ *
  * Usage: nub run test:new-apps [app...]   (all apps when none is given)
  */
 
@@ -29,7 +35,7 @@ import {
 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { resolveSystemNpmInvocation } from "./npm-invocation.js";
@@ -79,15 +85,67 @@ const apps = {
 	// Bun leaves no trace in `node_modules`, so `init` has to go by its lockfile.
 	"next-bun": { ...next, pm: "bun" },
 	"next-nub": { ...next, pm: "nub", run: "nubx -y" },
+	"next-docker": { ...next, docker: true },
+	// vinext runs Next.js apps on Vite, and its new apps don't have `next`.
+	vinext: {
+		create:
+			"npx -y create-vinext-app@latest app --platform node --use-npm --skip-install --disable-git --yes",
+		// The Vite setup would add a `VITE_` starter variable instead.
+		variable: "NEXT_PUBLIC_API_URL",
+		page: "app/page.tsx",
+		start: "node_modules/.bin/vinext start",
+	},
 	nuxt,
 	vite,
 	// `yarn dlx` runs in a temporary project of its own, and Yarn 1 doesn't have it.
 	"vite-yarn": { ...vite, pm: "yarn", run: "yarn dlx" },
 	"vite-vercel": { ...vite, initArgs: "--preset vercel" },
+	// Its Vite config exports a variable. Installing also writes the route tree, which
+	// would otherwise be an uncommitted change after the first build.
+	"tanstack-start": {
+		create:
+			"npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes",
+		page: "src/routes/index.tsx",
+		clientJs: "dist/client/**/*.js",
+		start: "node_modules/.bin/vite preview --port $PORT",
+	},
+	// The add-on sets up everything, so `init` doesn't run. It's the only app here with
+	// Valibot, and the two added keys show that values are converted.
+	"tanstack-addon": {
+		create: `python3 -m http.server $PORT --bind 127.0.0.1 --directory "${join(rootDir, "apps/www/public/tanstack")}" & server=$!; npx -y @tanstack/cli@latest create app --package-manager npm --no-git --no-intent --yes --add-ons http://127.0.0.1:$PORT/info.json --add-on-config '{"arkenv":{"validator":"valibot"}}'; status=$?; kill $server; [ $status = 0 ] && cd app && printf 'RETRIES=3\\nDEBUG=true\\n' >> .env.example && cp .env.example .env && perl -pi -e 's/arkenv\\(\\{/arkenv({\\n  RETRIES: v.number(),\\n  DEBUG: v.boolean(),/' src/env.ts`,
+		init: false,
+		variable: "RETRIES",
+		integer: "v.number()",
+		page: "src/routes/index.tsx",
+		start: "node_modules/.bin/vite preview --port $PORT",
+	},
 	rsbuild: {
 		create: "npx -y create-rsbuild@latest -d app -t react-ts",
 		page: "src/App.tsx",
 		clientJs: "dist/**/*.js",
+	},
+	// The template has no build script, always uses port 3000, and has a TypeScript
+	// setting that `init` refuses.
+	elysia: {
+		create: `bun create elysia app && cd app && npm pkg set scripts.build="bun build --target bun --outdir dist src/index.ts" && perl -pi -e 's/listen\\(3000\\)/listen(env.PORT)/' src/index.ts && perl -pi -e 's/"moduleResolution": "node"/"moduleResolution": "bundler"/' tsconfig.json && printf "\\ndist\\n" >> .gitignore`,
+		pm: "bun",
+		run: "bunx",
+		variable: "PORT",
+		// `bun build` bundles the code without running it.
+		buildValidates: false,
+		page: "src/index.ts",
+		start: "bun dist/index.js",
+	},
+	// The template has no build script, and doesn't list TypeScript.
+	"hono-bun": {
+		create: `npx -y create-hono@latest app --template bun --pm bun --install && cd app && npm pkg set scripts.build="bun build --target bun --outdir dist src/index.ts" && printf "\\ndist\\n" >> .gitignore`,
+		pm: "bun",
+		run: "bunx",
+		variable: "PORT",
+		// `bun build` bundles the code without running it.
+		buildValidates: false,
+		page: "src/index.ts",
+		start: "bun dist/index.js",
 	},
 	bun: {
 		create: "mkdir app && cd app && bun init --react",
@@ -98,6 +156,43 @@ const apps = {
 		// `bun build` on the command line doesn't run plugins.
 		buildValidates: false,
 		page: "src/App.tsx",
+	},
+	nest: {
+		create:
+			"npx -y @nestjs/cli@latest new app -p npm --skip-install --no-observe --skip-skills",
+		variable: "PORT",
+		// `nest build` compiles the code without running it.
+		buildValidates: false,
+		page: "src/main.ts",
+		importExtension: ".js",
+		start: "node --env-file=.env dist/main.js",
+	},
+	"hono-workers": {
+		create:
+			"npx -y create-hono@latest app --template cloudflare-workers --pm npm --install",
+		variable: "PORT",
+		// A Worker gets its secrets when it starts, so its build can't need them.
+		buildValidates: false,
+		page: "src/index.ts",
+		start: "node_modules/.bin/cf dev --port $PORT",
+	},
+	// The API server template, with the Vite config from Nitro's testing guide. Its
+	// static page would answer `/` even with a broken server, so the route takes its
+	// place.
+	nitro: {
+		create: `npx -y nitro@latest create app --template rolldown --no-install && cd app && npm pkg set devDependencies.vite=latest devDependencies.vitest=latest && printf 'import { nitro } from "nitro/vite";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [nitro()] });\n' > vite.config.ts && rm -r public && mkdir server/routes && mv server/api/hello.ts server/routes/index.ts`,
+		variable: "PORT",
+		// The server validates when it starts, so its build can't need the secrets.
+		buildValidates: false,
+		page: "server/routes/index.ts",
+		start: "node --env-file=.env .output/server/index.mjs",
+	},
+	// The default template: a frontend and a server in one Vite build.
+	"nitro-vite": {
+		create: "npx -y nitro@latest create app --template vite --no-install",
+		page: "app/main.ts",
+		clientJs: ".output/public/assets/*.js",
+		start: "node --env-file=.env .output/server/index.mjs",
 	},
 	// These also cover `npx` in a pnpm project.
 	"next-released": { ...next, pm: "pnpm", released: true },
@@ -229,7 +324,7 @@ if (failed.length > 0) {
 async function failsWithReleasedCli(name) {
 	console.log(`\n=== ${name}, with the released CLI ===`);
 	const app = { ...apps[name], releasedCli: true };
-	const created = createApp(`${name}-cli`, app);
+	const created = await createApp(`${name}-cli`, app);
 	try {
 		await setUpArkEnv(app, created);
 		return false;
@@ -240,7 +335,8 @@ async function failsWithReleasedCli(name) {
 
 async function testApp(name, app) {
 	if (app.example) return testExample(name, app);
-	const created = createApp(name, app);
+	const created = await createApp(name, app);
+	if (app.docker) return testDockerGuide(created);
 	try {
 		await setUpArkEnv(app, created);
 	} catch (error) {
@@ -271,9 +367,67 @@ function testExample(name, { example, pm, run }) {
 }
 
 /**
+ * Build and run a Docker image with the code from the Next.js and Docker guide.
+ */
+async function testDockerGuide({ cwd, appEnv, sh, arkenv }) {
+	const guide = readFileSync(
+		join(rootDir, "apps/www/content/docs/guides/nextjs-docker.mdx"),
+		"utf8",
+	);
+	const codeFor = (file) => {
+		const start = guide.indexOf(` title="${file}"\n`);
+		assert(start !== -1, `The guide has no ${file}`);
+		const code = guide.slice(guide.indexOf("\n", start) + 1);
+		return code.slice(0, code.search(/^ *```/m));
+	};
+	const edit = (file, from, to) => {
+		const source = readFileSync(join(cwd, file), "utf8");
+		assert(source.includes(from), `${file} doesn't include "${from}"`);
+		writeFileSync(join(cwd, file), source.replace(from, to));
+	};
+
+	expectSuccess(arkenv("init --yes"));
+	assert(existsSync(join(cwd, ".env")), "init created no .env to leave out");
+	for (const file of [
+		"Dockerfile",
+		".dockerignore",
+		"env.ts",
+		"app/page.tsx",
+		"app/client-widget.tsx",
+	]) {
+		writeFileSync(join(cwd, file), codeFor(file));
+	}
+	edit("next.config.ts", "NextConfig = {", '$&\n\toutput: "standalone",');
+	// The page is from a later section, which adds this variable.
+	edit("env.ts", "arkenv({", '$&\n\tAPI_URL: "string.url",');
+	edit("Dockerfile", "RUN npm ci", "ENV API_URL=https://build.example.com\n$&");
+
+	const image = `arkenv-new-apps-${port}`;
+	try {
+		// The lockfile points to the local registry, which only the host can reach.
+		expectSuccess(
+			sh(
+				`docker build --network host --build-arg NEXT_PUBLIC_API_URL=https://public.example.com -t ${image} .`,
+			),
+		);
+		const files = sh(`docker run --rm ${image} ls -A`);
+		expectSuccess(files);
+		assert(!/^\.env/m.test(files.output), "The image contains .env");
+		await expectPage(
+			`docker run --rm -p $PORT:3000 -e DATABASE_URL=postgres://db/app -e API_URL=https://container.example.com ${image}`,
+			cwd,
+			appEnv,
+			"https://container.example.com",
+		);
+	} finally {
+		sh(`docker image rm --force ${image}`);
+	}
+}
+
+/**
  * Create one app with the framework's own command, and install it.
  */
-function createApp(name, app) {
+async function createApp(name, app) {
 	const { pm = "npm", run = "npx -y" } = app;
 	const parent = join(workDir, name);
 	mkdirSync(parent);
@@ -281,7 +435,8 @@ function createApp(name, app) {
 		...(app.node && useNode(app.node)),
 		...(app.released && releasedEnv),
 	};
-	expectSuccess(runShell(app.create, parent, appEnv));
+	const createPort = String(await freePort());
+	expectSuccess(runShell(app.create, parent, { ...appEnv, PORT: createPort }));
 	// Bun sometimes creates the app in a folder named "init" inside this one.
 	const [manifest] = globSync("app/{,init/}package.json", { cwd: parent });
 	assert(manifest, `"${app.create}" created no package.json`);
@@ -308,19 +463,17 @@ function createApp(name, app) {
  * Set up ArkEnv in a new app, and check what a user would notice.
  */
 async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
-	const { pm = "npm", initArgs = "", variable = "DATABASE_URL" } = app;
+	const {
+		pm = "npm",
+		variable = "DATABASE_URL",
+		integer = '"string.integer"',
+	} = app;
 
 	// Building first also leaves build output around for `init` to trip over.
 	expectSuccess(sh(`${pm} run build`));
 	const sizeBefore = clientSize(app, cwd);
 
-	const lockfilesBefore = lockfiles(cwd);
-	expectSuccess(arkenv(`init --yes ${initArgs}`));
-	const lockfilesAfter = lockfiles(cwd);
-	assert(
-		lockfilesAfter === lockfilesBefore,
-		`init changed the lockfiles from "${lockfilesBefore}" to "${lockfilesAfter}"`,
-	);
+	if (app.init !== false) runInit(app, cwd, arkenv);
 	const envFile = existsSync(join(cwd, "src/env.ts")) ? "src/env.ts" : "env.ts";
 	const schema = readFileSync(join(cwd, envFile), "utf8");
 	assert(schema.includes(variable), `${envFile} doesn't declare ${variable}`);
@@ -348,11 +501,31 @@ async function setUpArkEnv(app, { cwd, appEnv, sh, arkenv }) {
 	// An invalid secret has to stop both, without being printed.
 	writeFileSync(
 		join(cwd, envFile),
-		schema.replace("arkenv({", '$&\n\tDB_PWD: "string.integer",'),
+		schema.replace("arkenv({", `$&\n\tDB_PWD: ${integer},`),
 	);
 	appendFileSync(join(cwd, ".env"), `\nDB_PWD=${LEAK}\n`);
 	expectInvalid(arkenv("check --env-file .env"));
-	if (app.buildValidates !== false) expectInvalid(sh(`${pm} run build`));
+	const rebuild = sh(`${pm} run build`);
+	if (app.buildValidates === false) expectSuccess(rebuild);
+	else expectInvalid(rebuild);
+}
+
+/**
+ * Run `init`, which must not touch the wrong framework or lockfile.
+ */
+function runInit({ initArgs = "" }, cwd, arkenv) {
+	const lockfilesBefore = lockfiles(cwd);
+	const init = arkenv(`init --yes ${initArgs}`);
+	expectSuccess(init);
+	assert(
+		!init.output.includes("config found - please add"),
+		"init added a plugin for a framework that the app doesn't use",
+	);
+	const lockfilesAfter = lockfiles(cwd);
+	assert(
+		lockfilesAfter === lockfilesBefore,
+		`init changed the lockfiles from "${lockfilesBefore}" to "${lockfilesAfter}"`,
+	);
 }
 
 /**
@@ -376,8 +549,8 @@ function useNode(version) {
 function readEnvInPage(app, cwd, envFile) {
 	const page = join(cwd, app.page);
 	const source = readFileSync(page, "utf8");
-	const depth = app.page.split("/").length - 1;
-	const module = `${"../".repeat(depth)}${envFile.replace(/\.ts$/, "")}`;
+	const path = relative(dirname(app.page), envFile).replaceAll("\\", "/");
+	const module = `${path.startsWith(".") ? "" : "./"}${path.replace(/\.ts$/, app.importExtension ?? "")}`;
 	const code = `import { env } from "${module}";\nconsole.log(Object.keys(env).length);\n`;
 	writeFileSync(
 		page,
@@ -401,9 +574,9 @@ function clientSize(app, cwd) {
 }
 
 /**
- * Start the built app and wait for its main page.
+ * Start the built app and wait for its main page, which has to include `text`.
  */
-async function expectPage(command, cwd, appEnv) {
+async function expectPage(command, cwd, appEnv, text = "") {
 	const appPort = await freePort();
 	const server = spawn(command, {
 		cwd,
@@ -416,9 +589,11 @@ async function expectPage(command, cwd, appEnv) {
 		let last = "no answer";
 		for (let attempt = 0; attempt < 60; attempt++) {
 			try {
-				const response = await fetch(`http://127.0.0.1:${appPort}/`);
-				if (response.ok) return;
-				last = `status ${response.status}`;
+				// Vite only listens on what `localhost` means, which can be IPv6.
+				const response = await fetch(`http://localhost:${appPort}/`);
+				const body = await response.text();
+				if (response.ok && body.includes(text)) return;
+				last = `status ${response.status}${response.ok ? ` without "${text}"` : ""}`;
 			} catch {
 				// Still starting.
 			}

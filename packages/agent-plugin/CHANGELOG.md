@@ -1,5 +1,14 @@
 # @arkenv/agent-plugin
 
+## 1.0.2
+
+### Patch Changes
+
+- #### Fix how `/arkenv:init` reads the result _[`#2364`](https://github.com/yamcodes/arkenv/pull/2364) [`e51e7cc`](https://github.com/yamcodes/arkenv/commit/e51e7ccdda1c30c01e713b3a055c4bd4175c8c16) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	The `/arkenv:init` command now looks for `"ok": true` in the CLI's JSON instead of the older `"status": "success"`. It also makes the edits that `init` lists in `nextActions`, such as adding the plugin to a framework config that couldn't be updated automatically. The plugin's skill and MCP `init` tool say the same.
+
 ## 1.0.1
 
 ### Patch Changes

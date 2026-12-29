@@ -1,0 +1,202 @@
+---
+title: Using ArkEnv with Nitro
+description: Validate and type environment variables when a Nitro 3 server starts.
+---
+
+Nitro builds one server that runs on Node.js, Bun, Cloudflare Workers,
+and more. ArkEnv validates your environment variables on all of them,
+and a small Nitro plugin makes that happen before the first request.
+
+This guide is for Nitro 3. Nuxt 4 uses Nitro 2 and has its own module, so
+follow [Nuxt](/docs/frameworks/nuxt) there.
+
+<Callout type="info" title="Starting from scratch?">
+  Run `npx arkenv init my-app --example with-nitro` to get a small API
+  server, including a test.
+</Callout>
+
+## 1. Setup
+
+In an existing Nitro app, `arkenv init` installs ArkEnv and creates
+`env.ts`:
+
+```package-install
+npx arkenv init
+```
+
+Declare the variables your server needs. This guide uses a token and a
+limit:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```ts title="env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv({
+    	API_TOKEN: "string >= 16",
+    	MAX_ITEMS: "1 <= number.integer <= 100 = 10",
+    });
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```ts title="env.ts" twoslash
+    import arkenv from "@arkenv/standard";
+    import * as z from "zod";
+
+    export const env = arkenv({
+    	API_TOKEN: z.string().min(16),
+    	MAX_ITEMS: z.int().min(1).max(100).default(10),
+    });
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```ts title="env.ts" twoslash
+    import { arkenv } from "@arkenv/standard/valibot";
+    import * as v from "valibot";
+
+    export const env = arkenv({
+    	API_TOKEN: v.pipe(v.string(), v.minLength(16)),
+    	MAX_ITEMS: v.optional(
+    		v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)),
+    		10,
+    	),
+    });
+    ```
+  </Tab>
+</Tabs>
+
+Import `env` in your routes:
+
+```ts title="server/api/books.get.ts"
+import { defineHandler, HTTPError } from "nitro";
+import { env } from "../../env";
+
+const books = ["Dune", "Emma", "Ulysses"];
+
+export default defineHandler((event) => {
+  if (event.req.headers.get("authorization") !== `Bearer ${env.API_TOKEN}`) {
+    throw new HTTPError({ status: 401 });
+  }
+  return books.slice(0, env.MAX_ITEMS);
+});
+```
+
+## 2. Validate when the server starts
+
+Nitro loads each route when someone first requests it. If only routes
+import `env`, a server with a missing variable starts normally, and then
+answers those routes with a 500 error.
+
+Nitro runs plugins at startup, so import `env.ts` in one:
+
+```ts title="server/plugins/env.ts"
+import { definePlugin } from "nitro";
+import "../../env";
+
+export default definePlugin(() => {});
+```
+
+Now the production server stops right away, and the error names the
+variable:
+
+```text
+ArkEnvError: Errors found while validating environment variables
+  API_TOKEN must be a string (was missing)
+```
+
+`nitro dev` keeps running and shows the same error in the terminal and on
+every request. Restart it after you change `.env`.
+
+## 3. `.env` files
+
+`nitro dev`, `nitro build`, and `nitro preview` load `.env` by themselves:
+
+```bash title=".env"
+API_TOKEN=replace-with-a-long-token
+```
+
+The built server doesn't. It reads the variables that your host sets. To
+run it on your computer with the file, pass it to Node.js:
+
+```bash title="Terminal"
+node --env-file=.env .output/server/index.mjs
+```
+
+Building the server doesn't need the values, unless you prerender routes
+or use the Vite plugin below. Prerendering starts your server during the
+build, so the variables have to be valid there too.
+
+## 4. Vite
+
+Nitro's default template is a full-stack Vite app. There, `arkenv init`
+also adds `@arkenv/vite-plugin`, so frontend code can import the same
+`env`:
+
+```ts title="vite.config.ts"
+import arkenvPlugin from "@arkenv/vite-plugin";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [nitro(), arkenvPlugin()],
+});
+```
+
+The browser only gets variables that start with `VITE_`. See
+[Vite](/docs/frameworks/vite) for how that works. Keep the Nitro plugin
+from step 2, because the Vite plugin only checks the build, not the
+server that runs later.
+
+## 5. Cloudflare Workers
+
+The same `env.ts` works on Workers. Nitro's docs say to read variables
+only inside handlers there, because they used to be missing while the
+Worker starts. Workers with a compatibility date of `2025-04-01` or later
+fill `process.env` before that, with settings that Nitro adds for you.
+
+Set your secrets with `npx wrangler secret put API_TOKEN`. For
+`wrangler dev`, put them in `.dev.vars`. Nitro's templates don't ignore
+that file, so add it to `.gitignore` first:
+
+```text title=".gitignore"
+.dev.vars
+.wrangler
+```
+
+Databases, KV namespaces, and buckets are objects, not environment
+variables. Keep reading those from `event.req.runtime.cloudflare.env`.
+
+## 6. Tests
+
+A test that calls your server also runs the plugin, so the variables need
+values there too. With Vitest, set them in `vitest.config.ts`:
+
+```ts title="vitest.config.ts"
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [nitro()],
+  test: { env: { API_TOKEN: "token-for-the-tests" } },
+});
+```
+
+```ts title="test/books.test.ts"
+import { serverFetch } from "nitro";
+import { expect, test } from "vitest";
+
+test("the books need a token", async () => {
+  const response = await serverFetch("/api/books");
+
+  expect(response.status).toBe(401);
+});
+```
+
+## What about `runtimeConfig`?
+
+Nitro's `runtimeConfig` can also take values from environment variables,
+if their names start with `NITRO_`. It doesn't check them, so a missing
+one keeps its default. Use `env` for your own variables, and keep
+`runtimeConfig` for modules that read their settings from it.

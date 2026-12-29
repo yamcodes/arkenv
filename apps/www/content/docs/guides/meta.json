@@ -3,7 +3,10 @@
 	"pages": [
 		"index",
 		"ai",
+		"use-with-elysia",
+		"use-with-hono",
 		"use-with-nestjs",
+		"use-with-nitro",
 		"use-with-nub",
 		"nextjs-docker",
 		"migrating-to-v1",

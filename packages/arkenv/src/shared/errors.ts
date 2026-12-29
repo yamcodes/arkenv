@@ -41,6 +41,14 @@ export const ERROR_CODES = {
 	 * Invalid argument or missing option value.
 	 */
 	INVALID_ARGUMENT: "CLI.INVALID_ARGUMENT",
+	/**
+	 * `init` finished, but could not add ArkEnv to the framework config.
+	 */
+	PLUGIN_NOT_REGISTERED: "CLI.PLUGIN_NOT_REGISTERED",
+	/**
+	 * `init` finished, but could not turn on strict mode in `tsconfig.json`.
+	 */
+	TSCONFIG_NOT_UPDATED: "CLI.TSCONFIG_NOT_UPDATED",
 
 	/**
 	 * Environment variable validation failure.
