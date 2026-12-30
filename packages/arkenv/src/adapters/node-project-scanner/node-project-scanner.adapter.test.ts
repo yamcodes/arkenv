@@ -554,6 +554,13 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 				await fsp.writeFile(path.join(tempDir, config), "");
 			}
 			expect(await scanner.detectFramework(tempDir)).toBe(expected);
+			// An app that moved from Vite can still list Vite's types.
+			expect(
+				await scanner.detectFramework(tempDir, {
+					path: "tsconfig.json",
+					compilerOptions: { types: ["vite/client"] },
+				}),
+			).toBe(expected);
 		});
 
 		it("detects rsbuild from package.json dependencies", async () => {
