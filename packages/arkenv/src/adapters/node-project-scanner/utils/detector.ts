@@ -13,6 +13,14 @@ const VITE_CONFIGS = [
 	"vite.config.mjs",
 ];
 
+const RSBUILD_CONFIGS = [
+	"rsbuild.config.ts",
+	"rsbuild.config.js",
+	"rsbuild.config.mjs",
+	"rsbuild.config.cjs",
+	"rsbuild.config.mts",
+];
+
 async function hasConfig(cwd: string, files: string[]): Promise<boolean> {
 	for (const file of files) {
 		try {
@@ -114,6 +122,19 @@ export async function detectFramework(
 	// `tsconfig.json` can list Vite's types too, so this comes before that check.
 	if (await hasDependency(cwd, "vinext")) return "nextjs";
 
+	// TanStack Start runs on Vite or Rsbuild. Vite is its default, so an app only
+	// counts as Rsbuild when it has that config and no Vite config. Its `tsconfig.json`
+	// can still list Vite's types after a move to Rsbuild.
+	if (
+		(await hasDependency(cwd, "@tanstack/react-start")) ||
+		(await hasDependency(cwd, "@tanstack/start"))
+	) {
+		return (await hasConfig(cwd, RSBUILD_CONFIGS)) &&
+			!(await hasConfig(cwd, VITE_CONFIGS))
+			? "rsbuild"
+			: "vite";
+	}
+
 	if (tsConfig?.compilerOptions?.types) {
 		const types = tsConfig.compilerOptions.types;
 		if (types.includes("vite") || types.includes("vite/client")) return "vite";
@@ -125,11 +146,6 @@ export async function detectFramework(
 		const pkg = JSON.parse(content);
 		const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
-		// TanStack Start runs on native Vite, so `arkenv init` recommends
-		// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
-		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
-			return "vite";
-		}
 		// Without one of these files, `vite` is probably only there for Vitest.
 		if (
 			allDeps.vite &&
@@ -169,15 +185,7 @@ export async function detectFramework(
 	) {
 		return "nuxt";
 	}
-	if (
-		await hasConfig(cwd, [
-			"rsbuild.config.ts",
-			"rsbuild.config.js",
-			"rsbuild.config.mjs",
-			"rsbuild.config.cjs",
-			"rsbuild.config.mts",
-		])
-	) {
+	if (await hasConfig(cwd, RSBUILD_CONFIGS)) {
 		return "rsbuild";
 	}
 

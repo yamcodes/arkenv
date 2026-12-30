@@ -109,6 +109,16 @@ const apps = {
 		clientJs: "dist/client/**/*.js",
 		start: "node_modules/.bin/vite preview --port $PORT",
 	},
+	// Same framework package as `tanstack-start`, so `init` has to go by the config file.
+	"tanstack-rsbuild": {
+		create:
+			"npx -y @tanstack/cli@latest create app --build-tool rsbuild --package-manager npm --no-git --no-intent --yes",
+		// The Vite setup would add a `VITE_` starter variable instead.
+		variable: "PUBLIC_API_URL",
+		page: "src/routes/index.tsx",
+		clientJs: "dist/client/**/*.js",
+		start: "node_modules/.bin/srvx --prod -s ../client dist/server/index.js",
+	},
 	// The add-on sets up everything, so `init` doesn't run. It's the only app here with
 	// Valibot, and the two added keys show that values are converted.
 	"tanstack-addon": {
