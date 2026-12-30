@@ -2,7 +2,6 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import dedent from "dedent";
 import {
-	type ASTNode,
 	builders,
 	detectCodeFormat,
 	generateCode,
@@ -16,6 +15,7 @@ import {
 	hasNextjsConfigWrapper,
 	NEXT_CONFIG_ENTRIES,
 } from "@/features/scaffold/nextjs-config";
+import { resolveDefaultExport } from "@/shared/magicast";
 import type { BootstrapResult } from "@/shared/ports";
 
 /**
@@ -99,42 +99,6 @@ function preserveTrailingNewline(code: string, originalCode: string): string {
 	return originalCode.endsWith("\n") && !code.endsWith("\n")
 		? `${code}\n`
 		: code;
-}
-
-/**
- * Read a module's default export. An exported `const` from the same file is
- * replaced by its value, so that changes to the result end up in the declaration.
- *
- * @param mod Parsed config module
- * @returns The exported value, as a magicast proxy
- */
-function resolveDefaultExport(mod: ProxifiedModule<any>) {
-	const program = mod.$ast as Extract<ASTNode, { type: "Program" }>;
-	const exportNode = program.body.find(
-		(node) => node.type === "ExportDefaultDeclaration",
-	);
-	if (exportNode?.declaration.type !== "Identifier") return mod.exports.default;
-	const exported = exportNode.declaration;
-
-	// A `let` or `var` can get another value before the export.
-	const init = program.body
-		.flatMap((node) =>
-			node.type === "VariableDeclaration" && node.kind === "const"
-				? node.declarations
-				: [],
-		)
-		.find(
-			({ id }) => id.type === "Identifier" && id.name === exported.name,
-		)?.init;
-	if (!init) return mod.exports.default;
-
-	// magicast only makes editable proxies for exported nodes.
-	exportNode.declaration = init;
-	try {
-		return mod.exports.default;
-	} finally {
-		exportNode.declaration = exported;
-	}
 }
 
 /**

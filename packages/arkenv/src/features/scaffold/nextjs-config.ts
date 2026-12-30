@@ -1,4 +1,5 @@
 import { type ProxifiedModule, parseModule } from "magicast";
+import { resolveDefaultExport } from "@/shared/magicast";
 import type { Workspace } from "./plan";
 
 export const NEXT_CONFIG_ENTRIES = [
@@ -7,7 +8,13 @@ export const NEXT_CONFIG_ENTRIES = [
 ];
 
 export function hasNextjsConfigWrapper(mod: ProxifiedModule): boolean {
-	const config = mod.exports.default;
+	let config: ReturnType<typeof resolveDefaultExport>;
+	try {
+		config = resolveDefaultExport(mod);
+	} catch {
+		// Some valid initializers, such as conditional expressions, have no Magicast proxy.
+		config = mod.exports.default;
+	}
 	return (
 		config?.$type === "function-call" &&
 		mod.imports.$items.some(

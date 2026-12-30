@@ -355,6 +355,14 @@ describe("Executor", () => {
 			wrapped: true,
 		},
 		{
+			name: "an ArkType wrapper assigned to a const",
+			example: "with-nextjs",
+			validator: "arktype",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/config"; const nextConfig = {}; const config = withArkEnv(nextConfig); export default config;',
+			wrapped: true,
+		},
+		{
 			name: "Zod wrapper",
 			example: "with-nextjs-zod",
 			validator: "zod",

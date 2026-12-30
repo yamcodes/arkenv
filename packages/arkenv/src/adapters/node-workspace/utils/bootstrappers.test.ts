@@ -216,6 +216,19 @@ describe("bootstrappers", () => {
 			expect(result.code).toContain("export default withArkEnv(nextConfig)");
 		});
 
+		it("wraps a config initialized by a conditional expression", () => {
+			const initialContent = dedent`
+				const nextConfig = process.env.NODE_ENV === "production"
+					? { output: "standalone" }
+					: {};
+				export default nextConfig;
+			`;
+
+			const result = transformNextjsConfig({ code: initialContent });
+			expect(result.success).toBe(true);
+			expect(result.code).toContain("export default withArkEnv(nextConfig)");
+		});
+
 		it("wraps Next.js config with the standard entry", async () => {
 			const initialContent = dedent`
 				const nextConfig = {
