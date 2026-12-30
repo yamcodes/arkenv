@@ -538,6 +538,24 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			expect(result).toBe("vite");
 		});
 
+		it.each([
+			["rsbuild", ["rsbuild.config.ts"]],
+			["vite", ["vite.config.ts"]],
+			["vite", ["vite.config.ts", "rsbuild.config.ts"]],
+		])("detects %s in a TanStack Start app with %j", async (expected, configs) => {
+			await fsp.writeFile(
+				path.join(tempDir, "package.json"),
+				JSON.stringify({
+					dependencies: { "@tanstack/react-start": "^1.170.3" },
+					devDependencies: { "@rsbuild/core": "^2.1.13" },
+				}),
+			);
+			for (const config of configs) {
+				await fsp.writeFile(path.join(tempDir, config), "");
+			}
+			expect(await scanner.detectFramework(tempDir)).toBe(expected);
+		});
+
 		it("detects rsbuild from package.json dependencies", async () => {
 			await fsp.writeFile(
 				path.join(tempDir, "package.json"),

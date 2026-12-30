@@ -56,31 +56,30 @@ pre-populates declared keys in `.env.example`.
 
 ### Existing projects
 
-If you already have a TanStack Start app on Vite, add ArkEnv with either
-the TanStack CLI add-on or the ArkEnv CLI:
-
-```package-install
-npx @tanstack/cli add https://arkenv.js.org/tanstack/info.json
-```
+If you already have a TanStack Start app, add ArkEnv with the ArkEnv CLI:
 
 ```package-install
 npx arkenv init
 ```
 
-`tanstack add` always sets up ArkType. For Zod or Valibot, use
-`arkenv init`, which asks for your validator. If it can't update your
-`vite.config.ts`, it says so, and you add the plugin as shown in
-[Configuration](#configuration).
+In an app on Vite, you can use the TanStack CLI add-on instead:
 
-`arkenv init` detects `@tanstack/react-start` (or `@tanstack/start`)
-and installs `@arkenv/vite-plugin` the same way it does for Vite
-projects.
+```package-install
+npx @tanstack/cli add https://arkenv.js.org/tanstack/info.json
+```
+
+`tanstack add` always sets up ArkType. For Zod or Valibot, use
+`arkenv init`, which asks for your validator.
+
+`arkenv init` checks which bundler your app uses. It adds
+`@arkenv/vite-plugin` to `vite.config.ts`, or `@arkenv/rsbuild-plugin` to
+`rsbuild.config.ts`. If it can't update that file, it says so, and you add
+the plugin as shown in [Configuration](#configuration).
 
 <Callout type="info" title="Using Rsbuild?">
   ArkEnv fully supports Rsbuild via `@arkenv/rsbuild-plugin`.
   `@tanstack/cli` can create Rsbuild apps, but it doesn't support add-ons
-  in them. Configure via [Manual installation](#manual-installation) and
-  [Rsbuild](#rsbuild).
+  in them. Create the app first, then run `arkenv init` in it.
 </Callout>
 
 ### Set up with a coding agent
@@ -96,8 +95,6 @@ Set up ArkEnv in this TanStack Start app.
 3. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
 4. Read server-only variables inside `createServerFn`, not directly in loaders or components.
 5. Run a build, and fix what ArkEnv reports.
-
-If this app uses Rsbuild, skip step 1 and follow "Manual installation" in the guide.
 
 Guide: https://arkenv.js.org/docs/frameworks/tanstack-start.md
 ```
