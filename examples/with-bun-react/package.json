@@ -26,5 +26,5 @@
 	"allowScripts": {
 		"bun": true
 	},
-	"packageManager": "bun@1.3.13"
+	"packageManager": "bun@1.4.4"
 }
