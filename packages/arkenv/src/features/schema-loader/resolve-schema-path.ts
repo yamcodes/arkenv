@@ -2,6 +2,34 @@ import path from "node:path";
 import type { ProjectScannerPort, WorkspacePort } from "@/shared/ports";
 
 /**
+ * Flat TypeScript schema filenames checked in convention order.
+ */
+export const FLAT_SCHEMA_CANDIDATES = ["env.ts", "src/env.ts"] as const;
+
+/**
+ * Find a flat convention schema file (`env.ts`, then `src/env.ts`) under `cwd`.
+ *
+ * Nested files such as `server/plugins/env.ts` or `env/server.ts` are ignored.
+ *
+ * @param cwd Directory to check
+ * @param workspace Port used to test whether candidate files exist
+ * @returns Absolute path to the first matching flat schema file, or undefined
+ */
+export async function findFlatSchemaPath(
+	cwd: string,
+	workspace: WorkspacePort,
+): Promise<string | undefined> {
+	for (const candidate of FLAT_SCHEMA_CANDIDATES) {
+		const resolved = path.resolve(cwd, candidate);
+		if (await workspace.exists(resolved)) {
+			return resolved;
+		}
+	}
+
+	return undefined;
+}
+
+/**
  * Resolve the path to the project's schema module.
  *
  * Honors an explicit `--schema` path first, then flat TypeScript
@@ -29,21 +57,13 @@ export async function resolveSchemaPath(
 		return (await workspace.exists(resolved)) ? resolved : undefined;
 	}
 
-	const candidates = [
-		path.resolve(cwd, "env.ts"),
-		path.resolve(cwd, "src/env.ts"),
-	];
-
 	const suggested = await scanner.suggestDefaultEnvPath(cwd);
 	if (suggested) {
-		candidates.unshift(path.resolve(cwd, suggested));
-	}
-
-	for (const candidate of candidates) {
-		if (await workspace.exists(candidate)) {
-			return candidate;
+		const resolvedSuggested = path.resolve(cwd, suggested);
+		if (await workspace.exists(resolvedSuggested)) {
+			return resolvedSuggested;
 		}
 	}
 
-	return undefined;
+	return findFlatSchemaPath(cwd, workspace);
 }

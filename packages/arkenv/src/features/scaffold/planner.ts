@@ -178,11 +178,9 @@ function createBaseMetadata(
 			: undefined;
 
 	return shake({
-		displayPath: "",
 		framework: options.framework,
 		validator: options.validator,
 		packageManager,
-		importPath: "",
 		mode,
 		example: options.example,
 		name: projectName,
@@ -251,9 +249,6 @@ export function createNewProjectPlan(state: CollectedState): ScaffoldingPlan {
 			label: "environment variables template",
 		},
 	);
-
-	plan.metadata.displayPath = "./src/env.ts";
-	plan.metadata.importPath = "./src/env";
 
 	return plan;
 }

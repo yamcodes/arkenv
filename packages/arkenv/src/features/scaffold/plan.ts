@@ -110,11 +110,11 @@ export type ScaffoldingPlan = {
 	 * Metadata for reporting
 	 */
 	metadata: {
-		displayPath: string;
+		displayPath?: string;
 		framework: Framework;
 		validator: Validator;
 		packageManager: PackageManager;
-		importPath: string;
+		importPath?: string;
 		mode: "existing" | "new";
 		example?: string;
 		name?: string;

@@ -49,8 +49,11 @@ export function getNextStepsNote(
 	let step = 1;
 
 	const displayLocation = plan.metadata.displayPath;
+	const importLocation = plan.metadata.importPath;
 
-	message += `${step++}. Check ${code(displayLocation)} and refine your environment schema.\n`;
+	if (displayLocation) {
+		message += `${step++}. Check ${code(displayLocation)} and refine your environment schema.\n`;
+	}
 
 	const isNextjsWithCodegen =
 		plan.metadata.framework === "nextjs" && !plan.metadata.disableCodegen;
@@ -58,7 +61,9 @@ export function getNextStepsNote(
 
 	if (plan.metadata.framework === "nextjs") {
 		if (plan.metadata.disableCodegen) {
-			message += `${step++}. Import and use: ${code(`import { env } from "${plan.metadata.importPath}"`)}\n`;
+			if (importLocation) {
+				message += `${step++}. Import and use: ${code(`import { env } from "${importLocation}"`)}\n`;
+			}
 		} else {
 			if (needsManualConfig) {
 				const configEntry = integrationEntry(
@@ -70,10 +75,12 @@ export function getNextStepsNote(
 				message += `   ${code(`import { withArkEnv } from "${configEntry}";`)}\n`;
 				message += `   ${code("export default withArkEnv(nextConfig);")}\n`;
 			}
-			message += `${step++}. Import and use: ${code(`import { env } from "${plan.metadata.importPath}"`)}\n`;
+			if (importLocation) {
+				message += `${step++}. Import and use: ${code(`import { env } from "${importLocation}"`)}\n`;
+			}
 		}
-	} else {
-		message += `${step++}. Import and use: ${code(`import { env } from "${plan.metadata.importPath}"`)}\n`;
+	} else if (importLocation) {
+		message += `${step++}. Import and use: ${code(`import { env } from "${importLocation}"`)}\n`;
 	}
 
 	if (!plan.metadata.skillDetected) {
