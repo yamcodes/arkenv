@@ -9,6 +9,53 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.9
+
+### Patch Changes
+
+- #### Report the Bun plugin step in `arkenv init --agent` _[`#2369`](https://github.com/yamcodes/arkenv/pull/2369) [`0c50510`](https://github.com/yamcodes/arkenv/commit/0c505109df63366794f186c4fddeb05106542cd5) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` installs `@arkenv/bun-plugin` but leaves registering it to you. The `--agent` and `--json` output now says so in `diagnostics`, and `nextActions` describes the edit for `bunfig.toml` or your `Bun.build` script. Projects that already register the plugin get no extra steps.
+	
+	```json
+	{
+	  "kind": "edit-file",
+	  "label": "Add \"@arkenv/bun-plugin\" to `plugins` under `[serve.static]` in bunfig.toml (create the file if there is none)",
+	  "where": { "path": "bunfig.toml" }
+	}
+	```
+- #### Resolve the cloned example's schema path before printing `arkenv init --example` next steps _[`#2368`](https://github.com/yamcodes/arkenv/pull/2368) [`31db144`](https://github.com/yamcodes/arkenv/commit/31db14485faff46a584361fbf8deb7e8c689dba3) [@satuo761156030-afk](https://github.com/satuo761156030-afk)_
+
+	
+	Examples that keep `env.ts` in the project root (such as `with-nextjs`, `with-nextjs-zod`, `with-nuxt`, and `with-nitro`) now report `./env.ts` and `./env` instead of `./src/env.ts`, and examples without a flat schema file omit the schema and import steps.
+- #### Fix `arkenv init` for Nuxt configs stored in a variable _[`#2367`](https://github.com/yamcodes/arkenv/pull/2367) [`449b597`](https://github.com/yamcodes/arkenv/commit/449b5974380efdf80d6f0716084484a61162a419) [@satuo761156030-afk](https://github.com/satuo761156030-afk)_
+
+	
+	`arkenv init` now registers the Nuxt module when `nuxt.config` assigns the config to a `const` before exporting it. Before, it printed a warning and left that step to you.
+	
+	```ts
+	const config = defineNuxtConfig({
+	  modules: ["@arkenv/nuxt/module"],
+	});
+	
+	export default config;
+	```
+- #### Skip redundant Next.js wrapping instructions for copied examples _[`#2382`](https://github.com/yamcodes/arkenv/pull/2382) [`a87109a`](https://github.com/yamcodes/arkenv/commit/a87109a7220e4744b056396b764479d2cf781320) [@akzarma](https://github.com/akzarma)_
+
+	
+	`arkenv init --example with-nextjs` and `arkenv init --example with-nextjs-zod` now skip the manual `withArkEnv` step when the copied config already uses the wrapper.
+- #### Set up the Rsbuild plugin in TanStack Start apps on Rsbuild _[`#2376`](https://github.com/yamcodes/arkenv/pull/2376) [`ecceb99`](https://github.com/yamcodes/arkenv/commit/ecceb99ee1ac0d689db4c0dbc5a8d4ef0d38c023) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	`arkenv init` treated every TanStack Start app as a Vite app. In an app with an `rsbuild.config.*` file and no Vite config, it now installs `@arkenv/rsbuild-plugin`, registers it in your Rsbuild config, and uses the `PUBLIC_` prefix for client variables.
+	
+	```bash
+	npx @tanstack/cli create my-app --build-tool rsbuild
+	cd my-app
+	npx arkenv init
+	```
+
 ## 1.0.8
 
 ### Patch Changes
