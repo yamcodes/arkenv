@@ -12,6 +12,10 @@ import {
 import pc from "picocolors";
 import { code } from "@/cli/ui/visuals";
 import { integrationEntry } from "@/features/scaffold/engine";
+import {
+	hasNextjsConfigWrapper,
+	NEXT_CONFIG_ENTRIES,
+} from "@/features/scaffold/nextjs-config";
 import type { BootstrapResult } from "@/shared/ports";
 
 /**
@@ -46,10 +50,6 @@ const VITE_ENTRIES = ["@arkenv/vite-plugin", "@arkenv/vite-plugin/standard"];
 const RSBUILD_ENTRIES = [
 	"@arkenv/rsbuild-plugin",
 	"@arkenv/rsbuild-plugin/standard",
-];
-const NEXT_CONFIG_ENTRIES = [
-	"@arkenv/nextjs/config",
-	"@arkenv/nextjs/standard/config",
 ];
 const NUXT_MODULE_ENTRIES = [
 	"@arkenv/nuxt/module",
@@ -402,12 +402,7 @@ export function transformNextjsConfig(
 
 		const wantedConfig = entry("@arkenv/nextjs", input.standard, "config");
 		const alreadyWrapped =
-			(typeof mod.exports.default === "object" &&
-				"$type" in (mod.exports.default as object) &&
-				(mod.exports.default as { $type?: string }).$type === "function-call" &&
-				(mod.exports.default as { $callee?: string }).$callee ===
-					"withArkEnv") ||
-			/\bwithArkEnv\b/.test(initialCode);
+			hasNextjsConfigWrapper(mod) || /\bwithArkEnv\b/.test(initialCode);
 
 		if (alreadyWrapped) {
 			const changed = retargetImports(
