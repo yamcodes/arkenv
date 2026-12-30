@@ -469,7 +469,7 @@ export function transformNuxtConfig(
 		const initialCode = input.code;
 		const mod = parseModule(initialCode);
 
-		let config = mod.exports.default;
+		let config = resolveDefaultExport(mod);
 
 		// Handle defineNuxtConfig({...}) wrapper
 		if (

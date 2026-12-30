@@ -477,6 +477,60 @@ describe("bootstrappers", () => {
 			expect(result.success).toBe(true);
 			expect(result.code?.endsWith("\n")).toBe(true);
 		});
+
+		it("adds the module to a defineNuxtConfig() call stored in a const", () => {
+			const result = transformNuxtConfig({
+				code: dedent`
+					const config = defineNuxtConfig({
+					  modules: ["@nuxt/eslint"],
+					});
+
+					export default config;
+				`,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.updated).toBe(true);
+			expect(result.code).toContain("const config = defineNuxtConfig(");
+			expect(result.code).toMatch(
+				/modules: \[\s*"@nuxt\/eslint",\s*"@arkenv\/nuxt\/module",?\s*\]/,
+			);
+			expect(result.code).toContain("export default config;");
+			expect(transformNuxtConfig({ code: result.code ?? "" })).toEqual({
+				success: true,
+				updated: false,
+			});
+		});
+
+		it("adds the module to a plain object stored in a const", () => {
+			const result = transformNuxtConfig({
+				code: "const config = { modules: [] };\nexport default config;\n",
+			});
+
+			expect(result).toEqual({
+				success: true,
+				updated: true,
+				code: 'const config = { modules: ["@arkenv/nuxt/module"] };\nexport default config;\n',
+			});
+		});
+
+		it.each([
+			["is imported", 'import config from "./base";'],
+			[
+				"can be reassigned with let",
+				"let config = {};\nconfig = { modules: [] };",
+			],
+			["can be reassigned with var", "var config = { modules: [] };"],
+			["holds another call", "const config = createConfig({ modules: [] });"],
+		])("asks for a manual change when the variable %s", (_, code) => {
+			expect(
+				transformNuxtConfig({ code: `${code}\nexport default config;` }),
+			).toEqual({
+				success: false,
+				updated: false,
+				error: "Could not find default export object in Nuxt config",
+			});
+		});
 	});
 
 	describe("transformRsbuildConfig", () => {
