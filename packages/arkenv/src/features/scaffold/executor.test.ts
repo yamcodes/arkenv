@@ -346,6 +346,104 @@ describe("Executor", () => {
 	});
 
 	it.each([
+		{
+			name: "ArkType wrapper",
+			example: "with-nextjs",
+			validator: "arktype",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/config"; export default withArkEnv({});',
+			wrapped: true,
+		},
+		{
+			name: "an ArkType wrapper assigned to a const",
+			example: "with-nextjs",
+			validator: "arktype",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/config"; const nextConfig = {}; const config = withArkEnv(nextConfig); export default config;',
+			wrapped: true,
+		},
+		{
+			name: "Zod wrapper",
+			example: "with-nextjs-zod",
+			validator: "zod",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/standard/config"; export default withArkEnv({});',
+			wrapped: true,
+		},
+		{
+			name: "unwrapped config",
+			example: "with-nextjs",
+			validator: "arktype",
+			config: "// Set up withArkEnv later.\nexport default {};",
+			wrapped: false,
+		},
+		{
+			name: "missing config",
+			example: "with-nextjs",
+			validator: "arktype",
+			config: null,
+			wrapped: false,
+		},
+	] as const)("reports the Next.js wrapping step correctly for a copied example with $name", async ({
+		example,
+		validator,
+		config,
+		wrapped,
+	}) => {
+		const targetDir = path.resolve("/some/parent/next-app");
+		const configPath = path.join(targetDir, "next.config.ts");
+		const files = [
+			"package.json",
+			"env.ts",
+			...(config ? ["next.config.ts"] : []),
+		];
+		vi.mocked(fsp.readdir)
+			.mockResolvedValueOnce(files as never)
+			.mockResolvedValueOnce(files as never);
+		const plan: ScaffoldingPlan = {
+			cwd: "/some/parent",
+			files: [],
+			metadata: {
+				framework: "nextjs",
+				validator,
+				packageManager: "npm",
+				mode: "new",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example,
+				targetName: "next-app",
+				targetDir,
+			},
+		};
+		await vi.mocked(mockWorkspace.findNextjsConfig).withImplementation(
+			async () => (config ? configPath : null),
+			() =>
+				vi.mocked(mockWorkspace.readFile).withImplementation(
+					async (file) =>
+						file === configPath && config ? config : '{"name":"example"}',
+					() => executor.execute(plan),
+				),
+		);
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("1. Check");
+		if (wrapped) {
+			expect(noteMessage).not.toContain("Wrap your Next.js config");
+			expect(noteMessage).toContain("2. Import and use");
+			expect(noteMessage).toContain("3. (Recommended) Install the AI skill");
+		} else {
+			expect(noteMessage).toContain("2. Wrap your Next.js config");
+			expect(noteMessage).toContain("3. Import and use");
+			expect(noteMessage).toContain("4. (Recommended) Install the AI skill");
+		}
+		expect(mockWorkspace.writeFile).not.toHaveBeenCalledWith(
+			configPath,
+			expect.any(String),
+		);
+	});
+
+	it.each([
 		{ packageManager: "pnpm", inExample: true, removed: false },
 		{ packageManager: "nub", inExample: true, removed: true },
 		{ packageManager: "nub", inExample: false, removed: false },
@@ -688,6 +786,10 @@ describe("Executor", () => {
 		await executor.execute(plan);
 		expect(mockWorkspace.findNextjsConfig).toHaveBeenCalled();
 		expect(mockWorkspace.bootstrapNextjsConfig).not.toHaveBeenCalled();
+		expect(mockReporter.note).toHaveBeenCalledWith(
+			expect.stringContaining("Wrap your Next.js config"),
+			"Next steps",
+		);
 	});
 
 	it("skips nextjs config bootstrap when wrapNextjsConfig is false", async () => {

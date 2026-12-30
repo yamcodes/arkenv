@@ -2,7 +2,6 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import dedent from "dedent";
 import {
-	type ASTNode,
 	builders,
 	detectCodeFormat,
 	generateCode,
@@ -12,6 +11,11 @@ import {
 import pc from "picocolors";
 import { code } from "@/cli/ui/visuals";
 import { integrationEntry } from "@/features/scaffold/engine";
+import {
+	hasNextjsConfigWrapper,
+	NEXT_CONFIG_ENTRIES,
+} from "@/features/scaffold/nextjs-config";
+import { resolveDefaultExport } from "@/shared/magicast";
 import type { BootstrapResult } from "@/shared/ports";
 
 /**
@@ -46,10 +50,6 @@ const VITE_ENTRIES = ["@arkenv/vite-plugin", "@arkenv/vite-plugin/standard"];
 const RSBUILD_ENTRIES = [
 	"@arkenv/rsbuild-plugin",
 	"@arkenv/rsbuild-plugin/standard",
-];
-const NEXT_CONFIG_ENTRIES = [
-	"@arkenv/nextjs/config",
-	"@arkenv/nextjs/standard/config",
 ];
 const NUXT_MODULE_ENTRIES = [
 	"@arkenv/nuxt/module",
@@ -99,42 +99,6 @@ function preserveTrailingNewline(code: string, originalCode: string): string {
 	return originalCode.endsWith("\n") && !code.endsWith("\n")
 		? `${code}\n`
 		: code;
-}
-
-/**
- * Read a module's default export. An exported `const` from the same file is
- * replaced by its value, so that changes to the result end up in the declaration.
- *
- * @param mod Parsed config module
- * @returns The exported value, as a magicast proxy
- */
-function resolveDefaultExport(mod: ProxifiedModule<any>) {
-	const program = mod.$ast as Extract<ASTNode, { type: "Program" }>;
-	const exportNode = program.body.find(
-		(node) => node.type === "ExportDefaultDeclaration",
-	);
-	if (exportNode?.declaration.type !== "Identifier") return mod.exports.default;
-	const exported = exportNode.declaration;
-
-	// A `let` or `var` can get another value before the export.
-	const init = program.body
-		.flatMap((node) =>
-			node.type === "VariableDeclaration" && node.kind === "const"
-				? node.declarations
-				: [],
-		)
-		.find(
-			({ id }) => id.type === "Identifier" && id.name === exported.name,
-		)?.init;
-	if (!init) return mod.exports.default;
-
-	// magicast only makes editable proxies for exported nodes.
-	exportNode.declaration = init;
-	try {
-		return mod.exports.default;
-	} finally {
-		exportNode.declaration = exported;
-	}
 }
 
 /**
@@ -402,12 +366,7 @@ export function transformNextjsConfig(
 
 		const wantedConfig = entry("@arkenv/nextjs", input.standard, "config");
 		const alreadyWrapped =
-			(typeof mod.exports.default === "object" &&
-				"$type" in (mod.exports.default as object) &&
-				(mod.exports.default as { $type?: string }).$type === "function-call" &&
-				(mod.exports.default as { $callee?: string }).$callee ===
-					"withArkEnv") ||
-			/\bwithArkEnv\b/.test(initialCode);
+			hasNextjsConfigWrapper(mod) || /\bwithArkEnv\b/.test(initialCode);
 
 		if (alreadyWrapped) {
 			const changed = retargetImports(

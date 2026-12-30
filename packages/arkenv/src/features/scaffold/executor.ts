@@ -10,6 +10,7 @@ import {
 	pluginNotRegistered,
 	tsConfigNotUpdated,
 } from "./manual-steps";
+import { isWrappedNextjsConfig } from "./nextjs-config";
 import type { Reporter, ScaffoldingPlan, Workspace } from "./plan";
 import { getInstallCommand, getNextStepsNote } from "./utils";
 
@@ -36,6 +37,7 @@ export class Executor {
 		s.start("Scaffolding ArkEnv configuration...");
 
 		try {
+			let frameworkConfigBootstrapped = false;
 			// 0. Handle project cloning for New Project Flow
 			if (plan.clone) {
 				s.stop("Starting new project scaffolding...");
@@ -64,6 +66,15 @@ export class Executor {
 				} else {
 					delete plan.metadata.displayPath;
 					delete plan.metadata.importPath;
+				}
+				if (
+					plan.metadata.framework === "nextjs" &&
+					!plan.metadata.disableCodegen
+				) {
+					frameworkConfigBootstrapped = await isWrappedNextjsConfig(
+						this.workspace,
+						destDir,
+					);
 				}
 
 				s.start("Scaffolding complete, finalizing...");
@@ -122,7 +133,6 @@ export class Executor {
 			}
 
 			// 4. Framework bootstrapping
-			let frameworkConfigBootstrapped = false;
 			if (plan.bootstrap) {
 				const standard = usesStandardEngine(plan.metadata.validator);
 				const engine = { standard };
