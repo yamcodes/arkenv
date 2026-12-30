@@ -46,8 +46,12 @@ export class Executor {
 				const destDir = plan.clone.targetDir ?? process.cwd();
 				const schemaFile = await findFlatSchemaPath(destDir, this.workspace);
 				if (schemaFile) {
-					const relPath = path.relative(destDir, schemaFile).replace(/\\/g, "/");
-					const displayPath = relPath.startsWith(".") ? relPath : `./${relPath}`;
+					const relPath = path
+						.relative(destDir, schemaFile)
+						.replace(/\\/g, "/");
+					const displayPath = relPath.startsWith(".")
+						? relPath
+						: `./${relPath}`;
 					plan.metadata.displayPath = displayPath;
 					plan.metadata.importPath = displayPath.replace(
 						/\.(ts|js|tsx|jsx)$/,
