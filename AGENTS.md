@@ -61,7 +61,7 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
 - For a pull request from an outside contributor:
-  - Once their pull request is merged, credit them with an `@all-contributors` comment on it. Do it right after the merge, without waiting for the release. Don't edit the contributors list by hand. See "All contributors" in `docs/CONTRIBUTING.md`.
+  - Once their pull request is merged, credit them with an `@all-contributors` comment on it. Do it right after the merge, without waiting for the release. The bot then opens its own pull request to `main`. Don't edit the contributors list by hand. See "All contributors" in `docs/CONTRIBUTING.md`.
   - Don't send it back for a tiny style fix, such as a changeset title. A maintainer edits the contributor's branch when possible. Otherwise, fix it in a small pull request after merging. Real code changes still go back to the contributor.
 
 ### Bug fixes
