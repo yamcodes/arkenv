@@ -140,6 +140,9 @@ You are also welcome to [contribute to the project](https://github.com/yamcodes/
       <td align="center" valign="top" width="14.28%"><a href="https://fresh-accordion-06a.notion.site/Jiayi-Du-1817075e92978076b95cf9d90fb5eceb"><img src="https://avatars.githubusercontent.com/u/166608075?v=4&size=100" width="100px" height="100px" alt="RoomWithOutRoof"/><br /><sub><b>RoomWithOutRoof</b></sub></a><br /><a href="https://github.com/yamcodes/arkenv/commits?author=Jah-yee" title="Documentation">📖</a> <a href="#tool-Jah-yee" title="Tools">🔧</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://abhimanyutiwaribot.vercel.app"><img src="https://avatars.githubusercontent.com/u/181746977?v=4&size=100" width="100px" height="100px" alt="Abhimanyu Tiwari"/><br /><sub><b>Abhimanyu Tiwari</b></sub></a><br /><a href="https://github.com/yamcodes/arkenv/commits?author=abhimanyutiwaribot" title="Code">💻</a> <a href="https://github.com/yamcodes/arkenv/commits?author=abhimanyutiwaribot" title="Documentation">📖</a> <a href="#example-abhimanyutiwaribot" title="Examples">💡</a> <a href="https://github.com/yamcodes/arkenv/commits?author=abhimanyutiwaribot" title="Tests">⚠️</a> <a href="#tool-abhimanyutiwaribot" title="Tools">🔧</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/satuo761156030-afk"><img src="https://avatars.githubusercontent.com/u/337794197?v=4&size=100" width="100px" height="100px" alt="satuo"/><br /><sub><b>satuo</b></sub></a><br /><a href="https://github.com/yamcodes/arkenv/commits?author=satuo761156030-afk" title="Code">💻</a> <a href="https://github.com/yamcodes/arkenv/commits?author=satuo761156030-afk" title="Tests">⚠️</a></td>
+    </tr>
   </tbody>
 </table>
 
