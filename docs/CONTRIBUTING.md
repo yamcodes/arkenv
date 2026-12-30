@@ -224,7 +224,7 @@ The changeset will be automatically used to bump versions and update the changel
 
 We use the [All Contributors](https://allcontributors.org/) specification to recognize all contributions.
 
-If you've contributed to the project, please add yourself! We have a bot setup to make this easy. You can comment on your Pull Request or Issue with:
+If you've contributed to the project, please add yourself! We have a bot setup to make this easy. Once your Pull Request is merged, comment on it (or on your Issue) with:
 
 `@all-contributors please add @<your-username> for <contributions>`
 
