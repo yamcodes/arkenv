@@ -52,7 +52,7 @@ Prefer [Nub](https://nubjs.com/) (`nub run`, `nubx`, `nub install`, `nub` / `nub
 
 GitHub issues tracked via the `gh` CLI. See `.agents/docs/issue-tracker.md`.
 
-File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
+File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Ideas and RFCs that a maintainer hasn't decided to do yet go in GitHub Discussions instead: see "Issue or discussion?" in `.agents/docs/issue-tracker.md`. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
 
 ### Pull requests
 

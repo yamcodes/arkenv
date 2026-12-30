@@ -71,7 +71,7 @@ Show counts and a one-line summary per issue. Let the maintainer pick.
 
 1. **Gather context.** Read the full issue (body, comments, labels, reporter, dates). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Check `docs/adr/` (and related closed issues) for prior rejections that resemble this issue — **do not** look for or create a root `.out-of-scope/` directory in this repo (see [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
 
-2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the issue. Wait for direction.
+2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the issue. If it's an idea no maintainer has decided on, recommend moving it to Discussions instead of a state role (see "Issue or discussion?" in `.agents/docs/issue-tracker.md`). Wait for direction.
 
 3. **Reproduce (bugs only).** Before any grilling, attempt reproduction: read the reporter's steps, trace the relevant code, run tests or commands. Report what happened - successful repro with code path, failed repro, or insufficient detail (a strong `needs-info` signal). A confirmed repro makes a much stronger agent brief.
 
