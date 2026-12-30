@@ -47,7 +47,7 @@ These skills are intended for users of ArkEnv to improve their development exper
   - **improve-codebase-architecture**: `securityLevel: "strict"` in `HTML-REPORT.md`. Upstream uses `"loose"`, which lets text from the repo render as HTML in the report.
   - **launch**: remove `evals/`. In `references/site-launch-qa.md`, the Verified Partner note names the upstream repository instead of "this repository".
   - **social**: remove `evals/`, `references/reverse-engineering.md`, and the Telegram section of `references/platforms.md` (skills.sh flags its links as phishing), plus every mention of them. In `SKILL.md`, the Magister note names Corey Haines. Links to `tools/` are full upstream URLs.
-  - **triage**: never replace it with the upstream version. It has ArkEnv rules for `blocked`, `meta`, and rejections in `docs/adr/`.
+  - **triage**: never replace it with the upstream version. It has ArkEnv rules for `blocked`, `meta`, undecided ideas, and rejections in `docs/adr/`.
 </details>
 
 ## Installation
