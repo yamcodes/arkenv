@@ -131,7 +131,7 @@ test("names from the path, with a prefix and overrides", () => {
 						callbackURL: "string",
 						s3Bucket: "string",
 					},
-					{ prefix: "PG", names: { url: "DATABASE_URL" } },
+					{ prefix: "PG_", names: { url: "DATABASE_URL" } },
 				),
 			},
 			{ env },
@@ -140,11 +140,24 @@ test("names from the path, with a prefix and overrides", () => {
 	);
 });
 
+test("the prefix is used as written", () => {
+	assert.deepEqual(
+		arkenv(
+			{
+				pg: group({ host: "string" }, { prefix: "PG" }),
+				stripe: group({ secretKey: "string" }, { prefix: "STRIPE__" }),
+			},
+			{ env: { PGHOST: "h", STRIPE__SECRET_KEY: "k" } },
+		),
+		{ pg: { host: "h" }, stripe: { secretKey: "k" } },
+	);
+});
+
 test("the same shape in two groups", () => {
 	const shape = { url: "string" } as const;
 	assert.deepEqual(
 		arkenv(
-			{ main: group(shape), replica: group(shape, { prefix: "DB2" }) },
+			{ main: group(shape), replica: group(shape, { prefix: "DB2_" }) },
 			{ env: { MAIN_URL: "1", DB2_URL: "2" } },
 		),
 		{ main: { url: "1" }, replica: { url: "2" } },

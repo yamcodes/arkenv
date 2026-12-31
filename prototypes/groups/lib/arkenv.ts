@@ -14,7 +14,7 @@ type Key<K> = K extends `${infer Name}?` ? Name : K;
 type KeysOf<T> = T extends unknown ? keyof T & string : never;
 
 type GroupOptions<Keys extends string> = {
-	/** What the variable names start with. Defaults to the group's key: `stripe` gives `STRIPE`. */
+	/** Exactly what the variable names start with. Defaults to the group's key: `stripe` gives `STRIPE_`. */
 	prefix?: string;
 	/** Full variable names, for the ones that don't follow the pattern. The prefix isn't added. */
 	names?: { [K in Keys]?: string };
@@ -62,10 +62,10 @@ type Variable = { name: string; path: string; key: string; renamed: boolean };
 
 /** Give a group's schema the full variable names, so errors and redaction use them. */
 function expand(groupKey: string, { def, options }: Group) {
-	const { prefix = toEnvName(groupKey), names = {} } = options;
+	const { prefix = `${toEnvName(groupKey)}_`, names = {} } = options;
 	const variables = new Map<string, Variable>();
 	const nameOf = (key: string) => {
-		const name = names[key] ?? `${prefix}_${toEnvName(key)}`;
+		const name = names[key] ?? `${prefix}${toEnvName(key)}`;
 		const other = variables.get(name);
 		if (other && other.key !== key)
 			throw sameName(name, other.path, `${groupKey}.${key}`);
