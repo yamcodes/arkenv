@@ -12,11 +12,11 @@ const stripe = type({
 
 // Pick one
 const storage = type({
-	STORAGE: "'s3'",
-	S3_BUCKET: "string",
-	S3_REGION: "string = 'eu-west-1'",
+	STORAGE_TYPE: "'s3'",
+	STORAGE_BUCKET: "string",
+	STORAGE_REGION: "string = 'eu-west-1'",
 }).or({
-	STORAGE: "'local'",
+	STORAGE_TYPE: "'local'",
 	STORAGE_DIR: "string",
 });
 
@@ -28,6 +28,6 @@ if (env.STRIPE_SECRET_KEY) {
 	env.STRIPE_WEBHOOK_SECRET.length; // string
 }
 
-if (env.STORAGE === "s3") {
-	env.S3_BUCKET.length; // STORAGE_DIR doesn't exist here
+if (env.STORAGE_TYPE === "s3") {
+	env.STORAGE_BUCKET.length; // STORAGE_DIR doesn't exist here
 }

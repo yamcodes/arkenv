@@ -4,30 +4,39 @@ import arkenv, { group, type } from "../lib/arkenv";
 export const env = arkenv({
 	PORT: "number.port = 3000",
 
+	// Names come from the path, and `names` overrides one
+	db: group(
+		{
+			url: "string.url", // DATABASE_URL
+			poolSize: "number = 10", // DB_POOL_SIZE
+		},
+		{ names: { url: "DATABASE_URL" } },
+	),
+
 	// All or none, because of the `?`
 	"stripe?": group({
-		STRIPE_SECRET_KEY: "string",
-		STRIPE_WEBHOOK_SECRET: "string",
+		secretKey: "string", // STRIPE_SECRET_KEY
+		webhookSecret: "string", // STRIPE_WEBHOOK_SECRET
 	}),
 
 	// Pick one
 	storage: group(
 		type({
-			STORAGE: "'s3'",
-			S3_BUCKET: "string",
-			S3_REGION: "string = 'eu-west-1'",
+			type: "'s3'", // STORAGE_TYPE
+			bucket: "string", // STORAGE_BUCKET
+			region: "string = 'eu-west-1'", // STORAGE_REGION
 		}).or({
-			STORAGE: "'local'",
-			STORAGE_DIR: "string",
+			type: "'local'",
+			dir: "string", // STORAGE_DIR
 		}),
 	),
 });
 
 const startStripe = (keys: NonNullable<typeof env.stripe>) =>
-	keys.STRIPE_WEBHOOK_SECRET.length;
+	keys.webhookSecret.length;
 
 if (env.stripe) startStripe(env.stripe); // one check, passed as a whole
 
-if (env.storage.STORAGE === "s3") {
-	env.storage.S3_BUCKET.length; // STORAGE_DIR doesn't exist here
+if (env.storage.type === "s3") {
+	env.storage.bucket.length; // `dir` doesn't exist here
 }

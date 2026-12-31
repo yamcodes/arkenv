@@ -15,20 +15,22 @@ const app = (env: Record<string, string>) =>
 		{
 			PORT: "number = 3000",
 			"stripe?": group({
-				STRIPE_KEY: "string",
-				STRIPE_HOOK: "string",
-				STRIPE_LIMIT: "number = 5",
+				secretKey: "string",
+				webhookSecret: "string",
+				limit: "number = 5",
+				"note?": "string",
 			}),
 			storage: group(
-				type({ STORAGE: "'s3'", S3_BUCKET: "string", S3_PARTS: "number" }).or({
-					STORAGE: "'local'",
-					STORAGE_DIR: "string",
+				type({ type: "'s3'", bucket: "string", parts: "number" }).or({
+					type: "'local'",
+					dir: "string",
 				}),
+				{ names: { bucket: "S3_BUCKET" } },
 			),
 		},
 		{ env },
 	);
-const local = { STORAGE: "local", STORAGE_DIR: "/d" };
+const local = { STORAGE_TYPE: "local", STORAGE_DIR: "/d" };
 
 const messages = (run: () => unknown) => {
 	try {
@@ -45,91 +47,146 @@ const messages = (run: () => unknown) => {
 test("types", () => {
 	type Env = ReturnType<typeof app>;
 	typed<Equal<Env["PORT"], number>>();
-	typed<Equal<NonNullable<Env["stripe"]>["STRIPE_LIMIT"], number>>();
+	typed<Equal<NonNullable<Env["stripe"]>["limit"], number>>();
 	typed<Equal<undefined extends Env["stripe"] ? true : false, true>>();
 	const { storage } = app(local);
-	if (storage.STORAGE === "s3") typed<Equal<typeof storage.S3_PARTS, number>>();
-	else typed<Equal<typeof storage.STORAGE_DIR, string>>();
+	if (storage.type === "s3") typed<Equal<typeof storage.parts, number>>();
+	else typed<Equal<typeof storage.dir, string>>();
+	const badType = { a: "strin" } as const;
 	// @ts-expect-error not a type ArkType knows
-	assert.throws(() => group({ A: "strin" }));
+	group(badType);
+	const badName = { names: { nope: "X" } };
+	// @ts-expect-error not a key of the group
+	group({ "url?": "string" }, badName);
+	group({ "url?": "string" }, { names: { url: "X" } });
 });
 
 test("an optional group that isn't set", () => {
-	assert.deepEqual(app(local), { PORT: 3000, storage: local });
+	assert.deepEqual(app(local), {
+		PORT: 3000,
+		storage: { type: "local", dir: "/d" },
+	});
 });
 
 test("a complete group, coerced and with a default", () => {
 	assert.deepEqual(
-		app({ ...local, STRIPE_KEY: "k", STRIPE_HOOK: "h", PORT: "1" }),
+		app({
+			...local,
+			STRIPE_SECRET_KEY: "k",
+			STRIPE_WEBHOOK_SECRET: "h",
+			PORT: "1",
+		}),
 		{
 			PORT: 1,
-			stripe: { STRIPE_KEY: "k", STRIPE_HOOK: "h", STRIPE_LIMIT: 5 },
-			storage: local,
+			stripe: { secretKey: "k", webhookSecret: "h", limit: 5 },
+			storage: { type: "local", dir: "/d" },
 		},
 	);
 });
 
-test("half a group, reported with the other errors", () => {
+test("half a group, reported with the other errors and both names", () => {
 	assert.deepEqual(
-		messages(() => app({ ...local, STRIPE_KEY: "k", PORT: "x" })),
+		messages(() => app({ ...local, STRIPE_SECRET_KEY: "k", PORT: "x" })),
 		[
 			"PORT must be a number (was a string)",
-			"STRIPE_HOOK must be a string (was missing), needed because STRIPE_KEY is set",
+			"STRIPE_WEBHOOK_SECRET must be a string (was missing), needed because STRIPE_SECRET_KEY is set → env.stripe.webhookSecret",
 		],
 	);
 });
 
 test("pick one", () => {
 	assert.deepEqual(
-		app({ STORAGE: "s3", S3_BUCKET: "b", S3_PARTS: "2" }).storage,
+		app({ STORAGE_TYPE: "s3", S3_BUCKET: "b", STORAGE_PARTS: "2" }).storage,
 		{
-			STORAGE: "s3",
-			S3_BUCKET: "b",
-			S3_PARTS: 2,
+			type: "s3",
+			bucket: "b",
+			parts: 2,
 		},
 	);
 	assert.deepEqual(
-		messages(() => app({ STORAGE: "s3", S3_PARTS: "2" })),
-		["S3_BUCKET must be a string (was missing)"],
+		messages(() => app({ STORAGE_TYPE: "s3", STORAGE_PARTS: "2" })),
+		["S3_BUCKET must be a string (was missing) → env.storage.bucket"],
 	);
 	assert.match(
-		messages(() => app({ STORAGE: "ftp" }))[0],
-		/^STORAGE must be "(s3|local)" or/,
+		messages(() => app({ STORAGE_TYPE: "ftp" }))[0],
+		/^STORAGE_TYPE must be "(s3|local)" or/,
 	);
-	assert.match(messages(() => app({}))[0], /^STORAGE must be .*missing/);
+	assert.match(messages(() => app({}))[0], /^STORAGE_TYPE must be .*missing/);
 });
 
-test("a rule for production only", () => {
-	const run = (env: Record<string, string>) =>
+test("names from the path, with a prefix and overrides", () => {
+	const env = {
+		PG_POOL_SIZE: "3",
+		PG_CALLBACK_URL: "c",
+		DATABASE_URL: "u",
+		PG_S3_BUCKET: "b",
+	};
+	assert.deepEqual(
 		arkenv(
 			{
-				monitoring: group(
-					type({ NODE_ENV: "'production'", SENTRY_DSN: "string.url" }).or({
-						NODE_ENV: "'development'",
-						"SENTRY_DSN?": "string.url",
-					}),
+				db: group(
+					{
+						url: "string",
+						poolSize: "number",
+						callbackURL: "string",
+						s3Bucket: "string",
+					},
+					{ prefix: "PG", names: { url: "DATABASE_URL" } },
 				),
 			},
 			{ env },
-		);
-	assert.deepEqual(run({ NODE_ENV: "development" }).monitoring, {
-		NODE_ENV: "development",
-	});
-	assert.match(
-		messages(() => run({ NODE_ENV: "production" }))[0],
-		/^SENTRY_DSN must be .*missing/,
+		),
+		{ db: { url: "u", poolSize: 3, callbackURL: "c", s3Bucket: "b" } },
 	);
 });
 
-test("secrets stay hidden", () => {
+test("the same shape in two groups", () => {
+	const shape = { url: "string" } as const;
+	assert.deepEqual(
+		arkenv(
+			{ main: group(shape), replica: group(shape, { prefix: "DB2" }) },
+			{ env: { MAIN_URL: "1", DB2_URL: "2" } },
+		),
+		{ main: { url: "1" }, replica: { url: "2" } },
+	);
+});
+
+test("two values that read the same variable", () => {
+	assert.throws(
+		() =>
+			arkenv({ DB_URL: "string", db: group({ url: "string" }) }, { env: {} }),
+		/env\.DB_URL and env\.db\.url both read DB_URL/,
+	);
+	assert.throws(
+		() =>
+			arkenv(
+				{ db: group({ apiKey: "string", api_key: "string" }) },
+				{ env: {} },
+			),
+		/env\.db\.apiKey and env\.db\.api_key both read DB_API_KEY/,
+	);
+	// On purpose, by name
+	assert.deepEqual(
+		arkenv(
+			{
+				AWS_REGION: "string",
+				s3: group({ region: "string" }, { names: { region: "AWS_REGION" } }),
+			},
+			{ env: { AWS_REGION: "eu" } },
+		),
+		{ AWS_REGION: "eu", s3: { region: "eu" } },
+	);
+});
+
+test("secrets stay hidden, also when only the variable name says so", () => {
 	const text = messages(() =>
 		arkenv(
-			{ "api?": group({ API_KEY: "string.url", API_URL: "string" }) },
-			{ env: { API_KEY: "hunter2" } },
+			{ secrets: group({ value: "string.url" }) },
+			{ env: { SECRETS_VALUE: "hunter2" } },
 		),
 	).join("\n");
 	assert.doesNotMatch(text, /hunter2/);
-	assert.match(text, /API_KEY .*REDACTED/);
+	assert.match(text, /SECRETS_VALUE .*REDACTED/);
 });
 
 test("plain objects still mean JSON in one variable", () => {
