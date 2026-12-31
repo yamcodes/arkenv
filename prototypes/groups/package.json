@@ -5,7 +5,7 @@
 	"scripts": {
 		"start": "tsx --env-file=.env try-me.ts",
 		"dev": "tsx watch --env-file=.env try-me.ts",
-		"test": "tsx --test test.ts sections/test.ts",
+		"test": "tsx --test test.ts sections/test.ts flat/test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

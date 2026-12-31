@@ -8,6 +8,7 @@ A rough prototype, not a planned feature. It adds one function, `group()`, to th
 | `examples/groups.ts` | The same rules with `group()` |
 | `use-cases/` | The same small apps with and without `group()`. Run them all with `npx tsx use-cases/run.ts` |
 | `sections/` | Newer designs without a new function, tested with ArkType, Zod and Valibot. See `docs/design/env-sections.md` |
+| `flat/` | The newest design: `allOrNone` prefixes, with a flat `env`. See `docs/design/all-or-none.md` |
 | `lib/arkenv.ts` | The prototype, built on the published `@arkenv/core` |
 
 To try it:
