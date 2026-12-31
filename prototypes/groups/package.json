@@ -1,0 +1,23 @@
+{
+	"name": "arkenv-groups-prototype",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "tsx --env-file=.env try-me.ts",
+		"dev": "tsx watch --env-file=.env try-me.ts",
+		"test": "tsx --test test.ts",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@arkenv/core": "^1.0.4",
+		"arktype": "^3.0.0"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.5",
+		"tsx": "^4.20.5",
+		"typescript": "^5.9.0"
+	},
+	"stackblitz": {
+		"startCommand": "cp .env.example .env && npm install && npm run dev"
+	}
+}
