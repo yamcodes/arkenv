@@ -84,10 +84,10 @@ your app wants:
 import arkenv from "@arkenv/core";
 
 export const env = arkenv({
-	NODE_ENV: "'development' | 'production' | 'test' = 'development'",
-	PORT: "number.port = 3000",
-	DATABASE_URL: "string.url",
-	DATABASE_POOL_SIZE: "number.integer = 10",
+  NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+  PORT: "number.port = 3000",
+  DATABASE_URL: "string.url",
+  DATABASE_POOL_SIZE: "number.integer = 10",
 });
 
 // @filename: config.ts
@@ -95,12 +95,12 @@ export const env = arkenv({
 import { env } from "./env";
 
 export const config = {
-	port: env.PORT,
-	isProduction: env.NODE_ENV === "production",
-	db: {
-		url: env.DATABASE_URL,
-		poolSize: env.DATABASE_POOL_SIZE,
-	},
+  port: env.PORT,
+  isProduction: env.NODE_ENV === "production",
+  db: {
+    url: env.DATABASE_URL,
+    poolSize: env.DATABASE_POOL_SIZE,
+  },
 };
 
 config.db.poolSize;
@@ -129,8 +129,8 @@ are strings:
 import arkenv from "@arkenv/core";
 
 export const env = arkenv({
-	"SMTP_HOST?": "string",
-	"SMTP_PASS?": "string",
+  "SMTP_HOST?": "string",
+  "SMTP_PASS?": "string",
 });
 
 // @filename: config.ts
@@ -138,19 +138,19 @@ export const env = arkenv({
 import { env } from "./env";
 
 if (Boolean(env.SMTP_HOST) !== Boolean(env.SMTP_PASS)) {
-	throw new Error("Set both SMTP_HOST and SMTP_PASS, or neither");
+  throw new Error("Set both SMTP_HOST and SMTP_PASS, or neither");
 }
 
 export const config = {
-	smtp:
-		env.SMTP_HOST && env.SMTP_PASS
-			? { host: env.SMTP_HOST, pass: env.SMTP_PASS }
-			: undefined,
+  smtp:
+    env.SMTP_HOST && env.SMTP_PASS
+      ? { host: env.SMTP_HOST, pass: env.SMTP_PASS }
+      : undefined,
 };
 
 if (config.smtp) {
-	config.smtp.host;
-	//          ^?
+  config.smtp.host;
+  //          ^?
 }
 ```
 
