@@ -374,10 +374,10 @@ export class CheckUseCase {
 			const diagnostics: Diagnostic[] = issues.map((issue) => {
 				const isMissing =
 					issue.code === "MISSING_VARIABLE" || issue.received === undefined;
+				// A nested issue has a path like CONFIG.port
+				const envKey = issue.path.split(/[.[]/)[0] ?? issue.path;
 				const targetFile =
-					(isMissing ? undefined : envFileByKey.get(issue.path)) ??
-					lastEnvFile ??
-					suggestedEnvFile;
+					envFileByKey.get(envKey) ?? lastEnvFile ?? suggestedEnvFile;
 				const code = isMissing
 					? PROTOCOL_ERROR_CODES.ENV_MISSING_VARIABLE
 					: PROTOCOL_ERROR_CODES.ENV_INVALID_VALUE;

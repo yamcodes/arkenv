@@ -575,12 +575,13 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 			files: Record<string, string>,
 			envFiles: string[],
 			shellPort?: string,
+			schema = `{ PORT: "number" }`,
 		) {
 			(logger as any).options.isJson = true;
 			const envPath = path.join(tempDir, "env.ts");
 			await fs.writeFile(
 				envPath,
-				`import { arkenv } from "@arkenv/core";\nexport const env = arkenv({ PORT: "number" });\n`,
+				`import { arkenv } from "@arkenv/core";\nexport const env = arkenv(${schema});\n`,
 			);
 			for (const [name, content] of Object.entries(files)) {
 				await fs.writeFile(path.join(tempDir, name), content);
@@ -649,6 +650,23 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 					label: `Set PORT in ${expected}`,
 					where: { path: expected },
 					meta: { targetFile: expected },
+				},
+			]);
+		});
+
+		it("suggests the file that sets an object with an invalid property", async () => {
+			const envelope = await check(
+				{ ".env.first": 'CONFIG={"port":"abc"}\n', ".env.second": "OTHER=1\n" },
+				[".env.first", ".env.second"],
+				undefined,
+				`{ CONFIG: { port: "number" } }`,
+			);
+
+			expect(envelope.nextActions).toMatchObject([
+				{
+					label: "Set CONFIG.port in .env.first",
+					where: { path: ".env.first" },
+					meta: { targetFile: ".env.first" },
 				},
 			]);
 		});
