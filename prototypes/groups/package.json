@@ -5,12 +5,16 @@
 	"scripts": {
 		"start": "tsx --env-file=.env try-me.ts",
 		"dev": "tsx watch --env-file=.env try-me.ts",
-		"test": "tsx --test test.ts",
+		"test": "tsx --test test.ts sections/test.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@arkenv/core": "^1.0.4",
-		"arktype": "^3.0.0"
+		"@arkenv/standard": "^1.0.4",
+		"@valibot/to-json-schema": "^1.8.1",
+		"arktype": "^3.0.0",
+		"valibot": "^1.6.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.5",

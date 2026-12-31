@@ -7,6 +7,7 @@ A rough prototype, not a planned feature. It adds one function, `group()`, to th
 | `examples/today.ts` | "All or none" and "pick one" in plain ArkEnv 1.0 |
 | `examples/groups.ts` | The same rules with `group()` |
 | `use-cases/` | The same small apps with and without `group()`. Run them all with `npx tsx use-cases/run.ts` |
+| `sections/` | Newer designs without a new function, tested with ArkType, Zod and Valibot. See `docs/design/env-sections.md` |
 | `lib/arkenv.ts` | The prototype, built on the published `@arkenv/core` |
 
 To try it:
