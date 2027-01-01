@@ -384,101 +384,98 @@ describe("Executor", () => {
 			config: null,
 			wrapped: false,
 		},
-	] as const)("reports the Next.js wrapping step correctly for a copied example with $name", async ({
-		example,
-		validator,
-		config,
-		wrapped,
-	}) => {
-		const targetDir = path.resolve("/some/parent/next-app");
-		const configPath = path.join(targetDir, "next.config.ts");
-		const files = [
-			"package.json",
-			"env.ts",
-			...(config ? ["next.config.ts"] : []),
-		];
-		vi.mocked(fsp.readdir)
-			.mockResolvedValueOnce(files as never)
-			.mockResolvedValueOnce(files as never);
-		const plan: ScaffoldingPlan = {
-			cwd: "/some/parent",
-			files: [],
-			metadata: {
-				framework: "nextjs",
-				validator,
-				packageManager: "npm",
-				mode: "new",
-			},
-			clone: {
-				repository: "https://github.com/yamcodes/arkenv.git",
-				example,
-				targetName: "next-app",
-				targetDir,
-			},
-		};
-		await vi.mocked(mockWorkspace.findNextjsConfig).withImplementation(
-			async () => (config ? configPath : null),
-			() =>
-				vi.mocked(mockWorkspace.readFile).withImplementation(
-					async (file) =>
-						file === configPath && config ? config : '{"name":"example"}',
-					() => executor.execute(plan),
-				),
-		);
+	] as const)(
+		"reports the Next.js wrapping step correctly for a copied example with $name",
+		async ({ example, validator, config, wrapped }) => {
+			const targetDir = path.resolve("/some/parent/next-app");
+			const configPath = path.join(targetDir, "next.config.ts");
+			const files = [
+				"package.json",
+				"env.ts",
+				...(config ? ["next.config.ts"] : []),
+			];
+			vi.mocked(fsp.readdir)
+				.mockResolvedValueOnce(files as never)
+				.mockResolvedValueOnce(files as never);
+			const plan: ScaffoldingPlan = {
+				cwd: "/some/parent",
+				files: [],
+				metadata: {
+					framework: "nextjs",
+					validator,
+					packageManager: "npm",
+					mode: "new",
+				},
+				clone: {
+					repository: "https://github.com/yamcodes/arkenv.git",
+					example,
+					targetName: "next-app",
+					targetDir,
+				},
+			};
+			await vi.mocked(mockWorkspace.findNextjsConfig).withImplementation(
+				async () => (config ? configPath : null),
+				() =>
+					vi.mocked(mockWorkspace.readFile).withImplementation(
+						async (file) =>
+							file === configPath && config ? config : '{"name":"example"}',
+						() => executor.execute(plan),
+					),
+			);
 
-		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
-		expect(noteMessage).toContain("1. Check");
-		if (wrapped) {
-			expect(noteMessage).not.toContain("Wrap your Next.js config");
-			expect(noteMessage).toContain("2. Import and use");
-			expect(noteMessage).toContain("3. (Recommended) Install the AI skill");
-		} else {
-			expect(noteMessage).toContain("2. Wrap your Next.js config");
-			expect(noteMessage).toContain("3. Import and use");
-			expect(noteMessage).toContain("4. (Recommended) Install the AI skill");
-		}
-		expect(mockWorkspace.writeFile).not.toHaveBeenCalledWith(
-			configPath,
-			expect.any(String),
-		);
-	});
+			const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+			expect(noteMessage).toContain("1. Check");
+			if (wrapped) {
+				expect(noteMessage).not.toContain("Wrap your Next.js config");
+				expect(noteMessage).toContain("2. Import and use");
+				expect(noteMessage).toContain("3. (Recommended) Install the AI skill");
+			} else {
+				expect(noteMessage).toContain("2. Wrap your Next.js config");
+				expect(noteMessage).toContain("3. Import and use");
+				expect(noteMessage).toContain("4. (Recommended) Install the AI skill");
+			}
+			expect(mockWorkspace.writeFile).not.toHaveBeenCalledWith(
+				configPath,
+				expect.any(String),
+			);
+		},
+	);
 
 	it.each([
 		{ packageManager: "pnpm", inExample: true, removed: false },
 		{ packageManager: "nub", inExample: true, removed: true },
 		{ packageManager: "nub", inExample: false, removed: false },
-	] as const)("handles an example's pnpm-workspace.yaml: $packageManager, in example: $inExample", async ({
-		packageManager,
-		inExample,
-		removed,
-	}) => {
-		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
-			JSON.stringify({ name: "old-name" }),
-		);
-		vi.mocked(fsp.readdir).mockResolvedValue(
-			(inExample
-				? ["package.json", "pnpm-workspace.yaml"]
-				: ["package.json"]) as never,
-		);
+	] as const)(
+		"handles an example's pnpm-workspace.yaml: $packageManager, in example: $inExample",
+		async ({ packageManager, inExample, removed }) => {
+			vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+				JSON.stringify({ name: "old-name" }),
+			);
+			vi.mocked(fsp.readdir).mockResolvedValue(
+				(inExample
+					? ["package.json", "pnpm-workspace.yaml"]
+					: ["package.json"]) as never,
+			);
 
-		await executor.execute({
-			...defaultPlan,
-			metadata: { ...defaultPlan.metadata, mode: "new", packageManager },
-			clone: {
-				repository: "https://github.com/yamcodes/arkenv.git",
-				example: "basic",
-				targetName: "my-project",
-				targetDir: "/some/parent/my-project",
-			},
-		});
+			await executor.execute({
+				...defaultPlan,
+				metadata: { ...defaultPlan.metadata, mode: "new", packageManager },
+				clone: {
+					repository: "https://github.com/yamcodes/arkenv.git",
+					example: "basic",
+					targetName: "my-project",
+					targetDir: "/some/parent/my-project",
+				},
+			});
 
-		const removedPaths = vi.mocked(fsp.rm).mock.calls.map(([file]) => file);
-		expect(
-			removedPaths.includes(
-				path.join("/some/parent/my-project", "pnpm-workspace.yaml"),
-			),
-		).toBe(removed);
-	});
+			const removedPaths = vi.mocked(fsp.rm).mock.calls.map(([file]) => file);
+			expect(
+				removedPaths.includes(
+					path.join("/some/parent/my-project", "pnpm-workspace.yaml"),
+				),
+			).toBe(removed);
+		},
+	);
 
 	it("lets a cloned example install older ArkEnv versions of the same major", async () => {
 		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
@@ -620,47 +617,50 @@ describe("Executor", () => {
 			["rsbuild", "Rsbuild", "@arkenv/rsbuild-plugin"],
 			["nextjs", "Nextjs", "@arkenv/nextjs/config"],
 			["nuxt", "Nuxt", "@arkenv/nuxt/module"],
-		] as const)("reports a %s config it could not edit or find", async (framework, name, plugin) => {
-			const find = vi.mocked(mockWorkspace[`find${name}Config`]);
-			const bootstrap = vi.mocked(mockWorkspace[`bootstrap${name}Config`]);
-			const file = `${name.toLowerCase()}.config.mjs`;
-			find.mockResolvedValueOnce(path.resolve("/app/web", file));
-			bootstrap.mockResolvedValueOnce(failed);
+		] as const)(
+			"reports a %s config it could not edit or find",
+			async (framework, name, plugin) => {
+				const find = vi.mocked(mockWorkspace[`find${name}Config`]);
+				const bootstrap = vi.mocked(mockWorkspace[`bootstrap${name}Config`]);
+				const file = `${name.toLowerCase()}.config.mjs`;
+				find.mockResolvedValueOnce(path.resolve("/app/web", file));
+				bootstrap.mockResolvedValueOnce(failed);
 
-			await executor.execute(planFor(framework));
+				await executor.execute(planFor(framework));
 
-			const where = { path: `web/${file}` };
-			expect(reported()).toEqual([
-				{
-					code: "CLI.PLUGIN_NOT_REGISTERED",
-					severity: "warn",
-					summary: `Could not add ${plugin} to web/${file}.`,
-					why: error,
-					where,
-					meta: { framework, plugin },
-					nextActions: [
-						{
-							kind: "edit-file",
-							label: expect.stringContaining(`"${plugin}"`),
-							where,
-						},
-					],
-				},
-			]);
+				const where = { path: `web/${file}` };
+				expect(reported()).toEqual([
+					{
+						code: "CLI.PLUGIN_NOT_REGISTERED",
+						severity: "warn",
+						summary: `Could not add ${plugin} to web/${file}.`,
+						why: error,
+						where,
+						meta: { framework, plugin },
+						nextActions: [
+							{
+								kind: "edit-file",
+								label: expect.stringContaining(`"${plugin}"`),
+								where,
+							},
+						],
+					},
+				]);
 
-			vi.mocked(mockReporter.finish).mockClear();
-			find.mockResolvedValueOnce(null);
+				vi.mocked(mockReporter.finish).mockClear();
+				find.mockResolvedValueOnce(null);
 
-			await executor.execute(planFor(framework));
+				await executor.execute(planFor(framework));
 
-			expect(reported()).toMatchObject([
-				{
-					code: "CLI.PLUGIN_NOT_REGISTERED",
-					summary: expect.stringContaining("config found"),
-					where: { path: expect.stringMatching(/^\w+\.config\.ts$/) },
-				},
-			]);
-		});
+				expect(reported()).toMatchObject([
+					{
+						code: "CLI.PLUGIN_NOT_REGISTERED",
+						summary: expect.stringContaining("config found"),
+						where: { path: expect.stringMatching(/^\w+\.config\.ts$/) },
+					},
+				]);
+			},
+		);
 
 		it("names the standard entry for Zod", async () => {
 			vi.mocked(mockWorkspace.bootstrapViteConfig).mockResolvedValueOnce(
@@ -677,32 +677,35 @@ describe("Executor", () => {
 		it.each([
 			["arktype", "@arkenv/bun-plugin"],
 			["zod", "@arkenv/bun-plugin/standard"],
-		] as const)("reports where a Bun project with %s needs the plugin", async (validator, plugin) => {
-			vi.mocked(mockWorkspace.findMissingBunPlugins).mockResolvedValueOnce([
-				{ feature: "serve", path: path.resolve("/app/bunfig.toml") },
-				{ feature: "build", path: path.resolve("/app/bin/build.ts") },
-				{ feature: "build" },
-			]);
+		] as const)(
+			"reports where a Bun project with %s needs the plugin",
+			async (validator, plugin) => {
+				vi.mocked(mockWorkspace.findMissingBunPlugins).mockResolvedValueOnce([
+					{ feature: "serve", path: path.resolve("/app/bunfig.toml") },
+					{ feature: "build", path: path.resolve("/app/bin/build.ts") },
+					{ feature: "build" },
+				]);
 
-			await executor.execute(planFor("bun-fullstack", validator));
+				await executor.execute(planFor("bun-fullstack", validator));
 
-			expect(reported()?.flatMap((d) => d.nextActions)).toEqual([
-				{
-					kind: "edit-file",
-					label: expect.stringContaining(`"${plugin}"`),
-					where: { path: "bunfig.toml" },
-				},
-				{
-					kind: "edit-file",
-					label: expect.stringContaining(`"${plugin}"`),
-					where: { path: "bin/build.ts" },
-				},
-				{
-					kind: "edit-file",
-					label: expect.stringContaining(`"${plugin}"`),
-				},
-			]);
-		});
+				expect(reported()?.flatMap((d) => d.nextActions)).toEqual([
+					{
+						kind: "edit-file",
+						label: expect.stringContaining(`"${plugin}"`),
+						where: { path: "bunfig.toml" },
+					},
+					{
+						kind: "edit-file",
+						label: expect.stringContaining(`"${plugin}"`),
+						where: { path: "bin/build.ts" },
+					},
+					{
+						kind: "edit-file",
+						label: expect.stringContaining(`"${plugin}"`),
+					},
+				]);
+			},
+		);
 
 		it("reports a tsconfig.json it could not update", async () => {
 			vi.mocked(mockWorkspace.updateTsConfigToStrict).mockResolvedValueOnce({

@@ -21,12 +21,7 @@ type AxeScanOptions = {
 };
 
 type ImpactLevel =
-	| "critical"
-	| "serious"
-	| "moderate"
-	| "minor"
-	| null
-	| undefined;
+	"critical" | "serious" | "moderate" | "minor" | null | undefined;
 
 /**
  * Format violation details for error messages

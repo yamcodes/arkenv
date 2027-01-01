@@ -67,23 +67,28 @@ describe("validators templates", () => {
 			["arktype", "'development' | 'production' | 'test' = 'development'"],
 			["zod", '.default("development")'],
 			["valibot", '"test"]), "development")'],
-		] as const)("defaults a detected NODE_ENV with %s", (validator, expected) => {
-			for (const framework of [
-				"vanilla",
-				"vite",
-				"rsbuild",
-				"bun-fullstack",
-			] as const) {
-				const template = getSimpleTemplate({
-					validator,
-					framework,
-					path: "src/env.ts",
-					envKeys: ["NODE_ENV", "API_KEY"],
-				});
-				const line = template.split("\n").find((l) => l.includes("NODE_ENV:"));
-				expect.soft(line, framework).toContain(expected);
-			}
-		});
+		] as const)(
+			"defaults a detected NODE_ENV with %s",
+			(validator, expected) => {
+				for (const framework of [
+					"vanilla",
+					"vite",
+					"rsbuild",
+					"bun-fullstack",
+				] as const) {
+					const template = getSimpleTemplate({
+						validator,
+						framework,
+						path: "src/env.ts",
+						envKeys: ["NODE_ENV", "API_KEY"],
+					});
+					const line = template
+						.split("\n")
+						.find((l) => l.includes("NODE_ENV:"));
+					expect.soft(line, framework).toContain(expected);
+				}
+			},
+		);
 
 		it("returns nextjs template with defaults", () => {
 			const options = {

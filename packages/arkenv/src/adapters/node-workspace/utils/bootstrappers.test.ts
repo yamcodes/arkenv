@@ -812,15 +812,12 @@ describe("bootstrappers", () => {
 			from: "@rsbuild/core",
 			pluginImport: 'import { arkenvPlugin } from "@arkenv/rsbuild-plugin";',
 		},
-	])("$framework config exported through a variable", ({
-		framework,
-		transform,
-		from,
-		pluginImport,
-	}) => {
-		it("adds the plugin to a defineConfig() call", () => {
-			const result = transform({
-				code: dedent`
+	])(
+		"$framework config exported through a variable",
+		({ framework, transform, from, pluginImport }) => {
+			it("adds the plugin to a defineConfig() call", () => {
+				const result = transform({
+					code: dedent`
 					import { defineConfig } from "${from}";
 
 					const config = defineConfig({
@@ -830,56 +827,57 @@ describe("bootstrappers", () => {
 
 					export default config;
 				`,
+				});
+
+				expect(result.code).toContain(pluginImport);
+				expect(result.code).toContain(
+					"const config = defineConfig({\n  resolve: { tsconfigPaths: true },\n",
+				);
+				// Whether the array stays on one line is up to the code printer.
+				expect(result.code).toMatch(
+					/plugins: \[\s*react\(\),\s*arkenvPlugin\(\),?\s*\]/,
+				);
+				expect(result.code).toContain("export default config;");
+				expect(transform({ code: result.code ?? "" })).toEqual({
+					success: true,
+					updated: false,
+				});
 			});
 
-			expect(result.code).toContain(pluginImport);
-			expect(result.code).toContain(
-				"const config = defineConfig({\n  resolve: { tsconfigPaths: true },\n",
-			);
-			// Whether the array stays on one line is up to the code printer.
-			expect(result.code).toMatch(
-				/plugins: \[\s*react\(\),\s*arkenvPlugin\(\),?\s*\]/,
-			);
-			expect(result.code).toContain("export default config;");
-			expect(transform({ code: result.code ?? "" })).toEqual({
-				success: true,
-				updated: false,
-			});
-		});
+			it("adds the plugin to a plain object", () => {
+				const result = transform({
+					code: "const config = { plugins: [] };\nexport default config;\n",
+				});
 
-		it("adds the plugin to a plain object", () => {
-			const result = transform({
-				code: "const config = { plugins: [] };\nexport default config;\n",
+				expect(result.code).toBe(
+					`${pluginImport}\nconst config = { plugins: [arkenvPlugin()] };\nexport default config;\n`,
+				);
 			});
 
-			expect(result.code).toBe(
-				`${pluginImport}\nconst config = { plugins: [arkenvPlugin()] };\nexport default config;\n`,
-			);
-		});
-
-		it.each([
-			["is imported", 'import config from "./base";'],
-			["can be reassigned", "let config = {};\nconfig = { plugins: [] };"],
-			["holds another call", "const config = createConfig({ plugins: [] });"],
-		])("asks for a manual change when the variable %s", (_, code) => {
-			expect(transform({ code: `${code}\nexport default config;` })).toEqual({
-				success: false,
-				updated: false,
-				error: `Could not find default export object in ${framework} config`,
-			});
-		});
-
-		it("refuses the defineConfig callback form", () => {
-			const result = transform({
-				code: "const config = defineConfig(() => ({ plugins: [] }));\nexport default config;",
+			it.each([
+				["is imported", 'import config from "./base";'],
+				["can be reassigned", "let config = {};\nconfig = { plugins: [] };"],
+				["holds another call", "const config = createConfig({ plugins: [] });"],
+			])("asks for a manual change when the variable %s", (_, code) => {
+				expect(transform({ code: `${code}\nexport default config;` })).toEqual({
+					success: false,
+					updated: false,
+					error: `Could not find default export object in ${framework} config`,
+				});
 			});
 
-			expect(result).toMatchObject({
-				success: false,
-				error: expect.stringContaining("callback form"),
+			it("refuses the defineConfig callback form", () => {
+				const result = transform({
+					code: "const config = defineConfig(() => ({ plugins: [] }));\nexport default config;",
+				});
+
+				expect(result).toMatchObject({
+					success: false,
+					error: expect.stringContaining("callback form"),
+				});
 			});
-		});
-	});
+		},
+	);
 
 	describe("bootstrapBunConfig", () => {
 		it("points serve instructions at the standard plugin", async () => {

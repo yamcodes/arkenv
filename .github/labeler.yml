@@ -3,52 +3,52 @@
 
 arkenv:
   - changed-files:
-    - any-glob-to-any-file: 'packages/arkenv/**/*'
+      - any-glob-to-any-file: "packages/arkenv/**/*"
 
 "@arkenv/vite-plugin":
   - changed-files:
-    - any-glob-to-any-file: 'packages/vite-plugin/**/*'
+      - any-glob-to-any-file: "packages/vite-plugin/**/*"
 
 "@arkenv/bun-plugin":
   - changed-files:
-    - any-glob-to-any-file: 'packages/bun-plugin/**/*'
+      - any-glob-to-any-file: "packages/bun-plugin/**/*"
 
 "@arkenv/nextjs":
   - changed-files:
-    - any-glob-to-any-file: 'packages/nextjs/**/*'
+      - any-glob-to-any-file: "packages/nextjs/**/*"
 
 "@arkenv/nuxt":
   - changed-files:
-    - any-glob-to-any-file: 'packages/nuxt/**/*'
+      - any-glob-to-any-file: "packages/nuxt/**/*"
 
 "@arkenv/cli":
   - changed-files:
-    - any-glob-to-any-file: 'packages/cli/**/*'
+      - any-glob-to-any-file: "packages/cli/**/*"
 
 "@arkenv/fumadocs-ui":
   - changed-files:
-    - any-glob-to-any-file: 'packages/fumadocs-ui/**/*'
+      - any-glob-to-any-file: "packages/fumadocs-ui/**/*"
 
 www:
   - changed-files:
-    - any-glob-to-any-file: 'apps/www/**/*'
+      - any-glob-to-any-file: "apps/www/**/*"
 
 docs:
   - changed-files:
-      - any-glob-to-any-file: ['apps/www/content/docs/**/*', '**/*.md']
+      - any-glob-to-any-file: ["apps/www/content/docs/**/*", "**/*.md"]
 
 example:
   - changed-files:
-    - any-glob-to-any-file: 'examples/**/*'
-    
+      - any-glob-to-any-file: "examples/**/*"
+
 playground:
   - changed-files:
-    - any-glob-to-any-file: 'apps/playgrounds/**/*'
+      - any-glob-to-any-file: "apps/playgrounds/**/*"
 
 tests:
   - changed-files:
-    - any-glob-to-any-file: ['**/*.test.ts', '**/*.test.tsx']
+      - any-glob-to-any-file: ["**/*.test.ts", "**/*.test.tsx"]
 
 "github actions":
   - changed-files:
-    - any-glob-to-any-file: '**/.github/**/*'
+      - any-glob-to-any-file: "**/.github/**/*"

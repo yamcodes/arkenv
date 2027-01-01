@@ -277,30 +277,26 @@ describe("Planner", () => {
 			expect(deps).not.toContain("arktype@2");
 		});
 
-		it.each([
-			"2.1.20",
-			"^2.1.0",
-			"~2.1.0",
-			"2",
-		])("stays on ArkType 2 when the app has arktype %s", (arktypeVersion) => {
-			expect(
-				planDependencies({ nextVersion: "14.2.4", arktypeVersion }),
-			).toContain("arktype@2");
-		});
+		it.each(["2.1.20", "^2.1.0", "~2.1.0", "2"])(
+			"stays on ArkType 2 when the app has arktype %s",
+			(arktypeVersion) => {
+				expect(
+					planDependencies({ nextVersion: "14.2.4", arktypeVersion }),
+				).toContain("arktype@2");
+			},
+		);
 
-		it.each([
-			"3.0.0",
-			"^3.0.0",
-			"latest",
-			"catalog:",
-		])("does not downgrade an app that has arktype %s", (arktypeVersion) => {
-			const deps = planDependencies({
-				nextVersion: "14.2.4",
-				arktypeVersion,
-			});
-			expect(deps).toContain("arktype");
-			expect(deps).not.toContain("arktype@2");
-		});
+		it.each(["3.0.0", "^3.0.0", "latest", "catalog:"])(
+			"does not downgrade an app that has arktype %s",
+			(arktypeVersion) => {
+				const deps = planDependencies({
+					nextVersion: "14.2.4",
+					arktypeVersion,
+				});
+				expect(deps).toContain("arktype");
+				expect(deps).not.toContain("arktype@2");
+			},
+		);
 
 		it("ignores the Next.js version for other validators and frameworks", () => {
 			const nextVersion = "14.2.4";

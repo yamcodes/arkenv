@@ -8,7 +8,7 @@ A maintainer merges these pull requests, except for the groups that merge themse
 
 1. **Check what really changes.** One pull request often rewrites many lines of `nub.lock`. Look at the `package.json` files first, then at the versions under `importers` in the lockfile.
 2. **Bring it up to date with `main`** by ticking the rebase box in its description. This throws away any commits that others made on the branch, so do it before adding yours. Renovate usually doesn't do this by itself here, because the autofix.ci commit counts as someone else's.
-3. **Wait for the bots.** Renovate doesn't know Nub, so its own commit leaves `nub.lock` out of date, and the first CI run fails. autofix.ci then commits the new lockfile, and the `auto-sync` job updates the generated examples. If `check-sync` still fails after that, run `nub run sync:examples` and commit the result.
+3. **Wait for the bots.** Renovate doesn't know Nub, so its own commit leaves `nub.lock` out of date, and the first CI run fails. autofix.ci then commits the new lockfile, and the `auto-sync` job updates the generated examples. If `check-sync` still fails after that, run `nub run sync:examples` and commit the result. If autofix.ci says it's "not allowed to modify the .github directory", it committed nothing, so the lockfile stays out of date. That happens when a new Biome version formats files there: update Biome in its own pull request first, with `nub run fix`, then rebase this one.
 4. **Add a changeset if users get something different.** "Dependency updates" in the [changeset skill](../skills/changeset/SKILL.md#dependency-updates) says when. Put it in the Renovate pull request itself, as the last step. Use a follow-up pull request only if the Renovate one is already merged.
 5. **Optional: run the new-app check early.** For a dependency that the CLI ships, run the [`new-apps` workflow](../.github/workflows/new-apps.yml) by hand on the branch. It's skipped on normal pull requests and otherwise runs only weekly and before a release.
 
@@ -65,7 +65,7 @@ The CLI shows that an update exists, but not why Renovate skipped it. Only the l
 - **It's too new,** or it isn't Friday yet.
 - **It's in the workspace catalog.** See [Updating the workspace catalog](#updating-the-workspace-catalog).
 - **Someone closed its pull request.** Renovate treats that as "don't suggest this again" for most updates. The pull request's description says so when it applies.
-- **An old branch is in the way.** Look for a `renovate/*` branch whose pull request is already merged or closed. If the example sync pushes to a branch just after its merge, the branch comes back, and Renovate seems to skip it because of the extra commits. "The pnpm group" got no pull requests from September 2026 on, most likely for this reason. We haven't confirmed it in Renovate's logs. Deleting the branch should fix it.
+- **An old branch is in the way.** Look for a `renovate/*` branch whose pull request is already merged or closed. If the example sync pushes to a branch just after its merge, the branch comes back, and Renovate skips it because of the extra commits. Delete the branch to fix it. "The pnpm group" got no pull requests from September 2026 on for this reason, and [#2419](https://github.com/yamcodes/arkenv/pull/2419) arrived within minutes of deleting its old branch.
 
 ## Temporary workarounds
 

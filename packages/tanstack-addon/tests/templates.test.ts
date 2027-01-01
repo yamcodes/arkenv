@@ -124,24 +124,24 @@ describe("Template Rendering", () => {
 				validator: "valibot",
 				keys: "RETRIES: v.number(), DEBUG: v.boolean(),",
 			},
-		])("coerces number and boolean keys added to the $validator schema", async ({
-			validator,
-			keys,
-		}) => {
-			const rendered = ejs
-				.render(envTemplate, { addOnOption: { arkenv: { validator } } })
-				.replace("arkenv({", `arkenv({ ${keys}`);
-			const envFile = resolve(fixtureDir, `${validator}.ts`);
-			mkdirSync(fixtureDir, { recursive: true });
-			writeFileSync(envFile, rendered);
-			vi.stubEnv("PORT", "4000");
-			vi.stubEnv("RETRIES", "3");
-			vi.stubEnv("DEBUG", "true");
+		])(
+			"coerces number and boolean keys added to the $validator schema",
+			async ({ validator, keys }) => {
+				const rendered = ejs
+					.render(envTemplate, { addOnOption: { arkenv: { validator } } })
+					.replace("arkenv({", `arkenv({ ${keys}`);
+				const envFile = resolve(fixtureDir, `${validator}.ts`);
+				mkdirSync(fixtureDir, { recursive: true });
+				writeFileSync(envFile, rendered);
+				vi.stubEnv("PORT", "4000");
+				vi.stubEnv("RETRIES", "3");
+				vi.stubEnv("DEBUG", "true");
 
-			const { env } = await import(envFile);
+				const { env } = await import(envFile);
 
-			expect(env).toMatchObject({ PORT: 4000, RETRIES: 3, DEBUG: true });
-		});
+				expect(env).toMatchObject({ PORT: 4000, RETRIES: 3, DEBUG: true });
+			},
+		);
 	});
 
 	describe("package.json.ejs", () => {

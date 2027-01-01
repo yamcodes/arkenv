@@ -90,25 +90,25 @@ describe("transformPackageJson", () => {
 		expect(result.dependencies["@arkenv/core"]).toBe("1.0.0-rc.5");
 	});
 
-	it.each([
-		"1.0.0-rc.0",
-		"1.0.0",
-	])("throws when the dist-tag lookup misses for %s so check mode cannot fake drift", (version) => {
-		expect(() =>
-			transformPackageJson(
-				{
-					name: "playground",
-					dependencies: { "@arkenv/core": "workspace:*" },
-				},
-				{ name: "basic" },
-				{},
-				{
-					getWorkspacePackageVersion: () => version,
-					lookupPublished: () => null,
-				},
-			),
-		).toThrow(PublishedLookupError);
-	});
+	it.each(["1.0.0-rc.0", "1.0.0"])(
+		"throws when the dist-tag lookup misses for %s so check mode cannot fake drift",
+		(version) => {
+			expect(() =>
+				transformPackageJson(
+					{
+						name: "playground",
+						dependencies: { "@arkenv/core": "workspace:*" },
+					},
+					{ name: "basic" },
+					{},
+					{
+						getWorkspacePackageVersion: () => version,
+						lookupPublished: () => null,
+					},
+				),
+			).toThrow(PublishedLookupError);
+		},
+	);
 });
 
 describe("prereleaseChannel", () => {

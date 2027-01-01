@@ -1,21 +1,21 @@
-name: 'Size Limit Check'
-description: 'Run size-limit checks and post results as a PR comment'
+name: "Size Limit Check"
+description: "Run size-limit checks and post results as a PR comment"
 inputs:
   github_token:
-    description: 'GitHub token for API access'
+    description: "GitHub token for API access"
     required: true
   turbo_token:
-    description: 'Turbo token for remote caching'
+    description: "Turbo token for remote caching"
     required: false
   turbo_team:
-    description: 'Turbo team name'
+    description: "Turbo team name"
     required: false
   filter:
-    description: 'Turbo filter for packages to check'
+    description: "Turbo filter for packages to check"
     required: false
-    default: './packages/*'
+    default: "./packages/*"
 runs:
-  using: 'composite'
+  using: "composite"
   steps:
     - name: Run size checks
       id: size-check
@@ -39,7 +39,7 @@ runs:
           const output = process.env.SIZE_LIMIT_RESULT ?? '';
           const hasErrors = (process.env.SIZE_LIMIT_HAS_ERRORS ?? 'false') === 'true';
           const marker = '<!-- arkenv-size-limit-report -->';
-          
+
           const comment = [
             '## 📦 Bundle Size Report',
             '',
@@ -49,7 +49,7 @@ runs:
             '',
             marker
           ].join('\n');
-          
+
           try {
             // Find existing comment
             const { data: comments } = await github.rest.issues.listComments({
