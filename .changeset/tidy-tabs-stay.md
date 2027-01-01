@@ -8,9 +8,9 @@
 
 ```ts
 export default defineConfig({
-	plugins: [react(), arkenvPlugin()],
-	server: {
-		port: 3000,
-	},
+  plugins: [react(), arkenvPlugin()],
+  server: {
+    port: 3000,
+  },
 });
 ```
