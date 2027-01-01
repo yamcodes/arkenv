@@ -214,6 +214,68 @@ describe("JitiSchemaLoaderAdapter", {
 		expect(result.schema.DATABASE_URL).toBe("string");
 	});
 
+	describe("compiled ArkType unions", () => {
+		const s3 = `type({ STORAGE: "'s3'", S3_BUCKET: "string = 'files'" })`;
+		const local = `type({ STORAGE: "'local'", STORAGE_DIR: "string" })`;
+
+		async function loadSchema(schema: string) {
+			const schemaPath = path.join(tempDir, "env.ts");
+			await fsp.writeFile(
+				schemaPath,
+				`
+				import arkenv, { type } from "@arkenv/core";
+				export const env = arkenv(${schema});
+				`,
+			);
+			return new JitiSchemaLoaderAdapter({ jitiAliases }).load({ schemaPath });
+		}
+
+		it.each([
+			["a union", `${s3}.or(${local})`, []],
+			[
+				"a union combined with other variables",
+				`type({ PORT: "number" }).and(${s3}.or(${local}))`,
+				["PORT"],
+			],
+			["a union with a pipe", `${s3}.or(${local}).pipe((env) => env)`, []],
+			[
+				"a union with a pipe in one branch",
+				`${s3}.pipe((env) => env).or(${local})`,
+				[],
+			],
+		])("loads the keys of every branch of %s", async (_, schema, others) => {
+			const result = await loadSchema(schema);
+
+			expect(result.ok).toBe(true);
+			if (!result.ok) return;
+			expect(result.keys.map((key) => key.name).sort()).toEqual(
+				[...others, "S3_BUCKET", "STORAGE", "STORAGE_DIR"].sort(),
+			);
+		});
+
+		it("keeps the default of a key in one branch", async () => {
+			const result = await loadSchema(`${s3}.or(${local})`);
+
+			expect(result.ok).toBe(true);
+			if (!result.ok) return;
+			expect(
+				result.keys.filter((key) => key.hasDefault).map((key) => key.name),
+			).toEqual(["S3_BUCKET"]);
+		});
+
+		it.each([
+			["isn't an object", `type("string") as any`],
+			["has a branch that isn't an object", `${s3}.or("string") as any`],
+		])("returns an error when the schema %s", async (_, schema) => {
+			const result = await loadSchema(schema);
+
+			expect(result).toMatchObject({
+				ok: false,
+				code: "ERR_INSPECT_UNEXTRACTABLE",
+			});
+		});
+	});
+
 	it("loads Valibot defaulted keys", async () => {
 		const schemaPath = path.join(tempDir, "env.ts");
 		await fsp.writeFile(

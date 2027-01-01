@@ -182,6 +182,8 @@ jobs:
         run: nub run --no-check build --filter=./packages/*
       - name: Run @arkenv/core tests
         run: nub run --no-check --filter=@arkenv/core test:once
+      - name: Run the CLI's schema loader tests
+        run: nub run --no-check --filter=arkenv test:run schema-loader
 
   test-e2e:
     name: test-e2e (e2e) # required check; a skipped matrix job would lose this name
