@@ -393,6 +393,7 @@ describe("transform mode plugin", {
 				mockContext,
 				original,
 				join(fixtureDir, "env.ts"),
+				{ ssr: false } as any,
 			);
 		}
 		expect(result).toBeNull();
@@ -441,6 +442,7 @@ describe("transform mode plugin", {
 				mockContext,
 				original,
 				join(fixtureDir, "env.ts"),
+				{ ssr: false } as any,
 			);
 		}
 		expect(result).toBeNull();
@@ -488,6 +490,7 @@ describe("transform mode plugin", {
 				mockContext,
 				"export const env = {}",
 				join(fixtureDir, "env.ts"),
+				{ ssr: false } as any,
 			);
 		}
 
