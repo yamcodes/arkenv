@@ -113,6 +113,25 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "AdminQAq678",
+      "name": "Lerp",
+      "avatar_url": "https://avatars.githubusercontent.com/u/59947855?v=4",
+      "profile": "http://lerp.life",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "AzazelSensei",
+      "name": "Abdullah",
+      "avatar_url": "https://avatars.githubusercontent.com/u/89297042?v=4",
+      "profile": "https://github.com/AzazelSensei",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
