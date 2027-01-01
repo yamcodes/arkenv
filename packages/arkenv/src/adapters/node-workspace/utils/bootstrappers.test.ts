@@ -87,6 +87,22 @@ describe("bootstrappers", () => {
 			expect(result.code).toContain("\tplugins: [arkenvPlugin()]");
 		});
 
+		it("keeps one tab per level in an existing config", () => {
+			const initialContent =
+				'import { defineConfig } from "vite";\n\nexport default defineConfig({\n\tserver: {\n\t\tport: 3000,\n\t},\n});\n';
+
+			const result = transformViteConfig({ code: initialContent });
+			expect(result.code).toContain("\n\tserver: {\n\t\tport: 3000,\n\t},\n");
+		});
+
+		it("adds the import without a semicolon when the config has none", () => {
+			const initialContent =
+				'import { defineConfig } from "vite"\n\nexport default defineConfig({\n  plugins: [],\n})\n';
+			const result = transformViteConfig({ code: initialContent });
+			expect(result.code).toContain("@arkenv/vite-plugin");
+			expect(result.code).not.toContain(";");
+		});
+
 		it("preserves absence of trailing newline", () => {
 			const initialContent = "export default { plugins: [] }";
 			const result = transformViteConfig({ code: initialContent });
