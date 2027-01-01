@@ -54,8 +54,9 @@ describe("www Vitest dependency graph", () => {
 	});
 
 	it("keeps a single fumadocs version after dropping www Babel", () => {
-		expect(snapshotVersions("fumadocs-core")).toHaveLength(1);
-		expect(snapshotVersions("fumadocs-ui")).toHaveLength(1);
+		const versions = snapshotVersions("fumadocs-core");
+		expect(versions).toHaveLength(1);
+		expect(snapshotVersions("fumadocs-ui")).toEqual(versions);
 	});
 
 	it("resolves Next >= 16.4.0 so Windows Turbopack builds accept extended store paths", () => {
