@@ -5,12 +5,16 @@ on:
       - main
     paths:
       - "packages/**"
+      - "!packages/**/CHANGELOG.md"
+      - "!packages/**/README.md"
       - ".github/workflows/pkg-pr-new.yml"
   push:
     branches:
       - main
     paths:
       - "packages/**"
+      - "!packages/**/CHANGELOG.md"
+      - "!packages/**/README.md"
       - ".github/workflows/pkg-pr-new.yml"
     tags:
       - "!**"
