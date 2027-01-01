@@ -1,0 +1,175 @@
+---
+title: Grouping variables in a config object
+description: Build a nested, typed config from the flat env object with plain TypeScript.
+---
+
+ArkEnv is designed to keep `env.ts` close to your `.env` file: flat, with
+the same names. When your app wants related settings together, ArkEnv's
+typed `env` object gives you everything you need to build that config in
+plain TypeScript.
+
+A small app rarely needs this. Import `env` and read `env.PORT`. A config
+object starts to pay off when several variables always travel together,
+such as the ones for a database or an email service, or when you compute
+the same value in more than one place.
+
+## Start from `env`
+
+Declare the variables as usual, under the names they have in `.env`:
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```ts title="./env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv({
+    	NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+    	PORT: "number.port = 3000",
+    	DATABASE_URL: "string.url",
+    	DATABASE_POOL_SIZE: "number.integer = 10",
+    	"SMTP_HOST?": "string",
+    	"SMTP_PASS?": "string",
+    });
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```ts title="./env.ts" twoslash
+    import arkenv from "@arkenv/standard";
+    import * as z from "zod";
+
+    export const env = arkenv({
+    	NODE_ENV: z
+    		.enum(["development", "production", "test"])
+    		.default("development"),
+    	PORT: z.int().min(0).max(65535).default(3000),
+    	DATABASE_URL: z.url(),
+    	DATABASE_POOL_SIZE: z.int().default(10),
+    	SMTP_HOST: z.string().optional(),
+    	SMTP_PASS: z.string().optional(),
+    });
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```ts title="./env.ts" twoslash
+    import { arkenv } from "@arkenv/standard/valibot";
+    import * as v from "valibot";
+
+    export const env = arkenv({
+    	NODE_ENV: v.optional(
+    		v.picklist(["development", "production", "test"]),
+    		"development",
+    	),
+    	PORT: v.optional(
+    		v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(65535)),
+    		3000,
+    	),
+    	DATABASE_URL: v.pipe(v.string(), v.url()),
+    	DATABASE_POOL_SIZE: v.optional(v.pipe(v.number(), v.integer()), 10),
+    	SMTP_HOST: v.optional(v.string()),
+    	SMTP_PASS: v.optional(v.string()),
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## Write the config object
+
+Put the config in its own file, and give each value the name and place
+your app wants:
+
+```ts title="./config.ts" twoslash
+// @filename: env.ts
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+  PORT: "number.port = 3000",
+  DATABASE_URL: "string.url",
+  DATABASE_POOL_SIZE: "number.integer = 10",
+});
+
+// @filename: config.ts
+// ---cut---
+import { env } from "./env";
+
+export const config = {
+  port: env.PORT,
+  isProduction: env.NODE_ENV === "production",
+  db: {
+    url: env.DATABASE_URL,
+    poolSize: env.DATABASE_POOL_SIZE,
+  },
+};
+
+config.db.poolSize;
+//        ^?
+```
+
+The rest of your app imports `config`, and can pass `config.db` around as
+one value. Writing the object by hand keeps a few things working:
+
+- **Types come from `env`.** You don't declare them a second time.
+- **Every value names its variable.** Searching for `DATABASE_URL`, or
+  using "Find all references" on it in your editor, leads to the line in
+  `config.ts` that reads it.
+- **Validation stays in one place.** Importing `config.ts` imports
+  `env.ts`, so a bad value still stops the app at startup, under the name
+  it has in `.env`.
+
+## Optional services
+
+An optional service can be `undefined` until all of its variables are
+set. TypeScript then makes you check for it once, and both values inside
+are strings:
+
+```ts title="./config.ts" twoslash
+// @filename: env.ts
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  "SMTP_HOST?": "string",
+  "SMTP_PASS?": "string",
+});
+
+// @filename: config.ts
+// ---cut---
+import { env } from "./env";
+
+if (Boolean(env.SMTP_HOST) !== Boolean(env.SMTP_PASS)) {
+  throw new Error("Set both SMTP_HOST and SMTP_PASS, or neither");
+}
+
+export const config = {
+  smtp:
+    env.SMTP_HOST && env.SMTP_PASS
+      ? { host: env.SMTP_HOST, pass: env.SMTP_PASS }
+      : undefined,
+};
+
+if (config.smtp) {
+  config.smtp.host;
+  //          ^?
+}
+```
+
+Keep the check at the top. Without it, forgetting `SMTP_PASS` turns email
+off, and nothing tells you why.
+
+## Keep it on the server
+
+A config that reads secrets belongs in server code. In frameworks with a
+browser bundle, import `env` directly in client code, and read only
+variables with the
+[public prefix](/docs/core-concepts/client-vs-server#public-prefixes).
+
+## Next steps
+
+<Cards>
+  <Card href="/docs/core-concepts/defining-your-schema" title="Defining your schema" description="Where env.ts lives, field types, and what belongs in the schema." />
+
+  <Card href="/docs/core-concepts/client-vs-server" title="Client vs. server" description="Keep public keys and private secrets in separate buckets." />
+
+  <Card href="/docs/core-concepts/reusing-schemas" title="Reusing schemas" description="Share one schema across runtimes and packages." />
+</Cards>
