@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - "packages/**"
+      - "!packages/**/*.md"
   workflow_dispatch:
 
 permissions:

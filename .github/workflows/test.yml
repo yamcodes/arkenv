@@ -21,23 +21,47 @@ jobs:
   # a job skipped by `if` counts as passed. The `!= 'false'` conditions below
   # still run the tests when this job fails or is skipped.
   changes:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      contents: read
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
       library: ${{ steps.filter.outputs.library }}
     steps:
+      # Pull requests list their files through the API. Pushes need the repository.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      # Compare with the last commit that passed, not with the previous push,
+      # whose run may have failed or been cancelled by this one.
+      - name: Find the last successful run
+        id: base
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/test.yml/runs
+        run: |
+          set -euo pipefail
+          sha="$(gh api "$RUNS?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
+          base: ${{ steps.base.outputs.sha }}
           predicate-quantifier: some-with-excludes
+          # `scripts/vercel-wrapper.test.js` reads the www workflows.
           filters: |
             code: &code
               - "**"
               - "!*.md"
-              - "!{.agents,.changeset,.claude,docs,skills}/**"
+              - "!.all-contributorsrc"
+              - "!{.agents,.changeset,.claude,.vscode,docs,skills}/**"
+              - "!{apps/playgrounds,examples,packages}/**/{ARCHITECTURE,CHANGELOG,README}.md"
+              - "!.github/workflows/!(test|*www*).yml"
             library:
               - *code
               - "!{apps/dash,apps/playwright-www,apps/www,examples}/**"
