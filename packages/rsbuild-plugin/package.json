@@ -19,7 +19,7 @@
 		"@repo/scope": "workspace:*",
 		"@repo/types": "workspace:*",
 		"@repo/utils": "workspace:*",
-		"@rsbuild/core": "2.2.3",
+		"@rsbuild/core": "2.3.10",
 		"@size-limit/preset-small-lib": "catalog:",
 		"arktype": "catalog:",
 		"rimraf": "catalog:",

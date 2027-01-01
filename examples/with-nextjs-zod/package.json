@@ -11,8 +11,8 @@
 		"@arkenv/nextjs": "^1.0.2",
 		"@arkenv/standard": "^1.0.4",
 		"next": "^16.3.6",
-		"react": "19.2.5",
-		"react-dom": "19.2.5",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
 		"zod": "^4.4.1"
 	},
 	"devDependencies": {

@@ -15,8 +15,8 @@
 	"dependencies": {
 		"@arkenv/core": "workspace:*",
 		"@arkenv/vite-plugin": "workspace:*",
-		"@tanstack/react-router": "1.170.32",
-		"@tanstack/react-start": "1.168.60",
+		"@tanstack/react-router": "1.172.1",
+		"@tanstack/react-start": "1.170.3",
 		"arktype": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:"
@@ -28,7 +28,7 @@
 		"@vitejs/plugin-react": "catalog:",
 		"rimraf": "catalog:",
 		"typescript": "catalog:",
-		"vite": "8.3.7"
+		"vite": "8.4.6"
 	},
 	"engines": {
 		"node": ">=22.12.0"

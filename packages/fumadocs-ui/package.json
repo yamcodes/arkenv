@@ -46,7 +46,7 @@
 	},
 	"dependencies": {
 		"clsx": "2.1.1",
-		"tailwind-merge": "3.5.0"
+		"tailwind-merge": "3.7.3"
 	},
 	"peerDependencies": {
 		"@icons-pack/react-simple-icons": "^13.13.0",
@@ -60,22 +60,22 @@
 		"tailwindcss": "^4.2.2"
 	},
 	"devDependencies": {
-		"@babel/core": "8.1.8",
-		"@icons-pack/react-simple-icons": "13.13.0",
-		"@radix-ui/react-collapsible": "1.1.12",
-		"@types/mdx": "2.0.13",
+		"@babel/core": "8.1.9",
+		"@icons-pack/react-simple-icons": "13.16.0",
+		"@radix-ui/react-collapsible": "1.2.7",
+		"@types/mdx": "2.0.14",
 		"@types/node": "catalog:",
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
-		"fumadocs-core": "17.0.4",
-		"fumadocs-ui": "npm:@fumadocs/radix-ui@17.0.4",
-		"lucide-react": "1.14.0",
+		"fumadocs-core": "17.0.8",
+		"fumadocs-ui": "npm:@fumadocs/radix-ui@17.0.8",
+		"lucide-react": "1.96.0",
 		"next": "catalog:",
-		"react": "19.2.5",
-		"react-dom": "19.2.5",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
 		"rimraf": "catalog:",
 		"rollup-plugin-preserve-use-client": "3.0.1",
-		"tailwindcss": "4.2.4",
+		"tailwindcss": "4.3.5",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
