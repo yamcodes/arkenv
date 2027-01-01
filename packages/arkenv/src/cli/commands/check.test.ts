@@ -570,6 +570,108 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 		}
 	});
 
+	describe("--env-file advice", () => {
+		async function check(
+			files: Record<string, string>,
+			envFiles: string[],
+			shellPort?: string,
+			schema = `{ PORT: "number" }`,
+		) {
+			(logger as any).options.isJson = true;
+			const envPath = path.join(tempDir, "env.ts");
+			await fs.writeFile(
+				envPath,
+				`import { arkenv } from "@arkenv/core";\nexport const env = arkenv(${schema});\n`,
+			);
+			for (const [name, content] of Object.entries(files)) {
+				await fs.writeFile(path.join(tempDir, name), content);
+			}
+
+			const originalEnv = { ...process.env };
+			delete process.env.PORT;
+			if (shellPort !== undefined) process.env.PORT = shellPort;
+
+			try {
+				expect(
+					await useCase.execute({ schema: envPath, envFiles, cwd: tempDir }),
+				).toBe(4);
+			} finally {
+				process.env = originalEnv;
+			}
+			return memoryReporter.logs.find((l) => l.type === "reportCompleted")
+				?.data as any;
+		}
+
+		it.each([
+			{
+				name: "the file that overrides a valid value with an invalid one",
+				files: { ".env": "PORT=3000\n", ".env.local": "PORT=abc\n" },
+				envFiles: [".env", ".env.local"],
+				expected: ".env.local",
+			},
+			{
+				name: "the file that sets the value, not a later one that doesn't",
+				files: { ".env.first": "PORT=abc\n", ".env.second": "OTHER=1\n" },
+				envFiles: [".env.first", ".env.second"],
+				expected: ".env.first",
+			},
+			{
+				name: "a single file with an invalid value",
+				files: { ".env.production": "PORT=abc\n" },
+				envFiles: [".env.production"],
+				expected: ".env.production",
+			},
+			{
+				name: "a single file for a missing variable",
+				files: { ".env.production": "" },
+				envFiles: [".env.production"],
+				expected: ".env.production",
+			},
+			{
+				name: "the last file for an invalid value from the shell",
+				files: { ".env.a": "", ".env.b": "" },
+				envFiles: [".env.a", ".env.b"],
+				shellPort: "abc",
+				expected: ".env.b",
+			},
+			{
+				name: "the path as the user wrote it",
+				files: { ".env.odd": "PORT=abc\n" },
+				envFiles: ["./.env.odd"],
+				expected: "./.env.odd",
+			},
+		])("suggests $name", async ({ files, envFiles, shellPort, expected }) => {
+			const envelope = await check(files, envFiles, shellPort);
+
+			expect(envelope.nextActions).toEqual(envelope.diagnostics[0].nextActions);
+			expect(envelope.nextActions).toMatchObject([
+				{
+					kind: "edit-file",
+					label: `Set PORT in ${expected}`,
+					where: { path: expected },
+					meta: { targetFile: expected },
+				},
+			]);
+		});
+
+		it("suggests the file that sets an object with an invalid property", async () => {
+			const envelope = await check(
+				{ ".env.first": 'CONFIG={"port":"abc"}\n', ".env.second": "OTHER=1\n" },
+				[".env.first", ".env.second"],
+				undefined,
+				`{ CONFIG: { port: "number" } }`,
+			);
+
+			expect(envelope.nextActions).toMatchObject([
+				{
+					label: "Set CONFIG.port in .env.first",
+					where: { path: ".env.first" },
+					meta: { targetFile: ".env.first" },
+				},
+			]);
+		});
+	});
+
 	describe("--verify-example", () => {
 		it("returns exit code 0 when .env.example contains all declared schema keys", async () => {
 			const envPath = path.join(tempDir, "env.ts");
