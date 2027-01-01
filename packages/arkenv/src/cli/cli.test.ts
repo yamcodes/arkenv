@@ -308,6 +308,32 @@ describe("CLI parser", () => {
 		});
 	});
 
+	describe("audit command", () => {
+		it("collects --schema and every --ignore", () => {
+			const cli = new CLI([
+				"node",
+				"arkenv",
+				"audit",
+				"--schema",
+				"./src/env.ts",
+				"--ignore",
+				"bin/**",
+				"--ignore",
+				"scripts",
+			]);
+			expect(cli.validationError).toBeUndefined();
+			expect(cli.auditInput).toMatchObject({
+				schema: "./src/env.ts",
+				ignore: ["bin/**", "scripts"],
+			});
+		});
+
+		it("rejects paths, such as a glob that the shell expanded", () => {
+			const cli = new CLI(["node", "arkenv", "audit", "bin/build.js"]);
+			expect(cli.validationError).toBe("Unknown argument: bin/build.js");
+		});
+	});
+
 	describe("check command", () => {
 		it("should parse bare check command", () => {
 			const cli = new CLI(["node", "arkenv", "check"]);

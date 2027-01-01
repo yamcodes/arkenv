@@ -19,6 +19,7 @@ describe("rules", () => {
 	it("detects client files", () => {
 		expect(isClientFile("header.tsx", `"use client";\nexport {}\n`)).toBe(true);
 		expect(isClientFile("widget.client.ts", "export {}\n")).toBe(true);
+		expect(isClientFile("Chart.client.vue", "<template />")).toBe(true);
 		expect(isClientFile("server.ts", "export {}\n")).toBe(false);
 	});
 

@@ -1,3 +1,4 @@
+import { collectSourceFiles } from "@repo/audit";
 import {
 	ClackPromptAdapter,
 	JitiSchemaLoaderAdapter,
@@ -5,7 +6,12 @@ import {
 	NodeWorkspace,
 } from "@/adapters";
 import { CLI } from "./cli";
-import { CheckUseCase, HelpUseCase, InitUseCase } from "./commands";
+import {
+	AuditUseCase,
+	CheckUseCase,
+	HelpUseCase,
+	InitUseCase,
+} from "./commands";
 
 /**
  * Bootstraps the application's dependency graph by composing
@@ -36,6 +42,13 @@ export function compose(
 		scanner,
 		schemaLoader,
 	);
+	const auditUseCase = new AuditUseCase(
+		logger,
+		workspace,
+		scanner,
+		schemaLoader,
+		collectSourceFiles,
+	);
 	const helpUseCase = new HelpUseCase(logger);
 
 	return {
@@ -45,6 +58,7 @@ export function compose(
 		prompt,
 		initUseCase,
 		checkUseCase,
+		auditUseCase,
 		helpUseCase,
 		schemaLoader,
 	};

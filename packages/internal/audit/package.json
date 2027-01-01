@@ -1,0 +1,44 @@
+{
+	"name": "@repo/audit",
+	"private": true,
+	"type": "module",
+	"version": "0.0.1",
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"description": "Scanner that finds environment variable reads in code (internal usage)",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest",
+		"clean": "rimraf dist node_modules",
+		"fix": "nub run -w fix"
+	},
+	"files": [
+		"dist"
+	],
+	"license": "MIT",
+	"homepage": "https://arkenv.js.org",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yamcodes/arkenv.git"
+	},
+	"author": "Yam Borodetsky <yam@yam.codes>",
+	"dependencies": {
+		"@babel/parser": "^7.29.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"rimraf": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

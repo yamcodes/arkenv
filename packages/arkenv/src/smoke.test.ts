@@ -218,6 +218,48 @@ describe("cli smoke tests", () => {
 		}
 	});
 
+	it("audit compares a Vue project's code with the schema it loads", async () => {
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "arkenv-audit-"));
+		try {
+			await fs.mkdir(path.join(dir, "node_modules/@arkenv"), {
+				recursive: true,
+			});
+			await fs.symlink(
+				path.resolve(__dirname, "../../core"),
+				path.join(dir, "node_modules/@arkenv/core"),
+				"junction",
+			);
+			await fs.writeFile(
+				path.join(dir, "env.ts"),
+				`import arkenv from "@arkenv/core";
+export const env = arkenv({ VITE_TITLE: "string", VITE_OLD: "string" });
+`,
+			);
+			await fs.writeFile(
+				path.join(dir, "App.vue"),
+				`<script setup lang="ts">
+import { env } from "./env";
+const api = import.meta.env.VITE_API_URL;
+</script>
+<template><h1>{{ env.VITE_TITLE }}</h1></template>
+`,
+			);
+
+			const result = await exec(`node "${cliPath}" audit`, {
+				cwd: dir,
+				env: { ...process.env, INIT_CWD: dir, NO_COLOR: "1" },
+			}).catch((err: unknown) => err);
+
+			expect(result).toMatchObject({ code: 4 });
+			const { stdout, stderr } = result as { stdout: string; stderr: string };
+			const output = stdout + stderr;
+			expect(output).toContain("App.vue:3  VITE_API_URL isn't in env.ts");
+			expect(output).toContain("env.ts:2  VITE_OLD is never used");
+		} finally {
+			await fs.rm(dir, { recursive: true, force: true });
+		}
+	});
+
 	it("scaffolds Vite projects without generating ambient d.ts files", async () => {
 		const uuid = Math.random().toString(36).substring(7);
 		const tempDir = path.resolve(__dirname, `../tmp-smoke-vite-${uuid}`);

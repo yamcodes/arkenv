@@ -42,6 +42,10 @@ export class HelpUseCase {
 				left: "arkenv check",
 				right: "Validate the environment against the schema",
 			},
+			{
+				left: "arkenv audit",
+				right: "Check the code against the schema",
+			},
 		];
 
 		const globalOptions: HelpItem[] = [
@@ -106,6 +110,17 @@ export class HelpUseCase {
 			},
 		];
 
+		const auditOptions: HelpItem[] = [
+			{
+				left: "--schema, -s <path>",
+				right: "Path to schema file (overrides convention discovery)",
+			},
+			{
+				left: "--ignore <glob>",
+				right: "Leave files or folders out of the results (repeatable)",
+			},
+		];
+
 		this.logger.log(`ArkEnv CLI v${version}`);
 		this.logger.log(`\n${pc.bold("Usage:")}`);
 		for (const line of formatColumns(commands)) {
@@ -121,6 +136,10 @@ export class HelpUseCase {
 		}
 		this.logger.log(`\n${pc.bold("check options:")}`);
 		for (const line of formatColumns(checkOptions)) {
+			this.logger.log(line);
+		}
+		this.logger.log(`\n${pc.bold("audit options:")}`);
+		for (const line of formatColumns(auditOptions)) {
 			this.logger.log(line);
 		}
 	}

@@ -15,7 +15,7 @@ The most important rule in this codebase is the strict separation of concerns:
 ```text
 src/
 ├── cli/                      # Driving Adapters (The Shell)
-│   ├── commands/             # Pure Command orchestrators (init, check, help)
+│   ├── commands/             # Pure Command orchestrators (init, check, audit, help)
 │   ├── ui/                   # Terminal UI logic (Visuals only)
 │   ├── composition.ts        # Composition Root (Dependency Injection)
 │   └── cli.ts                # Arg parsing and global state

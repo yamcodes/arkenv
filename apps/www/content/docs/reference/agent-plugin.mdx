@@ -52,7 +52,7 @@ Delegates to `npx arkenv init --agent`.
 
 ### `/arkenv:audit`
 
-Runs the TypeScript AST auditor. Each diagnostic includes `file`,
+Reads JavaScript, TypeScript, Vue, Svelte, and Astro files. Each diagnostic includes `file`,
 `line`, `character`, `severity`, `ruleId`, `message`, and
 `suggestedFix`.
 
@@ -63,7 +63,9 @@ Runs the TypeScript AST auditor. Each diagnostic includes `file`,
 | `prefix-violation`   | Public prefix on a secret-looking name              |
 | `legacy-ambient`     | v0 `ProcessEnv` / `ImportMetaEnv` `.d.ts` glob      |
 
-Valid `import { env } from "./env"` usage is not flagged.
+Valid `import { env } from "./env"` usage is not flagged. To also find
+variables that are missing from the schema or never used, run
+[`arkenv audit`](/docs/reference/audit).
 
 ## Programmatic API
 

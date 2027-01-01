@@ -8,4 +8,7 @@ export default defineConfig({
 	fixedExtension: false,
 	shims: true,
 	sourcemap: false,
+	deps: {
+		alwaysBundle: ["@repo/audit"],
+	},
 });

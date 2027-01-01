@@ -153,7 +153,7 @@ export type ErroredEnvelope = {
 export type CliEnvelope<T = unknown> = CompletedEnvelope<T> | ErroredEnvelope;
 
 /**
- * Stable dotted error codes for the CLI and ENV namespaces.
+ * Stable dotted error codes for the CLI, ENV, and AUDIT namespaces.
  */
 export const PROTOCOL_ERROR_CODES = {
 	// CLI namespace
@@ -172,6 +172,14 @@ export const PROTOCOL_ERROR_CODES = {
 	ENV_VALIDATION_FAILED: "ENV.VALIDATION_FAILED",
 	ENV_INVALID_VALUE: "ENV.INVALID_VALUE",
 	ENV_MISSING_VARIABLE: "ENV.MISSING_VARIABLE",
+
+	// AUDIT namespace
+	AUDIT_MISSING_FROM_SCHEMA: "AUDIT.MISSING_FROM_SCHEMA",
+	AUDIT_SERVER_VARIABLE_IN_CLIENT: "AUDIT.SERVER_VARIABLE_IN_CLIENT",
+	AUDIT_PUBLIC_SECRET: "AUDIT.PUBLIC_SECRET",
+	AUDIT_DIRECT_ACCESS: "AUDIT.DIRECT_ACCESS",
+	AUDIT_UNUSED_VARIABLE: "AUDIT.UNUSED_VARIABLE",
+	AUDIT_UNREADABLE_FILE: "AUDIT.UNREADABLE_FILE",
 } as const;
 
 /**
