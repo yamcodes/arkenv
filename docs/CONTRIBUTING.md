@@ -222,6 +222,10 @@ To create a changeset:
 
 The changeset will be automatically used to bump versions and update the changelog when your PR is merged.
 
+## Dependency updates
+
+[Renovate](https://docs.renovatebot.com/) opens pull requests for dependency updates. [Handling Renovate](./RENOVATE.md) explains how we get them ready to merge.
+
 ## All contributors
 
 We use the [All Contributors](https://allcontributors.org/) specification to recognize all contributions.
