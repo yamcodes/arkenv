@@ -76,8 +76,9 @@
 			],
 			"matchUpdateTypes": ["minor", "patch"],
 			"matchCurrentVersion": ">=1.0.0",
-			"automerge": true,
-			"automergeType": "pr",
+			// Merged by hand: it can touch dependencies that packages ship,
+			// and those need a changeset first.
+			"automerge": false,
 		},
 		{
 			// Generated from apps/playgrounds/*/package.json arkenvExamples metadata.
