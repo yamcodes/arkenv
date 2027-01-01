@@ -55,6 +55,13 @@ All packages follow standard SemVer, also while `.changeset/pre.json` exists and
 
 **Note**: Purely internal refactorings (e.g., library switches, internal type cleanup) that offer no tangible benefit or change to the consumer should NOT be documented in a changeset. Do not clutter the changelog with changes that are meaningless to the end user.
 
+### Dependency updates
+
+An update needs a changeset (`patch`, unless it breaks or adds something for users) only when it changes what users of a published package get:
+
+- **Changeset:** a new range in `dependencies` or `peerDependencies` of a published package, or a new version of a dependency that the package bundles (`alwaysBundle` in its `tsdown.config.ts`). Without a release, users keep the old version. Describe what changes for users, not the version number.
+- **No changeset:** `devDependencies` that aren't bundled, examples, playgrounds, apps, GitHub Actions, and lockfile-only updates of dependencies that aren't bundled.
+
 ## Creating a changeset
 
 ### Title and body voice
