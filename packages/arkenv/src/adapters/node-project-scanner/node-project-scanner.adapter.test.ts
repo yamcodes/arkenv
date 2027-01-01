@@ -114,30 +114,26 @@ API_KEY=
 			],
 		};
 
-		it.each([
-			"^7.0.2",
-			"~7.1.2",
-			"^6",
-			">=6.0.0",
-		])("relies on the TypeScript %s defaults", async (typescript) => {
-			expect(
-				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
-			).toEqual({ failed: [], status: "strict" });
-		});
+		it.each(["^7.0.2", "~7.1.2", "^6", ">=6.0.0"])(
+			"relies on the TypeScript %s defaults",
+			async (typescript) => {
+				expect(
+					await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
+				).toEqual({ failed: [], status: "strict" });
+			},
+		);
 
-		it.each([
-			"^5",
-			">=5.1.0",
-			"^5 || ^6",
-			"latest",
-		])("requires both options on TypeScript %s", async (typescript) => {
-			expect(
-				await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
-			).toEqual({
-				failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
-				status: "not_strict",
-			});
-		});
+		it.each(["^5", ">=5.1.0", "^5 || ^6", "latest"])(
+			"requires both options on TypeScript %s",
+			async (typescript) => {
+				expect(
+					await check(typescript, { "tsconfig.json": { compilerOptions: {} } }),
+				).toEqual({
+					failed: ["TypeScript Strict Mode", "TypeScript moduleResolution"],
+					status: "not_strict",
+				});
+			},
+		);
 
 		// Bun runs TypeScript itself, so its templates don't always list it.
 		it("accepts a new Hono app on Bun, which doesn't list TypeScript", async () => {
@@ -192,21 +188,21 @@ API_KEY=
 			});
 		});
 
-		it.each([
-			"^5",
-			"^7.0.0",
-		])("accepts Node module modes on TypeScript %s", async (typescript) => {
-			for (const module of ["node16", "node18", "node20", "nodenext"]) {
-				expect
-					.soft(
-						await check(typescript, {
-							"tsconfig.json": { compilerOptions: { strict: true, module } },
-						}),
-						module,
-					)
-					.toEqual({ failed: [], status: "strict" });
-			}
-		});
+		it.each(["^5", "^7.0.0"])(
+			"accepts Node module modes on TypeScript %s",
+			async (typescript) => {
+				for (const module of ["node16", "node18", "node20", "nodenext"]) {
+					expect
+						.soft(
+							await check(typescript, {
+								"tsconfig.json": { compilerOptions: { strict: true, module } },
+							}),
+							module,
+						)
+						.toEqual({ failed: [], status: "strict" });
+				}
+			},
+		);
 
 		it("leaves moduleResolution to TypeScript 7 in Node module modes", async () => {
 			for (const module of ["node16", "node18", "node20", "nodenext"]) {
@@ -264,15 +260,15 @@ API_KEY=
 			await fsp.writeFile(target, JSON.stringify(value));
 		};
 
-		it.each([
-			"dependencies",
-			"devDependencies",
-		])("reads an exact version from %s", async (field) => {
-			await writeJson("package.json", { [field]: { next: "14.2.4" } });
-			expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
-				"14.2.4",
-			);
-		});
+		it.each(["dependencies", "devDependencies"])(
+			"reads an exact version from %s",
+			async (field) => {
+				await writeJson("package.json", { [field]: { next: "14.2.4" } });
+				expect(await scanner.getDependencyVersion("next", tempDir)).toBe(
+					"14.2.4",
+				);
+			},
+		);
 
 		it("prefers an exact declared version over a stale install", async () => {
 			await writeJson("package.json", { dependencies: { next: "14.2.35" } });
@@ -354,17 +350,17 @@ API_KEY=
 		});
 
 		// The `vanilla-ts` template of create-vite has no Vite config.
-		it.each([
-			"index.html",
-			"vite.config.mts",
-		])("detects vite from the dependency and %s", async (file) => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ devDependencies: { vite: "^8.0.0" } }),
-			);
-			await fsp.writeFile(path.join(tempDir, file), "");
-			expect(await scanner.detectFramework(tempDir)).toBe("vite");
-		});
+		it.each(["index.html", "vite.config.mts"])(
+			"detects vite from the dependency and %s",
+			async (file) => {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({ devDependencies: { vite: "^8.0.0" } }),
+				);
+				await fsp.writeFile(path.join(tempDir, file), "");
+				expect(await scanner.detectFramework(tempDir)).toBe("vite");
+			},
+		);
 
 		describe("with Cloudflare's Vite plugin", () => {
 			const viteTypes = {
@@ -465,11 +461,14 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			it.each([
 				`client: { build: { rollupOptions: { input: "./web/main.ts" } } }`,
 				`"ssr": { build: { rollupOptions: { output: {}, input: "./web/main.ts" } } }`,
-			])("detects vite in an app with %s in its environments", async (entry) => {
-				await writeNitro(`environments: { ${entry} }`);
+			])(
+				"detects vite in an app with %s in its environments",
+				async (entry) => {
+					await writeNitro(`environments: { ${entry} }`);
 
-				expect(await scanner.detectFramework(tempDir)).toBe("vite");
-			});
+					expect(await scanner.detectFramework(tempDir)).toBe("vite");
+				},
+			);
 
 			it("doesn't take the server's own input for a frontend", async () => {
 				await writeNitro(
@@ -496,27 +495,27 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 		});
 
 		// vinext runs Next.js apps on Vite. Its new apps don't have `next`.
-		it.each([
-			{ vinext: "^1.4.9" },
-			{ vinext: "^1.4.9", next: "^16.5.3" },
-		])("detects nextjs in a vinext app with %o", async (dependencies) => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({ dependencies, devDependencies: { vite: "^8.4.6" } }),
-			);
-			await fsp.writeFile(
-				path.join(tempDir, "vite.config.ts"),
-				`import vinext from "vinext";`,
-			);
+		it.each([{ vinext: "^1.4.9" }, { vinext: "^1.4.9", next: "^16.5.3" }])(
+			"detects nextjs in a vinext app with %o",
+			async (dependencies) => {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({ dependencies, devDependencies: { vite: "^8.4.6" } }),
+				);
+				await fsp.writeFile(
+					path.join(tempDir, "vite.config.ts"),
+					`import vinext from "vinext";`,
+				);
 
-			expect(await scanner.detectFramework(tempDir)).toBe("nextjs");
-			expect(
-				await scanner.detectFramework(tempDir, {
-					path: "tsconfig.json",
-					compilerOptions: { types: ["vinext/types", "vite/client"] },
-				}),
-			).toBe("nextjs");
-		});
+				expect(await scanner.detectFramework(tempDir)).toBe("nextjs");
+				expect(
+					await scanner.detectFramework(tempDir, {
+						path: "tsconfig.json",
+						compilerOptions: { types: ["vinext/types", "vite/client"] },
+					}),
+				).toBe("nextjs");
+			},
+		);
 
 		it("detects vite from @tanstack/react-start dependencies", async () => {
 			await fsp.writeFile(
@@ -542,26 +541,29 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			["rsbuild", ["rsbuild.config.ts"]],
 			["vite", ["vite.config.ts"]],
 			["vite", ["vite.config.ts", "rsbuild.config.ts"]],
-		])("detects %s in a TanStack Start app with %j", async (expected, configs) => {
-			await fsp.writeFile(
-				path.join(tempDir, "package.json"),
-				JSON.stringify({
-					dependencies: { "@tanstack/react-start": "^1.170.3" },
-					devDependencies: { "@rsbuild/core": "^2.1.13" },
-				}),
-			);
-			for (const config of configs) {
-				await fsp.writeFile(path.join(tempDir, config), "");
-			}
-			expect(await scanner.detectFramework(tempDir)).toBe(expected);
-			// An app that moved from Vite can still list Vite's types.
-			expect(
-				await scanner.detectFramework(tempDir, {
-					path: "tsconfig.json",
-					compilerOptions: { types: ["vite/client"] },
-				}),
-			).toBe(expected);
-		});
+		])(
+			"detects %s in a TanStack Start app with %j",
+			async (expected, configs) => {
+				await fsp.writeFile(
+					path.join(tempDir, "package.json"),
+					JSON.stringify({
+						dependencies: { "@tanstack/react-start": "^1.170.3" },
+						devDependencies: { "@rsbuild/core": "^2.1.13" },
+					}),
+				);
+				for (const config of configs) {
+					await fsp.writeFile(path.join(tempDir, config), "");
+				}
+				expect(await scanner.detectFramework(tempDir)).toBe(expected);
+				// An app that moved from Vite can still list Vite's types.
+				expect(
+					await scanner.detectFramework(tempDir, {
+						path: "tsconfig.json",
+						compilerOptions: { types: ["vite/client"] },
+					}),
+				).toBe(expected);
+			},
+		);
 
 		it("detects rsbuild from package.json dependencies", async () => {
 			await fsp.writeFile(
@@ -716,9 +718,12 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			"4.9 - 5.4",
 			"^4.9.0 || ^5.0.0",
 			"5.2.0-beta",
-		])("passes when typescript %s allows a supported version", async (range) => {
-			expect(await checkTypescript(range)).toBe("pass");
-		});
+		])(
+			"passes when typescript %s allows a supported version",
+			async (range) => {
+				expect(await checkTypescript(range)).toBe("pass");
+			},
+		);
 
 		it.each([
 			"4.9.5",
@@ -729,18 +734,19 @@ export default defineConfig({ plugins: [nitro()], ${options} });
 			"<=5.0.0",
 			">=4.7 <5.1",
 			"^3 || ^4",
-		])("fails when typescript %s only allows unsupported versions", async (range) => {
-			expect(await checkTypescript(range)).toBe("fail");
-		});
+		])(
+			"fails when typescript %s only allows unsupported versions",
+			async (range) => {
+				expect(await checkTypescript(range)).toBe("fail");
+			},
+		);
 
-		it.each([
-			"latest",
-			"catalog:",
-			"workspace:*",
-			"npm:typescript@^5",
-		])("warns when typescript %s isn't a version range", async (specifier) => {
-			expect(await checkTypescript(specifier)).toBe("warn");
-		});
+		it.each(["latest", "catalog:", "workspace:*", "npm:typescript@^5"])(
+			"warns when typescript %s isn't a version range",
+			async (specifier) => {
+				expect(await checkTypescript(specifier)).toBe("warn");
+			},
+		);
 
 		it("fails when strict mode is disabled", async () => {
 			await fsp.writeFile(

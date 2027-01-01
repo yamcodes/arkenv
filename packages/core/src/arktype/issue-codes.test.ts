@@ -94,12 +94,15 @@ describe("issue codes", () => {
 		["boolean", "x"],
 		["number.integer", "1.5"],
 		["'a' | 'b'", "c"],
-	])("reports a failed %s as INVALID_TYPE without bounds", (definition, value) => {
-		expect(issueFor(definition, value)).toEqual({
-			code: "INVALID_TYPE",
-			meta: {},
-		});
-	});
+	])(
+		"reports a failed %s as INVALID_TYPE without bounds",
+		(definition, value) => {
+			expect(issueFor(definition, value)).toEqual({
+				code: "INVALID_TYPE",
+				meta: {},
+			});
+		},
+	);
 
 	it.each([
 		["number >= 5", "1", "VALUE_TOO_SMALL", { min: 5 }],

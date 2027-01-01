@@ -26,12 +26,7 @@ export type { Reporter, Workspace };
 
 export type Validator = "arktype" | "zod" | "valibot";
 export type Framework =
-	| "vite"
-	| "bun-fullstack"
-	| "vanilla"
-	| "nextjs"
-	| "nuxt"
-	| "rsbuild";
+	"vite" | "bun-fullstack" | "vanilla" | "nextjs" | "nuxt" | "rsbuild";
 export type { PackageManager };
 
 /**

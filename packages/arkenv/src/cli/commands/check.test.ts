@@ -725,16 +725,16 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 				for (const file of files) await fs.writeFile(file.path, file.content);
 			}
 
-			it.each([
-				"vite",
-				"rsbuild",
-			] as const)("finds every variable in .env.example on %s", async (framework) => {
-				await scaffold({ framework });
+			it.each(["vite", "rsbuild"] as const)(
+				"finds every variable in .env.example on %s",
+				async (framework) => {
+					await scaffold({ framework });
 
-				expect(
-					await useCase.execute({ verifyExample: true, cwd: tempDir }),
-				).toBe(0);
-			});
+					expect(
+						await useCase.execute({ verifyExample: true, cwd: tempDir }),
+					).toBe(0);
+				},
+			);
 
 			it.each([
 				...(Object.keys(PRESETS) as HostProvider[]).flatMap((hostPreset) => [
@@ -743,13 +743,16 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 				]),
 				{ framework: "vite", validator: "arktype", hostPreset: "vercel" },
 				{ framework: "rsbuild", validator: "arktype", hostPreset: "netlify" },
-			] as const)("accepts .env with $hostPreset, $validator and $framework", async (options) => {
-				await scaffold(options);
+			] as const)(
+				"accepts .env with $hostPreset, $validator and $framework",
+				async (options) => {
+					await scaffold(options);
 
-				expect(
-					await useCase.execute({ envFiles: [".env"], cwd: tempDir }),
-				).toBe(0);
-			});
+					expect(
+						await useCase.execute({ envFiles: [".env"], cwd: tempDir }),
+					).toBe(0);
+				},
+			);
 		});
 
 		it("does not require NODE_ENV in .env.example", async () => {

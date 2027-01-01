@@ -349,12 +349,12 @@ describe("redaction of the secrets in a URL", () => {
 	});
 
 	// Documented as shown, because they can't be told apart from harmless URLs
-	it.each([
-		"redis://made/up@localhost",
-		"redis://user:12345",
-	])("shows %s, which can also be a path or port", (value) => {
-		expect(failFor(value).message).toContain(`${value} is not allowed`);
-	});
+	it.each(["redis://made/up@localhost", "redis://user:12345"])(
+		"shows %s, which can also be a path or port",
+		(value) => {
+			expect(failFor(value).message).toContain(`${value} is not allowed`);
+		},
+	);
 
 	it("keeps a URL without a login before one that has it", () => {
 		const { message } = failFor(

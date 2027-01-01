@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { spawn } from "../spawn.ts";
 
 export type ChangedPackagesResult =
-	| { success: true; packages: Set<string> }
-	| { success: false };
+	{ success: true; packages: Set<string> } | { success: false };
 
 // Function to get changed packages based on git diff
 export const getChangedPackages = async (

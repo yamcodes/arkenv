@@ -12,27 +12,27 @@
 
 /* Mono/outlier surfaces: don't inherit Sans stylistic sets from html */
 .home-aurora
-:is(
-	.home-aurora__summary code,
-	.home-aurora__env-hover .twoslash-popup-code,
-	.home-aurora__env-hover-code .shiki,
-	.home-aurora__install-prompt-symbol,
-	.home-aurora__install-code,
-	.home-aurora__pitch-head code,
-	.home-aurora__shiki .shiki,
-	.home-aurora__window-title,
-	.home-aurora__ide-body,
-	.home-aurora__ide-menu li,
-	.home-aurora__mvp .twoslash-popup-code,
-	.home-aurora__shiki .twoslash-popup-code,
-	.home-aurora__fail-chip,
-	.home-aurora__fail-frame-head,
-	.home-aurora__fail-frame-body,
-	.home-aurora__browser-omnibox,
-	.home-aurora__tty,
-	.home-aurora__footer-license,
-	.home-aurora__footer-grid h3
-) {
+	:is(
+		.home-aurora__summary code,
+		.home-aurora__env-hover .twoslash-popup-code,
+		.home-aurora__env-hover-code .shiki,
+		.home-aurora__install-prompt-symbol,
+		.home-aurora__install-code,
+		.home-aurora__pitch-head code,
+		.home-aurora__shiki .shiki,
+		.home-aurora__window-title,
+		.home-aurora__ide-body,
+		.home-aurora__ide-menu li,
+		.home-aurora__mvp .twoslash-popup-code,
+		.home-aurora__shiki .twoslash-popup-code,
+		.home-aurora__fail-chip,
+		.home-aurora__fail-frame-head,
+		.home-aurora__fail-frame-body,
+		.home-aurora__browser-omnibox,
+		.home-aurora__tty,
+		.home-aurora__footer-license,
+		.home-aurora__footer-grid h3
+	) {
 	font-feature-settings: var(--font-feature-mono);
 }
 

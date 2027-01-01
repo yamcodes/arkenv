@@ -9,11 +9,7 @@ export type Severity = "error" | "warn" | "info";
  * Allowed kinds for NextAction matching Prisma 8 CLI engine protocol.
  */
 export type NextActionKind =
-	| "run-command"
-	| "open-url"
-	| "user-choice"
-	| "edit-file"
-	| "done";
+	"run-command" | "open-url" | "user-choice" | "edit-file" | "done";
 
 /**
  * Actionable remediation step for AI agents and human users.

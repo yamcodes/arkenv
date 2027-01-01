@@ -71,8 +71,7 @@ export type SchemaValidationFailure =
 	  };
 
 export type SchemaValidationResult =
-	| SchemaValidationSuccess
-	| SchemaValidationFailure;
+	SchemaValidationSuccess | SchemaValidationFailure;
 
 /**
  * Load a user's schema module and return declared keys without validating env.

@@ -108,9 +108,12 @@ describe("issue codes", () => {
 		["Zod", z.url()],
 		["Valibot", v.pipe(v.string(), v.url())],
 		["ArkType", type("string.url")],
-	])("reports a missing %s variable as MISSING_VARIABLE", (_name, validator) => {
-		expect(issueFor(validator, undefined).code).toBe("MISSING_VARIABLE");
-	});
+	])(
+		"reports a missing %s variable as MISSING_VARIABLE",
+		(_name, validator) => {
+			expect(issueFor(validator, undefined).code).toBe("MISSING_VARIABLE");
+		},
+	);
 
 	it.each<[string, StandardSchemaV1, string, string, object]>([
 		["Zod min", z.number().min(5), "1", "VALUE_TOO_SMALL", { min: 5 }],

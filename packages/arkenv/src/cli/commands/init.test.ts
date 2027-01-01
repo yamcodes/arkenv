@@ -119,30 +119,33 @@ describe("InitUseCase", () => {
 		["nub/0.9.3 npm/? node/v22.0.0 linux x64", "nub"],
 		["npm/10.9.9 node/v22.0.0 linux x64", "npm"],
 		["", "npm"],
-	])("installs a new project with the package manager in user agent '%s'", async (userAgent, expected) => {
-		vi.stubEnv("npm_config_user_agent", userAgent);
-		vi.mocked(scanner.hasPackageJson).mockResolvedValue(false);
-		vi.mocked(scanner.isEmptyDirectory).mockResolvedValue(true);
-		vi.mocked(prompt.runWizard).mockResolvedValue({
-			mode: "new",
-			example: "basic",
-			name: "my-project",
-			path: "./src/env.ts",
-			validator: "arktype",
-			framework: "vanilla",
-			language: "ts",
-		});
+	])(
+		"installs a new project with the package manager in user agent '%s'",
+		async (userAgent, expected) => {
+			vi.stubEnv("npm_config_user_agent", userAgent);
+			vi.mocked(scanner.hasPackageJson).mockResolvedValue(false);
+			vi.mocked(scanner.isEmptyDirectory).mockResolvedValue(true);
+			vi.mocked(prompt.runWizard).mockResolvedValue({
+				mode: "new",
+				example: "basic",
+				name: "my-project",
+				path: "./src/env.ts",
+				validator: "arktype",
+				framework: "vanilla",
+				language: "ts",
+			});
 
-		const result = await (useCase as any).collect({
-			isYes: true,
-			isForce: false,
-			isQuiet: false,
-			isAgent: false,
-		});
-		vi.unstubAllEnvs();
+			const result = await (useCase as any).collect({
+				isYes: true,
+				isForce: false,
+				isQuiet: false,
+				isAgent: false,
+			});
+			vi.unstubAllEnvs();
 
-		expect(result.packageManager).toBe(expected);
-	});
+			expect(result.packageManager).toBe(expected);
+		},
+	);
 
 	it("collects the next and arktype versions for Next.js apps using ArkType", async () => {
 		const versions: Record<string, string> = {
@@ -695,34 +698,34 @@ describe("InitUseCase", () => {
 		{ isYes: false, isAgent: false, label: "interactive" },
 		{ isYes: true, isAgent: false, label: "--yes" },
 		{ isYes: false, isAgent: true, label: "--agent" },
-	])("does not prompt to install the skill ($label)", async ({
-		isYes,
-		isAgent,
-	}) => {
-		vi.mocked(scanner.hasSkill).mockResolvedValue(false);
-		vi.mocked(prompt.runWizard).mockResolvedValue({
-			path: "./env.ts",
-			validator: "arktype",
-			framework: "vanilla",
-			language: "ts",
-		});
+	])(
+		"does not prompt to install the skill ($label)",
+		async ({ isYes, isAgent }) => {
+			vi.mocked(scanner.hasSkill).mockResolvedValue(false);
+			vi.mocked(prompt.runWizard).mockResolvedValue({
+				path: "./env.ts",
+				validator: "arktype",
+				framework: "vanilla",
+				language: "ts",
+			});
 
-		const result = await (useCase as any).collect({
-			isYes,
-			isForce: false,
-			isQuiet: isAgent,
-			isAgent,
-		});
+			const result = await (useCase as any).collect({
+				isYes,
+				isForce: false,
+				isQuiet: isAgent,
+				isAgent,
+			});
 
-		expect(result).not.toBeNull();
-		expect(result.options.skillDetected).toBe(false);
-		expect(result.options).not.toHaveProperty("installSkill");
-		expect(prompt.confirm).not.toHaveBeenCalledWith(
-			expect.stringContaining("agent skill"),
-			expect.anything(),
-			expect.anything(),
-		);
-	});
+			expect(result).not.toBeNull();
+			expect(result.options.skillDetected).toBe(false);
+			expect(result.options).not.toHaveProperty("installSkill");
+			expect(prompt.confirm).not.toHaveBeenCalledWith(
+				expect.stringContaining("agent skill"),
+				expect.anything(),
+				expect.anything(),
+			);
+		},
+	);
 
 	describe("when the project's package manager can't install", () => {
 		const input = {

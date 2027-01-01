@@ -32,12 +32,13 @@ function optionsFor(framework: Framework): ProjectOptions {
 }
 
 describe("framework clientPrefix", () => {
-	it.each(
-		Object.entries(EXPECTED_CLIENT_PREFIXES) as [Framework, string][],
-	)("exposes %s as %j on the framework strategy", (framework, prefix) => {
-		expect(FRAMEWORKS[framework].clientPrefix).toBe(prefix);
-		expect(FRAMEWORK_CLIENT_PREFIXES[framework]).toBe(prefix);
-	});
+	it.each(Object.entries(EXPECTED_CLIENT_PREFIXES) as [Framework, string][])(
+		"exposes %s as %j on the framework strategy",
+		(framework, prefix) => {
+			expect(FRAMEWORKS[framework].clientPrefix).toBe(prefix);
+			expect(FRAMEWORK_CLIENT_PREFIXES[framework]).toBe(prefix);
+		},
+	);
 
 	it("sources Next.js and Nuxt prefixes from codegen config", () => {
 		expect(FRAMEWORKS.nextjs.clientPrefix).toBe(
@@ -56,11 +57,12 @@ describe("framework clientPrefix", () => {
 });
 
 describe("createScaffoldContext", () => {
-	it.each(
-		Object.entries(EXPECTED_CLIENT_PREFIXES) as [Framework, string][],
-	)("uses the %s strategy clientPrefix (%j)", (framework, prefix) => {
-		expect(createScaffoldContext(optionsFor(framework)).clientPrefix).toBe(
-			prefix,
-		);
-	});
+	it.each(Object.entries(EXPECTED_CLIENT_PREFIXES) as [Framework, string][])(
+		"uses the %s strategy clientPrefix (%j)",
+		(framework, prefix) => {
+			expect(createScaffoldContext(optionsFor(framework)).clientPrefix).toBe(
+				prefix,
+			);
+		},
+	);
 });

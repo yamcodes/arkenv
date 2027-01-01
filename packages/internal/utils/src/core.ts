@@ -162,5 +162,4 @@ Object.defineProperty(ArkEnvError, "name", {
  * Result of a non-throwing arkenv parse operation.
  */
 export type SafeArkEnvResult<T> =
-	| { success: true; data: T }
-	| { success: false; issues: readonly EnvIssue[] };
+	{ success: true; data: T } | { success: false; issues: readonly EnvIssue[] };

@@ -77,10 +77,13 @@ describe("detectPackageManager", () => {
 		["bun/1.3.0 npm/? node/v22.0.0 linux x64", "bun"],
 		["nub/0.9.3 npm/? node/v22.0.0 linux x64", "nub"],
 		[NPM_AGENT, "npm"],
-	])("uses the package manager that started the CLI: %s", async (agent, expected) => {
-		vi.stubEnv("npm_config_user_agent", agent);
-		expect(await detect()).toEqual({ packageManager: expected });
-	});
+	])(
+		"uses the package manager that started the CLI: %s",
+		async (agent, expected) => {
+			vi.stubEnv("npm_config_user_agent", agent);
+			expect(await detect()).toEqual({ packageManager: expected });
+		},
+	);
 
 	describe.each([
 		["npx", NPM_AGENT],
@@ -118,25 +121,26 @@ describe("detectPackageManager", () => {
 			["packageManager: pnpm@10.28.0", "pnpm"],
 			['  "packageManager": "pnpm@12.31.0",', "pnpm"],
 			['  "packageManager": "nub@0.11.8",', "nub"],
-		])("follows node_modules/.modules.yaml with %s", async (content, expected) => {
-			await write({
-				"package-lock.json": "",
-				"node_modules/.modules.yaml": content,
-			});
-			expect(await detect()).toEqual({ packageManager: expected });
-		});
+		])(
+			"follows node_modules/.modules.yaml with %s",
+			async (content, expected) => {
+				await write({
+					"package-lock.json": "",
+					"node_modules/.modules.yaml": content,
+				});
+				expect(await detect()).toEqual({ packageManager: expected });
+			},
+		);
 	});
 
 	describe("npm projects", () => {
-		it.each([
-			"pnpm-lock.yaml",
-			"yarn.lock",
-			"bun.lock",
-			"nub.lock",
-		])("keep npm with a leftover %s next to package-lock.json", async (lockfile) => {
-			await write({ "package-lock.json": "", [lockfile]: "" });
-			expect(await detect()).toEqual({ packageManager: "npm" });
-		});
+		it.each(["pnpm-lock.yaml", "yarn.lock", "bun.lock", "nub.lock"])(
+			"keep npm with a leftover %s next to package-lock.json",
+			async (lockfile) => {
+				await write({ "package-lock.json": "", [lockfile]: "" });
+				expect(await detect()).toEqual({ packageManager: "npm" });
+			},
+		);
 
 		it("keep npm when npm made node_modules, whatever else the project names", async () => {
 			await write({
@@ -186,32 +190,38 @@ describe("detectPackageManager", () => {
 			{ "bun.lock": "", "package-lock.json": "" },
 			"npm",
 		],
-	])("handles npm's marker, which Bun leaves in node_modules, with %s", async (_, files, expected) => {
-		await write({ "node_modules/.package-lock.json": "", ...files });
-		expect(await detect()).toEqual({ packageManager: expected });
-	});
+	])(
+		"handles npm's marker, which Bun leaves in node_modules, with %s",
+		async (_, files, expected) => {
+			await write({ "node_modules/.package-lock.json": "", ...files });
+			expect(await detect()).toEqual({ packageManager: expected });
+		},
+	);
 
 	it.each([
 		["pnpm made node_modules last", 1, 2, "pnpm"],
 		["npm made node_modules last", 2, 1, "npm"],
-	])("follows the last install when %s", async (_, npmTime, pnpmTime, expected) => {
-		await write({
-			"node_modules/.package-lock.json": "",
-			"node_modules/.modules.yaml": "packageManager: pnpm@10.28.0",
-		});
-		const nodeModules = path.join(root, "node_modules");
-		await fsp.utimes(
-			path.join(nodeModules, ".package-lock.json"),
-			npmTime,
-			npmTime,
-		);
-		await fsp.utimes(
-			path.join(nodeModules, ".modules.yaml"),
-			pnpmTime,
-			pnpmTime,
-		);
-		expect(await detect()).toEqual({ packageManager: expected });
-	});
+	])(
+		"follows the last install when %s",
+		async (_, npmTime, pnpmTime, expected) => {
+			await write({
+				"node_modules/.package-lock.json": "",
+				"node_modules/.modules.yaml": "packageManager: pnpm@10.28.0",
+			});
+			const nodeModules = path.join(root, "node_modules");
+			await fsp.utimes(
+				path.join(nodeModules, ".package-lock.json"),
+				npmTime,
+				npmTime,
+			);
+			await fsp.utimes(
+				path.join(nodeModules, ".modules.yaml"),
+				pnpmTime,
+				pnpmTime,
+			);
+			expect(await detect()).toEqual({ packageManager: expected });
+		},
+	);
 
 	it.each([
 		["packages/app", "pnpm-workspace.yaml", "packages: ['packages/*']"],

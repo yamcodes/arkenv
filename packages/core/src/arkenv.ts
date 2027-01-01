@@ -94,8 +94,7 @@ export type { SafeArkEnvResult };
  * Parsed environment object inferred from an EnvSchema or CompiledEnvSchema.
  */
 export type ArkenvOutput<T extends SchemaShape, D> =
-	| distill.Out<at.infer<T, $>>
-	| InferType<D>;
+	distill.Out<at.infer<T, $>> | InferType<D>;
 
 const SCHEMA_CAPTURE_KEY = Symbol.for("arkenv.schemaCapture.v1");
 
