@@ -14,6 +14,7 @@ This directory contains internal contributor-facing documentation and architectu
 - [**`design/`**](./design/): Exploratory design notes that are not yet ADRs. Start with [design/boundary-error-identity.md](./design/boundary-error-identity.md) for validation vs boundary-access error identity. Command naming for schema → `.env.example` is [design/cli-env-example-command-name.md](./design/cli-env-example-command-name.md). Docs prose (register, then humanizer) is [design/docs-prose-register.md](./design/docs-prose-register.md).
 - [**`CONTRIBUTING.md`**](./CONTRIBUTING.md): Guide on how to set up the local development environment, code conventions, and submit contributions.
 - [**`TESTING.md`**](./TESTING.md): Instructions for running and writing unit, integration, and E2E tests.
+- [**`RENOVATE.md`**](./RENOVATE.md): How we handle Renovate's dependency updates, and the problems we already know about.
 - [**`www-vitest-styled-jsx.md`**](./www-vitest-styled-jsx.md): Pointer to ADR 0032 (`www-vitest-no-styled-jsx-babel`).
 - [**`LAUNCH_RUNBOOK.md`**](./LAUNCH_RUNBOOK.md): GA `v1.0.0` launch-day ops (pre-GA prep, npm `latest`, GitHub Releases Latest, Option B branch cutover, announcements).
 - [**`ACKNOWLEDGEMENTS.md`**](./ACKNOWLEDGEMENTS.md): Credits and thanks to the projects and people who inspired and contributed to ArkEnv.
