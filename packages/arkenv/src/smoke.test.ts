@@ -370,6 +370,80 @@ const api = import.meta.env.VITE_API_URL;
 		}
 	});
 
+	describe("Bun plugin registration", () => {
+		const server = `import page from "./index.html";
+Bun.serve({ routes: { "/": page } });
+`;
+		const build = `await Bun.build({ entrypoints: ["./index.html"], outdir: "dist" });
+`;
+		const bunfig = `[serve.static]
+plugins = ["@arkenv/bun-plugin"]
+`;
+		const edit = (path: string, ...words: string[]) => ({
+			kind: "edit-file",
+			label: expect.stringMatching(new RegExp(words.join(".*"))),
+			where: { path },
+		});
+
+		it.each([
+			{
+				name: "asks for the bunfig.toml entry in a Bun.serve project",
+				files: { "index.ts": server },
+				edits: [
+					edit("bunfig.toml", "@arkenv/bun-plugin", "\\[serve\\.static\\]"),
+				],
+			},
+			{
+				name: "asks for nothing when bunfig.toml has the plugin",
+				files: { "index.ts": server, "bunfig.toml": bunfig },
+				edits: [],
+			},
+			{
+				name: "asks for the plugins option in a Bun.build project",
+				files: { "build.ts": build, "bunfig.toml": bunfig },
+				edits: [edit("build.ts", "@arkenv/bun-plugin", "plugins")],
+			},
+		])("$name", async ({ files, edits }) => {
+			const tempDir = await fs.mkdtemp(
+				path.resolve(__dirname, "../tmp-smoke-bun-plugin-"),
+			);
+			const projectFiles = {
+				"package.json": JSON.stringify({
+					name: "temp-bun-plugin",
+					private: true,
+					devDependencies: { "@types/bun": "^1.0.0" },
+				}),
+				...files,
+			};
+
+			try {
+				for (const [name, content] of Object.entries(projectFiles)) {
+					await fs.writeFile(path.join(tempDir, name), content);
+				}
+
+				const { stdout } = await exec(
+					`node ${cliPath} init --agent --yes --force`,
+					{
+						env: {
+							...process.env,
+							INIT_CWD: tempDir,
+							SKIP_INSTALL: "true",
+						},
+					},
+				);
+
+				const envelope = JSON.parse(stdout);
+				expect(envelope).toMatchObject({ ok: true, exitCode: 0 });
+				expect(envelope.nextActions).toEqual(edits);
+				expect(
+					envelope.diagnostics.map((d: { code: string }) => d.code),
+				).toEqual(edits.map(() => "CLI.PLUGIN_NOT_REGISTERED"));
+			} finally {
+				await fs.rm(tempDir, { recursive: true, force: true });
+			}
+		});
+	});
+
 	it("scaffolds Bun projects without generating ambient d.ts files", async () => {
 		const uuid = Math.random().toString(36).substring(7);
 		const tempDir = path.resolve(__dirname, `../tmp-smoke-bun-${uuid}`);

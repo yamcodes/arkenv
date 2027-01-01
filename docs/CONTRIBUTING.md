@@ -157,6 +157,8 @@ This is a guideline to strive towards, not a rule. Release when updating is wort
 
 Everything on `main` ships together, so keep a feature's pull request open until it's fine to release it. Before announcing a version, let it be on npm for a day, because pnpm and Nub skip newer ones by default.
 
+For a minor or major release, also update the homepage announcement. See "Homepage announcement" in [`apps/www/AGENTS.md`](../apps/www/AGENTS.md).
+
 [The design note](./design/when-to-release.md) compares the options and shows how similar projects release.
 
 #### Use Case 3: Fixing the Live Docs Without a Release
@@ -224,7 +226,7 @@ The changeset will be automatically used to bump versions and update the changel
 
 We use the [All Contributors](https://allcontributors.org/) specification to recognize all contributions.
 
-If you've contributed to the project, please add yourself! We have a bot setup to make this easy. You can comment on your Pull Request or Issue with:
+If you've contributed to the project, please add yourself! We have a bot setup to make this easy. Once your Pull Request is merged, comment on it (or on your Issue) with:
 
 `@all-contributors please add @<your-username> for <contributions>`
 

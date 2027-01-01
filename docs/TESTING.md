@@ -386,3 +386,5 @@ The CI pipeline runs:
 - End-to-end tests for the www application across multiple browsers
 - Ensures no regressions in real-world usage scenarios
 - Validates complete user journeys in production-like environments
+
+Changes that can't affect the tests skip them, on pull requests and on `main`. That covers contributor and agent docs, the contributors list, package READMEs, and workflows that the tests don't use. The `changes` job in `.github/workflows/test.yml` has the exact list. On `main`, it compares with the last commit that passed, so a docs change never hides an untested code change.

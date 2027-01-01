@@ -93,6 +93,55 @@
         "test",
         "tool"
       ]
+    },
+    {
+      "login": "satuo761156030-afk",
+      "name": "satuo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/337794197?v=4",
+      "profile": "https://github.com/satuo761156030-afk",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "akzarma",
+      "name": "Akshay Kumar Sharma",
+      "avatar_url": "https://avatars.githubusercontent.com/u/25038017?v=4",
+      "profile": "https://akzarma.github.io",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "AdminQAq678",
+      "name": "Lerp",
+      "avatar_url": "https://avatars.githubusercontent.com/u/59947855?v=4",
+      "profile": "http://lerp.life",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "AzazelSensei",
+      "name": "Abdullah",
+      "avatar_url": "https://avatars.githubusercontent.com/u/89297042?v=4",
+      "profile": "https://github.com/AzazelSensei",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "6londe",
+      "name": "Leo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/11345397?v=4",
+      "profile": "https://github.com/6londe",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }

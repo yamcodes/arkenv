@@ -31,7 +31,8 @@ concurrency:
 
 jobs:
   check-sync:
-    if: github.actor != 'renovate[bot]'
+    # Runs whenever auto-sync doesn't.
+    if: ${{ !(github.event.pull_request.user.login == 'renovate[bot]' && contains(fromJSON('["renovate[bot]", "autofix-ci[bot]"]'), github.actor)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,7 +53,10 @@ jobs:
         run: nub run --no-check sync:examples:check
 
   auto-sync:
-    if: github.actor == 'renovate[bot]' && github.event_name == 'pull_request'
+    # Renovate's own commit can leave nub.lock out of date, so `nub install` fails
+    # here until autofix.ci commits the updated lockfile. That's why its commits
+    # count too. Commits by arkenv-bot don't, so a sync can't trigger another.
+    if: github.event.pull_request.user.login == 'renovate[bot]' && contains(fromJSON('["renovate[bot]", "autofix-ci[bot]"]'), github.actor)
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -71,7 +75,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - run: nub install
       - run: nub run --no-check build:packages

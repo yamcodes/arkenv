@@ -52,7 +52,7 @@ Prefer [Nub](https://nubjs.com/) (`nub run`, `nubx`, `nub install`, `nub` / `nub
 
 GitHub issues tracked via the `gh` CLI. See `.agents/docs/issue-tracker.md`.
 
-File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
+File an issue for every follow-up, known bug, and postponed piece of work, using the `write-issue` skill. Ideas and RFCs that a maintainer hasn't decided to do yet go in GitHub Discussions instead: see "Issue or discussion?" in `.agents/docs/issue-tracker.md`. Notes in a chat, a pull request, or an agent's own memory do not count as tracked.
 
 ### Pull requests
 
@@ -60,6 +60,15 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 - Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
+- Never merge a pull request, including ones from contributors and bots. A maintainer merges.
+- For a Renovate pull request:
+  - Put a missing changeset, and any example sync you do by hand, in that pull request, as the last step before merging. Use a follow-up pull request only if it's already merged. For whether it needs a changeset, see "Dependency updates" in `skills/changeset/SKILL.md`.
+  - Bring it up to date with `main` first, by ticking the rebase box in its description. Once you commit to its branch, Renovate stops updating it, and ticking the box discards your commits.
+  - If it conflicts after that, merge `main` into the branch, take `nub.lock` from `main`, and run `nub install --prefer-frozen-lockfile`. It changes only the lockfile entries that the update needs.
+  - Examples sync on their own after Renovate's and autofix.ci's commits. If `check-sync` still fails, run `nub run sync:examples` and commit the result.
+- For a pull request from an outside contributor:
+  - Once their pull request is merged, credit them with an `@all-contributors` comment on it. Do it right after the merge, without waiting for the release. The bot then opens its own pull request to `main`. Don't edit the contributors list by hand. See "All contributors" in `docs/CONTRIBUTING.md`.
+  - Don't send it back for a tiny style fix, such as a changeset title. A maintainer edits the contributor's branch when possible. Otherwise, fix it in a small pull request after merging. Real code changes still go back to the contributor.
 
 ### Bug fixes
 

@@ -14,7 +14,7 @@
 	"dependencies": {
 		"@arkenv/core": "workspace:*",
 		"arktype": "catalog:",
-		"elysia": "^1.4.34"
+		"elysia": "1.4.34"
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",

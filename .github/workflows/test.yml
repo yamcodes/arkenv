@@ -21,23 +21,50 @@ jobs:
   # a job skipped by `if` counts as passed. The `!= 'false'` conditions below
   # still run the tests when this job fails or is skipped.
   changes:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      contents: read
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
       library: ${{ steps.filter.outputs.library }}
     steps:
+      # Pull requests list their files through the API. Pushes need the repository.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      # Compare with the last commit that passed, not with the previous push,
+      # whose run may have failed or been cancelled by this one.
+      - name: Find the last successful run
+        id: base
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/test.yml/runs
+        run: |
+          set -euo pipefail
+          sha="$(gh api "$RUNS?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
+        # With no passing run to compare with, skip this so that every test runs.
+        if: github.event_name != 'push' || steps.base.outputs.sha != ''
         with:
+          base: ${{ steps.base.outputs.sha }}
           predicate-quantifier: some-with-excludes
+          # `scripts/vercel-wrapper.test.js` reads the www workflows,
+          # and `scripts/standard-isolation.test.js` the example READMEs.
           filters: |
             code: &code
               - "**"
               - "!*.md"
-              - "!{.agents,.changeset,.claude,docs,skills}/**"
+              - "!.all-contributorsrc"
+              - "!{.agents,.changeset,.claude,.vscode,docs,skills}/**"
+              - "!{apps/playgrounds,packages}/**/{ARCHITECTURE,CHANGELOG,README}.md"
+              - "!.github/workflows/!(test|*www*).yml"
             library:
               - *code
               - "!{apps/dash,apps/playwright-www,apps/www,examples}/**"
@@ -55,7 +82,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Install dependencies
         run: nub install
       - name: Check TanStack add-on sync
@@ -95,7 +122,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - run: nub install
       # --node: outer nub run skips TS preload. Nested turbo children are still
       # `nub run` under packageManager=nub; nuxt-playground keeps a stub
@@ -182,6 +209,8 @@ jobs:
         run: nub run --no-check build --filter=./packages/*
       - name: Run @arkenv/core tests
         run: nub run --no-check --filter=@arkenv/core test:once
+      - name: Run the CLI's schema loader tests
+        run: nub run --no-check --filter=arkenv test:run schema-loader
 
   test-e2e:
     name: test-e2e (e2e) # required check; a skipped matrix job would lose this name
@@ -224,7 +253,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Install dependencies
         run: nub install
       - uses: actions/cache@v6
@@ -265,7 +294,7 @@ jobs:
       - uses: ./.github/actions/setup-nub-ci
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Install dependencies
         run: nub install
       - uses: actions/cache@v6

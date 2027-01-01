@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import path from "node:path";
 import type { ParsedTsConfig } from "@/shared/ports";
+import { stripComments } from "./comments";
 import { walk } from "./env-scanner";
 import { findTsConfig, loadTsConfig } from "./tsconfig";
 
@@ -10,6 +11,14 @@ const VITE_CONFIGS = [
 	"vite.config.js",
 	"vite.config.mts",
 	"vite.config.mjs",
+];
+
+const RSBUILD_CONFIGS = [
+	"rsbuild.config.ts",
+	"rsbuild.config.js",
+	"rsbuild.config.mjs",
+	"rsbuild.config.cjs",
+	"rsbuild.config.mts",
 ];
 
 async function hasConfig(cwd: string, files: string[]): Promise<boolean> {
@@ -113,6 +122,19 @@ export async function detectFramework(
 	// `tsconfig.json` can list Vite's types too, so this comes before that check.
 	if (await hasDependency(cwd, "vinext")) return "nextjs";
 
+	// TanStack Start runs on Vite or Rsbuild. Vite is its default, so an app only
+	// counts as Rsbuild when it has that config and no Vite config. Its `tsconfig.json`
+	// can still list Vite's types after a move to Rsbuild.
+	if (
+		(await hasDependency(cwd, "@tanstack/react-start")) ||
+		(await hasDependency(cwd, "@tanstack/start"))
+	) {
+		return (await hasConfig(cwd, RSBUILD_CONFIGS)) &&
+			!(await hasConfig(cwd, VITE_CONFIGS))
+			? "rsbuild"
+			: "vite";
+	}
+
 	if (tsConfig?.compilerOptions?.types) {
 		const types = tsConfig.compilerOptions.types;
 		if (types.includes("vite") || types.includes("vite/client")) return "vite";
@@ -124,11 +146,6 @@ export async function detectFramework(
 		const pkg = JSON.parse(content);
 		const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
-		// TanStack Start runs on native Vite, so `arkenv init` recommends
-		// `@arkenv/vite-plugin` the same way it does for plain Vite projects.
-		if (allDeps["@tanstack/react-start"] || allDeps["@tanstack/start"]) {
-			return "vite";
-		}
 		// Without one of these files, `vite` is probably only there for Vitest.
 		if (
 			allDeps.vite &&
@@ -168,15 +185,7 @@ export async function detectFramework(
 	) {
 		return "nuxt";
 	}
-	if (
-		await hasConfig(cwd, [
-			"rsbuild.config.ts",
-			"rsbuild.config.js",
-			"rsbuild.config.mjs",
-			"rsbuild.config.cjs",
-			"rsbuild.config.mts",
-		])
-	) {
+	if (await hasConfig(cwd, RSBUILD_CONFIGS)) {
 		return "rsbuild";
 	}
 
@@ -203,6 +212,19 @@ async function hasDependency(cwd: string, name: string): Promise<boolean> {
 	} catch {
 		return false;
 	}
+}
+
+/**
+ * Crude check for a `Bun.build` call, or for `build` imported from `bun`.
+ *
+ * @param content Source code to check, without comments
+ * @returns Whether the code seems to build with Bun
+ */
+export function usesBunBuild(content: string): boolean {
+	return (
+		content.includes("Bun.build") ||
+		(content.includes("build(") && /from\s+['"]bun['"]/.test(content))
+	);
 }
 
 export async function detectBunFeatures(
@@ -235,7 +257,7 @@ export async function detectBunFeatures(
 
 	for (const file of files) {
 		try {
-			const content = await fsp.readFile(file, "utf-8");
+			const content = stripComments(await fsp.readFile(file, "utf-8"));
 			if (
 				!foundServe &&
 				(content.includes("Bun.serve") || content.includes("serve("))
@@ -249,17 +271,9 @@ export async function detectBunFeatures(
 					features.push("serve");
 				}
 			}
-			if (
-				!foundBuild &&
-				(content.includes("Bun.build") || content.includes("build("))
-			) {
-				if (
-					/from\s+['"]bun['"]/.test(content) ||
-					content.includes("Bun.build")
-				) {
-					foundBuild = true;
-					features.push("build");
-				}
+			if (!foundBuild && usesBunBuild(content)) {
+				foundBuild = true;
+				features.push("build");
 			}
 			if (foundServe && foundBuild) break;
 		} catch {

@@ -20,7 +20,8 @@ Use this skill whenever the user says `/write-issue` or `/create-issue` or asks 
 Before asking any questions, you MUST examine the codebase to understand the domain and potential files/implementations relevant to the user's intent.
 
 1. **Explore Codebase**: Explore the repository to understand the domain model and existing implementations relevant to the user's request. Refer to the project's domain glossary (`docs/CONTEXT.md`), and ADRs (`docs/adr/`), which also record rejected ideas.
-2. **Determine Initial Scope**: Formulate a mental model of the feature/bug area, likely dependencies, and potential technical boundaries.
+2. **Check It Belongs in an Issue**: Apply "Issue or discussion?" in `.agents/docs/issue-tracker.md`. For an undecided idea, follow sections 2 and 3 to write it up, create a discussion instead of an issue, and skip section 4.
+3. **Determine Initial Scope**: Formulate a mental model of the feature/bug area, likely dependencies, and potential technical boundaries.
 
 ### 2. Grilling / requirement clarification (if needed)
 

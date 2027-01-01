@@ -3,16 +3,6 @@ import path from "node:path";
 import { applyEdits, modify } from "jsonc-parser";
 
 /**
- * Supported build/runtime frameworks.
- */
-export type Framework =
-	| "vite"
-	| "bun-fullstack"
-	| "vanilla"
-	| "nextjs"
-	| "rsbuild";
-
-/**
  * Options for configuring a Workspace.
  */
 export type WorkspaceOptions = {
@@ -50,93 +40,6 @@ export class Workspace {
 		const fullPath = this.resolve(filePath);
 		await fsp.mkdir(path.dirname(fullPath), { recursive: true });
 		await fsp.writeFile(fullPath, content, "utf-8");
-	}
-
-	/**
-	 * Detect the workspace's target build or runtime framework.
-	 *
-	 * @returns The detected framework name
-	 */
-	async detectFramework(): Promise<Framework> {
-		try {
-			const content = await this.readFile("package.json");
-			const pkg = JSON.parse(content);
-			const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
-
-			if (allDeps.vite) return "vite";
-			if (allDeps.next) return "nextjs";
-			if (allDeps["@rsbuild/core"]) return "rsbuild";
-
-			if (await this.hasBunFeatures()) return "bun-fullstack";
-		} catch {
-			// ignore missing or invalid package.json
-		}
-
-		// Check for config files
-		if (
-			(await this.exists("vite.config.ts")) ||
-			(await this.exists("vite.config.js")) ||
-			(await this.exists("vite.config.mts")) ||
-			(await this.exists("vite.config.mjs"))
-		) {
-			return "vite";
-		}
-
-		if (
-			(await this.exists("next.config.ts")) ||
-			(await this.exists("next.config.js")) ||
-			(await this.exists("next.config.mjs")) ||
-			(await this.exists("next.config.cjs"))
-		) {
-			return "nextjs";
-		}
-
-		if (
-			(await this.exists("rsbuild.config.ts")) ||
-			(await this.exists("rsbuild.config.js")) ||
-			(await this.exists("rsbuild.config.mjs")) ||
-			(await this.exists("rsbuild.config.cjs")) ||
-			(await this.exists("rsbuild.config.mts"))
-		) {
-			return "rsbuild";
-		}
-
-		// Check for bun features
-		if (await this.hasBunFeatures()) {
-			return "bun-fullstack";
-		}
-
-		return "vanilla";
-	}
-
-	private async hasBunFeatures(): Promise<boolean> {
-		if (await this.exists("bunfig.toml")) {
-			const content = await this.readFile("bunfig.toml");
-			if (
-				content.includes("[serve]") ||
-				content.includes("[serve.static]") ||
-				content.includes("[build]")
-			) {
-				return true;
-			}
-		}
-
-		// Common entry points
-		const entryPoints = ["src/index.ts", "src/main.ts", "index.ts", "main.ts"];
-		for (const entry of entryPoints) {
-			if (await this.exists(entry)) {
-				const content = await this.readFile(entry);
-				if (
-					content.includes("Bun.serve") ||
-					content.includes("Bun.build") ||
-					/from\s+['"]bun['"]/.test(content)
-				) {
-					return true;
-				}
-			}
-		}
-
-		return false;
 	}
 
 	async setTsConfigProperty(propertyPath: string[], value: unknown) {

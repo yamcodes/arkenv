@@ -26,5 +26,5 @@
 	"allowScripts": {
 		"@nubjs/nub": true
 	},
-	"packageManager": "npm@11.13.0"
+	"packageManager": "npm@12.2.3"
 }

@@ -3,8 +3,8 @@ title: Typesafe environment variables in TanStack Start
 description: TanStack Start loaders run on the server and in the browser. Here's how ArkEnv validates your environment variables and keeps server secrets out of the client bundle.
 author: Yam Borodetsky
 authorGithub: yamcodes
-date: 2026-12-29
-draft: true
+date: 2026-12-30
+draft: false
 ---
 
 Say you have a TanStack Start route that loads posts from an API. The API needs
@@ -116,30 +116,29 @@ The TanStack CLI can create a new app with ArkEnv already set up:
 npx @tanstack/cli create my-app --add-ons https://arkenv.js.org/tanstack/info.json
 ```
 
+It includes a demo page at `/demo/arkenv`, with a button that triggers the error.
+
 If you already have an app, you can paste this into Claude Code, Cursor, or
 whichever coding agent you use:
 
 ```text
 Set up ArkEnv in this TanStack Start app.
 
-1. Run `npx arkenv init --agent`.
-2. Check that the Vite config registers `arkenvPlugin()` from `@arkenv/vite-plugin`, and add it if it doesn't.
-3. Declare the environment variables this app uses in `src/env.ts`. Don't copy values from `.env` into code.
-4. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
-5. Read server-only variables inside `createServerFn`, not directly in loaders or components.
-6. Run a build, and fix what ArkEnv reports.
+1. Run `npx arkenv init --agent`, then make every `edit-file` change it lists in `nextActions`. If it refuses to run, tell me why before you use `--force`.
+2. Declare the environment variables this app uses in `src/env.ts`. Don't copy values from `.env` into code.
+3. Replace `process.env` and `import.meta.env` reads with `import { env } from "#/env"`, or the import alias this app already uses.
+4. Read server-only variables inside `createServerFn`, not directly in loaders or components.
+5. Run a build, and fix what ArkEnv reports.
 
 Guide: https://arkenv.js.org/docs/frameworks/tanstack-start.md
 ```
 
-To do it yourself in an app made with the CLI, run this instead:
+To do it yourself, run this instead. It adds the plugin and a starter
+`src/env.ts`:
 
 ```package-install
-npx @tanstack/cli add https://arkenv.js.org/tanstack/info.json
+npx arkenv init
 ```
-
-The two TanStack CLI commands add the plugin, a starter `src/env.ts`, and a demo
-page at `/demo/arkenv` with a button that triggers the error.
 
 The examples here use ArkType, but Zod and Valibot work too. The
 [TanStack Start guide](/docs/frameworks/tanstack-start) covers those, along with

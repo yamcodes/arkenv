@@ -3,6 +3,7 @@
 	"pages": [
 		"index",
 		"ai",
+		"config-object",
 		"use-with-elysia",
 		"use-with-hono",
 		"use-with-nestjs",

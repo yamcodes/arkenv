@@ -196,6 +196,9 @@ export class CheckUseCase {
 			...process.env,
 		};
 
+		// The last --env-file that sets each key, as the user wrote its path
+		const envFileByKey = new Map<string, string>();
+
 		if (input.envFiles && input.envFiles.length > 0) {
 			for (const envFile of input.envFiles) {
 				const resolvedEnvPath = path.resolve(cwd, envFile);
@@ -224,8 +227,13 @@ export class CheckUseCase {
 				const content = await this.workspace.readFile(resolvedEnvPath);
 				const parsed = parseDotenv(content);
 				Object.assign(resolvedEnv, parsed);
+				for (const key of Object.keys(parsed)) {
+					envFileByKey.set(key, envFile);
+				}
 			}
 		}
+
+		const lastEnvFile = input.envFiles?.[input.envFiles.length - 1];
 
 		// 5. Validate resolved environment against schema
 		const validationResult = await this.schemaLoader.validate(
@@ -261,6 +269,10 @@ export class CheckUseCase {
 			const diagnostics: Diagnostic[] = issues.map((issue) => {
 				const isMissing =
 					issue.code === "MISSING_VARIABLE" || issue.received === undefined;
+				// A nested issue has a path like CONFIG.port
+				const envKey = issue.path.split(/[.[]/)[0] ?? issue.path;
+				const targetFile =
+					envFileByKey.get(envKey) ?? lastEnvFile ?? suggestedEnvFile;
 				const code = isMissing
 					? PROTOCOL_ERROR_CODES.ENV_MISSING_VARIABLE
 					: PROTOCOL_ERROR_CODES.ENV_INVALID_VALUE;
@@ -295,12 +307,12 @@ export class CheckUseCase {
 				const nextActions: NextAction[] = [
 					{
 						kind: "edit-file",
-						label: `Set ${issue.path} in ${suggestedEnvFile}`,
+						label: `Set ${issue.path} in ${targetFile}`,
 						where: {
-							path: suggestedEnvFile,
+							path: targetFile,
 						},
 						meta: {
-							targetFile: suggestedEnvFile,
+							targetFile,
 							key: issue.path,
 							...expected,
 						},

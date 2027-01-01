@@ -1,5 +1,6 @@
 import path from "node:path";
 import { ERROR_CODES } from "@/shared/errors";
+import type { MissingBunPlugin } from "@/shared/ports";
 import { type Diagnostic, sanitizeSecretText } from "@/shared/protocol";
 import { integrationEntry } from "./engine";
 
@@ -124,6 +125,44 @@ export function pluginNotRegistered(options: {
 				where,
 			},
 		],
+	};
+}
+
+/**
+ * Build the diagnostic for a Bun plugin that init leaves to the user.
+ *
+ * @param cwd Project root
+ * @param standard Whether Zod or Valibot was selected
+ * @param missing Place where the plugin isn't registered yet
+ * @returns A warning with the edit as its next action
+ */
+export function bunPluginNotRegistered(
+	cwd: string,
+	standard: boolean,
+	missing: MissingBunPlugin,
+): Diagnostic {
+	const plugin = integrationEntry("@arkenv/bun-plugin", standard);
+	const file = missing.path && projectPath(cwd, missing.path);
+	const where = file ? { where: { path: file } } : {};
+	const { summary, label } =
+		missing.feature === "serve"
+			? {
+					summary: `${plugin} is not in \`[serve.static]\` in bunfig.toml.`,
+					label: `Add "${plugin}" to \`plugins\` under \`[serve.static]\` in bunfig.toml (create the file if there is none)`,
+				}
+			: {
+					summary: `${plugin} is not passed to \`Bun.build\`.`,
+					label: `Add \`import arkenvPlugin from "${plugin}"\` and put \`arkenvPlugin\` in the \`plugins\` option of \`Bun.build\` in ${file ?? "the script that builds your client code"}`,
+				};
+
+	return {
+		code: ERROR_CODES.PLUGIN_NOT_REGISTERED,
+		severity: "warn",
+		summary,
+		why: "`init` does not register the Bun plugin. Client code needs it to use `env`.",
+		...where,
+		meta: { framework: "bun-fullstack", plugin },
+		nextActions: [{ kind: "edit-file", label, ...where }],
 	};
 }
 

@@ -31,6 +31,7 @@ describe("Executor", () => {
 			.mockResolvedValue({ status: "updated", file: "tsconfig.json" }),
 		findViteConfig: vi.fn().mockResolvedValue("vite.config.ts"),
 		findBunConfig: vi.fn().mockResolvedValue("bunfig.toml"),
+		findMissingBunPlugins: vi.fn().mockResolvedValue([]),
 		findNextjsConfig: vi.fn().mockResolvedValue("next.config.ts"),
 		findNuxtConfig: vi.fn().mockResolvedValue("nuxt.config.ts"),
 		findRsbuildConfig: vi.fn().mockResolvedValue("rsbuild.config.ts"),
@@ -226,6 +227,219 @@ describe("Executor", () => {
 			"bun",
 			["install"],
 			"/some/parent/my-project",
+		);
+	});
+
+	it("names root ./env.ts in next steps when a cloned example has env.ts in the root", async () => {
+		const targetDir = path.resolve("/some/parent/with-nitro-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue([
+			"package.json",
+			"env.ts",
+		] as never);
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "with-nitro",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "with-nitro",
+				targetName: "with-nitro-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("./env.ts");
+		expect(noteMessage).toContain('import { env } from "./env"');
+		expect(noteMessage).not.toContain("./src/env");
+		expect(mockReporter.finish).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({ path: "./env.ts" }),
+			"init",
+			[],
+		);
+	});
+
+	it("names ./src/env.ts in next steps when a cloned example has src/env.ts", async () => {
+		const targetDir = path.resolve("/some/parent/basic-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue(["package.json"] as never);
+		mockExistingFiles.add(path.resolve(targetDir, "src/env.ts"));
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "basic",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "basic",
+				targetName: "basic-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("./src/env.ts");
+		expect(noteMessage).toContain('import { env } from "./src/env"');
+		expect(mockReporter.finish).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({ path: "./src/env.ts" }),
+			"init",
+			[],
+		);
+	});
+
+	it("omits schema and import steps when a cloned example has no flat schema file", async () => {
+		const targetDir = path.resolve("/some/parent/with-bun-app");
+		vi.mocked(mockWorkspace.readFile).mockResolvedValue(
+			JSON.stringify({ name: "old-name" }),
+		);
+		vi.mocked(fsp.readdir).mockResolvedValue(["package.json"] as never);
+		mockExistingFiles.add(path.resolve(targetDir, "server/plugins/env.ts"));
+
+		await executor.execute({
+			...defaultPlan,
+			files: [],
+			install: { packageManager: "pnpm", dependencies: [], cwd: targetDir },
+			metadata: {
+				framework: "vanilla",
+				validator: "arktype",
+				packageManager: "pnpm",
+				mode: "new",
+				example: "with-bun",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example: "with-bun",
+				targetName: "with-bun-app",
+				targetDir,
+			},
+		});
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).not.toContain("refine your environment schema");
+		expect(noteMessage).not.toContain("Import and use");
+		expect(noteMessage).toMatch(/^1\. \(Recommended\) Install the AI skill:/);
+
+		const finishDetails = vi.mocked(mockReporter.finish).mock.calls[0]?.[1];
+		expect(finishDetails).not.toHaveProperty("path");
+	});
+
+	it.each([
+		{
+			name: "ArkType wrapper",
+			example: "with-nextjs",
+			validator: "arktype",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/config"; export default withArkEnv({});',
+			wrapped: true,
+		},
+		{
+			name: "an ArkType wrapper assigned to a const",
+			example: "with-nextjs",
+			validator: "arktype",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/config"; const nextConfig = {}; const config = withArkEnv(nextConfig); export default config;',
+			wrapped: true,
+		},
+		{
+			name: "Zod wrapper",
+			example: "with-nextjs-zod",
+			validator: "zod",
+			config:
+				'import { withArkEnv } from "@arkenv/nextjs/standard/config"; export default withArkEnv({});',
+			wrapped: true,
+		},
+		{
+			name: "unwrapped config",
+			example: "with-nextjs",
+			validator: "arktype",
+			config: "// Set up withArkEnv later.\nexport default {};",
+			wrapped: false,
+		},
+		{
+			name: "missing config",
+			example: "with-nextjs",
+			validator: "arktype",
+			config: null,
+			wrapped: false,
+		},
+	] as const)("reports the Next.js wrapping step correctly for a copied example with $name", async ({
+		example,
+		validator,
+		config,
+		wrapped,
+	}) => {
+		const targetDir = path.resolve("/some/parent/next-app");
+		const configPath = path.join(targetDir, "next.config.ts");
+		const files = [
+			"package.json",
+			"env.ts",
+			...(config ? ["next.config.ts"] : []),
+		];
+		vi.mocked(fsp.readdir)
+			.mockResolvedValueOnce(files as never)
+			.mockResolvedValueOnce(files as never);
+		const plan: ScaffoldingPlan = {
+			cwd: "/some/parent",
+			files: [],
+			metadata: {
+				framework: "nextjs",
+				validator,
+				packageManager: "npm",
+				mode: "new",
+			},
+			clone: {
+				repository: "https://github.com/yamcodes/arkenv.git",
+				example,
+				targetName: "next-app",
+				targetDir,
+			},
+		};
+		await vi.mocked(mockWorkspace.findNextjsConfig).withImplementation(
+			async () => (config ? configPath : null),
+			() =>
+				vi.mocked(mockWorkspace.readFile).withImplementation(
+					async (file) =>
+						file === configPath && config ? config : '{"name":"example"}',
+					() => executor.execute(plan),
+				),
+		);
+
+		const [noteMessage] = vi.mocked(mockReporter.note).mock.calls[0] ?? [];
+		expect(noteMessage).toContain("1. Check");
+		if (wrapped) {
+			expect(noteMessage).not.toContain("Wrap your Next.js config");
+			expect(noteMessage).toContain("2. Import and use");
+			expect(noteMessage).toContain("3. (Recommended) Install the AI skill");
+		} else {
+			expect(noteMessage).toContain("2. Wrap your Next.js config");
+			expect(noteMessage).toContain("3. Import and use");
+			expect(noteMessage).toContain("4. (Recommended) Install the AI skill");
+		}
+		expect(mockWorkspace.writeFile).not.toHaveBeenCalledWith(
+			configPath,
+			expect.any(String),
 		);
 	});
 
@@ -460,6 +674,36 @@ describe("Executor", () => {
 			);
 		});
 
+		it.each([
+			["arktype", "@arkenv/bun-plugin"],
+			["zod", "@arkenv/bun-plugin/standard"],
+		] as const)("reports where a Bun project with %s needs the plugin", async (validator, plugin) => {
+			vi.mocked(mockWorkspace.findMissingBunPlugins).mockResolvedValueOnce([
+				{ feature: "serve", path: path.resolve("/app/bunfig.toml") },
+				{ feature: "build", path: path.resolve("/app/bin/build.ts") },
+				{ feature: "build" },
+			]);
+
+			await executor.execute(planFor("bun-fullstack", validator));
+
+			expect(reported()?.flatMap((d) => d.nextActions)).toEqual([
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+					where: { path: "bunfig.toml" },
+				},
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+					where: { path: "bin/build.ts" },
+				},
+				{
+					kind: "edit-file",
+					label: expect.stringContaining(`"${plugin}"`),
+				},
+			]);
+		});
+
 		it("reports a tsconfig.json it could not update", async () => {
 			vi.mocked(mockWorkspace.updateTsConfigToStrict).mockResolvedValueOnce({
 				status: "error",
@@ -542,6 +786,10 @@ describe("Executor", () => {
 		await executor.execute(plan);
 		expect(mockWorkspace.findNextjsConfig).toHaveBeenCalled();
 		expect(mockWorkspace.bootstrapNextjsConfig).not.toHaveBeenCalled();
+		expect(mockReporter.note).toHaveBeenCalledWith(
+			expect.stringContaining("Wrap your Next.js config"),
+			"Next steps",
+		);
 	});
 
 	it("skips nextjs config bootstrap when wrapNextjsConfig is false", async () => {

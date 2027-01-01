@@ -30,6 +30,13 @@ type CompiledKeyEntry = {
 	default?: unknown;
 };
 
+type CompiledObject = {
+	domain?: string;
+	required?: unknown;
+	optional?: unknown;
+	index?: unknown;
+};
+
 /** Own-key check compatible with es2020 (no `Object.hasOwn`) and noPrototypeBuiltins. */
 function hasOwn(object: object, key: string): boolean {
 	return Object.keys(object).includes(key);
@@ -87,12 +94,10 @@ export function declaredKeyName(key: string): string {
  *
  * @param entries Compiled key descriptors (array or map)
  * @param keys Accumulated declared keys
- * @param schema Accumulated per-key schema map
  */
 function pushCompiledEntries(
 	entries: unknown,
 	keys: DeclaredSchemaKey[],
-	schema: Record<string, unknown>,
 ): void {
 	if (!entries) {
 		return;
@@ -105,7 +110,6 @@ function pushCompiledEntries(
 					schema: entry[1],
 					hasDefault: false,
 				});
-				schema[entry[0]] = entry[1];
 				continue;
 			}
 			if (entry && typeof entry === "object") {
@@ -120,7 +124,6 @@ function pushCompiledEntries(
 					schema: perKeySchema,
 					hasDefault: hasOwn(compiled, "default"),
 				});
-				schema[name] = perKeySchema;
 			}
 		}
 		return;
@@ -139,9 +142,76 @@ function pushCompiledEntries(
 				schema: perKeySchema,
 				hasDefault: Boolean(inner && hasOwn(inner, "default")),
 			});
-			schema[name] = perKeySchema;
 		}
 	}
+}
+
+/**
+ * List the branches in compiled ArkType json. A union is an array with one
+ * entry per branch. A schema with `.pipe()` stands for its input, which
+ * ArkType 2 keeps in `in` and ArkType 3 in the first entry of `morphs`.
+ *
+ * @param json The `json` of a compiled ArkType schema
+ * @returns Every branch, without pipes
+ */
+function compiledBranches(json: unknown): unknown[] {
+	if (Array.isArray(json)) {
+		return json.flatMap(compiledBranches);
+	}
+	const { in: input, morphs } = (json ?? {}) as {
+		in?: unknown;
+		morphs?: unknown;
+	};
+	return Array.isArray(morphs) ? compiledBranches(input ?? morphs[0]) : [json];
+}
+
+/**
+ * Read the object schemas in compiled ArkType json.
+ *
+ * @param json The `json` of a compiled ArkType schema
+ * @returns Every branch, or `undefined` when the keys of one can't be read
+ */
+function compiledObjects(json: unknown): CompiledObject[] | undefined {
+	const branches = compiledBranches(json);
+	const objects = branches.filter((branch): branch is CompiledObject => {
+		if (!branch || typeof branch !== "object") {
+			return false;
+		}
+		const { domain, required, optional, index } = branch as CompiledObject;
+		return (
+			required !== undefined ||
+			optional !== undefined ||
+			(domain === "object" && index === undefined)
+		);
+	});
+	return objects.length > 0 && objects.length === branches.length
+		? objects
+		: undefined;
+}
+
+/**
+ * Collect the keys of every branch. A key in several branches is listed once,
+ * with the schema of the first one.
+ *
+ * @param objects Branches of a compiled ArkType schema
+ * @returns Declared keys in first-seen order
+ */
+function compiledKeys(objects: CompiledObject[]): DeclaredSchemaKey[] {
+	const entries: DeclaredSchemaKey[] = [];
+	for (const { required, optional } of objects) {
+		pushCompiledEntries(required, entries);
+		pushCompiledEntries(optional, entries);
+	}
+	const byName = new Map<string, DeclaredSchemaKey>();
+	for (const entry of entries) {
+		const seen = byName.get(entry.name);
+		if (seen) {
+			seen.hasDefault ||= entry.hasDefault;
+		} else {
+			byName.set(entry.name, entry);
+		}
+	}
+	return [...byName.values()];
 }
 
 /**
@@ -203,41 +273,34 @@ export function declaredKeysFromDefinitions(
 		const jsonRaw = record.json;
 		const json =
 			typeof jsonRaw === "function" ? (jsonRaw as () => unknown)() : jsonRaw;
-		const before = keys.length;
-		if (json && typeof json === "object") {
-			const compiled = json as {
-				domain?: string;
-				required?: unknown;
-				optional?: unknown;
-			};
-			if (
-				compiled.domain === "object" ||
-				compiled.required !== undefined ||
-				compiled.optional !== undefined
-			) {
-				pushCompiledEntries(compiled.required, keys, schema);
-				pushCompiledEntries(compiled.optional, keys, schema);
-				if (keys.length > before) {
-					continue;
-				}
+
+		const objects = compiledObjects(json);
+		const compiled = objects ? compiledKeys(objects) : [];
+		// A plain map can have a variable named `json`, so without keys only a
+		// compiled schema, which is a function, counts as empty.
+		if (
+			compiled.length > 0 ||
+			(objects !== undefined && typeof definition === "function")
+		) {
+			for (const key of compiled) {
+				keys.push(key);
+				schema[key.name] = key.schema;
 			}
+			continue;
+		}
+
+		// The own properties of a compiled ArkType schema are internals.
+		if (typeof definition === "function") {
+			return { extractable: false };
 		}
 
 		const compiledNames = json ? getSchemaKeys(definition) : [];
-		if (keys.length === before && compiledNames.length > 0) {
+		if (compiledNames.length > 0) {
 			for (const name of compiledNames) {
 				keys.push({ name, schema: undefined, hasDefault: false });
 				schema[name] = undefined;
 			}
 			continue;
-		}
-
-		if (keys.length > before) {
-			continue;
-		}
-
-		if (typeof definition === "function") {
-			return { extractable: false };
 		}
 
 		if (isHonestEmptySchema(definition)) {

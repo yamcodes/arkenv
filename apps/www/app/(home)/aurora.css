@@ -923,6 +923,7 @@
 	}
 
 	.home-aurora__works-set {
+		flex-shrink: 1;
 		flex-wrap: wrap;
 		justify-content: flex-start;
 		gap: var(--space-sm) var(--space-md);

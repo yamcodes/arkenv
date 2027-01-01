@@ -89,7 +89,7 @@ jobs:
           fetch-depth: 1
       - name: Run agent
         if: steps.check-pr-source.outputs.skip != 'true'
-        uses: pullfrog/pullfrog@a1ace03557303474d30e000ea935257c1af367c3 # v0.1.207
+        uses: pullfrog/pullfrog@0edc85e4f2a15dc8a7ef5c09f52771821b6f9745 # v0.1.213
         with:
           prompt: ${{ inputs.prompt }}
         env:

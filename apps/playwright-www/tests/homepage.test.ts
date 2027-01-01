@@ -99,4 +99,33 @@ test.describe("Homepage Interactivity", () => {
 		expect(rel).toContain("noopener");
 		expect(rel).toContain("noreferrer");
 	});
+
+	for (const viewport of [
+		{ width: 1440, height: 900 },
+		{ width: 390, height: 844 },
+	]) {
+		test(`every "Works with" logo is visible with reduced motion at ${viewport.width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize(viewport);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/");
+
+			// The ticker's `aria-hidden` copy is not shown with reduced motion.
+			const logos = page.locator(
+				".home-aurora__works-set:not([aria-hidden]) .home-aurora__works-logo",
+			);
+			await expect(logos.first()).toBeVisible();
+
+			const cutOff = await logos.evaluateAll((elements) =>
+				elements
+					.filter((logo) => {
+						const { left, right } = logo.getBoundingClientRect();
+						return left < 0 || right > document.documentElement.clientWidth;
+					})
+					.map((logo) => logo.textContent),
+			);
+			expect(cutOff).toEqual([]);
+		});
+	}
 });

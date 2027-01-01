@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { ProjectScannerPort, WorkspacePort } from "@/shared/ports";
-import { resolveSchemaPath } from "./resolve-schema-path";
+import { findFlatSchemaPath, resolveSchemaPath } from "./resolve-schema-path";
 
 describe("resolveSchemaPath", () => {
 	const cwd = "/project";
@@ -134,5 +134,37 @@ describe("resolveSchemaPath", () => {
 
 		expect(resolved).toBe(path.resolve(cwd, "./env/server.ts"));
 		expect(scanner.suggestDefaultEnvPath).not.toHaveBeenCalled();
+	});
+
+	describe("findFlatSchemaPath", () => {
+		it("prefers root env.ts over src/env.ts", async () => {
+			const workspace = createWorkspace([
+				"/project/env.ts",
+				"/project/src/env.ts",
+			]);
+
+			const resolved = await findFlatSchemaPath(cwd, workspace);
+
+			expect(resolved).toBe(path.resolve(cwd, "env.ts"));
+		});
+
+		it("falls back to src/env.ts when root env.ts is absent", async () => {
+			const workspace = createWorkspace(["/project/src/env.ts"]);
+
+			const resolved = await findFlatSchemaPath(cwd, workspace);
+
+			expect(resolved).toBe(path.resolve(cwd, "src/env.ts"));
+		});
+
+		it("ignores nested env.ts files outside the flat convention", async () => {
+			const workspace = createWorkspace([
+				"/project/server/plugins/env.ts",
+				"/project/env/server.ts",
+			]);
+
+			const resolved = await findFlatSchemaPath(cwd, workspace);
+
+			expect(resolved).toBeUndefined();
+		});
 	});
 });

@@ -87,6 +87,22 @@ describe("bootstrappers", () => {
 			expect(result.code).toContain("\tplugins: [arkenvPlugin()]");
 		});
 
+		it("keeps one tab per level in an existing config", () => {
+			const initialContent =
+				'import { defineConfig } from "vite";\n\nexport default defineConfig({\n\tserver: {\n\t\tport: 3000,\n\t},\n});\n';
+
+			const result = transformViteConfig({ code: initialContent });
+			expect(result.code).toContain("\n\tserver: {\n\t\tport: 3000,\n\t},\n");
+		});
+
+		it("adds the import without a semicolon when the config has none", () => {
+			const initialContent =
+				'import { defineConfig } from "vite"\n\nexport default defineConfig({\n  plugins: [],\n})\n';
+			const result = transformViteConfig({ code: initialContent });
+			expect(result.code).toContain("@arkenv/vite-plugin");
+			expect(result.code).not.toContain(";");
+		});
+
 		it("preserves absence of trailing newline", () => {
 			const initialContent = "export default { plugins: [] }";
 			const result = transformViteConfig({ code: initialContent });
@@ -213,6 +229,19 @@ describe("bootstrappers", () => {
 			expect(result.code).toContain(
 				'import { withArkEnv } from "@arkenv/nextjs/config"',
 			);
+			expect(result.code).toContain("export default withArkEnv(nextConfig)");
+		});
+
+		it("wraps a config initialized by a conditional expression", () => {
+			const initialContent = dedent`
+				const nextConfig = process.env.NODE_ENV === "production"
+					? { output: "standalone" }
+					: {};
+				export default nextConfig;
+			`;
+
+			const result = transformNextjsConfig({ code: initialContent });
+			expect(result.success).toBe(true);
 			expect(result.code).toContain("export default withArkEnv(nextConfig)");
 		});
 
@@ -476,6 +505,60 @@ describe("bootstrappers", () => {
 			const result = transformNuxtConfig({ code: initialContent });
 			expect(result.success).toBe(true);
 			expect(result.code?.endsWith("\n")).toBe(true);
+		});
+
+		it("adds the module to a defineNuxtConfig() call stored in a const", () => {
+			const result = transformNuxtConfig({
+				code: dedent`
+					const config = defineNuxtConfig({
+					  modules: ["@nuxt/eslint"],
+					});
+
+					export default config;
+				`,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.updated).toBe(true);
+			expect(result.code).toContain("const config = defineNuxtConfig(");
+			expect(result.code).toMatch(
+				/modules: \[\s*"@nuxt\/eslint",\s*"@arkenv\/nuxt\/module",?\s*\]/,
+			);
+			expect(result.code).toContain("export default config;");
+			expect(transformNuxtConfig({ code: result.code ?? "" })).toEqual({
+				success: true,
+				updated: false,
+			});
+		});
+
+		it("adds the module to a plain object stored in a const", () => {
+			const result = transformNuxtConfig({
+				code: "const config = { modules: [] };\nexport default config;\n",
+			});
+
+			expect(result).toEqual({
+				success: true,
+				updated: true,
+				code: 'const config = { modules: ["@arkenv/nuxt/module"] };\nexport default config;\n',
+			});
+		});
+
+		it.each([
+			["is imported", 'import config from "./base";'],
+			[
+				"can be reassigned with let",
+				"let config = {};\nconfig = { modules: [] };",
+			],
+			["can be reassigned with var", "var config = { modules: [] };"],
+			["holds another call", "const config = createConfig({ modules: [] });"],
+		])("asks for a manual change when the variable %s", (_, code) => {
+			expect(
+				transformNuxtConfig({ code: `${code}\nexport default config;` }),
+			).toEqual({
+				success: false,
+				updated: false,
+				error: "Could not find default export object in Nuxt config",
+			});
 		});
 	});
 

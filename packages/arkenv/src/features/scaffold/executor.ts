@@ -1,10 +1,16 @@
 import path from "node:path";
 import { isMap, parseDocument } from "yaml";
+import { findFlatSchemaPath } from "@/features/schema-loader/resolve-schema-path";
 import type { Diagnostic } from "@/shared/protocol";
 import { code, symbol } from "@/shared/visuals";
 import { cloneExample } from "./cloner";
 import { integrationEntry, usesStandardEngine } from "./engine";
-import { pluginNotRegistered, tsConfigNotUpdated } from "./manual-steps";
+import {
+	bunPluginNotRegistered,
+	pluginNotRegistered,
+	tsConfigNotUpdated,
+} from "./manual-steps";
+import { isWrappedNextjsConfig } from "./nextjs-config";
 import type { Reporter, ScaffoldingPlan, Workspace } from "./plan";
 import { getInstallCommand, getNextStepsNote } from "./utils";
 
@@ -31,6 +37,7 @@ export class Executor {
 		s.start("Scaffolding ArkEnv configuration...");
 
 		try {
+			let frameworkConfigBootstrapped = false;
 			// 0. Handle project cloning for New Project Flow
 			if (plan.clone) {
 				s.stop("Starting new project scaffolding...");
@@ -41,6 +48,34 @@ export class Executor {
 					plan.clone,
 					plan.metadata.packageManager,
 				);
+
+				const destDir = plan.clone.targetDir ?? process.cwd();
+				const schemaFile = await findFlatSchemaPath(destDir, this.workspace);
+				if (schemaFile) {
+					const relPath = path
+						.relative(destDir, schemaFile)
+						.replace(/\\/g, "/");
+					const displayPath = relPath.startsWith(".")
+						? relPath
+						: `./${relPath}`;
+					plan.metadata.displayPath = displayPath;
+					plan.metadata.importPath = displayPath.replace(
+						/\.(ts|js|tsx|jsx)$/,
+						"",
+					);
+				} else {
+					delete plan.metadata.displayPath;
+					delete plan.metadata.importPath;
+				}
+				if (
+					plan.metadata.framework === "nextjs" &&
+					!plan.metadata.disableCodegen
+				) {
+					frameworkConfigBootstrapped = await isWrappedNextjsConfig(
+						this.workspace,
+						destDir,
+					);
+				}
 
 				s.start("Scaffolding complete, finalizing...");
 			}
@@ -98,7 +133,6 @@ export class Executor {
 			}
 
 			// 4. Framework bootstrapping
-			let frameworkConfigBootstrapped = false;
 			if (plan.bootstrap) {
 				const standard = usesStandardEngine(plan.metadata.validator);
 				const engine = { standard };
@@ -158,9 +192,18 @@ export class Executor {
 					} else if (!result.success) {
 						this.reporter.error(result.error || "Bun bootstrap failed");
 					}
+					const missing = await this.workspace.findMissingBunPlugins(
+						plan.cwd,
+						plan.bootstrap.bunFeatures,
+					);
+					diagnostics.push(
+						...missing.map((place) =>
+							bunPluginNotRegistered(plan.cwd, standard, place),
+						),
+					);
 				} else if (plan.bootstrap.framework === "nextjs") {
-					// Only generate env.gen.ts when codegen is enabled
-					if (!plan.bootstrap.disableCodegen) {
+					// Only generate env.gen.ts when codegen is enabled and a schema path is known
+					if (!plan.bootstrap.disableCodegen && plan.metadata.displayPath) {
 						this.reporter.step("Generating Next.js environment bindings...");
 						const script = `import('@arkenv/nextjs/config').then(({ runCodegen }) => { const path = require('path'); const schemaPath = path.resolve(process.cwd(), '${plan.metadata.displayPath}'); const outputPath = path.join(process.cwd(), '.arkenv', 'env.gen.ts'); runCodegen(schemaPath, outputPath, ${standard}); }).catch(err => { console.error(err); process.exit(1); });`;
 						try {
@@ -346,12 +389,16 @@ export class Executor {
 			}
 
 			const note = getNextStepsNote(plan, frameworkConfigBootstrapped);
-			this.reporter.note(note.message, note.title);
+			if (note.message) {
+				this.reporter.note(note.message, note.title);
+			}
 
 			this.reporter.finish(
 				`${symbol} ArkEnv scaffolding complete. Happy coding!`,
 				{
-					path: plan.metadata.displayPath,
+					...(plan.metadata.displayPath !== undefined && {
+						path: plan.metadata.displayPath,
+					}),
 					framework: plan.metadata.framework,
 					validator: plan.metadata.validator,
 					packageManager: plan.metadata.packageManager,
