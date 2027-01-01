@@ -132,6 +132,16 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "6londe",
+      "name": "Leo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/11345397?v=4",
+      "profile": "https://github.com/6londe",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
