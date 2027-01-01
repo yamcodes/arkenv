@@ -14,15 +14,15 @@
 	"dependencies": {
 		"@arkenv/core": "^1.0.4",
 		"@arkenv/rsbuild-plugin": "^1.0.0",
-		"@tanstack/react-router": "1.170.32",
-		"@tanstack/react-start": "1.168.60",
+		"@tanstack/react-router": "1.172.1",
+		"@tanstack/react-start": "1.170.3",
 		"arktype": "^3.0.6",
 		"react": "^19.2.5",
 		"react-dom": "^19.2.5"
 	},
 	"devDependencies": {
-		"@rsbuild/core": "2.2.3",
-		"@rsbuild/plugin-react": "2.1.0",
+		"@rsbuild/core": "2.3.10",
+		"@rsbuild/plugin-react": "2.1.2",
 		"@types/node": "^26.6.5",
 		"@types/react": "^19.2.14",
 		"@types/react-dom": "^19.2.3",
