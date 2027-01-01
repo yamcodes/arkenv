@@ -50,17 +50,20 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
+        # With no passing run to compare with, skip this so that every test runs.
+        if: github.event_name != 'push' || steps.base.outputs.sha != ''
         with:
           base: ${{ steps.base.outputs.sha }}
           predicate-quantifier: some-with-excludes
-          # `scripts/vercel-wrapper.test.js` reads the www workflows.
+          # `scripts/vercel-wrapper.test.js` reads the www workflows,
+          # and `scripts/standard-isolation.test.js` the example READMEs.
           filters: |
             code: &code
               - "**"
               - "!*.md"
               - "!.all-contributorsrc"
               - "!{.agents,.changeset,.claude,.vscode,docs,skills}/**"
-              - "!{apps/playgrounds,examples,packages}/**/{ARCHITECTURE,CHANGELOG,README}.md"
+              - "!{apps/playgrounds,packages}/**/{ARCHITECTURE,CHANGELOG,README}.md"
               - "!.github/workflows/!(test|*www*).yml"
             library:
               - *code
