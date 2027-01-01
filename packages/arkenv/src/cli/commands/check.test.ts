@@ -866,6 +866,34 @@ describe("CheckUseCase", { timeout: SCHEMA_LOAD_TEST_TIMEOUT_MS }, () => {
 			expect(envelope.diagnostics).toEqual([]);
 		});
 
+		it("verifies the variables of every branch of an ArkType union", async () => {
+			const envPath = path.join(tempDir, "env.ts");
+			await fs.writeFile(
+				envPath,
+				`import { arkenv, type } from "@arkenv/core";\nexport const env = arkenv(type({ STORAGE: "'s3'", S3_BUCKET: "string" }).or({ STORAGE: "'local'", STORAGE_DIR: "string" }));\n`,
+			);
+			const examplePath = path.join(tempDir, ".env.example");
+			const verify = () =>
+				useCase.execute({
+					schema: envPath,
+					verifyExample: true,
+					cwd: tempDir,
+				});
+
+			await fs.writeFile(examplePath, "STORAGE=s3\n");
+			expect(await verify()).toBe(4);
+			const errorLog = memoryReporter.logs.find((l) => l.type === "error");
+			expect(errorLog?.message).toContain("Missing 2 keys in .env.example");
+			expect(errorLog?.message).toContain("S3_BUCKET");
+			expect(errorLog?.message).toContain("STORAGE_DIR");
+
+			await fs.writeFile(
+				examplePath,
+				"STORAGE=s3\nS3_BUCKET=files\nSTORAGE_DIR=./files\n",
+			);
+			expect(await verify()).toBe(0);
+		});
+
 		it("supports custom example file path string in --verify-example <path>", async () => {
 			const envPath = path.join(tempDir, "env.ts");
 			await fs.writeFile(

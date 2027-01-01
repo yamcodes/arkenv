@@ -77,6 +77,48 @@ describe("declaredKeysFromDefinitions", () => {
 		expect(result.schema.PORT).toBe("number");
 		expect(result.schema.DATABASE_URL).toBe("string");
 	});
+
+	it("keeps a variable named json", () => {
+		const schema = { optional: () => schema, "~standard": {} };
+		const result = declaredKeysFromDefinitions([{ json: schema }]);
+		expect(result.extractable).toBe(true);
+		if (!result.extractable) return;
+		expect(result.keys.map((key) => key.name)).toEqual(["json"]);
+	});
+
+	it("lists a key of several union branches once", () => {
+		const compiled = {
+			json: [
+				{
+					domain: "object",
+					required: [{ key: "STORAGE", value: { unit: "s3" } }],
+					optional: [{ key: "REGION", value: "string", default: "eu" }],
+				},
+				{
+					domain: "object",
+					required: [
+						{ key: "REGION", value: "number" },
+						{ key: "STORAGE", value: { unit: "local" } },
+						{ key: "STORAGE_DIR", value: "string" },
+					],
+				},
+			],
+		};
+		const result = declaredKeysFromDefinitions([compiled]);
+		expect(result).toEqual({
+			extractable: true,
+			keys: [
+				{ name: "STORAGE", schema: { unit: "s3" }, hasDefault: false },
+				{ name: "REGION", schema: "string", hasDefault: true },
+				{ name: "STORAGE_DIR", schema: "string", hasDefault: false },
+			],
+			schema: {
+				STORAGE: { unit: "s3" },
+				REGION: "string",
+				STORAGE_DIR: "string",
+			},
+		});
+	});
 });
 
 describe("schemaHasDefault", () => {
