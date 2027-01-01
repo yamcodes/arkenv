@@ -214,7 +214,7 @@ describe("JitiSchemaLoaderAdapter", {
 		expect(result.schema.DATABASE_URL).toBe("string");
 	});
 
-	describe("compiled ArkType unions", () => {
+	describe("compiled ArkType schemas", () => {
 		const s3 = `type({ STORAGE: "'s3'", S3_BUCKET: "string = 'files'" })`;
 		const local = `type({ STORAGE: "'local'", STORAGE_DIR: "string" })`;
 
@@ -253,8 +253,14 @@ describe("JitiSchemaLoaderAdapter", {
 			);
 		});
 
-		it("keeps the default of a key in one branch", async () => {
-			const result = await loadSchema(`${s3}.or(${local})`);
+		it.each([
+			["a union", `${s3}.or(${local})`],
+			[
+				"a union with a pipe in one branch",
+				`${s3}.pipe((env) => env).or(${local})`,
+			],
+		])("keeps the default of a key in one branch of %s", async (_, schema) => {
+			const result = await loadSchema(schema);
 
 			expect(result.ok).toBe(true);
 			if (!result.ok) return;
@@ -263,9 +269,16 @@ describe("JitiSchemaLoaderAdapter", {
 			).toEqual(["S3_BUCKET"]);
 		});
 
+		it("treats type({}) as a valid empty schema", async () => {
+			const result = await loadSchema("type({})");
+
+			expect(result).toMatchObject({ ok: true, keys: [] });
+		});
+
 		it.each([
 			["isn't an object", `type("string") as any`],
 			["has a branch that isn't an object", `${s3}.or("string") as any`],
+			["only has an index signature", `type({ "[string]": "string" })`],
 		])("returns an error when the schema %s", async (_, schema) => {
 			const result = await loadSchema(schema);
 

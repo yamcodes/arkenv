@@ -34,6 +34,7 @@ type CompiledObject = {
 	domain?: string;
 	required?: unknown;
 	optional?: unknown;
+	index?: unknown;
 };
 
 /** Own-key check compatible with es2020 (no `Object.hasOwn`) and noPrototypeBuiltins. */
@@ -146,21 +147,41 @@ function pushCompiledEntries(
 }
 
 /**
- * Read the object schemas in compiled ArkType json. A union is an array with
- * one entry per branch.
+ * List the branches in compiled ArkType json. A union is an array with one
+ * entry per branch. A schema with `.pipe()` stands for its input, which
+ * ArkType 2 keeps in `in` and ArkType 3 in the first entry of `morphs`.
  *
  * @param json The `json` of a compiled ArkType schema
- * @returns Every branch, or `undefined` when one of them isn't an object schema
+ * @returns Every branch, without pipes
+ */
+function compiledBranches(json: unknown): unknown[] {
+	if (Array.isArray(json)) {
+		return json.flatMap(compiledBranches);
+	}
+	const { in: input, morphs } = (json ?? {}) as {
+		in?: unknown;
+		morphs?: unknown;
+	};
+	return Array.isArray(morphs) ? compiledBranches(input ?? morphs[0]) : [json];
+}
+
+/**
+ * Read the object schemas in compiled ArkType json.
+ *
+ * @param json The `json` of a compiled ArkType schema
+ * @returns Every branch, or `undefined` when the keys of one can't be read
  */
 function compiledObjects(json: unknown): CompiledObject[] | undefined {
-	const branches: unknown[] = Array.isArray(json) ? json : [json];
+	const branches = compiledBranches(json);
 	const objects = branches.filter((branch): branch is CompiledObject => {
 		if (!branch || typeof branch !== "object") {
 			return false;
 		}
-		const { domain, required, optional } = branch as CompiledObject;
+		const { domain, required, optional, index } = branch as CompiledObject;
 		return (
-			domain === "object" || required !== undefined || optional !== undefined
+			required !== undefined ||
+			optional !== undefined ||
+			(domain === "object" && index === undefined)
 		);
 	});
 	return objects.length > 0 && objects.length === branches.length
@@ -253,15 +274,14 @@ export function declaredKeysFromDefinitions(
 		const json =
 			typeof jsonRaw === "function" ? (jsonRaw as () => unknown)() : jsonRaw;
 
-		// `json` of a schema with `.pipe()` isn't an object, but that of its
-		// input is. `in` comes second because it leaves out defaults.
-		const objects =
-			compiledObjects(json) ??
-			(typeof definition === "function"
-				? compiledObjects((record.in as { json?: unknown } | undefined)?.json)
-				: undefined);
+		const objects = compiledObjects(json);
 		const compiled = objects ? compiledKeys(objects) : [];
-		if (compiled.length > 0) {
+		// A plain map can have a variable named `json`, so without keys only a
+		// compiled schema, which is a function, counts as empty.
+		if (
+			compiled.length > 0 ||
+			(objects !== undefined && typeof definition === "function")
+		) {
 			for (const key of compiled) {
 				keys.push(key);
 				schema[key.name] = key.schema;

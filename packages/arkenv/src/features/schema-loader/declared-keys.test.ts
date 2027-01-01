@@ -78,6 +78,14 @@ describe("declaredKeysFromDefinitions", () => {
 		expect(result.schema.DATABASE_URL).toBe("string");
 	});
 
+	it("keeps a variable named json", () => {
+		const schema = { optional: () => schema, "~standard": {} };
+		const result = declaredKeysFromDefinitions([{ json: schema }]);
+		expect(result.extractable).toBe(true);
+		if (!result.extractable) return;
+		expect(result.keys.map((key) => key.name)).toEqual(["json"]);
+	});
+
 	it("lists a key of several union branches once", () => {
 		const compiled = {
 			json: [
