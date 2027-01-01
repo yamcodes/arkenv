@@ -12,3 +12,15 @@ Before writing Next.js code, read the matching page in `apps/www/node_modules/ne
 - Homepage `<title>` is punchy: "ArkEnv - Typesafe environment variables for TypeScript" (ASCII hyphen, not an en-dash). Docs pages use `[Page] | ArkEnv` (pipe, no "Docs"). Library names (ArkType, Zod, Valibot) go in `<meta name="description">`, not the title. Middle dots (`·`) are for on-page text only.
 - Docs use package-install tabs and stock Node defaults for user-facing runner / install copy (`npx`, `node --env-file`, framework loaders). Nub appears as an extra package-manager tab (`nubx` / `nub add`) generated from the npm fence; it is not the default selected tab. Dedicated Nub runner guidance lives in Using ArkEnv with Nub.
 - turborepo.dev is the visual and docs-voice reference; clone its docs into a gitignored folder when needed.
+
+## Homepage announcement
+
+The announcement chip above the homepage heading shows one piece of news and links to its page. Its text and link are in `components/page/release-channel-badge.tsx`, and the test next to it checks both.
+
+Check the chip whenever you publish a blog post, prepare a minor or major release, or ship a visible change to the site. Its age is the time since the date of the post it links to.
+
+- **Big news** (a minor or major release, or a headline feature): replace the chip right away.
+- **Smaller news** (a new guide or integration, a notable blog post, a site redesign): replace the chip once it's over a month old.
+- **Anything else** (patch releases, fixes, small docs edits): leave the chip as it is.
+
+Change the chip in the same pull request as the news, or in the next one if the news already shipped. Link to a page that will be live when the chip is, and announce a version only after its day on npm (see "When to release" in `docs/CONTRIBUTING.md`). Keep the text to a few words, such as "ArkEnv 1.0 is here". In the pull request, say what the chip changes to, or why it stays.
