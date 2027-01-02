@@ -183,4 +183,99 @@ describe("coercion integration", () => {
 			);
 		}).toThrow("must be an array");
 	});
+
+	describe("string.date keywords", () => {
+		it("preserves strings for string.date and string.date.iso", () => {
+			const env = arkenv(
+				{
+					LAUNCH: "string.date",
+					DEPLOYED_AT: "string.date.iso",
+					OPTIONAL_DATE: "string.date | undefined",
+					UNDEFINED_DATE: "string.date | undefined",
+					"OMITTED_DATE?": "string.date",
+				},
+				{
+					env: {
+						LAUNCH: "2026-01-01",
+						DEPLOYED_AT: "2026-01-01T00:00:00Z",
+						OPTIONAL_DATE: "2026-06-15",
+						UNDEFINED_DATE: undefined,
+					},
+				},
+			);
+
+			expect(env.LAUNCH).toBe("2026-01-01");
+			expect(env.DEPLOYED_AT).toBe("2026-01-01T00:00:00Z");
+			expect(env.OPTIONAL_DATE).toBe("2026-06-15");
+			expect(env.UNDEFINED_DATE).toBeUndefined();
+			expect(env.OMITTED_DATE).toBeUndefined();
+		});
+
+		it("returns Date instances for string.date.parse and string.date.iso.parse", () => {
+			const env = arkenv(
+				{
+					LAUNCH: "string.date.parse",
+					DEPLOYED_AT: "string.date.iso.parse",
+				},
+				{
+					env: {
+						LAUNCH: "2026-01-01",
+						DEPLOYED_AT: "2026-01-01T00:00:00Z",
+					},
+				},
+			);
+
+			expect(env.LAUNCH).toBeInstanceOf(Date);
+			expect(env.LAUNCH.toISOString()).toBe("2026-01-01T00:00:00.000Z");
+			expect(env.DEPLOYED_AT).toBeInstanceOf(Date);
+			expect(env.DEPLOYED_AT.toISOString()).toBe("2026-01-01T00:00:00.000Z");
+		});
+
+		it("supports string.date keywords with defaults", () => {
+			const schema = {
+				LAUNCH: "string.date = '2026-01-01'",
+				DEPLOYED_AT: "string.date.iso = '2026-01-01T00:00:00Z'",
+				PARSED: "string.date.parse = '2026-01-01'",
+				PARSED_ISO: "string.date.iso.parse = '2026-01-01T00:00:00Z'",
+			} as const;
+
+			const fromDefaults = arkenv(schema, { env: {} });
+			expect(fromDefaults.LAUNCH).toBe("2026-01-01");
+			expect(fromDefaults.DEPLOYED_AT).toBe("2026-01-01T00:00:00Z");
+			expect(fromDefaults.PARSED).toBeInstanceOf(Date);
+			expect(fromDefaults.PARSED.toISOString()).toBe(
+				"2026-01-01T00:00:00.000Z",
+			);
+			expect(fromDefaults.PARSED_ISO).toBeInstanceOf(Date);
+			expect(fromDefaults.PARSED_ISO.toISOString()).toBe(
+				"2026-01-01T00:00:00.000Z",
+			);
+
+			const fromEnv = arkenv(schema, {
+				env: {
+					LAUNCH: "2026-06-15",
+					DEPLOYED_AT: "2026-06-15T12:30:00Z",
+					PARSED: "2026-06-15",
+					PARSED_ISO: "2026-06-15T12:30:00Z",
+				},
+			});
+			expect(fromEnv.LAUNCH).toBe("2026-06-15");
+			expect(fromEnv.DEPLOYED_AT).toBe("2026-06-15T12:30:00Z");
+			expect(fromEnv.PARSED).toBeInstanceOf(Date);
+			expect(fromEnv.PARSED.toISOString()).toBe("2026-06-15T00:00:00.000Z");
+			expect(fromEnv.PARSED_ISO).toBeInstanceOf(Date);
+			expect(fromEnv.PARSED_ISO.toISOString()).toBe("2026-06-15T12:30:00.000Z");
+		});
+
+		it.each([
+			"string.date",
+			"string.date.iso",
+			"string.date.parse",
+			"string.date.iso.parse",
+		] as const)("rejects invalid dates for %s", (keyword) => {
+			expect(() =>
+				arkenv({ LAUNCH: keyword }, { env: { LAUNCH: "not-a-date" } }),
+			).toThrow(/date/i);
+		});
+	});
 });
