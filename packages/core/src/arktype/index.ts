@@ -204,12 +204,10 @@ export function parse<const T extends SchemaShape>(
 		emptyAsUndefined,
 		arrayFormat,
 		shouldCoerce
-			? () => {
-					const json = schemaWithKeys.in.toJsonSchema({
+			? () =>
+					schemaWithKeys.in.toJsonSchema({
 						fallback: jsonSchemaFallback,
-					});
-					return { schema: json };
-				}
+					})
 			: undefined,
 	);
 

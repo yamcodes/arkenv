@@ -368,7 +368,7 @@ describe("Standard Mode Coercion", () => {
 		expect(env.PORT).toBe(3000);
 	});
 
-	it("fails with INVALID_SCHEMA when jsonSchema.input exists but every target fails", () => {
+	it("skips coercion and says why when jsonSchema.input fails for every target", () => {
 		vi.stubEnv("PORT", "3000");
 
 		const converterError = "broken converter: always fails";
@@ -400,7 +400,7 @@ describe("Standard Mode Coercion", () => {
 			expect.fail("Should throw");
 		} catch (error) {
 			expect(error).toBeInstanceOf(ArkEnvError);
-			expect((error as ArkEnvError).issues[0].code).toBe("INVALID_SCHEMA");
+			expect((error as ArkEnvError).issues[0].code).toBe("INVALID_TYPE");
 			expect((error as ArkEnvError).issues[0].message).toContain(
 				converterError,
 			);
@@ -410,7 +410,7 @@ describe("Standard Mode Coercion", () => {
 		}
 	});
 
-	it("fails with INVALID_SCHEMA when jsonSchema.input returns a non-schema for every target", () => {
+	it("skips coercion and says why when jsonSchema.input returns a non-schema", () => {
 		vi.stubEnv("PORT", "3000");
 
 		const mockFalsyConverter = {
@@ -446,7 +446,7 @@ describe("Standard Mode Coercion", () => {
 			expect.fail("Should throw");
 		} catch (error) {
 			expect(error).toBeInstanceOf(ArkEnvError);
-			expect((error as ArkEnvError).issues[0].code).toBe("INVALID_SCHEMA");
+			expect((error as ArkEnvError).issues[0].code).toBe("INVALID_TYPE");
 			expect((error as ArkEnvError).issues[0].message).toContain(
 				"converter returned a non-schema",
 			);
@@ -893,30 +893,38 @@ describe("Standard Mode toJsonSchema", () => {
 		);
 	});
 
-	it("throws ArkEnvError when toJsonSchema throws for a key", () => {
-		vi.stubEnv("BAD_VAR", "1");
+	it.each<[string, () => object, string]>([
+		[
+			"throws",
+			() => {
+				throw new Error("converter exploded");
+			},
+			"converter exploded",
+		],
+		["returns a Date", () => new Date(), "non-schema"],
+		["returns an array", () => ["array"], "non-schema"],
+		["returns a function", () => () => ({}), "non-schema"],
+	])("skips only the key when toJsonSchema %s", (_name, fail, reason) => {
+		const number = createMockWithoutJsonSchema((value) =>
+			typeof value === "number"
+				? { value }
+				: { issues: [{ message: "Expected number" }] },
+		);
+		const text = createMockWithoutJsonSchema((value) => ({ value }));
+		const parse = (schema: { NUM: typeof number; BAD: typeof text }) =>
+			arkenv(schema, {
+				env: { NUM: "1", BAD: "1" },
+				toJsonSchema: (schema) =>
+					schema === number ? { type: "number" } : fail(),
+			});
 
-		try {
+		expect(parse({ NUM: number, BAD: text })).toEqual({ NUM: 1, BAD: "1" });
+		expect(() =>
 			arkenv(
-				{
-					BAD_VAR: createMockWithoutJsonSchema((value) => ({
-						value: value as number,
-					})),
-				},
-				{
-					toJsonSchema: () => {
-						throw new Error("converter exploded");
-					},
-				},
-			);
-			expect.fail("Should throw");
-		} catch (error: any) {
-			expect(error).toBeInstanceOf(ArkEnvError);
-			expect(error.issues[0].path).toBe("BAD_VAR");
-			expect(error.issues[0].code).toBe("INVALID_SCHEMA");
-			expect(error.issues[0].message).toContain("toJsonSchema failed");
-			expect(error.issues[0].message).toContain("converter exploded");
-		}
+				{ BAD: createMockWithoutJsonSchema(number["~standard"].validate) },
+				{ env: { BAD: "1" }, toJsonSchema: fail },
+			),
+		).toThrow(reason);
 	});
 
 	it("skips only the key when toJsonSchema returns undefined", () => {
@@ -971,31 +979,6 @@ describe("Standard Mode toJsonSchema", () => {
 		);
 		expect(env.COERCE_VAR).toBe(true);
 		expect(env.PASS_VAR).toBe("hello");
-	});
-
-	it("throws ArkEnvError when toJsonSchema returns a non-plain object", () => {
-		vi.stubEnv("DATE_SCHEMA", "1");
-
-		for (const bad of [new Date(), ["array"], () => ({})]) {
-			try {
-				arkenv(
-					{
-						DATE_SCHEMA: createMockWithoutJsonSchema((value) => ({
-							value: value as number,
-						})),
-					},
-					{
-						toJsonSchema: () => bad as object,
-					},
-				);
-				expect.fail(`Should throw for ${Object.prototype.toString.call(bad)}`);
-			} catch (error: any) {
-				expect(error).toBeInstanceOf(ArkEnvError);
-				expect(error.issues[0].path).toBe("DATE_SCHEMA");
-				expect(error.issues[0].code).toBe("INVALID_SCHEMA");
-				expect(error.issues[0].message).toMatch(/plain object/);
-			}
-		}
 	});
 });
 

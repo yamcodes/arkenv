@@ -162,7 +162,9 @@ inherit it.
 Pass a fallback converter for Standard Schema validators that omit JSON
 Schema on the value (Valibot, Zod Mini, Zod v3 via `zod-to-json-schema`,
 and similar). ArkEnv calls it per key when it can't read JSON Schema from
-that value.
+that value. Return `undefined` to skip coercion for a key. If the callback
+throws or returns something that isn't a plain object, ArkEnv also skips only
+that key, and mentions the error if the value then fails validation.
 
 Wiring: prefer [`@arkenv/standard/valibot`](/docs/validators/valibot)
 and [`@arkenv/standard/zod-mini`](/docs/validators/zod#zod-mini).
