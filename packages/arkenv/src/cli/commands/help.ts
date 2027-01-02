@@ -63,6 +63,10 @@ export class HelpUseCase {
 					"Enable non-interactive, machine-readable mode for AI agents. Bypasses all prompts and outputs structured JSON. Macro for --yes --quiet --json",
 			},
 			{
+				left: "--version, -v",
+				right: "Show the CLI version",
+			},
+			{
 				left: "--help, -h",
 				right: "Show this help message",
 			},

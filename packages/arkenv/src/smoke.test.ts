@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { version } from "../package.json";
 
 const exec = promisify(execCallback);
 const require = createRequire(import.meta.url);
@@ -65,6 +66,41 @@ describe("library import guard", () => {
 });
 
 describe("cli smoke tests", () => {
+	it.each([
+		"--version",
+		"-v",
+		"check --version",
+		"check -v",
+		"--quiet --version",
+		"--version --json",
+		"--agent -v",
+		"-qv",
+	])("%s prints only the CLI version and exits 0", async (args) => {
+		const { stdout, stderr } = await exec(
+			`${JSON.stringify(process.execPath)} ${JSON.stringify(cliPath)} ${args}`,
+		);
+		expect(stdout).toBe(`${version}\n`);
+		expect(stderr).toBe("");
+	});
+
+	it("shows help when both --help and --version are given", async () => {
+		const { stdout } = await exec(
+			`node ${JSON.stringify(cliPath)} --version --help`,
+		);
+		expect(stdout).toContain("Usage:");
+	});
+
+	it.each(["--unknown --version", "--version --unknown"])(
+		"rejects unknown flags in %s",
+		async (args) => {
+			await expect(
+				exec(`node ${JSON.stringify(cliPath)} ${args}`),
+			).rejects.toMatchObject({
+				code: 2,
+			});
+		},
+	);
+
 	it("--help prints usage and exits 0", async () => {
 		const { stdout, stderr } = await exec(
 			`${JSON.stringify(process.execPath)} ${JSON.stringify(cliPath)} --help`,
