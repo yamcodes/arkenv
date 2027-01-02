@@ -458,10 +458,11 @@ JSON.
 
 ## Dates
 
-ArkEnv doesn't turn date strings into `Date` objects. A schema for a date
-string, such as ArkType `string.date` or `string.date.iso`, Zod
-`z.iso.date()` or `z.iso.datetime()`, or Valibot `v.isoDate()` or
-`v.isoTimestamp()`, checks the string and returns it as it is.
+A schema for a date string, such as ArkType `string.date` or
+`string.date.iso`, Zod `z.iso.date()` or `z.iso.datetime()`, or Valibot
+`v.isoDate()` or `v.isoTimestamp()`, gets the original string and returns it
+as it is. ArkEnv turns a date string into a `Date` only when the schema also
+accepts a `Date` object, such as ArkType 3's `string.date | Date`.
 
 To get a `Date`, use a schema that converts the string itself: ArkType
 `string.date.parse` or `string.date.iso.parse`, Zod `z.coerce.date()`, or
@@ -539,7 +540,7 @@ Valibot `v.toDate()`.
   </Tab>
 </Tabs>
 
-A schema that only accepts a `Date` object, such as ArkType `Date`, Zod
+A schema that only accepts a `Date` object, such as ArkType `Date`, Zod 4
 `z.date()`, or Valibot `v.date()`, fails, because the value is still a
 string. See [Types that JSON Schema can't
 describe](#types-that-json-schema-cant-describe).
@@ -547,13 +548,13 @@ describe](#types-that-json-schema-cant-describe).
 ## Strings in unions
 
 When a variable's schema accepts a string and also a number or a boolean,
-the result depends on the validator. For ArkType's `string | number`,
-`"30"` becomes `30`. For Zod's `z.union([z.string(), z.number()])`, it
-stays `"30"`, because Zod writes that union as a list of types in its JSON
-Schema.
+the result depends on the validator. For ArkType's `string | number` and
+Valibot's `v.union([v.string(), v.number()])`, `"30"` becomes `30`. For
+Zod's `z.union([z.string(), z.number()])`, it stays `"30"`, because Zod
+writes that union as a list of types in its JSON Schema.
 
-Inside records, tuples, and the undeclared keys of an object, a string that
-the schema accepts always stays a string.
+Inside records, the undeclared keys of an object, and ArkType tuples, a
+string that the schema accepts always stays a string.
 
 To get the same result with every validator, declare the variable as a
 `string` and convert it in a [transform](#transforms).
