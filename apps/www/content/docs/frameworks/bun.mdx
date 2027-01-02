@@ -185,6 +185,11 @@ Import `{ env } from "./env"` in application code. Transform mode inlines public
   </Tab>
 </Tabs>
 
+If you bundle the script with `Bun.build` and use ArkType v3, the plugin is
+still useful for one thing: it can compile the schema during the build, so the
+script starts faster. See
+[Precompiled mode](/docs/validators/arktype#precompiled-mode).
+
 ## Client access
 
 Import the validated `env` object from your schema module.

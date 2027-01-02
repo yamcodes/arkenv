@@ -201,6 +201,11 @@ On Vite 6+, the Environment API drives this split: server consumers and custom
 `ssr` environments keep the real module, everything else gets the client rewrite.
 On Vite 4 and 5, the plugin falls back to the legacy SSR transform flag.
 
+With ArkType v3, the plugin can also compile the schema while it builds the
+server, which makes the server bundle smaller and its start faster. Set
+`precompile: true`, as described in
+[Precompiled mode](/docs/validators/arktype#precompiled-mode).
+
 ## Solid
 
 Solid 2 ships full-stack start mode directly in `@solidjs/vite-plugin`,

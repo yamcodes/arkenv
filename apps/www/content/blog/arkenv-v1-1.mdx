@@ -1,0 +1,132 @@
+---
+title: ArkEnv 1.1
+description: ArkEnv 1.1 precompiles your ArkType schema at build time for smaller server bundles and faster starts, and adds a command that checks your code against env.ts.
+author: Yam Borodetsky
+authorGithub: yamcodes
+date: 2027-01-09
+draft: false
+---
+
+ArkEnv 1.1 can compile your `env.ts` while your app builds, so your server
+starts faster and ships less code. It also adds `arkenv audit`, which finds
+the places where your code and your schema disagree.
+
+Updating from 1.0 doesn't need any code changes.
+
+## Precompile your schema
+
+ArkType normally parses your schema and generates its validators every time
+your app starts. A long-running server barely notices. A command-line tool or
+a serverless function does, because it starts all the time.
+
+With ArkType 3, that work can now happen in your build. `env.ts` stays exactly
+as it is:
+
+```ts title="./src/env.ts" twoslash
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  DATABASE_URL: "string.url",
+  PORT: "number.port = 3000",
+  NODE_ENV: "'development' | 'production' | 'test' = 'development'",
+});
+```
+
+For a schema with three variables, here's what changed in our measurements:
+
+| Server build           | Normal | Precompiled |
+| ---------------------- | ------ | ----------- |
+| Vite bundle, gzip      | 122 kB | 8.5 kB      |
+| Vite, start on Node.js | 91 ms  | 30 ms       |
+| Bun bundle, gzip       | 129 kB | 10 kB       |
+| Bun, start             | 93 ms  | 9 ms        |
+
+An empty program takes 25 ms to start on Node.js and 5 ms on Bun, so most of
+what's left is the runtime itself. Coercion, defaults, and error messages are
+the same as before.
+
+### Turn it on
+
+Add ArkType's compiler, `@ark/aot`. It has to be on the same version as
+`arktype`, so update both together:
+
+```package-install
+npm install arktype
+npm install -D @ark/aot
+```
+
+With Vite or Bun, set `precompile` on the ArkEnv plugin:
+
+```ts title="./vite.config.ts"
+import arkenvPlugin from "@arkenv/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [arkenvPlugin({ precompile: true })],
+});
+```
+
+With `tsc`, esbuild, Wrangler, or another build tool, use the new
+[`arkenv compile`](/docs/reference/compile) command, with `arkenv` as a dev
+dependency. After `tsc`, for example, it replaces the `env.js` that `tsc` wrote:
+
+```json title="./package.json"
+{
+  "scripts": {
+    "build": "tsc && arkenv compile src/env.ts --out dist/env.js"
+  }
+}
+```
+
+The option isn't available for Next.js, Nuxt, and Rsbuild yet. You can follow
+that work in [#2424](https://github.com/yamcodes/arkenv/issues/2424).
+[Precompiled mode](/docs/validators/arktype#precompiled-mode) covers every
+setup, and which schemas can be precompiled.
+
+## Check your code against `env.ts`
+
+`arkenv check` tells you whether your environment matches the schema. The new
+`arkenv audit` tells you whether your code does:
+
+```package-install
+npx arkenv audit
+```
+
+```txt title="Terminal"
+✘ 2 errors
+  app/checkout/page.tsx:14  STRIPE_KEY isn't in env.ts
+  components/status.tsx:8   DATABASE_URL is only available on the server
+⚠ 1 warning
+  env.ts:9  OLD_API_URL is never used
+```
+
+Errors fail the command and warnings don't, so you can add it to CI. It doesn't
+need any environment values, so the job needs no secrets. The
+[`audit` reference](/docs/reference/audit) lists everything it finds.
+
+## One plugin for more coding agents
+
+The ArkEnv plugin now follows the
+[Agent Plugins](https://agent-plugins.org/specification) standard. Any coding
+agent that supports the standard can load the ArkEnv skill and tools. The
+install command is the same:
+
+```package-install
+npx plugins add yamcodes/arkenv
+```
+
+[Using AI with ArkEnv](/docs/guides/ai) shows what the plugin adds.
+
+## Get 1.1
+
+Update the ArkEnv packages you use. For a Vite app with ArkType:
+
+```package-install
+npm install @arkenv/core@latest
+npm install -D @arkenv/vite-plugin@latest
+```
+
+New to ArkEnv? Start with [Getting started](/docs/getting-started).
+
+If you try precompiling, we'd love to hear what it did for your app on
+[GitHub Discussions](https://github.com/yamcodes/arkenv/discussions).

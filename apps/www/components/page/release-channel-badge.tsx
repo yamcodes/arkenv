@@ -9,8 +9,8 @@ import { RELEASE_TAG } from "~/lib/config/release";
 export function ReleaseChannelBadge() {
 	if (RELEASE_TAG === "") {
 		return (
-			<AnnouncementBadge href="/blog/arkenv-v1">
-				ArkEnv 1.0 is here
+			<AnnouncementBadge href="/blog/arkenv-v1-1">
+				ArkEnv 1.1 is here
 			</AnnouncementBadge>
 		);
 	}
