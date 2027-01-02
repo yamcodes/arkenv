@@ -1,4 +1,5 @@
-import { exec as execCallback } from "node:child_process";
+import { exec as execCallback, spawn } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -93,6 +94,46 @@ describe("cli smoke tests", () => {
 			code: 2,
 			stdout: expect.stringContaining("Usage:"),
 		});
+	});
+
+	describe("when the output is cut off", () => {
+		// The timeout kills a CLI that hangs, before it can use up the memory.
+		const limits = { timeout: 4_000, killSignal: "SIGKILL" } as const;
+
+		it.each([
+			{ closed: ["stdout"], args: ["--help"], code: 0 },
+			{ closed: ["stdout", "stderr"], args: ["--help"], code: 0 },
+			{ closed: ["stdout", "stderr"], args: ["unknown"], code: 2 },
+		] as const)(
+			"$args exits with $code when nothing reads $closed",
+			async ({ closed, args, code }) => {
+				const child = spawn(process.execPath, [cliPath, ...args], limits);
+				let stderr = "";
+				child.stderr.on("data", (chunk) => {
+					stderr += chunk;
+				});
+				for (const stream of closed) child[stream].destroy();
+
+				expect(await once(child, "close")).toEqual([code, null]);
+				expect(stderr).toBe("");
+			},
+		);
+
+		it.runIf(process.platform === "linux")(
+			"exits with 1 when the output can't be written",
+			async () => {
+				const full = await fs.open("/dev/full", "w");
+				try {
+					const child = spawn(process.execPath, [cliPath, "--help"], {
+						...limits,
+						stdio: ["ignore", full.fd, full.fd],
+					});
+					expect(await once(child, "close")).toEqual([1, null]);
+				} finally {
+					await full.close();
+				}
+			},
+		);
 	});
 
 	it("--yes works with --help", async () => {

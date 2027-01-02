@@ -147,27 +147,46 @@ function setupGracefulShutdown(logger: any, commandId?: string) {
 	process.on("SIGTERM", () => shutdown(143));
 }
 
+/**
+ * Ignore writes to a pipe that its reader has closed, as in `arkenv --help | head -1`.
+ *
+ * The command still runs to the end, so `init` doesn't stop halfway through
+ * writing files, and `check` keeps its exit code.
+ *
+ * @param error The error that the output stream emitted
+ */
+function handleOutputError(error: NodeJS.ErrnoException) {
+	if (error.code !== "EPIPE") throw error;
+}
+
+process.stdout.on("error", handleOutputError);
+process.stderr.on("error", handleOutputError);
+
+let isCrashing = false;
+
+/**
+ * Report an error that nothing else caught, then exit.
+ *
+ * @param message What kind of error it was
+ * @param error The error to report
+ */
+async function crash(message: string, error: unknown) {
+	// Reporting can fail too, for example on a full disk, and that error ends up here.
+	if (isCrashing) process.exit(1);
+	isCrashing = true;
+
+	const logger = globalLogger ?? fallbackLogger;
+	try {
+		logger.fatal(message, error);
+	} catch {
+		// Already logged
+	}
+	await logger.flush();
+	process.exit(1);
+}
+
+// Defense-in-depth for unforeseen errors
+process.on("unhandledRejection", (err) => crash("Unhandled rejection", err));
+process.on("uncaughtException", (err) => crash("Uncaught exception", err));
+
 main();
-
-// Defense-in-depth for unforeseen async rejections
-process.on("unhandledRejection", async (err) => {
-	const logger = globalLogger ?? fallbackLogger;
-	try {
-		logger.fatal("Unhandled rejection", err);
-	} catch {
-		// Already logged
-	}
-	await logger.flush();
-	process.exit(1);
-});
-
-process.on("uncaughtException", async (err) => {
-	const logger = globalLogger ?? fallbackLogger;
-	try {
-		logger.fatal("Uncaught exception", err);
-	} catch {
-		// Already logged
-	}
-	await logger.flush();
-	process.exit(1);
-});
