@@ -397,6 +397,10 @@ export function withArkEnv<T extends object>(
 	options: ArkEnvConfigOptions & { precompile: true },
 ): (phase: string, context: NextConfigContext) => Promise<T>;
 export function withArkEnv<T extends object>(
+	nextConfig: T | NextConfigFactory<T>,
+	options: ArkEnvConfigOptions & { precompile: boolean },
+): T | ((phase: string, context: NextConfigContext) => Promise<T>);
+export function withArkEnv<T extends object>(
 	nextConfig: NextConfigFactory<T>,
 	options?: ArkEnvConfigOptions,
 ): (phase: string, context: NextConfigContext) => Promise<T>;

@@ -127,6 +127,14 @@ describe("precompiled factory", () => {
 		});
 	});
 
+	it("allows type-only imports from ArkType", async () => {
+		await expect(
+			precompile(
+				`import { type EnvSchema } from "@arkenv/core";\nimport type { Type } from "arktype";\n${ENV_MODULE}`,
+			),
+		).resolves.toMatch(/env\.precompiled\.mjs$/);
+	});
+
 	it("fails the build with the schema's line", async () => {
 		await expect(
 			precompile(
@@ -142,6 +150,16 @@ describe("precompiled factory", () => {
 			"imports ArkType",
 			`import { type } from "arktype";\n${ENV_MODULE}`,
 			"imports from arktype, which would put ArkType's parser back",
+		],
+		[
+			"re-exports ArkType",
+			`export { type } from "arktype";\n${ENV_MODULE}`,
+			"imports from arktype, which would put ArkType's parser back",
+		],
+		[
+			"imports @arkenv/core/safe for its effects",
+			`import "@arkenv/core/safe";\n${ENV_MODULE}`,
+			"imports from @arkenv/core/safe, which would put ArkType's parser back",
 		],
 		[
 			"extends a schema",
@@ -216,9 +234,10 @@ describe("withArkEnv precompile option", () => {
 	});
 
 	it("is refused with Standard Schema", () => {
-		expect(() => withArkEnvStandard({}, { precompile: true } as never)).toThrow(
-			"`precompile` needs an ArkType schema",
-		);
+		expect(() =>
+			// @ts-expect-error Standard Schema has no `precompile` option
+			withArkEnvStandard({}, { precompile: true }),
+		).toThrow("`precompile` needs an ArkType schema");
 	});
 });
 

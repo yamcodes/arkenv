@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { precompileEnvModule } from "@arkenv/build/precompile";
+import {
+	findArkTypeImport,
+	precompileEnvModule,
+} from "@arkenv/build/precompile";
 import { extractCallArguments, extractKeys } from "./extract";
 import { generateRuntimeEnvLines } from "./generate";
 
@@ -32,15 +35,6 @@ function readSchema(
 	if (args.optionsArg && /\bextends\s*:/.test(args.optionsArg)) {
 		throw new Error(
 			`${name}:${line} can't be precompiled, because it uses \`extends\`. Build without \`precompile\`, or define every variable in this schema.`,
-		);
-	}
-	// The env module still runs, so a value it imports from ArkType brings the parser back
-	const arktypeImport = content.match(
-		/^\s*import\s+(?!type\s)[^;]*?\bfrom\s*["'](arktype|@arkenv\/core)["']/m,
-	);
-	if (arktypeImport) {
-		throw new Error(
-			`${name} imports from ${arktypeImport[1]}, which would put ArkType's parser back in the bundle. With Next.js, \`precompile\` needs a schema written with strings only, such as \`PORT: "number.port"\`.`,
 		);
 	}
 	const { clientKeys, sharedKeys } = extractKeys(content);
@@ -98,6 +92,13 @@ export async function writePrecompiledFactory(
 	const name = path.relative(process.cwd(), schemaPath);
 	const content = fs.readFileSync(schemaPath, "utf-8");
 	const { schemaArg, schemaStart, clientKeys } = readSchema(content, name);
+	// The env module still runs, so a value it imports from ArkType brings the parser back
+	const arktypeImport = await findArkTypeImport(schemaPath, content);
+	if (arktypeImport) {
+		throw new Error(
+			`${name} imports from ${arktypeImport}, which would put ArkType's parser back in the bundle. With Next.js, \`precompile\` needs a schema written with strings only, such as \`PORT: "number.port"\`.`,
+		);
+	}
 	const factoryPath = path.join(
 		path.dirname(outputPath),
 		"env.precompiled.mjs",

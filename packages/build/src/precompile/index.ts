@@ -33,14 +33,17 @@ export type PrecompiledEnvModule = {
 };
 
 /**
- * Whether a module imports ArkType's values, and not only its types. A compiled
- * module can't use those.
+ * Find an import of ArkType's values, and not only its types, in a module. A
+ * compiled module can't use those.
+ *
+ * @returns The imported specifier, or `undefined` if there is none
  */
-function importsArkType(
+function arkTypeImportIn(
+	code: string,
 	file: string,
 	parseSync: RewriteTools["parseSync"],
-): boolean {
-	const { body } = parseSync(file, fs.readFileSync(file, "utf8")).program as {
+): string | undefined {
+	const { body } = parseSync(file, code).program as {
 		body: {
 			importKind?: string;
 			exportKind?: string;
@@ -50,14 +53,14 @@ function importsArkType(
 	};
 	const isType = (node: { importKind?: string; exportKind?: string }) =>
 		node.importKind === "type" || node.exportKind === "type";
-	return body.some(
+	return body.find(
 		(statement) =>
 			/^(arktype|@arkenv\/core(\/safe)?)$/.test(
 				statement.source?.value ?? "",
 			) &&
 			!isType(statement) &&
 			!(statement.specifiers?.length && statement.specifiers.every(isType)),
-	);
+	)?.source?.value;
 }
 
 /**
@@ -208,7 +211,11 @@ export async function precompileEnvModule(
 		(dependency) =>
 			dependency !== file &&
 			!dependency.includes("node_modules") &&
-			importsArkType(dependency, tools.parseSync),
+			arkTypeImportIn(
+				fs.readFileSync(dependency, "utf8"),
+				dependency,
+				tools.parseSync,
+			),
 	);
 	if (shared) {
 		throw new Error(
@@ -222,4 +229,22 @@ export async function precompileEnvModule(
 			.replace(/(from\s*)"arktype"/g, '$1"arktype/runtime"'),
 		dependencies,
 	};
+}
+
+/**
+ * Find an import of ArkType's values, and not only its types, in a module
+ * that runs beside precompiled validators, where it would load ArkType's
+ * parser again.
+ *
+ * @param file The module's path, which ArkType's compiler is loaded from
+ * @param code The module's source
+ * @returns The imported specifier, or `undefined` if there is none
+ * @throws If the project can't precompile
+ */
+export async function findArkTypeImport(
+	file: string,
+	code: string,
+): Promise<string | undefined> {
+	const { tools } = await loadCompiler(file);
+	return arkTypeImportIn(code, file, tools.parseSync);
 }
