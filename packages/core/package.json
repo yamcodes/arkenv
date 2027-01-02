@@ -12,6 +12,21 @@
 			"import": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
+		"./aot": {
+			"types": "./dist/aot/index.d.ts",
+			"import": "./dist/aot/index.js",
+			"default": "./dist/aot/index.js"
+		},
+		"./aot/runtime": {
+			"types": "./dist/aot/runtime.d.ts",
+			"import": "./dist/aot/runtime.js",
+			"default": "./dist/aot/runtime.js"
+		},
+		"./aot/safe": {
+			"types": "./dist/aot/safe.d.ts",
+			"import": "./dist/aot/safe.js",
+			"default": "./dist/aot/safe.js"
+		},
 		"./issues": {
 			"types": "./dist/issues.d.ts",
 			"import": "./dist/issues.js",
@@ -61,6 +76,7 @@
 		"access": "public"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
 		"@ark/attest": "catalog:",
 		"@arkenv/standard": "workspace:*",
 		"@repo/scope": "workspace:*",
@@ -78,7 +94,13 @@
 		"zod": "catalog:"
 	},
 	"peerDependencies": {
+		"@ark/aot": "^3.0.6",
 		"arktype": "^2.1.22 || ^3.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@ark/aot": {
+			"optional": true
+		}
 	},
 	"size-limit": [
 		{

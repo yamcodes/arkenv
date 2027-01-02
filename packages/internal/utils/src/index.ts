@@ -26,6 +26,7 @@ export {
 export {
 	getArkTypeExpected,
 	getArkTypeMeta,
+	isDescribedAsKeyword,
 	mapArkTypeCode,
 } from "./utils/arktype-issues";
 export {

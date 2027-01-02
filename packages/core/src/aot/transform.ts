@@ -1,0 +1,269 @@
+const SCOPE = "__arkenvScope";
+const FALLBACK = "__arkenvFallback";
+const SCHEMA = "__arkenvSchema";
+
+/** The module a precompiled program loads in place of each public one. */
+const REDIRECTS: Record<string, string> = {
+	"@arkenv/core": "@arkenv/core/aot/runtime",
+	"@arkenv/core/safe": "@arkenv/core/aot/safe",
+};
+
+// biome-ignore lint/suspicious/noExplicitAny: nodes are read by key as the tree is walked
+type AnyNode = { type: string; start: number; end: number } & Record<
+	string,
+	any
+>;
+
+type SourceMap = {
+	version: number;
+	sources: string[];
+	names: string[];
+	mappings: string;
+};
+
+/** The parts of `magic-string` this uses. */
+type Editor = {
+	append: (text: string) => void;
+	appendLeft: (index: number, text: string) => void;
+	prependRight: (index: number, text: string) => void;
+	move: (start: number, end: number, index: number) => void;
+	update: (start: number, end: number, text: string) => void;
+	generateMap: (options: { hires: boolean }) => SourceMap;
+	toString: () => string;
+};
+
+/** `magic-string` and `oxc-parser`, which `@ark/aot` depends on. */
+export type TransformTools = {
+	MagicString: new (code: string) => Editor;
+	parseSync: (
+		file: string,
+		code: string,
+	) => { program: unknown; errors: unknown[] };
+};
+
+/** TypeScript nodes that hold a value. Every other one holds only types. */
+const VALUE_TS_NODES = new Set([
+	"TSAsExpression",
+	"TSSatisfiesExpression",
+	"TSNonNullExpression",
+	"TSTypeAssertion",
+	"TSInstantiationExpression",
+	"TSExportAssignment",
+]);
+
+const isNode = (value: unknown): value is AnyNode =>
+	typeof (value as AnyNode | null)?.type === "string";
+
+/**
+ * List the nodes directly under a node, leaving out types and plain names, such
+ * as the `type` in `a.type` or `{ type: 1 }`.
+ */
+function childrenOf(node: AnyNode): AnyNode[] {
+	const children: AnyNode[] = [];
+	for (const [key, value] of Object.entries(node)) {
+		const isPlainName =
+			(key === "property" || key === "key") &&
+			!node.computed &&
+			value?.type === "Identifier";
+		if (isPlainName) continue;
+		for (const child of Array.isArray(value) ? value : [value]) {
+			if (!isNode(child)) continue;
+			if (child.type.startsWith("TS") && !VALUE_TS_NODES.has(child.type))
+				continue;
+			children.push(child);
+		}
+	}
+	return children;
+}
+
+/**
+ * Read the `onUndeclaredKey` option, which is compiled into the validator.
+ *
+ * @returns The option's value, or `undefined` if the build can't read it
+ */
+function readUndeclaredKey(config: AnyNode | undefined): string | undefined {
+	if (!config) return "delete";
+	let object = config;
+	while (VALUE_TS_NODES.has(object.type)) object = object.expression;
+	if (object.type !== "ObjectExpression") return undefined;
+	let result: string | undefined = "delete";
+	for (const property of object.properties) {
+		if (property.type === "SpreadElement" || property.computed) {
+			return undefined;
+		}
+		if ((property.key.name ?? property.key.value) !== "onUndeclaredKey")
+			continue;
+		result =
+			property.value.type === "Literal" ? property.value.value : undefined;
+	}
+	return result;
+}
+
+/**
+ * Rewrite a module that imports `@arkenv/core` so ArkType's compiler can
+ * precompile its schemas.
+ *
+ * The compiler replaces only expressions whose value is a type, and
+ * `arkenv({ PORT: "number.port" })` is the parsed environment. So each schema
+ * moves to a `type()` call of its own, ahead of the statement that holds it:
+ *
+ * ```ts
+ * const __arkenvSchema0 = __arkenvScope.type({ PORT: "number.port" }).onUndeclaredKey("delete");
+ * export const env = arkenv(__arkenvSchema0, __arkenvSchema0.in.toJsonSchema(...));
+ * ```
+ *
+ * @param code The module's source
+ * @param file The module's path
+ * @param tools The parser and editor to use
+ * @returns The rewritten module, or `undefined` if it has nothing to rewrite
+ * @throws An error naming the place that can't be precompiled
+ */
+export function transform(
+	code: string,
+	file: string,
+	{ MagicString, parseSync }: TransformTools,
+): { code: string; map: SourceMap } | undefined {
+	if (!code.includes("@arkenv/core")) return undefined;
+	const { program, errors } = parseSync(file, code);
+	// The bundler reports a syntax error better than this could
+	if (errors.length) return undefined;
+
+	const output = new MagicString(code);
+	const fail = (node: AnyNode, message: string): never => {
+		const line = code.slice(0, node.start).split("\n").length;
+		throw new Error(`[@arkenv/core/aot] ${file}:${line} ${message}`);
+	};
+
+	const arkenvNames = new Set<string>();
+	const typeNames = new Set<string>();
+	const root = program as AnyNode;
+	const body: AnyNode[] = root.body;
+	let isRedirected = false;
+
+	for (const statement of body) {
+		const redirect = REDIRECTS[statement.source?.value];
+		if (!redirect) continue;
+		if (statement.importKind === "type" || statement.exportKind === "type")
+			continue;
+		if (statement.type !== "ImportDeclaration") {
+			fail(
+				statement,
+				"re-exports @arkenv/core, so the build can't see where it's used. Import from @arkenv/core where you use it instead.",
+			);
+		}
+		isRedirected = true;
+		output.update(
+			statement.source.start,
+			statement.source.end,
+			JSON.stringify(redirect),
+		);
+		const values = statement.specifiers.filter(
+			(specifier: AnyNode) => specifier.importKind !== "type",
+		);
+		for (const specifier of values) {
+			if (specifier.type === "ImportNamespaceSpecifier") {
+				fail(
+					specifier,
+					"imports @arkenv/core as a namespace. Import `arkenv` or `type` by name instead.",
+				);
+			}
+			const imported = specifier.imported?.name ?? "default";
+			if (imported === "default" || imported === "arkenv")
+				arkenvNames.add(specifier.local.name);
+			if (imported === "type") typeNames.add(specifier.local.name);
+		}
+		// Every use of `type` is rewritten, so drop it from the import
+		if (values.some((s: AnyNode) => s.imported?.name === "type")) {
+			const kept = values.filter((s: AnyNode) => s.imported?.name !== "type");
+			const defaults = kept.filter(
+				(s: AnyNode) => s.type === "ImportDefaultSpecifier",
+			);
+			const named = kept.filter((s: AnyNode) => s.type === "ImportSpecifier");
+			const text = (nodes: AnyNode[]) =>
+				nodes.map((node) => code.slice(node.start, node.end)).join(", ");
+			output.update(
+				statement.specifiers[0].type === "ImportDefaultSpecifier"
+					? statement.specifiers[0].start
+					: code.indexOf("{", statement.start),
+				code.lastIndexOf("}", statement.source.start) + 1,
+				[text(defaults), `{ ${text(named)} }`].filter(Boolean).join(", "),
+			);
+		}
+	}
+	if (!isRedirected) return undefined;
+
+	let schemaCount = 0;
+
+	const rewriteCall = (call: AnyNode, statement: AnyNode) => {
+		const [schema, config] = call.arguments as AnyNode[];
+		if (
+			!schema ||
+			call.arguments.some((a: AnyNode) => a.type === "SpreadElement")
+		)
+			fail(call, "calls arkenv() without a schema the build can read.");
+		const onUndeclaredKey = readUndeclaredKey(config);
+		if (onUndeclaredKey === undefined) {
+			fail(
+				config as AnyNode,
+				"passes arkenv() options the build can't read. Write them as an object in the call, with no spread, and `onUndeclaredKey` as a string.",
+			);
+		}
+		const name = `${SCHEMA}${schemaCount++}`;
+		output.prependRight(
+			(schema as AnyNode).start,
+			`const ${name} = ${SCOPE}.type(`,
+		);
+		output.appendLeft(
+			(schema as AnyNode).end,
+			`).onUndeclaredKey(${JSON.stringify(onUndeclaredKey)});\n`,
+		);
+		output.appendLeft(
+			(schema as AnyNode).start,
+			`${name}, ${name}.in.toJsonSchema({ fallback: ${FALLBACK} })`,
+		);
+		output.move(
+			(schema as AnyNode).start,
+			(schema as AnyNode).end,
+			statement.start,
+		);
+	};
+
+	// `statement` is the nearest one a declaration can be written ahead of
+	const visit = (node: AnyNode, parent: AnyNode, statement: AnyNode) => {
+		if (node.type === "Identifier") {
+			const isArkenv = arkenvNames.has(node.name);
+			if (!isArkenv && !typeNames.has(node.name)) return;
+			const isCalled =
+				parent.type === "CallExpression" && parent.callee === node;
+			if (isArkenv && isCalled) return rewriteCall(parent, statement);
+			if (
+				!isArkenv &&
+				(isCalled ||
+					(parent.type === "MemberExpression" && parent.object === node))
+			) {
+				output.update(node.start, node.end, `${SCOPE}.type`);
+				return;
+			}
+			fail(
+				node,
+				`uses \`${node.name}\` from @arkenv/core other than by calling it, or declares another \`${node.name}\`. Call it directly, and give anything else another name.`,
+			);
+		}
+		const holdsStatements =
+			node.type === "BlockStatement" || node.type === "StaticBlock";
+		for (const child of childrenOf(node))
+			visit(child, node, holdsStatements ? child : statement);
+	};
+	for (const statement of body) {
+		if (statement.type === "ImportDeclaration") continue;
+		visit(statement, root, statement);
+	}
+
+	// Appended, since an import ahead of a directive would turn it off
+	if (schemaCount || typeNames.size) {
+		output.append(
+			`\nimport { $ as ${SCOPE}, jsonSchemaFallback as ${FALLBACK} } from ${JSON.stringify(REDIRECTS["@arkenv/core"])};\n`,
+		);
+	}
+	return { code: output.toString(), map: output.generateMap({ hires: true }) };
+}
