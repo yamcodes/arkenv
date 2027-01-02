@@ -150,6 +150,16 @@ export type ParseStandardConfig = {
 };
 
 /**
+ * Count the issues that say a value has the wrong type.
+ *
+ * @param issues The issues of a failed validation
+ * @returns The number of type mismatches
+ */
+const countTypeIssues = (issues: readonly StandardSchemaV1.Issue[]) =>
+	issues.filter((issue) => mapStandardCode(issue, "") === "INVALID_TYPE")
+		.length;
+
+/**
  * Parse and validate environment variables using Standard Schema 1.0 validators.
  *
  * @param def An object mapping environment variable keys to Standard Schema 1.0 validators
@@ -230,9 +240,10 @@ export function parseStandard(
 			) as StandardSchemaV1.Result<unknown>;
 			if (
 				plain.issues
-					? // Report the rule that failed over a type mismatch
+					? // Report the value with fewer type mismatches, as that's the one
+						// the schema wants
 						result.issues &&
-						mapStandardCode(plain.issues[0], value) !== "INVALID_TYPE"
+						countTypeIssues(plain.issues) < countTypeIssues(result.issues)
 					: result.issues ||
 						(typeof value === "string" &&
 							plain.value === value &&

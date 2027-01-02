@@ -598,6 +598,28 @@ describe("Standard Mode dates in Zod v3", () => {
 			),
 		).toThrow(/too early/);
 	});
+
+	it("reports only the field that failed next to a valid date", () => {
+		const withDateString = z3.object({
+			PORT: z3.number(),
+			AT: z3.string().date(),
+		});
+		const withDate = z3.object({ NAME: z3.string().min(10), AT: z3.date() });
+		const pathsFor = (schema: z3.ZodTypeAny, value: object) => {
+			try {
+				validate(schema, JSON.stringify(value));
+			} catch (error) {
+				return (error as ArkEnvError).issues.map((issue) => issue.path);
+			}
+		};
+
+		expect(pathsFor(withDateString, { PORT: "high", AT: DAY })).toEqual([
+			"LAUNCH.PORT",
+		]);
+		expect(pathsFor(withDate, { NAME: "short", AT: DAY })).toEqual([
+			"LAUNCH.NAME",
+		]);
+	});
 });
 
 describe("Standard Mode dates with several accepted types", () => {
