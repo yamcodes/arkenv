@@ -328,7 +328,9 @@ export function parseStandard(
 					),
 				);
 			}
-		} else {
+		} else if (result.value !== undefined || envKeys.has(key)) {
+			// Leave out a missing optional key, like `@arkenv/core` does. A variable
+			// that is set to `undefined` stays
 			output[key] = result.value;
 		}
 
