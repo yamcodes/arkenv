@@ -19,7 +19,7 @@ export const jsonSchemaFallback = (ctx: {
 	unit?: unknown;
 }) =>
 	typeof ctx.unit === "number"
-		? { ...(ctx.base as object), type: "number" }
+		? { type: "number" }
 		: ctx.code === "date"
 			? { type: "date" }
 			: ctx.base;

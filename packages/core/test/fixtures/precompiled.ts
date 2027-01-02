@@ -84,6 +84,19 @@ export const run = (env: Env) => ({
 			{ env },
 		),
 	),
+	shapes: attempt(() =>
+		arkenv(
+			{
+				QUOTAS: "Record<string, number>",
+				ANYTHING: "object",
+				MODE: "'auto' | Record<string, number>",
+				TEXT: "string | Record<string, number>",
+				SERVER: type(["string", "number", "boolean"]),
+				RETRIES: "number | null",
+			},
+			{ env },
+		),
+	),
 	ignore: attempt(() =>
 		arkenv(
 			{ HOST: "string" },

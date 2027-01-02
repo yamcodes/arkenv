@@ -72,6 +72,12 @@ const valid = {
 	SECRET: "sk_1",
 	SIZE: "6",
 	SPAN: "6",
+	QUOTAS: '{"a":1,"b":"2"}',
+	ANYTHING: '{"a":"1"}',
+	MODE: '{"a":"1"}',
+	TEXT: '{"a":1}',
+	SERVER: "1, 2, true",
+	RETRIES: "3",
 };
 
 describe.runIf(isSupported)("precompile", () => {
@@ -114,6 +120,11 @@ describe.runIf(isSupported)("precompile", () => {
 				SECRET: "pk_1",
 				SIZE: "3",
 				SPAN: "3",
+				QUOTAS: '{"a":"x"}',
+				ANYTHING: "1",
+				MODE: "manual",
+				SERVER: "1, x",
+				RETRIES: "many",
 			},
 		],
 		["empty values", { ...valid, PORT: "", DEBUG: "", EVEN: "", LIMITS: "" }],

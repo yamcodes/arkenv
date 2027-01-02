@@ -145,7 +145,7 @@ function arkErrorsToIssues(
 export function validate(
 	schema: (data: unknown) => unknown,
 	Errors: new (...args: never[]) => unknown,
-	getSchema: () => { schema: unknown; hasSchema: boolean },
+	getSchema: () => { schema: unknown },
 	config: ArkEnvConfig,
 ) {
 	const {

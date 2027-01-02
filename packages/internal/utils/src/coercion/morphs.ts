@@ -25,10 +25,22 @@ export const coerceNumber = (s: unknown) => {
  * @param s - The value to coerce
  * @returns The coerced boolean or the original value
  */
-export const coerceBoolean = (s: unknown) => {
-	if (s === "true") return true;
-	if (s === "false") return false;
-	return s;
+export const coerceBoolean = (s: unknown) =>
+	s === "true" || (s !== "false" && s);
+
+/**
+ * Parse a string as JSON.
+ *
+ * @internal
+ * @param s - The string to parse
+ * @returns The parsed JSON, or the original string if it isn't valid JSON
+ */
+export const parseJson = (s: string) => {
+	try {
+		return JSON.parse(s.trim());
+	} catch {
+		return s;
+	}
 };
 
 /**
@@ -41,15 +53,8 @@ export const coerceBoolean = (s: unknown) => {
  * @param s - The value to parse
  * @returns The parsed JSON or the original value
  */
-export const coerceJson = (s: unknown) => {
-	if (typeof s !== "string") return s;
-	if (!/^\s*[{[]/.test(s)) return s;
-	try {
-		return JSON.parse(s.trim());
-	} catch {
-		return s;
-	}
-};
+export const coerceJson = (s: unknown) =>
+	typeof s === "string" && /^\s*[{[]/.test(s) ? parseJson(s) : s;
 
 /**
  * Attempt to coerce a value to a `Date`.

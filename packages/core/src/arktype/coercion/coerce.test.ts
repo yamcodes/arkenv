@@ -1,4 +1,4 @@
-import { applyCoercion, findCoercionPaths } from "@repo/utils";
+import { applyCoercion } from "@repo/utils";
 import { ArkErrors, type } from "arktype";
 import { describe, expect, it } from "vitest";
 
@@ -10,13 +10,7 @@ function coerce(at: typeof type, schema: any) {
 					? { ...(ctx.base as object), type: "number" }
 					: ctx.base,
 		});
-		const targets = findCoercionPaths(json);
-		const coercedEnv =
-			Array.isArray(env) || typeof env !== "object" || env === null
-				? env
-				: { ...env };
-		const result = applyCoercion(coercedEnv, targets);
-		return schema(result);
+		return schema(applyCoercion(json, env));
 	};
 }
 

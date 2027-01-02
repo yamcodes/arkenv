@@ -53,7 +53,6 @@ export function parse<const T extends SchemaShape>(
 		ArkErrors,
 		() => ({
 			schema: schema.in.toJsonSchema({ fallback: jsonSchemaFallback }),
-			hasSchema: true,
 		}),
 		config,
 	) as any;

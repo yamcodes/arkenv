@@ -39,7 +39,7 @@ export const arkenv = (
 			};
 		},
 		Errors,
-		() => ({ schema: jsonSchema, hasSchema: true }),
+		() => ({ schema: jsonSchema }),
 		config,
 	);
 

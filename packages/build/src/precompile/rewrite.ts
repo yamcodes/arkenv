@@ -28,9 +28,9 @@ const REDIRECTS: Record<string, string> = {
 	"@arkenv/core/safe": "@arkenv/core/precompiled/safe",
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: nodes are read by key as the tree is walked
 type AnyNode = { type: string; start: number; end: number } & Record<
 	string,
+	// biome-ignore lint/suspicious/noExplicitAny: nodes are read by key as the tree is walked
 	any
 >;
 
