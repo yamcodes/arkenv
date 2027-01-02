@@ -12,8 +12,7 @@ import {
 	redactValues,
 	styleText,
 } from "@repo/utils";
-import type { ArkError, distill } from "arktype";
-import { ArkErrors } from "arktype";
+import type { ArkError, ArkErrors, distill } from "arktype";
 import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
 
 /**
@@ -80,17 +79,15 @@ const jsonSchemaFallback = (ctx: {
 /**
  * The first error at each path, keyed by path.
  *
- * ArkType 2's `ArkErrors` has a `byPath` property. ArkType 3's `ArkErrors` is
- * not an array and has no `byPath`, so collect the first error at each path
- * from its `issues`, as ArkType 3's `byPath()` does.
+ * ArkType 2 has one error at each path, which combines all that failed there.
+ * ArkType 3 can have several.
  *
  * @param errors The ArkType errors object
  * @returns Each path's first error
  */
 function errorsByPath(errors: ArkErrors): Record<string, ArkError> {
-	if ("byPath" in errors) return errors.byPath as Record<string, ArkError>;
-	const byPath: Record<string, ArkError> = {};
-	for (const error of (errors as { issues: readonly ArkError[] }).issues)
+	const byPath = Object.create(null);
+	for (const error of errors.issues as Iterable<ArkError>)
 		byPath[error.propString] ??= error;
 	return byPath;
 }
@@ -148,15 +145,11 @@ function arkErrorsToIssues(
 			debugSecrets,
 		);
 
-		// Map code and metadata using centralized helpers
-		const code = mapArkTypeCode(error);
-		const meta = getArkTypeMeta(error);
-
 		return buildEnvIssue(
 			path,
 			message,
-			code,
-			meta,
+			mapArkTypeCode(error),
+			getArkTypeMeta(error),
 			redact(getArkTypeExpected(error)),
 			received,
 			debugSecrets,
@@ -220,16 +213,18 @@ export function parse<const T extends SchemaShape>(
 			: undefined,
 	);
 
+	// ArkType only treats a variable as missing when it has no key, so remove the
+	// keys with an `undefined` value that the schema lets be missing
+	for (const { key } of schemaWithKeys.in.json.optional ?? [])
+		if (coercedEnv[key] === undefined) delete coercedEnv[key];
+
 	// Validate the environment variables
 	const validatedEnv = schemaWithKeys(coercedEnv);
 
-	// In ArkType 2.x, calling a type as a function returns the validated data or ArkErrors.
-	if (
-		validatedEnv instanceof ArkErrors ||
-		(validatedEnv as any)?.[" arkKind"] === "errors" ||
-		typeof (validatedEnv as any)?.byPath === "object"
-	) {
-		throw new ArkEnvError(arkErrorsToIssues(validatedEnv as any, config));
+	// Calling a type returns the validated data or ArkErrors. Check ArkType's own
+	// mark, as `instanceof` fails when a schema comes from another copy of ArkType
+	if (validatedEnv?.[" arkKind"] === "errors") {
+		throw new ArkEnvError(arkErrorsToIssues(validatedEnv, config));
 	}
 
 	return validatedEnv;

@@ -1,4 +1,5 @@
 import { indent, styleText } from "@repo/utils";
+import { type as arktype } from "arktype";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import arkenv, { type } from "@";
 
@@ -170,6 +171,46 @@ describe("arkenv", () => {
 		it("should allow empty strings when the schema is unknown", () => {
 			const env = arkenv({ VAL: "unknown" }, { env: { VAL: "" } });
 			expect(env.VAL).toBe("");
+		});
+
+		describe("variables set to undefined", () => {
+			const env = { PORT: undefined };
+
+			it.each([true, false])(
+				"treats them as missing with coerce: %s",
+				(coerce) => {
+					const schema = { PORT: "number = 3000", "HOST?": "string" } as const;
+					const values = { PORT: undefined, HOST: undefined };
+
+					expect(arkenv(schema, { env: values, coerce })).toEqual({
+						PORT: 3000,
+					});
+					expect(values).toHaveProperty("PORT");
+				},
+			);
+
+			it("applies defaults in a schema built with ArkType's own type()", () => {
+				const schema = arktype({ PORT: "number = 3000" });
+				expect(arkenv(schema, { env })).toEqual({ PORT: 3000 });
+				expect(
+					arkenv(
+						schema.narrow(() => true),
+						{ env },
+					),
+				).toEqual({
+					PORT: 3000,
+				});
+			});
+
+			it("keeps them for a required key that allows undefined", () => {
+				const schema = { PORT: "string | undefined" } as const;
+				expect(arkenv(schema, { env })).toStrictEqual(env);
+				expect(() => arkenv(schema, { env: {} })).toThrow(/PORT/);
+			});
+
+			it("rejects them for other required keys", () => {
+				expect(() => arkenv({ PORT: "number" }, { env })).toThrow(/PORT/);
+			});
 		});
 
 		describe("emptyAsUndefined", () => {
