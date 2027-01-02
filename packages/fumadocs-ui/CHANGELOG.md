@@ -1,5 +1,14 @@
 # @arkenv/fumadocs-ui
 
+## 1.0.1
+
+### Patch Changes
+
+- #### Fix conflicting Tailwind CSS 4.3 classes in `className` _[`#2419`](https://github.com/yamcodes/arkenv/pull/2419) [`18a9b31`](https://github.com/yamcodes/arkenv/commit/18a9b31f0129a40a058949662f2230cbcdc4b4e8) [@renovate](https://github.com/apps/renovate)_
+
+	
+	When two classes conflict, components now keep the last one for utilities that are new in Tailwind CSS 4.3 too. For example, `scrollbar-thin scrollbar-none` is now merged into `scrollbar-none`. Both classes used to stay.
+
 ## 1.0.0
 
 Part of the [ArkEnv 1.0.0](https://github.com/yamcodes/arkenv/releases/tag/arkenv%401.0.0) release. See [Migrating to v1](https://arkenv.js.org/docs/guides/migrating-to-v1) if upgrading from v0.
