@@ -14,6 +14,6 @@ import { withArkEnv } from "@arkenv/nextjs/config";
 export default withArkEnv(nextConfig, { precompile: true });
 ```
 
-`precompileEnvModule` in `@arkenv/build/precompile` can now compile a source that isn't on disk.
+`@arkenv/build/precompile` can now compile a source that isn't on disk, and its new `findArkTypeImport` finds an import that would load ArkType's parser.
 
 See [Precompiled mode](https://arkenv.js.org/docs/validators/arktype#with-nextjs).
