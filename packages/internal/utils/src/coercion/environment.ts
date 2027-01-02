@@ -1,5 +1,5 @@
 import type { Dict } from "@repo/types";
-import { applyCoercion, findCoercionPaths, stripEmptyStrings } from "./shared";
+import { applyCoercion, stripEmptyStrings } from "./shared";
 
 /**
  * Prepare an environment record by optionally stripping empty strings and applying coercion.
@@ -7,7 +7,7 @@ import { applyCoercion, findCoercionPaths, stripEmptyStrings } from "./shared";
  * @param env The raw environment variables
  * @param emptyAsUndefined Whether to strip empty string values before processing
  * @param arrayFormat The format to use for array coercion
- * @param getSchema Optional callback that returns a JSON Schema and whether it exists,
+ * @param getSchema Optional callback that returns a JSON Schema,
  *        used to determine coercion targets. When omitted, no coercion is performed.
  * @returns The processed environment, the coerced environment, and any missing schema keys
  */
@@ -17,7 +17,6 @@ export function coerceEnvironment(
 	arrayFormat: "comma" | "json",
 	getSchema?: () => {
 		schema: unknown;
-		hasSchema: boolean;
 		missingKeys?: string[];
 	},
 ): {
@@ -31,9 +30,9 @@ export function coerceEnvironment(
 	return {
 		processedEnv,
 		coercedEnv: applyCoercion<Record<string, unknown>>(
+			result?.schema ?? {},
 			{ ...processedEnv },
-			result?.hasSchema ? findCoercionPaths(result.schema) : [],
-			{ arrayFormat },
+			arrayFormat,
 		),
 		missingKeys: result?.missingKeys ?? [],
 	};

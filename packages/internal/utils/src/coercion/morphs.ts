@@ -32,6 +32,21 @@ export const coerceBoolean = (s: unknown) => {
 };
 
 /**
+ * Parse a string as JSON.
+ *
+ * @internal
+ * @param s - The string to parse
+ * @returns The parsed JSON, or the original string if it isn't valid JSON
+ */
+export const parseJson = (s: string) => {
+	try {
+		return JSON.parse(s.trim());
+	} catch {
+		return s;
+	}
+};
+
+/**
  * Attempt to parse a value as JSON.
  *
  * If the input is a string that starts with `{` or `[` and can be parsed as JSON,
@@ -41,15 +56,8 @@ export const coerceBoolean = (s: unknown) => {
  * @param s - The value to parse
  * @returns The parsed JSON or the original value
  */
-export const coerceJson = (s: unknown) => {
-	if (typeof s !== "string") return s;
-	if (!/^\s*[{[]/.test(s)) return s;
-	try {
-		return JSON.parse(s.trim());
-	} catch {
-		return s;
-	}
-};
+export const coerceJson = (s: unknown) =>
+	typeof s === "string" && /^\s*[{[]/.test(s) ? parseJson(s) : s;
 
 /**
  * Attempt to coerce a value to a `Date`.

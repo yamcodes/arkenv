@@ -215,7 +215,7 @@ export function parse<const T extends SchemaShape>(
 					const json = schemaWithKeys.in.toJsonSchema({
 						fallback: jsonSchemaFallback,
 					});
-					return { schema: json, hasSchema: true };
+					return { schema: json };
 				}
 			: undefined,
 	);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCoercion, findCoercionPaths, stripEmptyStrings } from "./shared";
+import { applyCoercion, stripEmptyStrings } from "./shared";
 
 describe("stripEmptyStrings", () => {
 	it("should remove keys with empty string values", () => {
@@ -21,34 +21,43 @@ describe("stripEmptyStrings", () => {
 	});
 });
 
-describe("findCoercionPaths", () => {
+describe("applyCoercion", () => {
 	it("tells a key with a slash apart from a nested key", () => {
-		const paths = findCoercionPaths({
+		const schema = {
 			type: "object",
 			properties: {
 				"a/b": { type: "number" },
-				a: { type: "object", properties: { b: { type: "number" } } },
+				a: { type: "object", properties: { b: { type: "string" } } },
 			},
-		});
+		};
 
-		expect(paths).toContainEqual({ path: ["a/b"], type: "primitive" });
-		expect(paths).toContainEqual({ path: ["a", "b"], type: "primitive" });
+		expect(applyCoercion(schema, { "a/b": "1", a: { b: "1" } })).toEqual({
+			"a/b": 1,
+			a: { b: "1" },
+		});
 	});
 
-	it("lists a target once when several branches need it", () => {
-		const paths = findCoercionPaths({
-			anyOf: [{ type: "number" }, { type: "boolean" }],
-		});
+	it("treats a key named like an object method as undeclared", () => {
+		const schema = {
+			type: "object",
+			properties: { PORT: { type: "number" } },
+			additionalProperties: { type: "number" },
+		};
 
-		expect(paths).toEqual([{ path: [], type: "primitive" }]);
+		expect(applyCoercion(schema, { PORT: "1", constructor: "2" })).toEqual({
+			PORT: 1,
+			constructor: 2,
+		});
+	});
+
+	it("converts a value that several branches describe", () => {
+		const schema = { anyOf: [{ type: "number" }, { type: "boolean" }] };
+
+		expect(applyCoercion(schema, "1")).toBe(1);
+		expect(applyCoercion(schema, "true")).toBe(true);
 	});
 
 	it("does not coerce date-formatted strings into Date objects", () => {
-		expect(findCoercionPaths({ type: "string", format: "date-time" })).toEqual(
-			[],
-		);
-		expect(findCoercionPaths({ type: "string", format: "date" })).toEqual([]);
-
 		const schema = {
 			type: "object",
 			properties: {
@@ -56,32 +65,20 @@ describe("findCoercionPaths", () => {
 				CREATED_AT: { type: "string", format: "date-time" },
 				NESTED: {
 					type: "object",
-					properties: {
-						AT: { type: "string", format: "date-time" },
-					},
+					properties: { AT: { type: "string", format: "date-time" } },
 				},
-				DATES: {
-					type: "array",
-					items: { type: "string", format: "date" },
-				},
+				DATES: { type: "array", items: { type: "string", format: "date" } },
 			},
 		};
 
-		const targets = findCoercionPaths(schema);
-		expect(targets).toEqual([
-			{ path: [], type: "object" },
-			{ path: ["NESTED"], type: "object" },
-			{ path: ["DATES"], type: "array" },
-		]);
-
-		const env = {
-			LAUNCH: "2026-01-01",
-			CREATED_AT: "2026-01-01T00:00:00Z",
-			NESTED: '{"AT":"2026-01-01T00:00:00Z"}',
-			DATES: "2026-01-01,2026-06-15",
-		};
-		const coerced = applyCoercion(env, targets);
-		expect(coerced).toEqual({
+		expect(
+			applyCoercion(schema, {
+				LAUNCH: "2026-01-01",
+				CREATED_AT: "2026-01-01T00:00:00Z",
+				NESTED: '{"AT":"2026-01-01T00:00:00Z"}',
+				DATES: "2026-01-01,2026-06-15",
+			}),
+		).toEqual({
 			LAUNCH: "2026-01-01",
 			CREATED_AT: "2026-01-01T00:00:00Z",
 			NESTED: { AT: "2026-01-01T00:00:00Z" },
@@ -107,10 +104,19 @@ describe("applyCoercion - safety and non-mutation", () => {
 		Object.freeze(env.DATABASE);
 		Object.freeze(env.API);
 
-		const result = applyCoercion(env, [
-			{ path: ["DATABASE", "port"], type: "primitive" },
-			{ path: ["API", "retries"], type: "primitive" },
-		]) as typeof env;
+		const result = applyCoercion(
+			{
+				type: "object",
+				properties: {
+					DATABASE: {
+						type: "object",
+						properties: { port: { type: "number" } },
+					},
+					API: { type: "object", properties: { retries: { type: "number" } } },
+				},
+			},
+			env,
+		);
 
 		expect(result).toEqual({
 			DATABASE: {
@@ -136,9 +142,18 @@ describe("applyCoercion - safety and non-mutation", () => {
 			},
 		};
 
-		const result = applyCoercion(env, [
-			{ path: ["DATABASE", "port"], type: "primitive" },
-		]) as typeof env;
+		const result = applyCoercion(
+			{
+				type: "object",
+				properties: {
+					DATABASE: {
+						type: "object",
+						properties: { port: { type: "number" } },
+					},
+				},
+			},
+			env,
+		);
 
 		expect(env.DATABASE.port).toBe("3000"); // Original remains untouched
 		expect(result.DATABASE.port).toBe(3000);
@@ -155,9 +170,18 @@ describe("applyCoercion - safety and non-mutation", () => {
 			},
 		};
 
-		const result = applyCoercion(env, [
-			{ path: ["DATABASE", "port"], type: "primitive" },
-		]) as typeof env;
+		const result = applyCoercion(
+			{
+				type: "object",
+				properties: {
+					DATABASE: {
+						type: "object",
+						properties: { port: { type: "number" } },
+					},
+				},
+			},
+			env,
+		);
 
 		expect(result.DATABASE.port).toBe(3000);
 		expect(result.UNTOUCHED).toBe(env.UNTOUCHED); // Structural sharing holds
@@ -173,9 +197,13 @@ describe("applyCoercion - safety and non-mutation", () => {
 		Object.freeze(env.ports);
 		Object.freeze(env.tags);
 
-		const result = applyCoercion(env, [
-			{ path: ["ports", "*"], type: "primitive" },
-		]) as typeof env;
+		const result = applyCoercion(
+			{
+				type: "object",
+				properties: { ports: { type: "array", items: { type: "number" } } },
+			},
+			env,
+		);
 
 		expect(result.ports).toEqual([3000, 4000]);
 		expect(result.tags).toBe(env.tags); // Untouched array retains reference

@@ -165,7 +165,7 @@ export function buildEnvIssue(
 	path: string,
 	message: string,
 	code: EnvIssueCode,
-	meta?: EnvIssueMeta,
+	meta: EnvIssueMeta = {},
 	expected?: string,
 	received?: unknown,
 	debugSecrets?: boolean,
@@ -174,7 +174,7 @@ export function buildEnvIssue(
 		path,
 		message: redactUrls(message, debugSecrets),
 		code,
-		meta: meta ?? {},
+		meta,
 	};
 	if (expected) issue.expected = redactUrls(expected, debugSecrets);
 	if (received !== undefined) {

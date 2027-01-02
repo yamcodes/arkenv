@@ -183,14 +183,13 @@ export function parseStandard(
 		arrayFormat,
 		coerce
 			? () => {
-					const { jsonSchema, hasJsonSchema, missingKeys } = extractJsonSchema(
+					const { jsonSchema, missingKeys } = extractJsonSchema(
 						def,
 						toJsonSchema,
 					);
 					jsonSchemas = jsonSchema.properties;
 					return {
 						schema: jsonSchema,
-						hasSchema: hasJsonSchema,
 						missingKeys,
 					};
 				}
