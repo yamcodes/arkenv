@@ -9,31 +9,25 @@ import { applyCoercion, stripEmptyStrings } from "./shared";
  * @param arrayFormat The format to use for array coercion
  * @param getSchema Optional callback that returns a JSON Schema,
  *        used to determine coercion targets. When omitted, no coercion is performed.
- * @returns The processed environment, the coerced environment, and any missing schema keys
+ * @returns The processed and the coerced environment
  */
 export function coerceEnvironment(
 	env: Dict<string>,
 	emptyAsUndefined: boolean,
 	arrayFormat: "comma" | "json",
-	getSchema?: () => {
-		schema: unknown;
-		missingKeys?: string[];
-	},
+	getSchema?: () => unknown,
 ): {
 	processedEnv: Dict<string>;
 	coercedEnv: Record<string, unknown>;
-	missingKeys: string[] | undefined;
 } {
 	const processedEnv = emptyAsUndefined ? stripEmptyStrings(env) : env;
-	const result = getSchema?.();
 
 	return {
 		processedEnv,
 		coercedEnv: applyCoercion<Record<string, unknown>>(
-			result?.schema ?? {},
+			getSchema?.() ?? {},
 			{ ...processedEnv },
 			arrayFormat,
 		),
-		missingKeys: result?.missingKeys,
 	};
 }

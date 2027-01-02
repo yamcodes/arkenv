@@ -63,6 +63,9 @@ Valibot does not embed JSON Schema metadata on schema instances. The
 - `typeMode: "input"` so piped and transformed schemas are evaluated
   according to their input types and strings can be coerced
 - `target: "draft-07"` so output matches the JSON Schema draft ArkEnv expects
+- `errorMode: "ignore"` so actions that JSON Schema can't describe, such as
+  `v.check()` and `v.brand()`, don't stop the rest of the schema from being
+  coerced
 
 The root `toJsonSchema` callback remains available on `@arkenv/standard` for
 custom converters or mixed-validator maps. See

@@ -8,6 +8,7 @@ const zodMiniToJsonSchema: NonNullable<StandardEnvConfig["toJsonSchema"]> = (
 	toJSONSchema(schema as unknown as Parameters<typeof toJSONSchema>[0], {
 		io: "input",
 		target: "draft-07",
+		unrepresentable: "any",
 	});
 
 /**

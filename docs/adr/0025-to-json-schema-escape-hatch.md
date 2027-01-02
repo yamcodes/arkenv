@@ -2,7 +2,7 @@
 
 ## Status
 
-Amended (2026-08-24 by [#1586](https://github.com/yamcodes/arkenv/issues/1586); 2026-08-28 by [#1609](https://github.com/yamcodes/arkenv/issues/1609))
+Amended (2026-08-24 by [#1586](https://github.com/yamcodes/arkenv/issues/1586); 2026-08-28 by [#1609](https://github.com/yamcodes/arkenv/issues/1609); 2027-01-02 by [#2437](https://github.com/yamcodes/arkenv/issues/2437))
 
 ## Context
 
@@ -99,3 +99,33 @@ To restore DX symmetry across the Big Three validators while preserving engine p
 ## Amendment (2026-08-28): No `@arkenv/standard/zod` alias
 
 The 2026-08-24 note deferred a cosmetic `/zod` re-export. That exploration is closed as **Option A** in [ADR 0029](./0029-canonical-root-for-classic-zod.md): Classic Zod stays on the root import. Converter subpaths (`./valibot`, `./zod-mini`) are unchanged.
+
+---
+
+## Amendment (2027-01-02): A failed conversion skips coercion
+
+### Context for Amendment
+
+The original decision, and [#1665](https://github.com/yamcodes/arkenv/issues/1665) for converters on the value, made a failed conversion fail the whole parse with `INVALID_SCHEMA`, so that a broken converter isn't hidden behind a confusing type error. But JSON Schema can't describe dates, bigints or custom checks, so valid schemas such as `z.coerce.date()` and `v.pipe(v.number(), v.brand("Port"))` failed too ([#2437](https://github.com/yamcodes/arkenv/issues/2437)).
+
+Options:
+
+1. Ask the library for the parts it can describe (Zod's `unrepresentable: "any"`, Valibot's `errorMode: "ignore"`).
+2. Skip coercion for that variable, and give the reason if validation then fails.
+3. Keep failing, and document `coerce: false`.
+
+### Amended Decision
+
+Option 1 for the libraries we support directly, and option 2 for every other converter.
+
+- **Zod 4, and Valibot's `toStandardJsonSchema`**: a converter on the value is asked for both strict targets first, then for a partial schema through `libraryOptions`. Every library gets those options, so we don't check `vendor`. They come last, so a schema that already converts isn't affected.
+- **`/valibot` and `/zod-mini`**: the bound converters always ask for a partial schema.
+- **Zod 3 and ArkType** need nothing. `zod-to-json-schema` and ArkType already write an empty schema for these parts.
+- **Any other failure**, including a `toJsonSchema` callback that throws or returns a non-object, gives the variable an empty schema, so it isn't coerced.
+
+When a value fails validation and its JSON Schema has no type for it, the message gets a hint with the reason. `INVALID_SCHEMA` stays for values that aren't validators and for async validation.
+
+### Consequences of Amendment
+
+- A broken converter no longer fails the parse if the validator accepts the string. If it doesn't, the hint has the converter's error.
+- The hint for a partial schema doesn't name the part that the library left out, because a lenient conversion doesn't report it. Converting strictly first would, but costs more of the bundle than it's worth.

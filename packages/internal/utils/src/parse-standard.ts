@@ -12,6 +12,7 @@ import { isRedacted, redactValues } from "./utils/redact";
 import {
 	extractJsonSchema,
 	formatIssuePath,
+	getUncoercedReason,
 	traverseReceivedValue,
 } from "./utils/standard-helpers";
 
@@ -83,8 +84,8 @@ export type ParseStandardConfig = {
 	 *
 	 * - Return a plain object to use as that key's JSON Schema.
 	 * - Return `undefined` to skip coercion for that key only.
-	 * - Throwing or returning a non-plain object fails the parse with
-	 *   {@link ArkEnvError} for that key (`INVALID_SCHEMA`).
+	 * - Throwing or returning anything else also skips coercion for that key. If
+	 *   the key then fails validation, the message says why it wasn't coerced.
 	 *
 	 * Typed as {@link StandardSchemaV1}. Host converters (Valibot, Zod Mini,
 	 * Zod v3 via `zod-to-json-schema`) do not accept that type — assert at the
@@ -104,6 +105,7 @@ export type ParseStandardConfig = {
 	 *       toJsonSchema(schema as v.GenericSchema, {
 	 *         typeMode: "input",
 	 *         target: "draft-07",
+	 *         errorMode: "ignore",
 	 *       }),
 	 *   },
 	 * );
@@ -183,25 +185,15 @@ export function parseStandard(
 	const errors: EnvIssue[] = [];
 	let jsonSchemas: Record<string, unknown> = {};
 
-	const {
-		processedEnv,
-		coercedEnv,
-		missingKeys: missingJsonSchemaKeys,
-	} = coerceEnvironment(
+	const { processedEnv, coercedEnv } = coerceEnvironment(
 		env as Dict<string>,
 		emptyAsUndefined,
 		arrayFormat,
 		coerce
 			? () => {
-					const { jsonSchema, missingKeys } = extractJsonSchema(
-						def,
-						toJsonSchema,
-					);
-					jsonSchemas = jsonSchema.properties;
-					return {
-						schema: jsonSchema,
-						missingKeys,
-					};
+					const schema = extractJsonSchema(def, toJsonSchema);
+					jsonSchemas = schema.properties;
+					return schema;
 				}
 			: undefined,
 	);
@@ -317,8 +309,11 @@ export function parseStandard(
 					config,
 				);
 
-				if (missingJsonSchemaKeys?.includes(key)) {
-					message += ` (Hint: coercion is enabled by default, but the validator for '${key}' lacks Standard JSON Schema support.)`;
+				const reason =
+					receivedVal !== undefined &&
+					getUncoercedReason(jsonSchemas[key], issue.path ?? []);
+				if (reason) {
+					message += ` (Hint: coercion is enabled by default, but the validator for '${key}' ${reason})`;
 				}
 
 				errors.push(
