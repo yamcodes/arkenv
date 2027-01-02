@@ -15,7 +15,9 @@ const arkenvPluginInstance = createBunPlugin("@arkenv/bun-plugin/standard");
  * @param options Transform options (`schemaPath`, `clientPrefix`) and logging
  * @returns The Bun plugin instance
  */
-export const arkenvPlugin: ((options?: BunPluginFactoryConfig) => BunPlugin) &
+export const arkenvPlugin: ((
+	options?: Omit<BunPluginFactoryConfig, "precompile">,
+) => BunPlugin) &
 	BunPlugin = arkenvPluginInstance;
 
 export default arkenvPlugin;

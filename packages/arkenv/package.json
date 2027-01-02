@@ -60,10 +60,13 @@
 		"yaml": "^2.4.5"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
+		"@arkenv/build": "workspace:*",
 		"@repo/log": "workspace:*",
 		"@repo/utils": "workspace:*",
 		"@types/node": "catalog:",
 		"@types/semver": "7.8.0",
+		"arktype": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

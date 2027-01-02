@@ -79,6 +79,7 @@
 			"apps/playgrounds/*"
 		],
 		"catalog": {
+			"@ark/aot": "3.0.6",
 			"@ark/attest": "0.59.7",
 			"@axe-core/playwright": "4.11.3",
 			"@nubjs/nub": "0.11.8",

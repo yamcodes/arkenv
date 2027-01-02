@@ -10,6 +10,7 @@
 		"---Commands---",
 		"init",
 		"check",
+		"compile",
 
 		"---Packages---",
 		"core",

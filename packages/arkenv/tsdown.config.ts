@@ -9,7 +9,13 @@ export default defineConfig({
 	shims: true,
 	sourcemap: false,
 	deps: {
-		alwaysBundle: ["@repo/log", "@clack/prompts", "@repo/utils", "picocolors"],
+		alwaysBundle: [
+			"@arkenv/build",
+			"@repo/log",
+			"@clack/prompts",
+			"@repo/utils",
+			"picocolors",
+		],
 		// Opt out of tsdown's bundled-deps hint; alwaysBundle is the single policy.
 		onlyBundle: false,
 	},

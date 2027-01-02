@@ -42,6 +42,10 @@ export class HelpUseCase {
 				left: "arkenv check",
 				right: "Validate the environment against the schema",
 			},
+			{
+				left: "arkenv compile [schema]",
+				right: "Compile an ArkType 3 schema ahead of time, for a faster start",
+			},
 		];
 
 		const globalOptions: HelpItem[] = [
@@ -106,6 +110,13 @@ export class HelpUseCase {
 			},
 		];
 
+		const compileOptions: HelpItem[] = [
+			{
+				left: "--out, -o <file>",
+				right: "JavaScript file to write, such as dist/env.js",
+			},
+		];
+
 		this.logger.log(`ArkEnv CLI v${version}`);
 		this.logger.log(`\n${pc.bold("Usage:")}`);
 		for (const line of formatColumns(commands)) {
@@ -121,6 +132,10 @@ export class HelpUseCase {
 		}
 		this.logger.log(`\n${pc.bold("check options:")}`);
 		for (const line of formatColumns(checkOptions)) {
+			this.logger.log(line);
+		}
+		this.logger.log(`\n${pc.bold("compile options:")}`);
+		for (const line of formatColumns(compileOptions)) {
 			this.logger.log(line);
 		}
 	}

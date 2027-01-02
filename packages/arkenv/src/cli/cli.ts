@@ -1,6 +1,7 @@
 import { Logger } from "@/adapters";
 import { type HostPreset, isHostPreset } from "@/features/scaffold/presets";
 import type { CheckInput } from "./commands/check";
+import type { CompileInput } from "./commands/compile";
 import type { InitInput } from "./commands/init";
 
 const FLAG_CONFIG = {
@@ -17,6 +18,7 @@ const FLAG_CONFIG = {
 	noCodegen: { long: "--no-codegen", short: "", kind: "boolean" },
 	preset: { long: "--preset", short: "-P", kind: "value" },
 	schema: { long: "--schema", short: "-s", kind: "value" },
+	out: { long: "--out", short: "-o", kind: "value" },
 	envFile: { long: "--env-file", short: "", kind: "value" },
 	verifyExample: {
 		long: "--verify-example",
@@ -260,6 +262,19 @@ export class CLI {
 			isAgent: this.isAgent,
 			isYes: this.isYes,
 			isForce: this.isForce,
+		};
+	}
+
+	/**
+	 * Return the parsed input consumed by the compile command.
+	 */
+	get compileInput(): CompileInput {
+		const schema = this.name ?? this.schema;
+		const flag = FLAG_CONFIG.out;
+		const out = this.getFlagValue(flag.long, flag.short);
+		return {
+			...(schema !== undefined ? { schema } : {}),
+			...(out !== undefined ? { out } : {}),
 		};
 	}
 

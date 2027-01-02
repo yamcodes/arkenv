@@ -122,18 +122,151 @@ your app runs. ArkType v3's
 to build time, so the parser stays out of your bundle and nothing
 generates code at runtime.
 
-`@arkenv/core` parses DSL strings when `arkenv()` runs, so it needs the
-parser. For precompiled env validation, use `@arkenv/standard` instead
-and pass it one `type()` per key. `@ark/aot` replaces each `type()` with
-a standalone validator, and ArkEnv validates with the result.
+ArkEnv can do this for your `env.ts`, which stays as it is. For a schema
+with three variables, a Bun server went from 129 kB to 10 kB (gzip) and
+started in 9 ms instead of 93 ms. A Vite server bundle went from 122 kB
+to 8.5 kB. It matters most for command-line tools and serverless
+functions, which start often.
 
-This setup works with:
+Add `@ark/aot` as a dev dependency, on the same version as `arktype`.
+It needs ArkType v3 and Node.js 22.13 or later. With ArkType v2, the
+build stops with an error that says so, and Vite's dev server warns you
+when it starts.
 
-- Next.js with Turbopack, and Bun's runtime plugin
-- `preset: "smallest"`
-- Cloudflare Workers and a strict Content Security Policy (CSP)
+```package-install
+npm install -D @ark/aot
+```
+
+How you turn it on depends on how you build your app:
+
+| You build with                                    | Use                                                              |
+| ------------------------------------------------- | ---------------------------------------------------------------- |
+| Vite or Bun                                       | [The plugin's `precompile` option](#with-the-vite-or-bun-plugin) |
+| `tsc`, esbuild, tsdown, Wrangler, or another tool | [`arkenv compile`](#with-any-other-build)                        |
+| Next.js, Nuxt, or Rsbuild                         | [`@arkenv/standard`](#set-up-arkenvstandard), for now            |
+
+Precompiling happens in a build. An app that runs its TypeScript directly,
+with `bun src/index.ts` or `tsx`, starts as before.
+
+### With the Vite or Bun plugin
+
+Set `precompile` on the ArkEnv plugin. It applies to production builds of
+server code. Client bundles never contain a schema, and the dev server
+runs regular ArkType.
+
+<Tabs items={["Vite", "Bun"]}>
+  <Tab value="Vite">
+    ```ts title="./vite.config.ts"
+    import arkenvPlugin from "@arkenv/vite-plugin";
+    import { defineConfig } from "vite";
+
+    export default defineConfig({
+    	plugins: [arkenvPlugin({ precompile: true })],
+    });
+    ```
+  </Tab>
+
+  <Tab value="Bun">
+    ```ts title="./build.ts"
+    import arkenvPlugin from "@arkenv/bun-plugin";
+
+    await Bun.build({
+    	entrypoints: ["./src/index.ts"],
+    	outdir: "./dist",
+    	target: "bun",
+    	plugins: [arkenvPlugin({ precompile: true })],
+    });
+    ```
+  </Tab>
+</Tabs>
+
+In Bun, this works for executables too: add `compile: true` to
+`Bun.build`.
+
+### With any other build
+
+[`arkenv compile`](/docs/reference/compile) writes the compiled `env.ts`
+to a JavaScript file. Add the CLI to your dev dependencies, so that your
+build can run it:
+
+```package-install
+npm install -D arkenv
+```
+
+If your build writes one file for each source file, as `tsc` does, run it
+after the build and replace the `env.js` that the build wrote:
+
+```json title="./package.json"
+{
+  "scripts": {
+    "build": "tsc && arkenv compile src/env.ts --out dist/env.js"
+  }
+}
+```
+
+If your build bundles everything into one file, run it before the build.
+Then give your schema an
+[import name](https://nodejs.org/api/packages.html#subpath-imports) that
+leads TypeScript to the schema and the bundler to the compiled file:
+
+```json title="./package.json"
+{
+  "imports": {
+    "#env": {
+      "types": "./src/env.ts",
+      "default": "./dist/env.js"
+    }
+  },
+  "scripts": {
+    "build": "arkenv compile src/env.ts --out dist/env.js && esbuild src/index.ts --bundle --platform=node --outdir=build"
+  }
+}
+```
+
+Import it by that name in the rest of your app:
+
+```ts title="./src/index.ts"
+import { env } from "#env";
+```
+
+With Wrangler, run the command as a
+[custom build](https://developers.cloudflare.com/workers/wrangler/custom-builds/),
+so that `wrangler dev` and `wrangler deploy` both use the compiled file:
+
+```jsonc title="./wrangler.jsonc"
+{
+  "build": {
+    "command": "arkenv compile src/env.ts --out dist/env.js",
+    "watch_dir": "src"
+  }
+}
+```
+
+### What can be precompiled
+
+Coercion, defaults, and error messages are the same as without
+precompiling. The build has to know your schema, so it fails, naming the
+line, when it can't read one:
+
+- **Schemas:** write them from literals and constants. A definition that
+  depends on `process.env` can't be precompiled.
+- **Shared types:** keep types made with `type()` in `env.ts`. One that
+  you import from another file can't be precompiled.
+- **Zod and Valibot:** a schema that mixes them in can't be precompiled.
+  Keep those in `@arkenv/standard`.
+- **Options:** pass them to `arkenv()` as an object in the call, without
+  a spread.
+
+Your other ArkType types aren't affected. To precompile those too, add
+[ArkType's plugin](https://arktype.io/docs/precompile/setup) after
+ArkEnv's.
 
 ### Set up `@arkenv/standard`
+
+Without ArkEnv's own precompiling, pass `@arkenv/standard` one `type()`
+per key, and ArkType's plugin replaces each one with a standalone
+validator. This setup works with every bundler `@ark/aot` supports, including Next.js with Turbopack and
+Bun's runtime plugin, and with `preset: "smallest"`.
 
 Install `@arkenv/standard` and `arktype`, then add `@ark/aot` as a dev
 dependency. Keep `arktype` and `@ark/aot` on the same version. If you're
@@ -221,11 +354,12 @@ browser bundles contain no validators.
 For Next.js, Bun's runtime plugin, and other bundlers, follow
 [ArkType's setup guide](https://arktype.io/docs/precompile/setup).
 
-### Keep `@arkenv/core`
+### Leave `@arkenv/core` on regular ArkType
 
-If the rest of your app uses `@ark/aot` and you want to keep DSL strings
-in `env.ts`, tell `@ark/aot` to run `@arkenv/core` on regular ArkType.
-Without this setting, a build that includes `@arkenv/core` fails.
+If you precompile your app with `@ark/aot` but not your `env.ts`, and you
+want to keep DSL strings in it, tell `@ark/aot` to run `@arkenv/core` on
+regular ArkType. Without this setting, a build that includes
+`@arkenv/core` fails.
 
 ```json title="./ark.json"
 {
@@ -255,9 +389,8 @@ bundles then contain neither `@arkenv/core` nor `arktype`.
 
 ArkType compiles validators with `new Function`. Where the runtime blocks
 that call, ArkType validates without compiling. Your schema behaves the
-same, but each validation is slower. The
-[`@arkenv/standard` setup](#set-up-arkenvstandard) avoids `new Function`
-altogether.
+same, but each validation is slower. [Precompiling](#precompiled-mode)
+avoids `new Function` altogether.
 
 ### Strict CSP
 
@@ -299,9 +432,8 @@ decides whether that matters:
   requests don't pay for validation.
 - **Per request:** `arkenv(schema, { env })` with
   [request bindings](/docs/core-concepts/defining-your-schema#custom-env-source)
-  validates on every request, without compiling. Use the
-  [`@arkenv/standard` setup](#set-up-arkenvstandard) to run precompiled
-  validators instead.
+  validates on every request, without compiling.
+  [Precompile](#precompiled-mode) to run compiled validators instead.
 
 ## Next steps
 

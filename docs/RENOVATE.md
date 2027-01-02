@@ -37,6 +37,8 @@ Renovate can't see the shared versions under `workspaces.catalog` in the root `p
 2. Run `nub install --prefer-frozen-lockfile`.
 3. Run `nub run sync:examples`.
 
+Update `arktype` and `@ark/aot` together, to the same version: each `@ark/aot` release accepts only the ArkType version it came out with.
+
 Security updates are the confusing case. They ignore the rule that turns off generated examples, so Renovate edits the examples, the sync undoes it, and the pull request ends up empty or without the version change. Update the catalog instead. [#2379](https://github.com/yamcodes/arkenv/pull/2379) is an example.
 
 ## Listing pending updates

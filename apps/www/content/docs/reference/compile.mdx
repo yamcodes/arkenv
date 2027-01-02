@@ -1,0 +1,60 @@
+---
+title: compile
+description: Compile an ArkType schema ahead of time into a small JavaScript module.
+---
+
+`arkenv compile` turns your `env.ts` into a JavaScript file that validates
+the same way without loading ArkType's parser, so your app starts faster.
+Use it when you build without an ArkEnv plugin: with `tsc`, esbuild,
+tsdown, or Wrangler, for example. With Vite and Bun, set
+[`precompile`](/docs/validators/arktype#with-the-vite-or-bun-plugin) on
+the plugin instead.
+
+It needs ArkType v3, Node.js 22.13 or later, and `@ark/aot` as a dev
+dependency, on the same version as `arktype`. To run it in a build script,
+add `arkenv` as a dev dependency too. See
+[Precompiled mode](/docs/validators/arktype#precompiled-mode) for where it
+goes in your build and which schemas it supports.
+
+```package-install
+npx arkenv compile src/env.ts --out dist/env.js
+```
+
+[Global flags](/docs/reference#global-flags) (`--quiet`, `--json`,
+`--agent`, `--help`) apply here too.
+
+## Usage
+
+```txt title="Terminal"
+arkenv compile [schema] --out <file>
+```
+
+`schema` is the path to your schema. Leave it out to use `env.ts` or
+`src/env.ts`.
+
+The file is an ES module. Other imports in your `env.ts` stay as you wrote
+them, so write the file where they still lead to the right place.
+`compile` doesn't read your environment or need its variables.
+
+## Options
+
+### `--out <file>` / `-o`
+
+The file to write, ending in `.js` or `.mjs`. Required. An existing file is
+replaced.
+
+## Exit codes
+
+| Code | Meaning                                                   |
+| ---- | --------------------------------------------------------- |
+| `0`  | The file was written                                      |
+| `1`  | The schema can't be compiled. The error names the line    |
+| `2`  | The schema wasn't found, or `--out` is missing or invalid |
+
+## Next steps
+
+<Cards>
+  <Card href="/docs/validators/arktype#precompiled-mode" title="Precompiled mode" description="Set it up in your build, and see what it supports." />
+
+  <Card href="/docs/reference/check" title="check" description="Validate the environment against your schema." />
+</Cards>

@@ -17,6 +17,16 @@
 			"import": "./dist/issues.js",
 			"default": "./dist/issues.js"
 		},
+		"./precompiled": {
+			"types": "./dist/precompiled/index.d.ts",
+			"import": "./dist/precompiled/index.js",
+			"default": "./dist/precompiled/index.js"
+		},
+		"./precompiled/safe": {
+			"types": "./dist/precompiled/safe.d.ts",
+			"import": "./dist/precompiled/safe.js",
+			"default": "./dist/precompiled/safe.js"
+		},
 		"./safe": {
 			"types": "./dist/safe.d.ts",
 			"import": "./dist/safe.js",
@@ -61,7 +71,9 @@
 		"access": "public"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
 		"@ark/attest": "catalog:",
+		"@arkenv/build": "workspace:*",
 		"@arkenv/standard": "workspace:*",
 		"@repo/scope": "workspace:*",
 		"@repo/types": "workspace:*",

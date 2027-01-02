@@ -8,6 +8,7 @@
 export const TRANSFORM_OPTION_KEYS = new Set([
 	"schemaPath",
 	"clientPrefix",
+	"precompile",
 	"logger",
 	"logLevel",
 ]);
@@ -47,9 +48,30 @@ export type TransformOptions = {
 	clientPrefix?: string | string[];
 };
 
+/**
+ * The option of the plugins that can precompile the env module.
+ */
+export type PrecompileOptions = {
+	/**
+	 * Compile the ArkType schema in your env module as you build, so that
+	 * server bundles leave out ArkType's parser and start faster.
+	 *
+	 * Needs ArkType 3, `@arkenv/core`, Node.js 22.13 or later, and `@ark/aot` as
+	 * a dev dependency. With ArkType 2, the build fails and says so.
+	 *
+	 * @default false
+	 * @see https://arkenv.js.org/docs/validators/arktype#precompiled-mode
+	 */
+	precompile?: boolean;
+};
+
 /** Thrown when a caller still uses the removed schema/`define` plugin signature. */
 export const SCHEMA_DEFINE_REMOVED =
 	'The schema/define plugin API was removed in v1. Use `arkenv()` or `arkenv({ schemaPath, clientPrefix })` and `import { env } from "./env"`.';
+
+/** Thrown when `precompile` is passed to a plugin that can't do it. */
+export const PRECOMPILE_NOT_SUPPORTED =
+	"This plugin has no `precompile` option. It needs `@arkenv/core` with `@arkenv/vite-plugin` or `@arkenv/bun-plugin`, and not their `/standard` path.";
 
 /**
  * Build the error for runtime validation keys passed to a bundler plugin.
@@ -70,7 +92,7 @@ export function pluginOptionNotSupportedMessage(
  * Decide whether the first plugin argument is transform-mode options.
  *
  * Transform mode: `arkenv()`, `arkenv({})`, `arkenv({ schemaPath })`, or other
- * options-only bags (`clientPrefix`, `logger`, `logLevel`). A schema
+ * options-only bags (`clientPrefix`, `precompile`, `logger`, `logLevel`). A schema
  * object, a runtime-only validation key, or a second argument is rejected.
  *
  * @param first The first argument passed to the plugin factory
@@ -109,14 +131,22 @@ function runtimeOnlyOptionKeys(value: unknown): string[] {
  *
  * @param first The first argument passed to the plugin factory
  * @param second The optional second argument
+ * @param canPrecompile Whether the plugin has the `precompile` option
+ * @throws When `precompile` is on in a plugin without it
  * @throws When a runtime-only key is passed as a plugin option
  * @throws When the call is not transform-mode options
  */
 export function assertTransformModeCall(
 	first: unknown,
 	second: unknown,
+	canPrecompile = false,
 ): asserts first is TransformOptions | undefined {
-	if (isTransformModeCall(first, second)) return;
+	if (isTransformModeCall(first, second)) {
+		if (!canPrecompile && (first as PrecompileOptions)?.precompile) {
+			throw new Error(PRECOMPILE_NOT_SUPPORTED);
+		}
+		return;
+	}
 
 	if (second === undefined) {
 		const runtimeKeys = runtimeOnlyOptionKeys(first);
