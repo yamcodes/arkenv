@@ -142,8 +142,9 @@ How you turn it on depends on how you build your app:
 | You build with                                    | Use                                                              |
 | ------------------------------------------------- | ---------------------------------------------------------------- |
 | Vite or Bun                                       | [The plugin's `precompile` option](#with-the-vite-or-bun-plugin) |
+| Next.js                                           | [The `precompile` option of `withArkEnv`](#with-nextjs)          |
 | `tsc`, esbuild, tsdown, Wrangler, or another tool | [`arkenv compile`](#with-any-other-build)                        |
-| Next.js, Nuxt, or Rsbuild                         | [`@arkenv/standard`](#set-up-arkenvstandard), for now            |
+| Nuxt or Rsbuild                                   | [`@arkenv/standard`](#set-up-arkenvstandard), for now            |
 
 Precompiling happens in a build. An app that runs its TypeScript directly,
 with `bun src/index.ts` or `tsx`, starts as before.
@@ -182,6 +183,38 @@ runs regular ArkType.
 
 In Bun, this works for executables too: add `compile: true` to
 `Bun.build`.
+
+### With Next.js
+
+Set `precompile` in the second argument of `withArkEnv`. It applies to
+`next build`, with Turbopack or webpack, and to both server and client
+bundles. `next dev` runs regular ArkType.
+
+```ts title="./next.config.ts"
+import { withArkEnv } from "@arkenv/nextjs/config";
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {};
+
+export default withArkEnv(nextConfig, { precompile: true });
+```
+
+`next build` writes the compiled validators to `.arkenv/env.precompiled.mjs`
+and loads it in place of `.arkenv/env.gen.ts`. Your `env.ts` still runs in
+the app, so two more things apply:
+
+- **Strings only:** write the schema with ArkType strings, as in
+  `PORT: "number.port"`. An `env.ts` that imports from `arktype` or
+  `@arkenv/core` would bring ArkType's parser back, so the build stops.
+- **No `extends`:** a schema that extends another can't be precompiled
+  yet.
+
+For a schema with four variables, the module that holds `env.ts` went from
+124 kB to 9 kB (gzip), on the server and in the browser.
+
+To precompile your own ArkType types too, add
+[ArkType's Turbopack loader](https://arktype.io/docs/precompile/setup)
+with `prune: false` in its options, inside or outside `withArkEnv`.
 
 ### With any other build
 

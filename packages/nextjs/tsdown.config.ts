@@ -9,6 +9,8 @@ export default defineConfig({
 		"src/standard/index.ts",
 		"src/standard/react-server.ts",
 		"src/standard/config.ts",
+		"src/precompiled/index.ts",
+		"src/precompiled/react-server.ts",
 	],
 	format: ["esm"],
 	minify: true,

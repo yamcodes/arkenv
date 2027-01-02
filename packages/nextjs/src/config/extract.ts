@@ -15,9 +15,17 @@ function parseExposeKeys(optionsArg: string): string[] {
 	return keys;
 }
 
-function extractCallArguments(
-	content: string,
-): { schemaArg: string; optionsArg: string | null } | null {
+/**
+ * Find the arguments of the first `arkenv()` call in a schema file.
+ *
+ * @param content The schema file string content
+ * @returns The arguments' source, and where the schema starts, or `null` without a call
+ */
+export function extractCallArguments(content: string): {
+	schemaArg: string;
+	schemaStart: number;
+	optionsArg: string | null;
+} | null {
 	const regex = /\b(?:arkenv|createEnv)\s*\(/g;
 	while (regex.exec(content) !== null) {
 		let parenCount = 1;
@@ -114,8 +122,10 @@ function extractCallArguments(
 		}
 
 		if (parenCount === 0 && args.length > 0) {
+			const rest = content.slice(regex.lastIndex);
 			return {
 				schemaArg: args[0].trim(),
+				schemaStart: regex.lastIndex + rest.length - rest.trimStart().length,
 				optionsArg: args[1] ? args[1].trim() : null,
 			};
 		}

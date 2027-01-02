@@ -143,6 +143,14 @@ async function loadCompiler(
 	};
 }
 
+/** The source to compile in place of the file's. */
+export type PrecompileSource = {
+	/** The module's source. */
+	code: string;
+	/** The path that errors name, with lines of `code`. */
+	name: string;
+};
+
 /**
  * Compile the `arkenv()` schemas in an env module, so that ArkType's parser
  * isn't loaded and nothing is compiled when the program starts.
@@ -150,16 +158,22 @@ async function loadCompiler(
  * The result replaces the env module as it is. It loads the small
  * `@arkenv/core/precompiled` and `arktype/runtime` instead of `@arkenv/core`.
  *
- * @param file The absolute path to the env module
+ * @param file The absolute path to the env module, which packages are resolved from
+ * @param source The source to compile in place of the file's, for a module written at build time
  * @returns The compiled module and the files it was compiled from
  * @throws An error naming what can't be precompiled, and where
  */
 export async function precompileEnvModule(
 	file: string,
+	source?: PrecompileSource,
 ): Promise<PrecompiledEnvModule> {
-	const name = path.relative(process.cwd(), file);
+	const name = source?.name ?? path.relative(process.cwd(), file);
 	const { compiler, tools } = await loadCompiler(file);
-	const rewritten = rewrite(fs.readFileSync(file, "utf8"), name, tools);
+	const rewritten = rewrite(
+		source?.code ?? fs.readFileSync(file, "utf8"),
+		name,
+		tools,
+	);
 	if (!rewritten) {
 		throw new Error(
 			`${name} can't be precompiled, because it doesn't import arkenv from @arkenv/core.`,

@@ -1,0 +1,4 @@
+.arkenv/
+.next*/
+.precompile-test-*/
+next-env.d.ts

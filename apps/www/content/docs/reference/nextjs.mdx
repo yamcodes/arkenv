@@ -39,6 +39,7 @@ npm install @arkenv/standard @arkenv/nextjs zod
 | `./config`          | `withArkEnv`, `runCodegen`, config types                                    |
 | `./standard`        | Standard Schema unified entry (`react-server` for RSC, default for client)  |
 | `./standard/config` | Standard `withArkEnv` (forces Standard codegen)                             |
+| `./precompiled`     | What the factory that `precompile` writes loads. Not for your own imports   |
 
 ## `withArkEnv` options
 
@@ -128,6 +129,7 @@ Pass a second argument to change codegen or validation.
 | `validate`   | `true`  | Validate when Next.js loads its config |
 | `schemaPath` | auto    | Schema entry path                      |
 | `outputPath` | auto    | Generated file path                    |
+| `precompile` | `false` | Compile the schema in `next build`     |
 | `logger`     | console | Build-time logger                      |
 | `logLevel`   | (none)  | Minimum log level                      |
 
@@ -138,6 +140,9 @@ page or route imports `env`. To build an image without real secrets, see
 A custom `outputPath` still imports as `@/.arkenv`. Next.js aliases the
 specifier; codegen keeps `.arkenv/index.ts` re-exporting that file so
 `tsc --noEmit` matches.
+
+With `precompile: true`, `withArkEnv` returns a `(phase, context)`
+function. See [Precompiled mode](/docs/validators/arktype#with-nextjs).
 
 Skip generation during CLI scaffolds with
 `npx arkenv init --no-codegen`.

@@ -18,5 +18,6 @@
 			"@/*": ["./src/*"],
 			"@": ["./src/index.ts"]
 		}
-	}
+	},
+	"exclude": ["node_modules", "dist", "src/__fixtures__"]
 }

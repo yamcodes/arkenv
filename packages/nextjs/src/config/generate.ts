@@ -1,4 +1,4 @@
-function generateRuntimeEnvLines(
+export function generateRuntimeEnvLines(
 	clientKeys: string[],
 	sharedKeys: string[],
 ): string {
