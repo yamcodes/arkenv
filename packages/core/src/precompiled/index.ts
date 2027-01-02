@@ -26,8 +26,12 @@ export const arkenv = (
 	jsonSchema: unknown,
 	Errors: new (...args: never[]) => unknown,
 	config: ArkEnvConfig = {},
-): unknown =>
-	validate(
+): unknown => {
+	const { properties = {}, required = [] } = jsonSchema as {
+		properties?: object;
+		required?: string[];
+	};
+	return validate(
 		(data) => {
 			const result = schema(data);
 			if (!(result instanceof Errors)) return result;
@@ -38,10 +42,12 @@ export const arkenv = (
 				issues: issues.map((error) => describeError(error, jsonSchema)),
 			};
 		},
-		Errors,
-		() => ({ schema: jsonSchema }),
+		() => jsonSchema,
+		// What the schema lets be missing isn't in the JSON Schema's `required`
+		Object.keys(properties).filter((key) => !required.includes(key)),
 		config,
 	);
+};
 
 export { ArkEnvError };
 export default arkenv;

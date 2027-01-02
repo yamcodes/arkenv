@@ -43,15 +43,15 @@ function redactMessageWasValue(
 /**
  * The first error at each path, keyed by path.
  *
- * Only ArkType 2's `ArkErrors` has this as a property, but both majors list
- * their errors under `issues`.
+ * ArkType 2 has one error at each path, which combines all that failed there.
+ * ArkType 3 can have several.
  *
  * @param errors The ArkType errors object
  * @returns Each path's first error
  */
 function errorsByPath(errors: ArkErrors): Record<string, ArkError> {
-	const byPath: Record<string, ArkError> = {};
-	for (const error of (errors as { issues: readonly ArkError[] }).issues)
+	const byPath = Object.create(null);
+	for (const error of errors.issues as Iterable<ArkError>)
 		byPath[error.propString] ??= error;
 	return byPath;
 }
@@ -109,15 +109,11 @@ function arkErrorsToIssues(
 			debugSecrets,
 		);
 
-		// Map code and metadata using centralized helpers
-		const code = mapArkTypeCode(error);
-		const meta = getArkTypeMeta(error);
-
 		return buildEnvIssue(
 			path,
 			message,
-			code,
-			meta,
+			mapArkTypeCode(error),
+			getArkTypeMeta(error),
 			redact(getArkTypeExpected(error)),
 			received,
 			debugSecrets,
@@ -134,8 +130,8 @@ function arkErrorsToIssues(
  * `arktype` or `@repo/scope`.
  *
  * @param schema The ArkType type or precompiled validator to validate with
- * @param Errors The class of the errors that `schema` returns
  * @param getSchema Returns the JSON Schema of the schema's input, to coerce with
+ * @param optionalKeys The keys the schema lets be missing
  * @param config The configuration object for parsing and coercion
  * @returns The parsed and validated environment variables
  * @throws {@link ArkEnvError} if validation fails
@@ -144,8 +140,8 @@ function arkErrorsToIssues(
  */
 export function validate(
 	schema: (data: unknown) => unknown,
-	Errors: new (...args: never[]) => unknown,
-	getSchema: () => { schema: unknown },
+	getSchema: () => unknown,
+	optionalKeys: readonly string[],
 	config: ArkEnvConfig,
 ) {
 	const {
@@ -163,15 +159,18 @@ export function validate(
 		shouldCoerce ? getSchema : undefined,
 	);
 
-	// Validate the environment variables
-	const validatedEnv = schema(coercedEnv);
+	// ArkType only treats a variable as missing when it has no key, so remove the
+	// keys with an `undefined` value that the schema lets be missing
+	for (const key of optionalKeys)
+		if (coercedEnv[key] === undefined) delete coercedEnv[key];
 
-	// Another copy of ArkType has its own ArkErrors class, but marks it the same
-	if (
-		validatedEnv instanceof Errors ||
-		(validatedEnv as any)?.[" arkKind"] === "errors"
-	) {
-		throw new ArkEnvError(arkErrorsToIssues(validatedEnv as any, config));
+	// Validate the environment variables
+	const validatedEnv = schema(coercedEnv) as any;
+
+	// Calling a type returns the validated data or ArkErrors. Check ArkType's own
+	// mark, as `instanceof` fails when a schema comes from another copy of ArkType
+	if (validatedEnv?.[" arkKind"] === "errors") {
+		throw new ArkEnvError(arkErrorsToIssues(validatedEnv, config));
 	}
 
 	return validatedEnv;

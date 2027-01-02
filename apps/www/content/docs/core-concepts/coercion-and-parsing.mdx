@@ -484,6 +484,29 @@ see the coerced values.
   [Zod](/docs/validators/zod).
 </Callout>
 
+### Types that JSON Schema can't describe
+
+JSON Schema has no type for a `Date`, a `bigint`, or a custom check, so
+ArkEnv passes the original string to those parts of your schema and coerces
+the rest. Schemas that take a string, such as `z.coerce.date()`, work as they
+are:
+
+```ts title="./env.ts" twoslash
+import arkenv from "@arkenv/standard";
+import { z } from "zod";
+
+export const env = arkenv({
+  PORT: z.number(), // coerced by ArkEnv
+  LAUNCH: z.coerce.date(), // converted by Zod
+});
+```
+
+`z.date()` only accepts a `Date` object, so use `z.coerce.date()` instead.
+
+If a converter fails on a whole variable, only that variable isn't coerced.
+When such a value fails validation, the error message includes a hint that
+says why it wasn't coerced.
+
 ## Transforms
 
 A transform reshapes a value after it is a valid input: trim a string,
@@ -616,7 +639,7 @@ before your pipe runs:
 ## Valibot (`toJsonSchema`)
 
 Prefer `@arkenv/standard/valibot` so `@valibot/to-json-schema` is bound
-for you (`typeMode: "input"`, `target: "draft-07"`):
+for you (`typeMode: "input"`, `target: "draft-07"`, `errorMode: "ignore"`):
 
 ```ts title="./env.ts" twoslash
 import { arkenv } from "@arkenv/standard/valibot";
@@ -645,6 +668,7 @@ export const env = arkenv(
       toJsonSchema(schema as v.GenericSchema, {
         typeMode: "input",
         target: "draft-07",
+        errorMode: "ignore",
       }),
   },
 );
@@ -654,6 +678,9 @@ export const env = arkenv(
 - `typeMode: "input"` coerces env strings toward the schema's input
   type. A bare `{ toJsonSchema }` function reference uses Valibot's
   default `typeMode: "ignore"`.
+- `errorMode: "ignore"` leaves out parts that JSON Schema can't describe,
+  such as `v.check()` and `v.brand()`. Without it, the converter fails on
+  them and the variable isn't coerced.
 - Valibot's converter does not accept Standard Schema, so assert
   `as v.GenericSchema` at the call.
 
@@ -709,11 +736,13 @@ export const env = arkenv(
           return toJsonSchema(schema as v.GenericSchema, {
             typeMode: "input",
             target: "draft-07",
+            errorMode: "ignore",
           });
         case "zod":
           return z.toJSONSchema(schema as z.ZodMiniType, {
             io: "input",
             target: "draft-07",
+            unrepresentable: "any",
           });
         default:
           return undefined;

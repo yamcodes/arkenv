@@ -128,6 +128,18 @@ describe.runIf(isSupported)("precompile", () => {
 			},
 		],
 		["empty values", { ...valid, PORT: "", DEBUG: "", EVEN: "", LIMITS: "" }],
+		[
+			"variables set to undefined",
+			{
+				...valid,
+				HOST: undefined,
+				ADMIN_PORT: undefined,
+				DEBUG: undefined,
+				RATIOS: undefined,
+				REGION: undefined,
+				COUNT: undefined,
+			},
+		],
 	])("returns the same as without precompiling for %s", (_, env) => {
 		expect(runPrecompiled(env)).toEqual(run(env));
 	});

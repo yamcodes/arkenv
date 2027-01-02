@@ -6,6 +6,71 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.6
+
+### Patch Changes
+
+- #### Apply defaults when a variable is `undefined` _[`#2454`](https://github.com/yamcodes/arkenv/pull/2454) [`1b90bed`](https://github.com/yamcodes/arkenv/commit/1b90bedcd0f0d2a599334383f2923c64fbb87fa2) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	A variable that is in a custom `env` object with the value `undefined` is now treated as missing. Its default applies, and an optional key is accepted. Both used to fail validation.
+	
+	```ts
+	arkenv(
+	  { PORT: "number = 3000", "HOST?": "string" },
+	  { env: { PORT: undefined, HOST: undefined } },
+	);
+	// { PORT: 3000 }
+	```
+
+## 1.0.5
+
+### Patch Changes
+
+- #### Coerce records, loose objects, nullable values and ArkType tuples _[`#2442`](https://github.com/yamcodes/arkenv/pull/2442) [`f0be58a`](https://github.com/yamcodes/arkenv/commit/f0be58a1860018ca340aa95db0c4dca77abffbb9) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	These schemas used to receive the raw string and fail. ArkEnv now parses the JSON of records and of objects with no known keys, converts the numbers and booleans inside, and converts Zod's nullable numbers and booleans and the items of ArkType tuples.
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import * as z from "zod";
+	
+	const env = arkenv(
+	  {
+	    LIMITS: z.record(z.string(), z.number()),
+	    TIMEOUT: z.number().nullable(),
+	  },
+	  { env: { LIMITS: '{"eu":10,"us":"20"}', TIMEOUT: "30" } },
+	);
+	// { LIMITS: { eu: 10, us: 20 }, TIMEOUT: 30 }
+	```
+	
+	Values that can also be strings stay as they are, so `z.union([z.string(), z.number()])` still returns `"30"`.
+- #### Stop coercing date-formatted strings into `Date` objects _[`#2425`](https://github.com/yamcodes/arkenv/pull/2425) [`8e0d6b0`](https://github.com/yamcodes/arkenv/commit/8e0d6b0f50f191d2fd88864da73272400bf57527) [@loaff123](https://github.com/loaff123)_
+
+	
+	Pre-coercion no longer turns JSON Schema `format: "date"` and `format: "date-time"` strings into `Date` objects before validation. String-date validators such as ArkType's `string.date` and `string.date.iso`, Zod's `z.iso.date()` and `z.iso.datetime()`, and Valibot's `v.isoDate()` and `v.isoTimestamp()` now receive the original string, while ArkType's `string.date.parse` and `string.date.iso.parse` still return a `Date` instance.
+	
+	```ts
+	import arkenv from "@arkenv/core";
+	
+	const env = arkenv(
+	  {
+	    LAUNCH: "string.date",
+	    LAUNCH_DATE: "string.date.parse",
+	  },
+	  {
+	    env: {
+	      LAUNCH: "2026-01-01",
+	      LAUNCH_DATE: "2026-01-01",
+	    },
+	  },
+	);
+	// env.LAUNCH === "2026-01-01"
+	// env.LAUNCH_DATE instanceof Date
+	```
+
 ## 1.0.4
 
 ### Patch Changes

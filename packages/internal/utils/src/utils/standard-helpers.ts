@@ -1,132 +1,92 @@
 import type { StandardSchemaV1 } from "@repo/types";
-import { ArkEnvError } from "@/core";
-import { buildEnvIssue } from "./errors";
 
 /**
- * Standard JSON Schema targets probed in order for on-value converters.
- * @see https://standard-schema.dev
- */
-const JSON_SCHEMA_TARGETS = ["draft-07", "draft-2020-12"] as const;
-
-/**
- * Whether `value` is a plain object (`{}` / Object.create(null) style).
- * Rejects arrays, `Date`, functions, boxed primitives, etc.
- * @internal
- */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-	return Object.prototype.toString.call(value) === "[object Object]";
-}
-
-/**
- * Probe an on-value Standard JSON Schema converter across recommended targets.
+ * Options tried in order for on-value Standard JSON Schema converters.
  *
- * Tries `draft-07`, then `draft-2020-12`. Returns the first plain-object schema.
- * When every attempt throws or returns a non-schema, returns the last failure detail.
- * A present converter that declines every target is a hard failure for the caller —
- * it must not be treated as “no converter” (no `toJsonSchema` / missing-keys fallthrough).
- *
- * @param input The converter's `jsonSchema.input` (or equivalent) function
- * @returns A successful schema or the last failure detail
+ * The last one asks Zod (`unrepresentable`), Valibot (`errorMode`) and ArkType 2
+ * (`fallback`) to leave out what JSON Schema can't describe, instead of
+ * throwing. It isn't used right away because other libraries get it too.
+ * @see https://standardschema.dev/json-schema
  */
-function probeJsonSchemaInput(
-	input: (options: { target: (typeof JSON_SCHEMA_TARGETS)[number] }) => unknown,
-):
-	| { ok: true; schema: Record<string, unknown> }
-	| { ok: false; detail: string } {
-	let lastDetail = "converter returned a non-schema";
+const CONVERTER_OPTIONS = [
+	{ target: "draft-07" },
+	{ target: "draft-2020-12" },
+	{
+		target: "draft-07",
+		libraryOptions: {
+			unrepresentable: "any",
+			errorMode: "ignore",
+			fallback: (ctx: { base: object }) => ctx.base,
+		},
+	},
+];
 
-	for (const target of JSON_SCHEMA_TARGETS) {
+/** Key of a schema that says why it's empty, so the value isn't coerced. */
+const REASON = Symbol();
+
+/**
+ * Call a converter with each set of options until it returns a plain object.
+ *
+ * @param convert The converter
+ * @param attempts The options to try
+ * @returns The JSON Schema, or one with only a {@link REASON} if every attempt
+ *   failed
+ */
+function tryConvert(
+	convert: (options: unknown) => unknown,
+	attempts: unknown[],
+): object {
+	let detail: unknown;
+	for (const options of attempts) {
 		try {
-			const schema = input({ target });
-			if (isPlainObject(schema)) {
-				return { ok: true, schema };
+			const schema = convert(options);
+			if (Object.prototype.toString.call(schema) === "[object Object]") {
+				return schema as object;
 			}
-			lastDetail = "converter returned a non-schema";
+			detail = "converter returned a non-schema";
 		} catch (error) {
-			lastDetail = error instanceof Error ? error.message : String(error);
+			detail = error instanceof Error ? error.message : error;
 		}
 	}
-
-	return { ok: false, detail: lastDetail };
-}
-
-/**
- * Fail the parse because the schema of a key can't be used.
- *
- * @param key The environment variable key
- * @param message What is wrong with its schema
- * @throws {ArkEnvError} Always throws with `INVALID_SCHEMA`
- */
-function throwInvalidSchema(key: string, message: string): never {
-	throw new ArkEnvError([buildEnvIssue(key, message, "INVALID_SCHEMA")]);
-}
-
-/**
- * Fail the parse when an on-value JSON Schema converter exists but every target fails.
- *
- * @param key The environment variable key whose converter failed
- * @param detail The underlying converter error or non-schema detail
- * @throws {ArkEnvError} Always throws with `INVALID_SCHEMA`
- */
-function throwJsonSchemaConversionFailed(key: string, detail: string): never {
-	throwInvalidSchema(
-		key,
-		`JSON Schema conversion failed for '${key}': ${detail}`,
-	);
+	return { [REASON]: `can't be converted to JSON Schema: ${detail}` };
 }
 
 /**
  * Extract JSON Schema definitions from standard schema validators.
  *
- * On-value `jsonSchema.input` probes try `draft-07`, then `draft-2020-12`.
- * When a converter is present but every target fails (throws or returns a
- * non-schema), the key fails with `INVALID_SCHEMA` — unlike the optional
- * `toJsonSchema` callback, which treats a falsy return as “skip this key”.
- * `toJsonSchema` and the missing-JSON-Schema hint only apply when no on-value
- * converter exists (and later method probes also miss).
+ * On-value `jsonSchema.input` probes try `draft-07`, then `draft-2020-12`, then
+ * ask for the parts that JSON Schema can describe. A converter that still fails
+ * gives an empty schema, so only that key isn't coerced. `toJsonSchema` and the
+ * missing-JSON-Schema hint only apply when no on-value converter exists (and
+ * later method probes also miss).
  *
  * @param def The schema dictionary mapping keys to validators
  * @param toJsonSchema Optional fallback converter when a key has no Standard JSON Schema on the value
- * @returns The generated JSON Schema, and a list of keys that do not support JSON Schema
- * @throws {ArkEnvError} When an on-value converter fails every target, or when
- *   `toJsonSchema` throws or returns a non-plain object for a key
+ * @returns The generated JSON Schema
  */
 export function extractJsonSchema(
 	def: Record<string, unknown>,
 	toJsonSchema?: (schema: StandardSchemaV1) => object | undefined,
-): {
-	jsonSchema: Record<string, any>;
-	missingKeys: string[];
-} {
+): Record<string, any> {
 	const jsonSchema: Record<string, any> = { type: "object", properties: {} };
-	const missingKeys: string[] = [];
 
 	for (const key in def) {
 		const validator = def[key] as any;
-		if (!validator) {
-			missingKeys.push(key);
+		jsonSchema.properties[key] = {
+			[REASON]: "lacks Standard JSON Schema support.",
+		};
+		if (!validator) continue;
+
+		// 1. Standard way via ~standard property, 2. Direct jsonSchema.input on validator
+		const converter = [validator["~standard"], validator].find(
+			(owner) => typeof owner?.jsonSchema?.input === "function",
+		);
+		if (converter) {
+			jsonSchema.properties[key] = tryConvert(
+				converter.jsonSchema.input,
+				CONVERTER_OPTIONS,
+			);
 			continue;
-		}
-
-		// 1. Standard way via ~standard property
-		const std = validator["~standard"];
-		if (typeof std?.jsonSchema?.input === "function") {
-			const probed = probeJsonSchemaInput(std.jsonSchema.input);
-			if (probed.ok) {
-				jsonSchema.properties[key] = probed.schema;
-				continue;
-			}
-			throwJsonSchemaConversionFailed(key, probed.detail);
-		}
-
-		// 2. Direct jsonSchema.input on validator
-		if (typeof validator.jsonSchema?.input === "function") {
-			const probed = probeJsonSchemaInput(validator.jsonSchema.input);
-			if (probed.ok) {
-				jsonSchema.properties[key] = probed.schema;
-				continue;
-			}
-			throwJsonSchemaConversionFailed(key, probed.detail);
 		}
 
 		// 3. toJSONSchema method (e.g. classic Zod instance method, zod-to-json-schema)
@@ -153,36 +113,23 @@ export function extractJsonSchema(
 
 		// 5. Optional user-supplied converter (e.g. Valibot via @valibot/to-json-schema)
 		if (toJsonSchema) {
-			let converted: object | undefined;
-			try {
-				converted = toJsonSchema(validator as StandardSchemaV1);
-			} catch (error) {
-				const detail = error instanceof Error ? error.message : String(error);
-				throwInvalidSchema(key, `toJsonSchema failed for '${key}': ${detail}`);
-			}
-
-			// undefined / falsy → skip this key only (siblings still coerce)
-			if (!converted) {
-				missingKeys.push(key);
-				continue;
-			}
-
-			if (!isPlainObject(converted)) {
-				throwInvalidSchema(
-					key,
-					`toJsonSchema must return a plain object or undefined for '${key}'.`,
-				);
-			}
-
-			jsonSchema.properties[key] = converted;
-			continue;
+			let isSkipped = false;
+			const schema = tryConvert(() => {
+				const converted = toJsonSchema(validator as StandardSchemaV1);
+				// undefined / falsy → skip this key only (siblings still coerce)
+				isSkipped = !converted;
+				return converted;
+			}, [0]);
+			if (!isSkipped) jsonSchema.properties[key] = schema;
 		}
-
-		missingKeys.push(key);
 	}
 
-	return { jsonSchema, missingKeys };
+	return jsonSchema;
 }
+
+/** A segment of a validation issue's path. */
+type PathSegment =
+	string | number | symbol | { readonly key: string | number | symbol };
 
 /**
  * Get the property key from a path segment.
@@ -196,6 +143,30 @@ export function getProp(
 	return typeof s === "object" && s !== null && "key" in s
 		? String(s.key)
 		: String(s);
+}
+
+/**
+ * Explain why a value wasn't coerced.
+ *
+ * @param schema The JSON Schema of the variable, if it has one
+ * @param path The path of the value inside the variable
+ * @returns The reason, or `undefined` if the JSON Schema has a type for the
+ *   value, or the value can't be looked up, as in a union
+ */
+export function getUncoercedReason(
+	schema: any,
+	path: readonly PathSegment[],
+): string | undefined {
+	let node = schema;
+	for (const segment of [...path, ""]) {
+		if (!node) return;
+		if (!/type|Of|enum|const/.test(`${Object.keys(node)}`)) {
+			return schema[REASON] ?? "has no JSON Schema type for this value.";
+		}
+		const key = getProp(segment);
+		// A tuple has a list of schemas in `items`
+		node = node.properties?.[key] ?? node.items?.[key] ?? node.items;
+	}
 }
 
 /**

@@ -1,5 +1,76 @@
 # @arkenv/standard
 
+## 1.0.6
+
+### Patch Changes
+
+- #### Accept schemas that JSON Schema can't describe _[`#2456`](https://github.com/yamcodes/arkenv/pull/2456) [`748a722`](https://github.com/yamcodes/arkenv/commit/748a7223b6263cb5192b5f6c4b1f5e50aab12144) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Schemas such as `z.coerce.date()` failed the whole parse while coercion was on, because JSON Schema has no type for them. ArkEnv now passes them the original string, and still coerces everything else.
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import { z } from "zod";
+	
+	const env = arkenv({
+	  PORT: z.number(),
+	  LAUNCH: z.coerce.date(), // used to fail
+	});
+	```
+	
+	This also fixes `z.coerce.bigint()` and `z.custom()` in Zod 4 and Zod Mini, and pipes with `v.check()` or `v.brand()` in `@arkenv/standard/valibot`.
+	
+	With any other validator, a JSON Schema converter that fails only turns off coercion for that variable. If the value then fails validation, the message says why it wasn't coerced.
+
+## 1.0.5
+
+### Patch Changes
+
+- #### Coerce records, loose objects, nullable values and ArkType tuples _[`#2442`](https://github.com/yamcodes/arkenv/pull/2442) [`f0be58a`](https://github.com/yamcodes/arkenv/commit/f0be58a1860018ca340aa95db0c4dca77abffbb9) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	These schemas used to receive the raw string and fail. ArkEnv now parses the JSON of records and of objects with no known keys, converts the numbers and booleans inside, and converts Zod's nullable numbers and booleans and the items of ArkType tuples.
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import * as z from "zod";
+	
+	const env = arkenv(
+	  {
+	    LIMITS: z.record(z.string(), z.number()),
+	    TIMEOUT: z.number().nullable(),
+	  },
+	  { env: { LIMITS: '{"eu":10,"us":"20"}', TIMEOUT: "30" } },
+	);
+	// { LIMITS: { eu: 10, us: 20 }, TIMEOUT: 30 }
+	```
+	
+	Values that can also be strings stay as they are, so `z.union([z.string(), z.number()])` still returns `"30"`.
+- #### Stop coercing date-formatted strings into `Date` objects _[`#2425`](https://github.com/yamcodes/arkenv/pull/2425) [`8e0d6b0`](https://github.com/yamcodes/arkenv/commit/8e0d6b0f50f191d2fd88864da73272400bf57527) [@loaff123](https://github.com/loaff123)_
+
+	
+	Pre-coercion no longer turns JSON Schema `format: "date"` and `format: "date-time"` strings into `Date` objects before validation. String-date validators such as ArkType's `string.date` and `string.date.iso`, Zod's `z.iso.date()` and `z.iso.datetime()`, and Valibot's `v.isoDate()` and `v.isoTimestamp()` now receive the original string, while ArkType's `string.date.parse` and `string.date.iso.parse` still return a `Date` instance.
+	
+	```ts
+	import arkenv from "@arkenv/core";
+	
+	const env = arkenv(
+	  {
+	    LAUNCH: "string.date",
+	    LAUNCH_DATE: "string.date.parse",
+	  },
+	  {
+	    env: {
+	      LAUNCH: "2026-01-01",
+	      LAUNCH_DATE: "2026-01-01",
+	    },
+	  },
+	);
+	// env.LAUNCH === "2026-01-01"
+	// env.LAUNCH_DATE instanceof Date
+	```
+
 ## 1.0.4
 
 ### Patch Changes

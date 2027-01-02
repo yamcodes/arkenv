@@ -1,7 +1,7 @@
 import arkenv, { ArkEnvError, type } from "@arkenv/core";
 import safeArkenv from "@arkenv/core/safe";
 
-type Env = Record<string, string>;
+type Env = Record<string, string | undefined>;
 
 const attempt = (parse: () => unknown) => {
 	try {

@@ -8,6 +8,7 @@ const valibotToJsonSchema: NonNullable<StandardEnvConfig["toJsonSchema"]> = (
 	toJsonSchema(schema as Parameters<typeof toJsonSchema>[0], {
 		typeMode: "input",
 		target: "draft-07",
+		errorMode: "ignore",
 	});
 
 /**
