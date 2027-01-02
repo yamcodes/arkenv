@@ -29,6 +29,20 @@ export const env = arkenv({ PORT: type("number.port") }, { coerce: false });`,
 		`);
 	});
 
+	it.each([
+		"const load = (env) => ({ a: arkenv({ A }) });",
+		"class Config { env = arkenv({ A }); }",
+		"function load(env = arkenv({ A })) {}",
+	])("keeps a schema that runs later where it is: %s", (statement) => {
+		const [, line] =
+			rewrite(`import arkenv from "@arkenv/core";\n${statement}`)?.split(
+				"\n",
+			) ?? [];
+		expect(line).toMatch(
+			/^(const load = \(env\) => |.* env = \(\(\) => |function load\(env = \(\(\) => )\{ const __arkenvSchema0 = /,
+		);
+	});
+
 	it("leaves modules that only import types alone", () => {
 		expect(
 			rewrite(`import type { Infer } from "@arkenv/core"; export type A = 1;`),

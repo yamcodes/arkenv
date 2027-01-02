@@ -70,7 +70,7 @@ export function getArkTypeExpected(error: any): string {
  * @returns Whether a format keyword failed
  */
 function isFormatKeyword(error: any): boolean {
-	const { meta } = error;
+	const { code, meta } = error;
 	// Only ArkType 2's errors have `nodeConfig`
 	if (!("nodeConfig" in error)) {
 		return !!(
@@ -80,21 +80,9 @@ function isFormatKeyword(error: any): boolean {
 			meta?.jsonSchema?.format
 		);
 	}
-	return isDescribedAsKeyword(error);
-}
-
-/**
- * Tell a format keyword's failure from a user's own regex or narrow by what it
- * expected alone, for errors that don't name the keyword.
- *
- * @param error The ArkType error
- * @returns Whether it reads like a format keyword's
- * @internal
- */
-export function isDescribedAsKeyword(error: any): boolean {
 	const expected = getArkTypeExpected(error);
 	// A regex without a description of its own is "matched by <regex>"
-	return error.code === "pattern"
+	return code === "pattern"
 		? !/^matched by /.test(expected)
 		: PREDICATE_FORMATS.test(expected);
 }

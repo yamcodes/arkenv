@@ -77,6 +77,20 @@ function childrenOf(node: AnyNode): AnyNode[] {
 }
 
 /**
+ * Find the expression under a node that runs later than the statement around
+ * it, or not at all. A schema there can use types declared further down, so it
+ * can't move out.
+ */
+function lazyExpressionOf(node: AnyNode): AnyNode | undefined {
+	if (node.type === "ArrowFunctionExpression") {
+		return node.body.type === "BlockStatement" ? undefined : node.body;
+	}
+	if (node.type === "PropertyDefinition") return node.value ?? undefined;
+	if (node.type === "AssignmentPattern") return node.right;
+	return undefined;
+}
+
+/**
  * Read the `onUndeclaredKey` option, which is compiled into the validator.
  *
  * @returns The option's value, or `undefined` if the build can't read it
@@ -193,8 +207,10 @@ export function transform(
 	if (!isRedirected) return undefined;
 
 	let schemaCount = 0;
+	/** The nodes that a schema was moved ahead of. */
+	const anchors = new Set<AnyNode>();
 
-	const rewriteCall = (call: AnyNode, statement: AnyNode) => {
+	const rewriteCall = (call: AnyNode, anchor: AnyNode) => {
 		const [schema, config] = call.arguments as AnyNode[];
 		if (
 			!schema ||
@@ -224,18 +240,20 @@ export function transform(
 		output.move(
 			(schema as AnyNode).start,
 			(schema as AnyNode).end,
-			statement.start,
+			anchor.start,
 		);
+		anchors.add(anchor);
 	};
 
-	// `statement` is the nearest one a declaration can be written ahead of
-	const visit = (node: AnyNode, parent: AnyNode, statement: AnyNode) => {
+	// `anchor` is the nearest node a declaration can be written ahead of: a
+	// statement, or a lazy expression, which gets a function body to hold it
+	const visit = (node: AnyNode, parent: AnyNode, anchor: AnyNode) => {
 		if (node.type === "Identifier") {
 			const isArkenv = arkenvNames.has(node.name);
 			if (!isArkenv && !typeNames.has(node.name)) return;
 			const isCalled =
 				parent.type === "CallExpression" && parent.callee === node;
-			if (isArkenv && isCalled) return rewriteCall(parent, statement);
+			if (isArkenv && isCalled) return rewriteCall(parent, anchor);
 			if (
 				!isArkenv &&
 				(isCalled ||
@@ -251,8 +269,16 @@ export function transform(
 		}
 		const holdsStatements =
 			node.type === "BlockStatement" || node.type === "StaticBlock";
-		for (const child of childrenOf(node))
-			visit(child, node, holdsStatements ? child : statement);
+		const lazy = lazyExpressionOf(node);
+		for (const child of childrenOf(node)) {
+			visit(child, node, holdsStatements || child === lazy ? child : anchor);
+		}
+		if (lazy && anchors.has(lazy)) {
+			const isArrowBody = node.type === "ArrowFunctionExpression";
+			output.appendLeft(lazy.start, isArrowBody ? "{ " : "(() => { ");
+			output.prependRight(lazy.start, "return ");
+			output.appendLeft(lazy.end, isArrowBody ? "; }" : "; })()");
+		}
 	};
 	for (const statement of body) {
 		if (statement.type === "ImportDeclaration") continue;
