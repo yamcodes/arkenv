@@ -24,6 +24,6 @@ Every other shape is coerced as before.
 
 ## Consequences
 
-- The fix doesn't change valid values. The one known exception is a union with a record before a list: JSON text is now parsed into the record. It used to become a list with pieces of the JSON text in it.
+- A variable that is valid today keeps its value, except in unions that mix these shapes with a list or with `unknown`. JSON text is now parsed into a record that comes before the list, instead of being split into a list of its pieces. A nullable number that comes before a list now gets `"1"` as `1`, as a plain number there already did.
 - `string | number` gives different results by shape: `1` for an ArkType variable, `"1"` for a Zod 4 variable or a key in a record. Making them the same is a breaking change.
 - Coercion walks the schema and the value together, because these rules depend on all the schemas of a value.

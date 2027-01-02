@@ -22,7 +22,7 @@ export function coerceEnvironment(
 ): {
 	processedEnv: Dict<string>;
 	coercedEnv: Record<string, unknown>;
-	missingKeys: string[];
+	missingKeys: string[] | undefined;
 } {
 	const processedEnv = emptyAsUndefined ? stripEmptyStrings(env) : env;
 	const result = getSchema?.();
@@ -34,6 +34,6 @@ export function coerceEnvironment(
 			{ ...processedEnv },
 			arrayFormat,
 		),
-		missingKeys: result?.missingKeys ?? [],
+		missingKeys: result?.missingKeys,
 	};
 }

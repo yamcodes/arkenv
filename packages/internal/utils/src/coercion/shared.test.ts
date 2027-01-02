@@ -57,6 +57,16 @@ describe("applyCoercion", () => {
 		expect(applyCoercion(schema, "true")).toBe(true);
 	});
 
+	it("keeps the items of a list that a number type comes after", () => {
+		const number = { type: "number" };
+		const list = { type: "array", items: { type: "string" } };
+
+		expect(applyCoercion({ anyOf: [number, list, number] }, "1,2")).toEqual([
+			"1",
+			"2",
+		]);
+	});
+
 	it("does not coerce date-formatted strings into Date objects", () => {
 		const schema = {
 			type: "object",

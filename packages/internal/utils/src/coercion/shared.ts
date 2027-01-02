@@ -1,5 +1,11 @@
 import type { Dict } from "@repo/types";
-import { coerceBoolean, coerceDate, coerceJson, coerceNumber } from "./morphs";
+import {
+	coerceBoolean,
+	coerceDate,
+	coerceJson,
+	coerceNumber,
+	parseJson,
+} from "./morphs";
 
 /**
  * Remove keys with empty string values from an environment record.
@@ -19,27 +25,7 @@ export const stripEmptyStrings = (env: Dict<string>): Dict<string> => {
 /**
  * Format to use for array parsing.
  */
-export const ARRAY_ITEM_MARKER = "*";
-
-/**
- * @internal
- * Information about a path in the schema that requires coercion.
- */
-export type CoercionTarget = {
-	path: string[];
-	type: "primitive" | "array" | "object" | "date";
-};
-
-/**
- * Options for coercion behavior.
- */
-export type CoerceOptions = {
-	/**
-	 * format to use for array parsing
-	 * @default "comma"
-	 */
-	arrayFormat?: "comma" | "json";
-};
+type ArrayFormat = "comma" | "json";
 
 /**
  * Internal representation of a JSON Schema node for coercion traversal.
@@ -49,24 +35,23 @@ type JsonSchemaNode = {
 	const?: unknown;
 	enum?: unknown[];
 	format?: string;
-	properties?: Record<string, unknown>;
-	items?: unknown | unknown[];
-	anyOf?: unknown[];
-	allOf?: unknown[];
-	oneOf?: unknown[];
+	properties?: Record<string, JsonSchemaNode>;
+	additionalProperties?: JsonSchemaNode | boolean;
+	items?: JsonSchemaNode | JsonSchemaNode[] | boolean;
+	prefixItems?: JsonSchemaNode[];
+	anyOf?: JsonSchemaNode[];
+	allOf?: JsonSchemaNode[];
+	oneOf?: JsonSchemaNode[];
+	not?: unknown;
 };
 
 /**
  * A schema for a value, and whether to keep a string that the value's schemas
  * already accept.
  *
- * Prioritize "number", "integer", "boolean", "array", and "object" types.
- * Date strings stay strings, unless they share a union with the `date` type,
- * which isn't in JSON Schema. `@arkenv/core` writes it for ArkType's `Date`.
- *
- * @param node The JSON Schema node to traverse
- * @param path The current path segments in the schema tree
- * @returns An array of coercion targets containing their path and type
+ * At the top level every value is a string, so `"1"` becomes a number even if
+ * the schema also accepts strings. Keys that an object doesn't declare, tuple
+ * items and types written as a list keep it instead.
  */
 type Entry = [node: JsonSchemaNode, keepStrings: boolean];
 
@@ -100,7 +85,7 @@ const acceptsString = (node: JsonSchemaNode): boolean => {
 	}
 	return branches.length
 		? branches.some(acceptsString)
-		: !node.not && /string|undefined/.test(`${node.type}`);
+		: !node.not && /string|undefined/.test(node.type as string);
 };
 
 /**
@@ -132,20 +117,25 @@ const coerceWith = (
 	let value: any = input;
 
 	if (
-		[n.const, ...(n.enum ?? [])].some((v) => /number|boolean/.test(typeof v)) ||
-		/^(number|integer|boolean)$/.test(type as string)
+		nodes.some(([node]) => node.type === "date") &&
+		nodes.some(([node]) => node.format === "date-time")
 	) {
 		value = coerceDate(value);
 	}
 
+	let isConverted = false;
 	for (const [node, keepStrings] of nodes) {
 		if (isAccepted && keepStrings) continue;
 
+		// Once is enough. After a list is split, another branch's number type must
+		// not convert its items
 		if (
+			!isConverted &&
 			/number|integer|boolean/.test(
-				`${[node.type, ...getLiterals(node).map((v) => typeof v)]}`,
+				[node.type, ...getLiterals(node).map((v) => typeof v)].join(),
 			)
 		) {
+			isConverted = true;
 			value = Array.isArray(value)
 				? value.map(coercePrimitive)
 				: coercePrimitive(value);
@@ -153,84 +143,21 @@ const coerceWith = (
 		// An object with no declared keys, like a record, gives way to a string
 		if (
 			hasType(node, "object") &&
-			(!isAccepted || Object.keys(node.properties ?? {}).length)
+			(!isAccepted || Object.entries(node.properties ?? {}).length)
 		) {
 			value = coerceJson(value);
 		}
 		if (hasType(node, "array") && typeof value === "string") {
-			if (arrayFormat === "json") value = parseJson(value);
-			else value = value.trim() ? value.split(",").map((s) => s.trim()) : [];
+			value =
+				arrayFormat === "json"
+					? parseJson(value)
+					: value.trim()
+						? value.split(",").map((s) => s.trim())
+						: [];
 		}
 	}
 
-	const branches = n.anyOf as JsonSchemaNode[] | undefined;
-	if (
-		branches?.some((branch) => branch.type === "date") &&
-		branches.some((branch) => branch.format === "date-time")
-	) {
-		add("date");
-	}
-
-	for (const branch of [n.anyOf, n.allOf, n.oneOf].flat()) visit(branch);
-
-	const seen = new Set<string>();
-	return results.filter((t) => {
-		const key = JSON.stringify(t);
-		return !seen.has(key) && seen.add(key);
-	});
-};
-
-/**
- * Apply coercion to a data object based on identified paths.
- *
- * @param data The input environment data object to coerce
- * @param targets The coercion targets mapping paths to types
- * @param options The coercion options, including array parsing format
- * @returns The coerced data object
- */
-export const applyCoercion = <T = unknown>(
-	data: T,
-	targets: CoercionTarget[],
-	options: CoerceOptions = {},
-): T => {
-	const { arrayFormat } = options;
-
-	const coerceValue = (val: unknown, type: CoercionTarget["type"]): unknown => {
-		if (type === "array") {
-			if (typeof val !== "string") return val;
-			if (arrayFormat !== "json") {
-				return val.trim() ? val.split(",").map((s) => s.trim()) : [];
-			}
-			try {
-				return JSON.parse(val);
-			} catch {
-				return val;
-			}
-		}
-		// Each helper returns a value it can't convert unchanged
-		if (type === "object") return coerceJson(val);
-		if (type === "date") return coerceDate(val);
-		const coercePrimitive = (item: unknown) =>
-			coerceBoolean(coerceNumber(item));
-		return Array.isArray(val) ? val.map(coercePrimitive) : coercePrimitive(val);
-	};
-
-	const updateAtPath = (
-		current: any,
-		path: string[],
-		type: CoercionTarget["type"],
-	): any => {
-		if (path.length === 0) {
-			return coerceValue(current, type);
-		}
-		if (!current || typeof current !== "object") {
-			return current;
-		}
-
-		const [key, ...rest] = path;
-		const isArray = Array.isArray(current);
-		const keys =
-			isArray && key === ARRAY_ITEM_MARKER ? Object.keys(current) : [key];
+	if (Object(value) !== value) return value;
 
 	const isArray = Array.isArray(value);
 	let result = value;
@@ -252,7 +179,7 @@ export const applyCoercion = <T = unknown>(
 						rest);
 			// A tuple item is converted like the rest of the list, if it has one
 			const isStrict = isArray
-				? tupleItem && (!items || acceptsString(items as JsonSchemaNode))
+				? tupleItem && acceptsString((items || {}) as JsonSchemaNode)
 				: !declared;
 			return schema
 				? [[schema as JsonSchemaNode, keepStrings || !!isStrict]]

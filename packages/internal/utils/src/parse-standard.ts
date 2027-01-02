@@ -317,7 +317,7 @@ export function parseStandard(
 					config,
 				);
 
-				if (coerce && missingJsonSchemaKeys.includes(key)) {
+				if (missingJsonSchemaKeys?.includes(key)) {
 					message += ` (Hint: coercion is enabled by default, but the validator for '${key}' lacks Standard JSON Schema support.)`;
 				}
 
