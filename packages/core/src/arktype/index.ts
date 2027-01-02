@@ -72,7 +72,7 @@ const jsonSchemaFallback = (ctx: {
 	unit?: unknown;
 }) =>
 	typeof ctx.unit === "number"
-		? { ...(ctx.base as object), type: "number" }
+		? { type: "number" }
 		: ctx.code === "date"
 			? { type: "date" }
 			: ctx.base;
@@ -215,7 +215,7 @@ export function parse<const T extends SchemaShape>(
 					const json = schemaWithKeys.in.toJsonSchema({
 						fallback: jsonSchemaFallback,
 					});
-					return { schema: json, hasSchema: true };
+					return { schema: json };
 				}
 			: undefined,
 	);

@@ -447,6 +447,15 @@ fields the same way it coerces top-level ones.
   </Tab>
 </Tabs>
 
+Records work too, when you don't know the keys ahead of time. With
+ArkType's `Record<string, number>`, Zod's `z.record(z.string(), z.number())`,
+or Valibot's `v.record(v.string(), v.number())`, the string
+`{"eu": 10, "us": "20"}` becomes `{ eu: 10, us: 20 }`.
+
+If a record's values can also be strings, such as
+`Record<string, string | number>`, ArkEnv leaves them as they are in the
+JSON.
+
 ## Pre-coercion model
 
 ArkEnv does not wrap your schema in a coercion pipe. It uses a shared

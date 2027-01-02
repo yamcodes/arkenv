@@ -87,8 +87,7 @@ function throwJsonSchemaConversionFailed(key: string, detail: string): never {
  *
  * @param def The schema dictionary mapping keys to validators
  * @param toJsonSchema Optional fallback converter when a key has no Standard JSON Schema on the value
- * @returns The generated JSON Schema, a flag indicating if any JSON Schema was found,
- *          and a list of keys that do not support JSON Schema
+ * @returns The generated JSON Schema, and a list of keys that do not support JSON Schema
  * @throws {ArkEnvError} When an on-value converter fails every target, or when
  *   `toJsonSchema` throws or returns a non-plain object for a key
  */
@@ -97,11 +96,9 @@ export function extractJsonSchema(
 	toJsonSchema?: (schema: StandardSchemaV1) => object | undefined,
 ): {
 	jsonSchema: Record<string, any>;
-	hasJsonSchema: boolean;
 	missingKeys: string[];
 } {
 	const jsonSchema: Record<string, any> = { type: "object", properties: {} };
-	let hasJsonSchema = false;
 	const missingKeys: string[] = [];
 
 	for (const key in def) {
@@ -117,7 +114,6 @@ export function extractJsonSchema(
 			const probed = probeJsonSchemaInput(std.jsonSchema.input);
 			if (probed.ok) {
 				jsonSchema.properties[key] = probed.schema;
-				hasJsonSchema = true;
 				continue;
 			}
 			throwJsonSchemaConversionFailed(key, probed.detail);
@@ -128,7 +124,6 @@ export function extractJsonSchema(
 			const probed = probeJsonSchemaInput(validator.jsonSchema.input);
 			if (probed.ok) {
 				jsonSchema.properties[key] = probed.schema;
-				hasJsonSchema = true;
 				continue;
 			}
 			throwJsonSchemaConversionFailed(key, probed.detail);
@@ -140,7 +135,6 @@ export function extractJsonSchema(
 				const schema = validator.toJSONSchema();
 				if (schema) {
 					jsonSchema.properties[key] = schema;
-					hasJsonSchema = true;
 					continue;
 				}
 			} catch {}
@@ -152,7 +146,6 @@ export function extractJsonSchema(
 				const schema = validator.toStandardJSONSchema.v1();
 				if (schema) {
 					jsonSchema.properties[key] = schema;
-					hasJsonSchema = true;
 					continue;
 				}
 			} catch {}
@@ -182,14 +175,13 @@ export function extractJsonSchema(
 			}
 
 			jsonSchema.properties[key] = converted;
-			hasJsonSchema = true;
 			continue;
 		}
 
 		missingKeys.push(key);
 	}
 
-	return { jsonSchema, hasJsonSchema, missingKeys };
+	return { jsonSchema, missingKeys };
 }
 
 /**
