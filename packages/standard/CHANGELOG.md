@@ -1,5 +1,28 @@
 # @arkenv/standard
 
+## 1.0.6
+
+### Patch Changes
+
+- #### Accept schemas that JSON Schema can't describe _[`#2456`](https://github.com/yamcodes/arkenv/pull/2456) [`748a722`](https://github.com/yamcodes/arkenv/commit/748a7223b6263cb5192b5f6c4b1f5e50aab12144) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Schemas such as `z.coerce.date()` failed the whole parse while coercion was on, because JSON Schema has no type for them. ArkEnv now passes them the original string, and still coerces everything else.
+	
+	```ts
+	import arkenv from "@arkenv/standard";
+	import { z } from "zod";
+	
+	const env = arkenv({
+	  PORT: z.number(),
+	  LAUNCH: z.coerce.date(), // used to fail
+	});
+	```
+	
+	This also fixes `z.coerce.bigint()` and `z.custom()` in Zod 4 and Zod Mini, and pipes with `v.check()` or `v.brand()` in `@arkenv/standard/valibot`.
+	
+	With any other validator, a JSON Schema converter that fails only turns off coercion for that variable. If the value then fails validation, the message says why it wasn't coerced.
+
 ## 1.0.5
 
 ### Patch Changes

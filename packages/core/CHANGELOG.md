@@ -6,6 +6,23 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.6
+
+### Patch Changes
+
+- #### Apply defaults when a variable is `undefined` _[`#2454`](https://github.com/yamcodes/arkenv/pull/2454) [`1b90bed`](https://github.com/yamcodes/arkenv/commit/1b90bedcd0f0d2a599334383f2923c64fbb87fa2) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	A variable that is in a custom `env` object with the value `undefined` is now treated as missing. Its default applies, and an optional key is accepted. Both used to fail validation.
+	
+	```ts
+	arkenv(
+	  { PORT: "number = 3000", "HOST?": "string" },
+	  { env: { PORT: undefined, HOST: undefined } },
+	);
+	// { PORT: 3000 }
+	```
+
 ## 1.0.5
 
 ### Patch Changes
