@@ -70,6 +70,8 @@ export const run = (env: Env) => ({
 				),
 				"FOO-BAR": "string.email",
 				NESTED: { "C D": "number >= 5 | boolean" },
+				TITLE: "string.normalize.NFC.preformatted",
+				INDEX: "Array.index",
 				KIND: "string | boolean",
 				SECRET: type(/^sk_/).describe("a secret key"),
 				SIZE: "number >= 5 | boolean",

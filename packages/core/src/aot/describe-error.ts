@@ -86,6 +86,8 @@ const KEYWORD_DESCRIPTIONS = new RegExp(
 		"only (letters|letters and digits 0-9|digits 0-9)",
 		"hex characters only",
 		"base(58|64|64url)-encoded",
+		"NFK?[CD]-normalized unicode",
+		"an array index|a plain object or array",
 		"non-blank|trimmed|finite|capitalized|lowercase|uppercase",
 	].join("|")})$`,
 );
