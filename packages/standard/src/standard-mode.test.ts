@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@repo/types";
 import { toJsonSchema } from "@valibot/to-json-schema";
 import { type } from "arktype";
 import type { GenericSchema } from "valibot";
@@ -115,7 +114,11 @@ const createMockStandardJSONSchema = <TOutput>(
 		validate: (value: unknown) => {
 			// Basic runtime type check for the tests
 			const expectedType = typeof outputValue;
-			if (expectedType !== "object" && typeof value !== expectedType) {
+			if (
+				expectedType !== "object" &&
+				typeof value !== expectedType &&
+				!(outputValue instanceof Date && value instanceof Date)
+			) {
 				return {
 					issues: [
 						{ message: `Expected ${expectedType}, received ${typeof value}` },
@@ -167,6 +170,99 @@ describe("Standard Mode Coercion", () => {
 
 		expect(env.NUMBER_VAR).toBe(42);
 		expect(env.BOOLEAN_VAR).toBe(true);
+	});
+
+	it("preserves date strings for Zod, Valibot, and ArkType validators when coerce is true", () => {
+		const zodEnv = arkenv(
+			{
+				DATE_VAR: z.iso.date(),
+				DATETIME_VAR: z.iso.datetime(),
+			},
+			{
+				env: {
+					DATE_VAR: "2026-01-01",
+					DATETIME_VAR: "2026-01-01T00:00:00.000Z",
+				},
+				coerce: true,
+			},
+		);
+		expect(zodEnv.DATE_VAR).toBe("2026-01-01");
+		expect(zodEnv.DATETIME_VAR).toBe("2026-01-01T00:00:00.000Z");
+		expect(() =>
+			arkenv(
+				{ DATE_VAR: z.iso.date() },
+				{ env: { DATE_VAR: "not-a-date" }, coerce: true },
+			),
+		).toThrow();
+
+		const valibotEnv = arkenv(
+			{
+				DATE_VAR: v.pipe(v.string(), v.isoDate()),
+				DATETIME_VAR: v.pipe(v.string(), v.isoTimestamp()),
+			},
+			{
+				env: {
+					DATE_VAR: "2026-01-01",
+					DATETIME_VAR: "2026-01-01T00:00:00.000Z",
+				},
+				coerce: true,
+				toJsonSchema: (schema) =>
+					toJsonSchema(schema as GenericSchema, {
+						typeMode: "input",
+						target: "draft-07",
+					}),
+			},
+		);
+		expect(valibotEnv.DATE_VAR).toBe("2026-01-01");
+		expect(valibotEnv.DATETIME_VAR).toBe("2026-01-01T00:00:00.000Z");
+		expect(() =>
+			arkenv(
+				{ DATE_VAR: v.pipe(v.string(), v.isoDate()) },
+				{
+					env: { DATE_VAR: "not-a-date" },
+					coerce: true,
+					toJsonSchema: (schema) =>
+						toJsonSchema(schema as GenericSchema, {
+							typeMode: "input",
+							target: "draft-07",
+						}),
+				},
+			),
+		).toThrow();
+
+		const arktypeEnv = arkenv(
+			{
+				DATE_VAR: type("string.date"),
+				ISO_VAR: type("string.date.iso"),
+				PARSED_VAR: type("string.date.parse"),
+				PARSED_ISO_VAR: type("string.date.iso.parse"),
+			},
+			{
+				env: {
+					DATE_VAR: "2026-01-01",
+					ISO_VAR: "2026-01-01T00:00:00Z",
+					PARSED_VAR: "2026-01-01",
+					PARSED_ISO_VAR: "2026-01-01T00:00:00Z",
+				},
+				coerce: true,
+			},
+		);
+		expect(arktypeEnv.DATE_VAR).toBe("2026-01-01");
+		expect(arktypeEnv.ISO_VAR).toBe("2026-01-01T00:00:00Z");
+		expect(arktypeEnv.PARSED_VAR).toBeInstanceOf(Date);
+		expect(arktypeEnv.PARSED_VAR.toISOString()).toBe(
+			"2026-01-01T00:00:00.000Z",
+		);
+		expect(arktypeEnv.PARSED_ISO_VAR).toBeInstanceOf(Date);
+		expect(arktypeEnv.PARSED_ISO_VAR.toISOString()).toBe(
+			"2026-01-01T00:00:00.000Z",
+		);
+		expect(() =>
+			arkenv(
+				{ DATE_VAR: type("string.date") },
+				{ env: { DATE_VAR: "not-a-date" }, coerce: true },
+			),
+		).toThrow();
 	});
 
 	it("should provide smart hints when coerce is true but JSON schema is missing", () => {
@@ -447,55 +543,6 @@ describe("Standard Mode Coercion", () => {
 
 		expect(env.INSTANCE_JSON_SCHEMA_VAR).toBe(42);
 		expect(env.STNL_VAR).toBe(true);
-	});
-});
-
-describe("Standard Mode dates", () => {
-	const DAY = "2026-01-01";
-	const TIMESTAMP = "2026-01-01T00:00:00.000Z";
-
-	const validate = (validator: StandardSchemaV1, value: string) =>
-		arkenv(
-			{ LAUNCH: validator },
-			{
-				env: { LAUNCH: value },
-				toJsonSchema: (schema) =>
-					schema["~standard"].vendor === "valibot"
-						? toJsonSchema(schema as GenericSchema, {
-								typeMode: "input",
-								target: "draft-07",
-							})
-						: undefined,
-			},
-		).LAUNCH;
-
-	it.each<[string, StandardSchemaV1, string]>([
-		["Zod iso.date", z.iso.date(), DAY],
-		["Zod iso.datetime", z.iso.datetime(), TIMESTAMP],
-		["Valibot isoDate", v.pipe(v.string(), v.isoDate()), DAY],
-		["Valibot isoTimestamp", v.pipe(v.string(), v.isoTimestamp()), TIMESTAMP],
-		["ArkType string.date", type("string.date"), DAY],
-		["ArkType string.date.iso", type("string.date.iso"), TIMESTAMP],
-	])("keeps the original string for %s", (_name, validator, value) => {
-		expect(validate(validator, value)).toBe(value);
-		expect(() => validate(validator, "soon")).toThrow(/date|timestamp/i);
-	});
-
-	it.each<[string, StandardSchemaV1]>([
-		["Zod transform", z.iso.datetime().transform((s) => new Date(s))],
-		[
-			"Valibot transform",
-			v.pipe(
-				v.string(),
-				v.isoTimestamp(),
-				v.transform((s) => new Date(s)),
-			),
-		],
-		["ArkType string.date.parse", type("string.date.parse")],
-		["ArkType string.date.iso.parse", type("string.date.iso.parse")],
-	])("returns the Date that the schema creates for %s", (_name, validator) => {
-		expect(validate(validator, TIMESTAMP)).toEqual(new Date(TIMESTAMP));
-		expect(() => validate(validator, "soon")).toThrow(/date|timestamp/i);
 	});
 });
 

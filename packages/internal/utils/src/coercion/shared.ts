@@ -65,7 +65,6 @@ type JsonSchemaNode = {
  * Find all paths in a JSON Schema that require coercion.
  *
  * Prioritize "number", "integer", "boolean", "array", and "object" types.
- * Dates stay strings, because schemas with a date `format` validate strings.
  *
  * @param node The JSON Schema node to traverse
  * @param path The current path segments in the schema tree
