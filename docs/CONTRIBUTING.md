@@ -15,6 +15,19 @@ Don't let the label names give you the wrong impression: `ready for agent` simpl
 
 An issue labeled **`blocked`** is not ready, even when the write-up is finished. Work is waiting on something else (an upstream release, an external issue) and cannot start. `blocked` does not sit on an issue that is also `ready for agent` or `ready for human`. When the blocker clears, the issue moves to one of those ready labels.
 
+## Start with an issue
+
+Unless your change is trivial, open an issue before you open a pull request, or pick an existing one. Agreeing on the problem and the approach first means you don't spend time on something we can't merge.
+
+1. [Search the issues](https://github.com/yamcodes/arkenv/issues) and [discussions](https://github.com/yamcodes/arkenv/discussions) for your bug or idea.
+2. If there isn't one, [open an issue](https://github.com/yamcodes/arkenv/issues/new) for a bug, or [a discussion](https://github.com/yamcodes/arkenv/discussions/new?category=ideas) for a new feature or a design change. A few sentences are enough. A discussion becomes an issue once a maintainer decides to go ahead.
+3. If the change involves a design choice, wait for a maintainer to agree on the direction before you write the code. For a clear bug, you can start right away.
+4. Link the issue in the pull request's description, with `Fixes #123` if the pull request completes it.
+
+A change is **trivial** when there is nothing to decide: it doesn't change how a package behaves, its public API or the code it generates, and a reviewer can see at a glance that it's right. Typos, broken links, small docs corrections and small cleanups are all trivial, so go straight to a pull request. Pull requests that bots open for routine updates don't need an issue either.
+
+Not sure if your change is trivial? Open an issue and ask. If you already opened a pull request without one, leave it open and add the issue now.
+
 ## Development setup
 
 1. ### Install Nub
@@ -68,15 +81,16 @@ An issue labeled **`blocked`** is not ready, even when the write-up is finished.
 
 ## Making changes
 
-1. Fork the repository and create your branch from `main`
-2. If you've added code that should be tested, add tests
-3. Ensure the test suite passes
-4. Update the documentation if needed. The root `README.md` is a symlink
+1. Unless the change is trivial, [start with an issue](#start-with-an-issue)
+2. Fork the repository and create your branch from `main`
+3. If you've added code that should be tested, add tests
+4. Ensure the test suite passes
+5. Update the documentation if needed. The root `README.md` is a symlink
    to `packages/core/README.md` (so GitHub and the npm package page stay
    in sync). Edit `packages/core/README.md` when changing the README —
    GitHub's blob **Edit** on the root path overwrites the symlink with a
    copy and reintroduces drift.
-5. Create a changeset for your changes:
+6. Create a changeset for your changes:
    ```sh
    nub run changeset
    ```
@@ -84,8 +98,8 @@ An issue labeled **`blocked`** is not ready, even when the write-up is finished.
    - Select which packages you want to release
    - Choose the type of version bump (major/minor/patch)
    - Provide a summary of the changes
-6. Commit the generated changeset file along with your changes
-7. Issue that pull request!
+7. Commit the generated changeset file along with your changes
+8. Open that pull request, and link the issue if there is one!
 
 ## Commit & PR title style
 
@@ -135,10 +149,11 @@ Don't open pull requests against `release` or push to it. After each stable publ
 
 #### Use Case 1: Developing a New Feature
 
-1. Create a branch off `main`.
-2. Commit your code and run `nub run changeset` to generate a version bump file.
-3. Open a pull request targeting `main`. Docs for the feature can go in the same pull request.
-4. Merging updates [arkenv-main.vercel.app](https://arkenv-main.vercel.app), which shows unreleased docs. The live docs don't change yet.
+1. [Start with an issue](#start-with-an-issue).
+2. Create a branch off `main`.
+3. Commit your code and run `nub run changeset` to generate a version bump file.
+4. Open a pull request targeting `main` and link the issue. Docs for the feature can go in the same pull request.
+5. Merging updates [arkenv-main.vercel.app](https://arkenv-main.vercel.app), which shows unreleased docs. The live docs don't change yet.
 
 #### Use Case 2: Releasing Packages to npm
 
@@ -163,7 +178,7 @@ For a minor or major release, also update the homepage announcement. See "Homepa
 
 #### Use Case 3: Fixing the Live Docs Without a Release
 
-1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label.
+1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label. Unless the fix is trivial, [start with an issue](#start-with-an-issue).
 2. Merge it. `copy-docs-fix.yml` copies that one commit to `release`, which deploys the live docs.
 
 Only that commit goes live, so this is safe when `main` has unreleased changes. Don't label docs for a feature that isn't on npm yet: the workflow can't tell. Agents follow the [`publish-docs`](../skills/publish-docs/SKILL.md) skill.

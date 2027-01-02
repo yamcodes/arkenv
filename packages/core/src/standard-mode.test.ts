@@ -1,6 +1,7 @@
 import { ArkEnvError, arkenv } from "@arkenv/standard";
 import arkenvSafe from "@arkenv/standard/safe";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import * as z from "zod";
 
 // Mock Standard Schema validators for testing
 const createMockStandardSchema = <TOutput>(outputValue: TOutput) => ({
@@ -164,23 +165,29 @@ describe("Standard Mode Coercion", () => {
 		expect(env.BOOLEAN_VAR).toBe(true);
 	});
 
-	it("should coerce dates when coerce is true", () => {
-		vi.stubEnv("DATE_VAR", "2023-01-01T00:00:00.000Z");
-
+	it("preserves date strings for Zod ISO date validators when coerce is true", () => {
 		const env = arkenv(
 			{
-				DATE_VAR: createMockStandardJSONSchema(
-					new Date("2023-01-01T00:00:00.000Z"),
-					{ type: "string", format: "date-time" },
-				),
+				DATE_VAR: z.iso.date(),
+				DATETIME_VAR: z.iso.datetime(),
 			},
-			{ coerce: true },
+			{
+				env: {
+					DATE_VAR: "2026-01-01",
+					DATETIME_VAR: "2026-01-01T00:00:00.000Z",
+				},
+				coerce: true,
+			},
 		);
 
-		expect(env.DATE_VAR).toBeInstanceOf(Date);
-		expect((env.DATE_VAR as Date).toISOString()).toBe(
-			"2023-01-01T00:00:00.000Z",
-		);
+		expect(env.DATE_VAR).toBe("2026-01-01");
+		expect(env.DATETIME_VAR).toBe("2026-01-01T00:00:00.000Z");
+		expect(() =>
+			arkenv(
+				{ DATE_VAR: z.iso.date() },
+				{ env: { DATE_VAR: "not-a-date" }, coerce: true },
+			),
+		).toThrow();
 	});
 
 	it("should provide smart hints when coerce is true but JSON schema is missing", () => {

@@ -42,6 +42,52 @@ describe("findCoercionPaths", () => {
 
 		expect(paths).toEqual([{ path: [], type: "primitive" }]);
 	});
+
+	it("does not coerce date-formatted strings into Date objects", () => {
+		expect(findCoercionPaths({ type: "string", format: "date-time" })).toEqual(
+			[],
+		);
+		expect(findCoercionPaths({ type: "string", format: "date" })).toEqual([]);
+
+		const schema = {
+			type: "object",
+			properties: {
+				LAUNCH: { type: "string", format: "date" },
+				CREATED_AT: { type: "string", format: "date-time" },
+				NESTED: {
+					type: "object",
+					properties: {
+						AT: { type: "string", format: "date-time" },
+					},
+				},
+				DATES: {
+					type: "array",
+					items: { type: "string", format: "date" },
+				},
+			},
+		};
+
+		const targets = findCoercionPaths(schema);
+		expect(targets).toEqual([
+			{ path: [], type: "object" },
+			{ path: ["NESTED"], type: "object" },
+			{ path: ["DATES"], type: "array" },
+		]);
+
+		const env = {
+			LAUNCH: "2026-01-01",
+			CREATED_AT: "2026-01-01T00:00:00Z",
+			NESTED: '{"AT":"2026-01-01T00:00:00Z"}',
+			DATES: "2026-01-01,2026-06-15",
+		};
+		const coerced = applyCoercion(env, targets);
+		expect(coerced).toEqual({
+			LAUNCH: "2026-01-01",
+			CREATED_AT: "2026-01-01T00:00:00Z",
+			NESTED: { AT: "2026-01-01T00:00:00Z" },
+			DATES: ["2026-01-01", "2026-06-15"],
+		});
+	});
 });
 
 describe("applyCoercion - safety and non-mutation", () => {
