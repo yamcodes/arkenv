@@ -1,4 +1,6 @@
+import type { StandardSchemaV1 } from "@repo/types";
 import { toJsonSchema } from "@valibot/to-json-schema";
+import { type } from "arktype";
 import type { GenericSchema } from "valibot";
 import * as v from "valibot";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
@@ -113,11 +115,7 @@ const createMockStandardJSONSchema = <TOutput>(
 		validate: (value: unknown) => {
 			// Basic runtime type check for the tests
 			const expectedType = typeof outputValue;
-			if (
-				expectedType !== "object" &&
-				typeof value !== expectedType &&
-				!(outputValue instanceof Date && value instanceof Date)
-			) {
+			if (expectedType !== "object" && typeof value !== expectedType) {
 				return {
 					issues: [
 						{ message: `Expected ${expectedType}, received ${typeof value}` },
@@ -169,25 +167,6 @@ describe("Standard Mode Coercion", () => {
 
 		expect(env.NUMBER_VAR).toBe(42);
 		expect(env.BOOLEAN_VAR).toBe(true);
-	});
-
-	it("should coerce dates when coerce is true", () => {
-		vi.stubEnv("DATE_VAR", "2023-01-01T00:00:00.000Z");
-
-		const env = arkenv(
-			{
-				DATE_VAR: createMockStandardJSONSchema(
-					new Date("2023-01-01T00:00:00.000Z"),
-					{ type: "string", format: "date-time" },
-				),
-			},
-			{ coerce: true },
-		);
-
-		expect(env.DATE_VAR).toBeInstanceOf(Date);
-		expect((env.DATE_VAR as Date).toISOString()).toBe(
-			"2023-01-01T00:00:00.000Z",
-		);
 	});
 
 	it("should provide smart hints when coerce is true but JSON schema is missing", () => {
@@ -468,6 +447,55 @@ describe("Standard Mode Coercion", () => {
 
 		expect(env.INSTANCE_JSON_SCHEMA_VAR).toBe(42);
 		expect(env.STNL_VAR).toBe(true);
+	});
+});
+
+describe("Standard Mode dates", () => {
+	const DAY = "2026-01-01";
+	const TIMESTAMP = "2026-01-01T00:00:00.000Z";
+
+	const validate = (validator: StandardSchemaV1, value: string) =>
+		arkenv(
+			{ LAUNCH: validator },
+			{
+				env: { LAUNCH: value },
+				toJsonSchema: (schema) =>
+					schema["~standard"].vendor === "valibot"
+						? toJsonSchema(schema as GenericSchema, {
+								typeMode: "input",
+								target: "draft-07",
+							})
+						: undefined,
+			},
+		).LAUNCH;
+
+	it.each<[string, StandardSchemaV1, string]>([
+		["Zod iso.date", z.iso.date(), DAY],
+		["Zod iso.datetime", z.iso.datetime(), TIMESTAMP],
+		["Valibot isoDate", v.pipe(v.string(), v.isoDate()), DAY],
+		["Valibot isoTimestamp", v.pipe(v.string(), v.isoTimestamp()), TIMESTAMP],
+		["ArkType string.date", type("string.date"), DAY],
+		["ArkType string.date.iso", type("string.date.iso"), TIMESTAMP],
+	])("keeps the original string for %s", (_name, validator, value) => {
+		expect(validate(validator, value)).toBe(value);
+		expect(() => validate(validator, "soon")).toThrow(/date|timestamp/i);
+	});
+
+	it.each<[string, StandardSchemaV1]>([
+		["Zod transform", z.iso.datetime().transform((s) => new Date(s))],
+		[
+			"Valibot transform",
+			v.pipe(
+				v.string(),
+				v.isoTimestamp(),
+				v.transform((s) => new Date(s)),
+			),
+		],
+		["ArkType string.date.parse", type("string.date.parse")],
+		["ArkType string.date.iso.parse", type("string.date.iso.parse")],
+	])("returns the Date that the schema creates for %s", (_name, validator) => {
+		expect(validate(validator, TIMESTAMP)).toEqual(new Date(TIMESTAMP));
+		expect(() => validate(validator, "soon")).toThrow(/date|timestamp/i);
 	});
 });
 

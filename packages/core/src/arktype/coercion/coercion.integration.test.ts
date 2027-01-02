@@ -183,4 +183,80 @@ describe("coercion integration", () => {
 			);
 		}).toThrow("must be an array");
 	});
+
+	describe("dates", () => {
+		const DATE = "2026-01-01T00:00:00.000Z";
+		const FALLBACK = "2020-01-01T00:00:00.000Z";
+
+		it("should keep the original string for date keywords", () => {
+			const env = arkenv(
+				{
+					ANY: "string.date",
+					ISO: "string.date.iso",
+					OPTIONAL: "string.date | undefined",
+					LIST: "string.date[]",
+				},
+				{
+					env: {
+						ANY: DATE,
+						ISO: DATE,
+						OPTIONAL: DATE,
+						LIST: `${DATE},${DATE}`,
+					},
+				},
+			);
+			expect(env).toEqual({
+				ANY: DATE,
+				ISO: DATE,
+				OPTIONAL: DATE,
+				LIST: [DATE, DATE],
+			});
+		});
+
+		it("should return a Date for date parse keywords", () => {
+			const env = arkenv(
+				{ ANY: "string.date.parse", ISO: "string.date.iso.parse" },
+				{ env: { ANY: DATE, ISO: DATE } },
+			);
+			expect(env).toEqual({ ANY: new Date(DATE), ISO: new Date(DATE) });
+		});
+
+		it("should use the variable over the default, and the default when it's missing", () => {
+			const schema = {
+				ANY: `string.date = '${FALLBACK}'`,
+				ISO: `string.date.iso = '${FALLBACK}'`,
+				PARSED: `string.date.parse = '${FALLBACK}'`,
+				ISO_PARSED: `string.date.iso.parse = '${FALLBACK}'`,
+			} as const;
+
+			expect(
+				arkenv(schema, {
+					env: { ANY: DATE, ISO: DATE, PARSED: DATE, ISO_PARSED: DATE },
+				}),
+			).toEqual({
+				ANY: DATE,
+				ISO: DATE,
+				PARSED: new Date(DATE),
+				ISO_PARSED: new Date(DATE),
+			});
+			expect(arkenv(schema, { env: {} })).toEqual({
+				ANY: FALLBACK,
+				ISO: FALLBACK,
+				PARSED: new Date(FALLBACK),
+				ISO_PARSED: new Date(FALLBACK),
+			});
+		});
+
+		it.each([
+			"string.date",
+			"string.date.iso",
+			"string.date.parse",
+			"string.date.iso.parse",
+			"string.date | undefined",
+		] as const)("should reject an invalid date for %s", (keyword) => {
+			expect(() =>
+				arkenv({ LAUNCH: keyword }, { env: { LAUNCH: "soon" } }),
+			).toThrow(/LAUNCH.*date/s);
+		});
+	});
 });

@@ -1,5 +1,5 @@
 import type { Dict } from "@repo/types";
-import { coerceBoolean, coerceDate, coerceJson, coerceNumber } from "./morphs";
+import { coerceBoolean, coerceJson, coerceNumber } from "./morphs";
 
 /**
  * Remove keys with empty string values from an environment record.
@@ -33,7 +33,7 @@ export const ARRAY_ITEM_MARKER = "*";
  */
 export type CoercionTarget = {
 	path: string[];
-	type: "primitive" | "array" | "object" | "date";
+	type: "primitive" | "array" | "object";
 };
 
 /**
@@ -54,7 +54,6 @@ type JsonSchemaNode = {
 	type?: string | string[];
 	const?: unknown;
 	enum?: unknown[];
-	format?: string;
 	properties?: Record<string, unknown>;
 	items?: unknown | unknown[];
 	anyOf?: unknown[];
@@ -65,7 +64,8 @@ type JsonSchemaNode = {
 /**
  * Find all paths in a JSON Schema that require coercion.
  *
- * Prioritize "number", "integer", "boolean", "array", "object", and "date" types.
+ * Prioritize "number", "integer", "boolean", "array", and "object" types.
+ * Dates stay strings, because schemas with a date `format` validate strings.
  *
  * @param node The JSON Schema node to traverse
  * @param path The current path segments in the schema tree
@@ -91,9 +91,7 @@ export const findCoercionPaths = (
 		add("primitive");
 	}
 
-	if (type === "string" && (n.format === "date-time" || n.format === "date")) {
-		add("date");
-	} else if (type === "object") {
+	if (type === "object") {
 		const properties = Object.entries(n.properties ?? {});
 		if (properties.length > 0) {
 			add("object");
@@ -145,7 +143,6 @@ export const applyCoercion = <T = unknown>(
 		}
 		// Each helper returns a value it can't convert unchanged
 		if (type === "object") return coerceJson(val);
-		if (type === "date") return coerceDate(val);
 		if (type === "primitive") {
 			const coercePrimitive = (item: unknown) =>
 				coerceBoolean(coerceNumber(item));
