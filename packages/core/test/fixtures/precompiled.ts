@@ -66,6 +66,8 @@ export const run = (env: Env) => ({
 				RATE: "string.numeric.parse",
 				EPOCH: "string.date.epoch",
 				DAY: "string.date",
+				DATE: "string.date | Date",
+				LIMIT: "number.integer | number.Infinity",
 				LAUNCH: "string.date.iso.parse",
 				SECURE_URL: type("string.url").narrow(
 					(url, ctx) => url.startsWith("https:") || ctx.mustBe("secure"),

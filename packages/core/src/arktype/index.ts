@@ -1,8 +1,9 @@
 import { $ } from "@repo/scope";
 import type { SchemaShape } from "@repo/types";
+import { jsonSchemaFallback } from "@repo/utils";
 import { ArkErrors, type distill } from "arktype";
 import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
-import { jsonSchemaFallback, validate } from "./validate";
+import { validate } from "./validate";
 
 /**
  * Re-export of ArkType's `distill` utilities.

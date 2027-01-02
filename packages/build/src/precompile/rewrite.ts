@@ -1,3 +1,5 @@
+import { jsonSchemaFallback } from "@repo/utils";
+
 /** The name the rewritten module gives ArkEnv's keywords. */
 export const SCOPE = "__arkenvScope";
 const FALLBACK = "__arkenvFallback";
@@ -17,7 +19,7 @@ const PRELUDE = [
 	`string: ${SCOPE}Type.module({ ...${SCOPE}Type.keywords.string, host: ${SCOPE}Type("string.ip | 'localhost'") }),`,
 	`number: ${SCOPE}Type.module({ ...${SCOPE}Type.keywords.number, port: ${SCOPE}Type("0 <= number.integer <= 65535") })`,
 	"});",
-	`const ${FALLBACK} = (ctx) => typeof ctx.unit === "number" ? { ...ctx.base, type: "number" } : ctx.base; `,
+	`const ${FALLBACK} = ${String(jsonSchemaFallback).replace(/\s+/g, " ")}; `,
 ].join(" ");
 
 /** The module a precompiled program loads in place of each public one. */

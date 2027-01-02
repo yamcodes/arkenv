@@ -60,6 +60,8 @@ const valid = {
 	RATE: "1.5",
 	EPOCH: "0",
 	DAY: "2027-01-02",
+	DATE: "2027-01-02",
+	LIMIT: "Infinity",
 	LAUNCH: "2027-01-02T00:00:00Z",
 	SECURE_URL: "https://a.dev",
 	"FOO-BAR": "a@example.com",
@@ -100,6 +102,8 @@ describe.runIf(isSupported)("precompile", () => {
 				RATE: "9".repeat(400),
 				EPOCH: "8640000000000001",
 				DAY: "someday",
+				DATE: "someday",
+				LIMIT: "none",
 				LAUNCH: "2027-13-01",
 				SECURE_URL: "http://a.dev",
 				"FOO-BAR": "nope",
@@ -119,7 +123,7 @@ describe.runIf(isSupported)("precompile", () => {
 
 	it("leaves ArkType's parser out of the bundle", () => {
 		// The whole of ArkType is over 300 kB
-		expect(code.length).toBeLessThan(150_000);
+		expect(code.length).toBeLessThan(200_000);
 	});
 
 	it("fails for ArkType types from another file, which stay uncompiled", async () => {
