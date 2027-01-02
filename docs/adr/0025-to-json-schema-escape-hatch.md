@@ -110,7 +110,7 @@ The original decision, and [#1665](https://github.com/yamcodes/arkenv/issues/166
 
 Options:
 
-1. Ask the library for the parts it can describe (Zod's `unrepresentable: "any"`, Valibot's `errorMode: "ignore"`).
+1. Ask the library for the parts it can describe (Zod's `unrepresentable: "any"`, Valibot's `errorMode: "ignore"`, ArkType 2's `fallback`).
 2. Skip coercion for that variable, and give the reason if validation then fails.
 3. Keep failing, and document `coerce: false`.
 
@@ -118,9 +118,9 @@ Options:
 
 Option 1 for the libraries we support directly, and option 2 for every other converter.
 
-- **Zod 4, and Valibot's `toStandardJsonSchema`**: a converter on the value is asked for both strict targets first, then for a partial schema through `libraryOptions`. Every library gets those options, so we don't check `vendor`. They come last, so a schema that already converts isn't affected.
+- **Zod 4, ArkType 2.2, and Valibot's `toStandardJsonSchema`**: a converter on the value is asked for both strict targets first, then for a partial schema through `libraryOptions`. Every library gets those options, so we don't check `vendor`. They come last, so a schema that already converts isn't affected.
 - **`/valibot` and `/zod-mini`**: the bound converters always ask for a partial schema.
-- **Zod 3 and ArkType** need nothing. `zod-to-json-schema` and ArkType already write an empty schema for these parts.
+- **Zod 3 and ArkType 3** need nothing. `zod-to-json-schema` and ArkType 3 already write an empty schema for these parts.
 - **Any other failure**, including a `toJsonSchema` callback that throws or returns a non-object, gives the variable an empty schema, so it isn't coerced.
 
 When a value fails validation and its JSON Schema has no type for it, the message gets a hint with the reason. `INVALID_SCHEMA` stays for values that aren't validators and for async validation.

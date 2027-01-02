@@ -3,9 +3,9 @@ import type { StandardSchemaV1 } from "@repo/types";
 /**
  * Options tried in order for on-value Standard JSON Schema converters.
  *
- * The last one asks Zod (`unrepresentable`) and Valibot (`errorMode`) to leave
- * out what JSON Schema can't describe, instead of throwing. It isn't used right
- * away because other libraries get it too.
+ * The last one asks Zod (`unrepresentable`), Valibot (`errorMode`) and ArkType 2
+ * (`fallback`) to leave out what JSON Schema can't describe, instead of
+ * throwing. It isn't used right away because other libraries get it too.
  * @see https://standardschema.dev/json-schema
  */
 const CONVERTER_OPTIONS = [
@@ -13,7 +13,11 @@ const CONVERTER_OPTIONS = [
 	{ target: "draft-2020-12" },
 	{
 		target: "draft-07",
-		libraryOptions: { unrepresentable: "any", errorMode: "ignore" },
+		libraryOptions: {
+			unrepresentable: "any",
+			errorMode: "ignore",
+			fallback: (ctx: { base: object }) => ctx.base,
+		},
 	},
 ];
 
