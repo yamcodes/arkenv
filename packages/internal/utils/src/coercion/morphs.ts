@@ -71,3 +71,16 @@ export const coerceDate = (s: unknown) => {
 	const date = new Date(s);
 	return Number.isNaN(+date) ? s : date;
 };
+
+/**
+ * Attempt to coerce a value to a `Date`.
+ *
+ * @internal
+ * @param s - The value to coerce
+ * @returns The `Date`, or the original value if it isn't a valid date string
+ */
+export const coerceDate = (s: unknown) => {
+	if (typeof s !== "string") return s;
+	const date = new Date(s);
+	return Number.isNaN(+date) ? s : date;
+};
