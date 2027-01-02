@@ -9,7 +9,6 @@ const workspace = path.join(root, "../../../../..");
 
 const config = {
 	distDir: process.env.DIST_DIR ?? ".next",
-	typescript: { ignoreBuildErrors: true },
 	outputFileTracingRoot: workspace,
 	turbopack: { root: workspace },
 };
@@ -33,5 +32,6 @@ const withArkTypeCompiler = (config) =>
 
 export default withArkEnv(
 	process.env.ARKTYPE_COMPILER ? withArkTypeCompiler(config) : config,
-	{ schemaPath: "./env.js", precompile: true },
+	// Validating at config time would need tsconfig `paths`, which Next.js rewrites
+	{ schemaPath: "./env.js", precompile: true, validate: false },
 );
