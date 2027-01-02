@@ -12,7 +12,7 @@
 		"@arkenv/core": "workspace:*",
 		"@arkenv/nuxt": "workspace:*",
 		"arktype": "catalog:",
-		"nuxt": "4.6.4"
+		"nuxt": "4.7.1"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
