@@ -10,7 +10,7 @@
 		"typecheck": "cf workers types && tsc"
 	},
 	"dependencies": {
-		"@arkenv/core": "^1.0.4",
+		"@arkenv/core": "^1.0.5",
 		"arktype": "^3.0.11",
 		"hono": "^5.0.6"
 	},

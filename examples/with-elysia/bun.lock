@@ -5,7 +5,7 @@
     "": {
       "name": "arkenv-example-with-elysia",
       "dependencies": {
-        "@arkenv/core": "^1.0.4",
+        "@arkenv/core": "^1.0.5",
         "arktype": "^3.0.6",
         "elysia": "1.4.34",
       },
@@ -17,7 +17,7 @@
     },
   },
   "packages": {
-    "@arkenv/core": ["@arkenv/core@1.0.4", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-o1O5ha7tLBUzjGRL1SmXkWXzYcYGmcqv1Ryyyq5lMWetDMh6IKZ+u8ghxipPIMyuTxhrlgkINJKdFJKb5YHmtw=="],
+    "@arkenv/core": ["@arkenv/core@1.0.5", "", { "peerDependencies": { "arktype": "^2.1.22 || ^3.0.0" } }, "sha512-1ZfbZUkJWDjQetXPn8I5OKi5JhOMrK2K/jHWpyPkezeaWovMoPoakZe14YeJ3sKGCup65AMv9spUKfwkRcfPkQ=="],
 
     "@borewit/text-codec": ["@borewit/text-codec@1.0.0", "", {}, "sha512-pUdMADLizaWPvHsfdzbbOSjVwUoc6giqbMJlqXKNfWL9BlZ6ylKVDtHyb+AexhtlweGIsbobALKvhaBqbcq7fA=="],
 

@@ -11,7 +11,7 @@
 		"clean": "rimraf dist node_modules"
 	},
 	"dependencies": {
-		"@arkenv/core": "^1.0.4",
+		"@arkenv/core": "^1.0.5",
 		"arktype": "^3.0.6",
 		"elysia": "1.4.34"
 	},
