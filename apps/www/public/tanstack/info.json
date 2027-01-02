@@ -9,10 +9,7 @@
 	"color": "#06B6D4",
 	"priority": 28,
 	"link": "https://arkenv.js.org",
-	"modes": [
-		"file-router",
-		"code-router"
-	],
+	"modes": ["file-router", "code-router"],
 	"options": {
 		"validator": {
 			"type": "select",
