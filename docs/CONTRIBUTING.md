@@ -99,7 +99,7 @@ Not sure if your change is trivial? Open an issue and ask. If you already opened
    - Choose the type of version bump (major/minor/patch)
    - Provide a summary of the changes
 7. Commit the generated changeset file along with your changes
-8. Open that pull request, and link the issue!
+8. Open that pull request, and link the issue if there is one!
 
 ## Commit & PR title style
 
@@ -178,7 +178,7 @@ For a minor or major release, also update the homepage announcement. See "Homepa
 
 #### Use Case 3: Fixing the Live Docs Without a Release
 
-1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label.
+1. Open a pull request against `main` that only changes files in `apps/www`, and add the `publish docs` label. Unless the fix is trivial, [start with an issue](#start-with-an-issue).
 2. Merge it. `copy-docs-fix.yml` copies that one commit to `release`, which deploys the live docs.
 
 Only that commit goes live, so this is safe when `main` has unreleased changes. Don't label docs for a feature that isn't on npm yet: the workflow can't tell. Agents follow the [`publish-docs`](../skills/publish-docs/SKILL.md) skill.

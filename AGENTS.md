@@ -57,7 +57,9 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 
 ### Pull requests
 
-- Before opening a pull request that isn't trivial, find or file its issue, and link it in the description (`Fixes #123` if the pull request completes it). "Start with an issue" in `docs/CONTRIBUTING.md` defines trivial. This also applies when a maintainer asks for the change in chat. List the design choices in the issue, with the options you weighed, so a maintainer can disagree before reviewing code.
+- Before opening a pull request that isn't trivial, follow "Start with an issue" in `docs/CONTRIBUTING.md`, which defines trivial. For agents:
+  - A maintainer asking for the change in chat counts as the decision to do it, so skip the discussion, but still file and link the issue.
+  - List the design choices in the issue, with the options you weighed. Wait for a maintainer's answer on choices that change the public API, unless they already decided them. For the rest, go ahead with your recommendation.
 - One change per pull request. If you find another problem on the way, file an issue, or open a separate pull request if the fix is trivial. Exceptions: very small related fixes, changes that can't work without each other, and rapid iteration the maintainer asked for.
 - Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
