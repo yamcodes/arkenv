@@ -52,12 +52,12 @@ non-throwing parser live on subpaths so the default import stays small.
 
 Issue formatting and the non-throwing parser are separate entries.
 
-| Import                | Role                                                                              |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `@arkenv/core`        | Throw-path `arkenv()` and `type()`                                                |
-| `@arkenv/core/issues` | `formatIssues`, `getSchemaKeys`, and `EnvIssue` / `EnvIssueCode` / `EnvIssueMeta` |
+| Import                | Role                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `@arkenv/core`        | Throw-path `arkenv()` and `type()`                                                                               |
+| `@arkenv/core/issues` | `formatIssues`, `getSchemaKeys`, and `EnvIssue` / `EnvIssueCode` / `EnvIssueMeta`                                |
 | `@arkenv/core/aot`    | `precompile`, the [bundler plugin](/docs/validators/arktype#precompiled-mode) that compiles schemas as you build |
-| `@arkenv/core/safe`   | `arkenv` — result object instead of a throw (default + named export)              |
+| `@arkenv/core/safe`   | `arkenv` — result object instead of a throw (default + named export)                                             |
 
 ```ts title="./env.ts" twoslash
 import arkenv from "@arkenv/core/safe";
