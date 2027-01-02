@@ -1,5 +1,5 @@
 import type { Dict, StandardSchemaV1 } from "@repo/types";
-import { coerceEnvironment } from "./coercion";
+import { coerceDates, coerceEnvironment } from "./coercion";
 import { ArkEnvError, type EnvIssue, type EnvIssueMeta } from "./core";
 import { getArkTypeExpected } from "./utils/arktype-issues";
 import {
@@ -171,6 +171,8 @@ export function parseStandard(
 	} = config;
 	const output: Record<string, unknown> = {};
 	const errors: EnvIssue[] = [];
+	// JSON Schemas from `toJsonSchema`, where dates and date strings look the same
+	const converted = new Map<unknown, unknown>();
 
 	const {
 		processedEnv,
@@ -184,7 +186,12 @@ export function parseStandard(
 			? () => {
 					const { jsonSchema, hasJsonSchema, missingKeys } = extractJsonSchema(
 						def,
-						toJsonSchema,
+						toJsonSchema &&
+							((schema) => {
+								const json = toJsonSchema(schema);
+								converted.set(schema, json);
+								return json;
+							}),
 					);
 					return {
 						schema: jsonSchema,
@@ -216,7 +223,21 @@ export function parseStandard(
 			]);
 		}
 
-		const result = (validator as StandardSchemaV1)["~standard"].validate(value);
+		const standard = (validator as StandardSchemaV1)["~standard"];
+		const dated = coerceDates(converted.get(validator), value);
+		let result = standard.validate(dated);
+
+		// The schema may want the original string. If that fails for another
+		// reason than its type, the string's issues are the useful ones
+		if (dated !== value && "issues" in result && result.issues) {
+			const retry = standard.validate(value);
+			if (
+				!("issues" in retry && retry.issues) ||
+				mapStandardCode(retry.issues[0], value) !== "INVALID_TYPE"
+			) {
+				result = retry;
+			}
+		}
 
 		if (result instanceof Promise) {
 			throw new ArkEnvError([
@@ -257,7 +278,7 @@ export function parseStandard(
 					redactValues(
 						text,
 						issuePath,
-						[processedEnv[key], value, receivedVal, iss.input],
+						[processedEnv[key], value, dated, receivedVal, iss.input],
 						config.debugSecrets,
 					);
 				// A schema's own description can include the value

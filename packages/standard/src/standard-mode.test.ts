@@ -499,6 +499,60 @@ describe("Standard Mode dates", () => {
 	});
 });
 
+describe("Standard Mode dates in Zod v3", () => {
+	const DAY = "2026-01-01";
+
+	const validate = (schema: z3.ZodTypeAny, value = DAY) =>
+		arkenv(
+			{ LAUNCH: schema },
+			{
+				env: { LAUNCH: value },
+				toJsonSchema: (schema) =>
+					zodToJsonSchema(schema as z3.ZodTypeAny, { $refStrategy: "none" }),
+			},
+		).LAUNCH;
+
+	it("keeps the original string for date strings", () => {
+		expect(validate(z3.string().date())).toBe(DAY);
+		expect(validate(z3.array(z3.string().date()), `${DAY},${DAY}`)).toEqual([
+			DAY,
+			DAY,
+		]);
+	});
+
+	it.each<[string, z3.ZodTypeAny]>([
+		["z.date()", z3.date()],
+		["z.date() with a default", z3.date().default(new Date(0))],
+		["z.coerce.date()", z3.coerce.date()],
+	])("returns a Date for %s", (_name, schema) => {
+		expect(validate(schema)).toEqual(new Date(DAY));
+	});
+
+	it("returns Date objects inside lists and objects", () => {
+		expect(validate(z3.array(z3.date()), `${DAY},${DAY}`)).toEqual([
+			new Date(DAY),
+			new Date(DAY),
+		]);
+		expect(
+			validate(z3.object({ at: z3.date() }), JSON.stringify({ at: DAY })),
+		).toEqual({ at: new Date(DAY) });
+	});
+
+	it("reports the rule that failed, not the type", () => {
+		expect(() =>
+			validate(z3.date().min(new Date("2027-01-01"), "too early")),
+		).toThrow(/too early/);
+		expect(() =>
+			validate(
+				z3
+					.string()
+					.date()
+					.refine(() => false, "too early"),
+			),
+		).toThrow(/too early/);
+	});
+});
+
 describe("Standard Mode toJsonSchema", () => {
 	const createMockWithoutJsonSchema = <TOutput>(
 		validate: (
