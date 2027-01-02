@@ -9,6 +9,40 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.10
+
+### Patch Changes
+
+- #### Suggest the right file in `arkenv check --json` with `--env-file` _[`#2402`](https://github.com/yamcodes/arkenv/pull/2402) [`b2fc1cb`](https://github.com/yamcodes/arkenv/commit/b2fc1cbb9d16c6455e7cf694545cd266d7ffbd65) [@AzazelSensei](https://github.com/AzazelSensei)_
+
+	
+	The advice in `nextActions` always named `.env` (`.env.local` in Next.js projects). With `--env-file`, it now names the file that the invalid value came from. For a missing variable or a value from the shell, it names the last file passed.
+	
+	```bash
+	arkenv check --env-file .env --env-file .env.local --json
+	```
+- #### Read the variables of ArkType unions in `check --verify-example` _[`#2403`](https://github.com/yamcodes/arkenv/pull/2403) [`1e3ea90`](https://github.com/yamcodes/arkenv/commit/1e3ea900cbe84e1f82b62d8029d0f6865e0848f0) [@6londe](https://github.com/6londe)_
+
+	
+	`arkenv check --verify-example` now looks for the variables of every branch of a schema made with `.or()`. It used to ask for ArkType's internal property names instead:
+	
+	```ts title="env.ts"
+	import arkenv, { type } from "@arkenv/core";
+	
+	export const env = arkenv(
+	  type({ STORAGE: "'s3'", S3_BUCKET: "string" }).or({
+	    STORAGE: "'local'",
+	    STORAGE_DIR: "string",
+	  }),
+	);
+	```
+	
+	`.env.example` needs `STORAGE`, `S3_BUCKET` and `STORAGE_DIR` here. If the variables of a compiled schema can't be read, `check` now exits with an error that says so.
+- #### Keep tab indentation when `init` edits a config file _[`#2396`](https://github.com/yamcodes/arkenv/pull/2396) [`22b45b9`](https://github.com/yamcodes/arkenv/commit/22b45b9f50e65bce2f5522398e2bde5340fc9b5d) [@renovate](https://github.com/apps/renovate)_
+
+	
+	`arkenv init` no longer changes the indentation of Vite, Rsbuild, Next.js, and Nuxt config files that use tabs. It also leaves out the semicolon after the import it adds when the file doesn't use semicolons.
+
 ## 1.0.9
 
 ### Patch Changes
