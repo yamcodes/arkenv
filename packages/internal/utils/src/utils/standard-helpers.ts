@@ -163,7 +163,9 @@ export function getUncoercedReason(
 		if (!/type|Of|enum|const/.test(`${Object.keys(node)}`)) {
 			return schema[REASON] ?? "has no JSON Schema type for this value.";
 		}
-		node = node.properties?.[getProp(segment)] ?? node.items;
+		const key = getProp(segment);
+		// A tuple has a list of schemas in `items`
+		node = node.properties?.[key] ?? node.items?.[key] ?? node.items;
 	}
 }
 

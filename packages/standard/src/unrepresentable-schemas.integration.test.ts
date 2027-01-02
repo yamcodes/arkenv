@@ -166,6 +166,14 @@ describe("schemas that JSON Schema can't describe", () => {
 					{ env: { A: `{"PORT":"high","AT":"${DAY}"}` } },
 				),
 		],
+		[
+			"a described tuple item fails",
+			() =>
+				arkenv(
+					{ A: z.tuple([z.string(), z.number()]) },
+					{ env: { A: "a,high" } },
+				),
+		],
 		["the variable is missing", () => arkenv({ A: z.date() }, { env: {} })],
 	])("leaves the hint out when %s", (_name, parse) => {
 		expect(parse).toThrow();
