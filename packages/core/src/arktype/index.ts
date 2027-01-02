@@ -60,6 +60,9 @@ export type { distill };
  * it's still coerced. ArkType 2 wrote one as `const: Infinity`, and ArkType 3
  * passes it to the `unit` fallback with an empty base.
  *
+ * `Date` gets a `type` that JSON Schema doesn't have, so that a variable with
+ * `string.date | Date` becomes a `Date`.
+ *
  * @param ctx The fallback context ArkType passes
  * @returns The JSON Schema to write in its place
  */
@@ -70,7 +73,9 @@ const jsonSchemaFallback = (ctx: {
 }) =>
 	typeof ctx.unit === "number"
 		? { ...(ctx.base as object), type: "number" }
-		: ctx.base;
+		: ctx.code === "date"
+			? { type: "date" }
+			: ctx.base;
 
 /**
  * The first error at each path, keyed by path.

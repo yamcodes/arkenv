@@ -171,8 +171,7 @@ export function parseStandard(
 	} = config;
 	const output: Record<string, unknown> = {};
 	const errors: EnvIssue[] = [];
-	// JSON Schemas from `toJsonSchema`, where dates and date strings look the same
-	const converted = new Map<unknown, unknown>();
+	let jsonSchemas: Record<string, unknown> = {};
 
 	const {
 		processedEnv,
@@ -186,13 +185,9 @@ export function parseStandard(
 			? () => {
 					const { jsonSchema, hasJsonSchema, missingKeys } = extractJsonSchema(
 						def,
-						toJsonSchema &&
-							((schema) => {
-								const json = toJsonSchema(schema);
-								converted.set(schema, json);
-								return json;
-							}),
+						toJsonSchema,
 					);
+					jsonSchemas = jsonSchema.properties;
 					return {
 						schema: jsonSchema,
 						hasSchema: hasJsonSchema,
@@ -224,18 +219,26 @@ export function parseStandard(
 		}
 
 		const standard = (validator as StandardSchemaV1)["~standard"];
-		const dated = coerceDates(converted.get(validator), value);
-		let result = standard.validate(dated);
+		const dated = coerceDates(jsonSchemas[key], value);
+		let result = standard.validate(dated) as StandardSchemaV1.Result<unknown>;
 
-		// The schema may want the original string. If that fails for another
-		// reason than its type, the string's issues are the useful ones
-		if (dated !== value && "issues" in result && result.issues) {
-			const retry = standard.validate(value);
+		// A schema for date strings needs the original string. It either rejects
+		// the `Date`, or replaces it with a fallback
+		if (dated !== value) {
+			const plain = standard.validate(
+				value,
+			) as StandardSchemaV1.Result<unknown>;
 			if (
-				!("issues" in retry && retry.issues) ||
-				mapStandardCode(retry.issues[0], value) !== "INVALID_TYPE"
+				plain.issues
+					? // Report the rule that failed over a type mismatch
+						result.issues &&
+						mapStandardCode(plain.issues[0], value) !== "INVALID_TYPE"
+					: result.issues ||
+						(typeof value === "string" &&
+							plain.value === value &&
+							!(result.value instanceof Date))
 			) {
-				result = retry;
+				result = plain;
 			}
 		}
 

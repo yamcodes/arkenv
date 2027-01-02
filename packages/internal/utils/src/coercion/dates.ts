@@ -1,3 +1,5 @@
+import { coerceDate } from "./morphs";
+
 /**
  * Turn the strings that a JSON Schema describes as dates into `Date` objects.
  *
@@ -13,10 +15,8 @@
 export const coerceDates = (node: any, value: any): any => {
 	if (!node || !value) return value;
 	let result = value;
-	if (typeof value === "string" && /^date(-time)?$/.test(node.format)) {
-		const date = new Date(value);
-		if (!Number.isNaN(date.getTime())) result = date;
-	} else if (typeof value === "object") {
+	if (/^date(-time)?$/.test(node.format)) result = coerceDate(value);
+	else if (typeof value === "object") {
 		const isArray = Array.isArray(value);
 		for (const key of Object.keys(value)) {
 			const child = isArray

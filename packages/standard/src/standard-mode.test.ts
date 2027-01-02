@@ -600,6 +600,37 @@ describe("Standard Mode dates in Zod v3", () => {
 	});
 });
 
+describe("Standard Mode dates with several accepted types", () => {
+	const DAY = "2026-01-01";
+
+	it("returns a Date when an ArkType schema also accepts Date objects", () => {
+		const env = arkenv(
+			{ LAUNCH: type("string.date | Date") },
+			{ env: { LAUNCH: DAY } },
+		);
+		expect(env.LAUNCH).toEqual(new Date(DAY));
+	});
+
+	it("uses a fallback only for an invalid date", () => {
+		const schema = {
+			ZOD: z.iso.date().catch("none"),
+			VALIBOT: v.fallback(v.pipe(v.string(), v.isoDate()), "none"),
+		};
+		const parse = (value: string) =>
+			arkenv(schema, {
+				env: { ZOD: value, VALIBOT: value },
+				toJsonSchema: (schema) =>
+					toJsonSchema(schema as GenericSchema, {
+						typeMode: "input",
+						target: "draft-07",
+					}),
+			});
+
+		expect(parse(DAY)).toEqual({ ZOD: DAY, VALIBOT: DAY });
+		expect(parse("soon")).toEqual({ ZOD: "none", VALIBOT: "none" });
+	});
+});
+
 describe("Standard Mode toJsonSchema", () => {
 	const createMockWithoutJsonSchema = <TOutput>(
 		validate: (
