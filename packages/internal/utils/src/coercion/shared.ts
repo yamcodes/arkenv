@@ -1,5 +1,5 @@
 import type { Dict } from "@repo/types";
-import { coerceBoolean, coerceJson, coerceNumber } from "./morphs";
+import { coerceBoolean, coerceDate, coerceJson, coerceNumber } from "./morphs";
 
 /**
  * Remove keys with empty string values from an environment record.
@@ -33,7 +33,7 @@ export const ARRAY_ITEM_MARKER = "*";
  */
 export type CoercionTarget = {
 	path: string[];
-	type: "primitive" | "array" | "object";
+	type: "primitive" | "array" | "object" | "date";
 };
 
 /**
@@ -54,6 +54,7 @@ type JsonSchemaNode = {
 	type?: string | string[];
 	const?: unknown;
 	enum?: unknown[];
+	format?: string;
 	properties?: Record<string, unknown>;
 	items?: unknown | unknown[];
 	anyOf?: unknown[];
@@ -65,6 +66,8 @@ type JsonSchemaNode = {
  * Find all paths in a JSON Schema that require coercion.
  *
  * Prioritize "number", "integer", "boolean", "array", and "object" types.
+ * Date strings stay strings, unless they share a union with the `date` type,
+ * which isn't in JSON Schema. `@arkenv/core` writes it for ArkType's `Date`.
  *
  * @param node The JSON Schema node to traverse
  * @param path The current path segments in the schema tree
@@ -85,7 +88,7 @@ export const findCoercionPaths = (
 
 	if (
 		[n.const, ...(n.enum ?? [])].some((v) => /number|boolean/.test(typeof v)) ||
-		["number", "integer", "boolean"].includes(type as string)
+		/^(number|integer|boolean)$/.test(type as string)
 	) {
 		add("primitive");
 	}
@@ -105,12 +108,20 @@ export const findCoercionPaths = (
 		} else visit(n.items, ARRAY_ITEM_MARKER);
 	}
 
+	const branches = n.anyOf as JsonSchemaNode[] | undefined;
+	if (
+		branches?.some((branch) => branch.type === "date") &&
+		branches.some((branch) => branch.format === "date-time")
+	) {
+		add("date");
+	}
+
 	for (const branch of [n.anyOf, n.allOf, n.oneOf].flat()) visit(branch);
 
 	const seen = new Set<string>();
 	return results.filter((t) => {
 		const key = JSON.stringify(t);
-		return seen.has(key) ? false : seen.add(key);
+		return !seen.has(key) && seen.add(key);
 	});
 };
 
@@ -130,7 +141,8 @@ export const applyCoercion = <T = unknown>(
 	const { arrayFormat } = options;
 
 	const coerceValue = (val: unknown, type: CoercionTarget["type"]): unknown => {
-		if (type === "array" && typeof val === "string") {
+		if (type === "array") {
+			if (typeof val !== "string") return val;
 			if (arrayFormat !== "json") {
 				return val.trim() ? val.split(",").map((s) => s.trim()) : [];
 			}
@@ -142,14 +154,10 @@ export const applyCoercion = <T = unknown>(
 		}
 		// Each helper returns a value it can't convert unchanged
 		if (type === "object") return coerceJson(val);
-		if (type === "primitive") {
-			const coercePrimitive = (item: unknown) =>
-				coerceBoolean(coerceNumber(item));
-			return Array.isArray(val)
-				? val.map(coercePrimitive)
-				: coercePrimitive(val);
-		}
-		return val;
+		if (type === "date") return coerceDate(val);
+		const coercePrimitive = (item: unknown) =>
+			coerceBoolean(coerceNumber(item));
+		return Array.isArray(val) ? val.map(coercePrimitive) : coercePrimitive(val);
 	};
 
 	const updateAtPath = (

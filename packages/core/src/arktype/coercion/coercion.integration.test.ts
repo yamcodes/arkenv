@@ -1,4 +1,5 @@
 import type { Dict } from "@repo/types";
+import { ArkErrors } from "arktype";
 import { describe, expect, it } from "vitest";
 import arkenv, { type } from "@";
 
@@ -265,6 +266,35 @@ describe("coercion integration", () => {
 			expect(fromEnv.PARSED.toISOString()).toBe("2026-06-15T00:00:00.000Z");
 			expect(fromEnv.PARSED_ISO).toBeInstanceOf(Date);
 			expect(fromEnv.PARSED_ISO.toISOString()).toBe("2026-06-15T12:30:00.000Z");
+		});
+
+		it("returns a Date when the schema also accepts Date objects", () => {
+			const env = arkenv(
+				{
+					LAUNCH: "string.date | Date",
+					OPTIONAL: "string.date.iso | Date | undefined",
+					LIST: "(string.date | Date)[]",
+					TEXT: "string | Date",
+				},
+				{
+					env: {
+						LAUNCH: "2026-01-01",
+						OPTIONAL: "2026-01-01",
+						LIST: "2026-01-01,2026-01-02",
+						TEXT: "2026-01-01",
+					},
+				},
+			);
+
+			// ArkType 2 doesn't say in its JSON Schema that a string is a date
+			const expected = (date: string) =>
+				ArkErrors.prototype instanceof Array ? date : new Date(date);
+			expect(env).toEqual({
+				LAUNCH: expected("2026-01-01"),
+				OPTIONAL: expected("2026-01-01"),
+				LIST: [expected("2026-01-01"), expected("2026-01-02")],
+				TEXT: "2026-01-01",
+			});
 		});
 
 		it.each([

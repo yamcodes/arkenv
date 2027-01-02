@@ -1,5 +1,5 @@
 import type { Dict, StandardSchemaV1 } from "@repo/types";
-import { coerceEnvironment } from "./coercion";
+import { coerceDates, coerceEnvironment } from "./coercion";
 import { ArkEnvError, type EnvIssue, type EnvIssueMeta } from "./core";
 import { getArkTypeExpected } from "./utils/arktype-issues";
 import {
@@ -150,6 +150,16 @@ export type ParseStandardConfig = {
 };
 
 /**
+ * Count the issues that say a value has the wrong type.
+ *
+ * @param issues The issues of a failed validation
+ * @returns The number of type mismatches
+ */
+const countTypeIssues = (issues: readonly StandardSchemaV1.Issue[]) =>
+	issues.filter((issue) => mapStandardCode(issue, "") === "INVALID_TYPE")
+		.length;
+
+/**
  * Parse and validate environment variables using Standard Schema 1.0 validators.
  *
  * @param def An object mapping environment variable keys to Standard Schema 1.0 validators
@@ -171,6 +181,7 @@ export function parseStandard(
 	} = config;
 	const output: Record<string, unknown> = {};
 	const errors: EnvIssue[] = [];
+	let jsonSchemas: Record<string, unknown> = {};
 
 	const {
 		processedEnv,
@@ -186,6 +197,7 @@ export function parseStandard(
 						def,
 						toJsonSchema,
 					);
+					jsonSchemas = jsonSchema.properties;
 					return {
 						schema: jsonSchema,
 						hasSchema: hasJsonSchema,
@@ -216,7 +228,30 @@ export function parseStandard(
 			]);
 		}
 
-		const result = (validator as StandardSchemaV1)["~standard"].validate(value);
+		const standard = (validator as StandardSchemaV1)["~standard"];
+		const dated = coerceDates(jsonSchemas[key], value);
+		let result = standard.validate(dated) as StandardSchemaV1.Result<unknown>;
+
+		// A schema for date strings needs the original string. It either rejects
+		// the `Date`, or replaces it with a fallback
+		if (dated !== value) {
+			const plain = standard.validate(
+				value,
+			) as StandardSchemaV1.Result<unknown>;
+			if (
+				plain.issues
+					? // Report the value with fewer type mismatches, as that's the one
+						// the schema wants
+						result.issues &&
+						countTypeIssues(plain.issues) < countTypeIssues(result.issues)
+					: result.issues ||
+						(typeof value === "string" &&
+							plain.value === value &&
+							!(result.value instanceof Date))
+			) {
+				result = plain;
+			}
+		}
 
 		if (result instanceof Promise) {
 			throw new ArkEnvError([
@@ -257,7 +292,7 @@ export function parseStandard(
 					redactValues(
 						text,
 						issuePath,
-						[processedEnv[key], value, receivedVal, iss.input],
+						[processedEnv[key], value, dated, receivedVal, iss.input],
 						config.debugSecrets,
 					);
 				// A schema's own description can include the value

@@ -546,6 +546,113 @@ describe("Standard Mode Coercion", () => {
 	});
 });
 
+describe("Standard Mode dates in Zod v3", () => {
+	const DAY = "2026-01-01";
+
+	const validate = (schema: z3.ZodTypeAny, value = DAY) =>
+		arkenv(
+			{ LAUNCH: schema },
+			{
+				env: { LAUNCH: value },
+				toJsonSchema: (schema) =>
+					zodToJsonSchema(schema as z3.ZodTypeAny, { $refStrategy: "none" }),
+			},
+		).LAUNCH;
+
+	it("keeps the original string for date strings", () => {
+		expect(validate(z3.string().date())).toBe(DAY);
+		expect(validate(z3.array(z3.string().date()), `${DAY},${DAY}`)).toEqual([
+			DAY,
+			DAY,
+		]);
+	});
+
+	it.each<[string, z3.ZodTypeAny]>([
+		["z.date()", z3.date()],
+		["z.date() with a default", z3.date().default(new Date(0))],
+		["z.coerce.date()", z3.coerce.date()],
+	])("returns a Date for %s", (_name, schema) => {
+		expect(validate(schema)).toEqual(new Date(DAY));
+	});
+
+	it("returns Date objects inside lists and objects", () => {
+		expect(validate(z3.array(z3.date()), `${DAY},${DAY}`)).toEqual([
+			new Date(DAY),
+			new Date(DAY),
+		]);
+		expect(
+			validate(z3.object({ at: z3.date() }), JSON.stringify({ at: DAY })),
+		).toEqual({ at: new Date(DAY) });
+	});
+
+	it("reports the rule that failed, not the type", () => {
+		expect(() =>
+			validate(z3.date().min(new Date("2027-01-01"), "too early")),
+		).toThrow(/too early/);
+		expect(() =>
+			validate(
+				z3
+					.string()
+					.date()
+					.refine(() => false, "too early"),
+			),
+		).toThrow(/too early/);
+	});
+
+	it("reports only the field that failed next to a valid date", () => {
+		const withDateString = z3.object({
+			PORT: z3.number(),
+			AT: z3.string().date(),
+		});
+		const withDate = z3.object({ NAME: z3.string().min(10), AT: z3.date() });
+		const pathsFor = (schema: z3.ZodTypeAny, value: object) => {
+			try {
+				validate(schema, JSON.stringify(value));
+			} catch (error) {
+				return (error as ArkEnvError).issues.map((issue) => issue.path);
+			}
+		};
+
+		expect(pathsFor(withDateString, { PORT: "high", AT: DAY })).toEqual([
+			"LAUNCH.PORT",
+		]);
+		expect(pathsFor(withDate, { NAME: "short", AT: DAY })).toEqual([
+			"LAUNCH.NAME",
+		]);
+	});
+});
+
+describe("Standard Mode dates with several accepted types", () => {
+	const DAY = "2026-01-01";
+
+	it("returns a Date when an ArkType schema also accepts Date objects", () => {
+		const env = arkenv(
+			{ LAUNCH: type("string.date | Date") },
+			{ env: { LAUNCH: DAY } },
+		);
+		expect(env.LAUNCH).toEqual(new Date(DAY));
+	});
+
+	it("uses a fallback only for an invalid date", () => {
+		const schema = {
+			ZOD: z.iso.date().catch("none"),
+			VALIBOT: v.fallback(v.pipe(v.string(), v.isoDate()), "none"),
+		};
+		const parse = (value: string) =>
+			arkenv(schema, {
+				env: { ZOD: value, VALIBOT: value },
+				toJsonSchema: (schema) =>
+					toJsonSchema(schema as GenericSchema, {
+						typeMode: "input",
+						target: "draft-07",
+					}),
+			});
+
+		expect(parse(DAY)).toEqual({ ZOD: DAY, VALIBOT: DAY });
+		expect(parse("soon")).toEqual({ ZOD: "none", VALIBOT: "none" });
+	});
+});
+
 describe("Standard Mode toJsonSchema", () => {
 	const createMockWithoutJsonSchema = <TOutput>(
 		validate: (
