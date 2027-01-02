@@ -51,7 +51,7 @@ export function parse<const T extends SchemaShape>(
 	return validate(
 		schema,
 		() => schema.in.toJsonSchema({ fallback: jsonSchemaFallback }),
-		(schema.in.json.optional ?? []).map(({ key }: { key: string }) => key),
+		schema.in.json.optional ?? [],
 		config,
 	) as any;
 }

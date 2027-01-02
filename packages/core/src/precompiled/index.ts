@@ -44,7 +44,9 @@ export const arkenv = (
 		},
 		() => jsonSchema,
 		// What the schema lets be missing isn't in the JSON Schema's `required`
-		Object.keys(properties).filter((key) => !required.includes(key)),
+		Object.keys(properties)
+			.filter((key) => !required.includes(key))
+			.map((key) => ({ key })),
 		config,
 	);
 };

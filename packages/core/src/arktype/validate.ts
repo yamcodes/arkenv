@@ -131,7 +131,7 @@ function arkErrorsToIssues(
  *
  * @param schema The ArkType type or precompiled validator to validate with
  * @param getSchema Returns the JSON Schema of the schema's input, to coerce with
- * @param optionalKeys The keys the schema lets be missing
+ * @param optional The keys the schema lets be missing, as ArkType lists them
  * @param config The configuration object for parsing and coercion
  * @returns The parsed and validated environment variables
  * @throws {@link ArkEnvError} if validation fails
@@ -141,7 +141,7 @@ function arkErrorsToIssues(
 export function validate(
 	schema: (data: unknown) => unknown,
 	getSchema: () => unknown,
-	optionalKeys: readonly string[],
+	optional: readonly { key: string }[],
 	config: ArkEnvConfig,
 ) {
 	const {
@@ -161,7 +161,7 @@ export function validate(
 
 	// ArkType only treats a variable as missing when it has no key, so remove the
 	// keys with an `undefined` value that the schema lets be missing
-	for (const key of optionalKeys)
+	for (const { key } of optional)
 		if (coercedEnv[key] === undefined) delete coercedEnv[key];
 
 	// Validate the environment variables
