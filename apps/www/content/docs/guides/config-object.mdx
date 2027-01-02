@@ -118,6 +118,46 @@ one value. Writing the object by hand keeps a few things working:
   `env.ts`, so a bad value still stops the app at startup, under the name
   it has in `.env`.
 
+## Values that change per environment
+
+Some settings differ between development, staging, and production but
+aren't secret, such as the URL of a public API. You don't need a variable
+for each one. Let one variable name the environment, and keep the values
+next to each other in `config.ts`:
+
+```ts title="./config.ts" twoslash
+// @filename: env.ts
+import arkenv from "@arkenv/core";
+
+export const env = arkenv({
+  STAGE: "'dev' | 'stg' | 'prod'",
+  API_KEY: "string",
+});
+
+// @filename: config.ts
+// ---cut---
+import { env } from "./env"; // STAGE: "'dev' | 'stg' | 'prod'"
+
+export const config = {
+  supportEmail: "help@example.com", // the same everywhere
+  api: {
+    url: {
+      dev: "http://localhost:4000",
+      stg: "https://api.stg.example.com",
+      prod: "https://api.example.com",
+    }[env.STAGE],
+    key: env.API_KEY,
+  },
+};
+```
+
+Each value is easy to compare across environments, and your `.env` files
+get shorter. If you add a stage to `env.ts` and forget its URL here,
+TypeScript reports an error.
+
+Keep secrets such as `API_KEY` in environment variables. `config.ts` is
+committed with your code.
+
 ## Optional services
 
 An optional service can be `undefined` until all of its variables are
