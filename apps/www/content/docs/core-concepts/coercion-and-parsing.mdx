@@ -456,6 +456,109 @@ If a record's values can also be strings, such as
 `Record<string, string | number>`, ArkEnv leaves them as they are in the
 JSON.
 
+## Dates
+
+A schema for a date string, such as ArkType `string.date` or
+`string.date.iso`, Zod `z.iso.date()` or `z.iso.datetime()`, or Valibot
+`v.isoDate()` or `v.isoTimestamp()`, gets the original string and returns it
+as it is. ArkEnv turns a date string into a `Date` only when the schema also
+accepts a `Date` object, such as ArkType 3's `string.date | Date`.
+
+To get a `Date`, use a schema that converts the string itself: ArkType
+`string.date.parse` or `string.date.iso.parse`, Zod `z.coerce.date()`, or
+Valibot `v.toDate()`.
+
+<Tabs items={["ArkType", "Zod", "Valibot"]}>
+  <Tab value="ArkType">
+    ```ts title="./env.ts" twoslash
+    import arkenv from "@arkenv/core";
+
+    export const env = arkenv(
+    	{
+    		LAUNCH_DAY: "string.date",
+    		LAUNCH: "string.date.parse",
+    	},
+    	{
+    		env: {
+    			LAUNCH_DAY: "2026-01-01",
+    			LAUNCH: "2026-01-01",
+    		},
+    	},
+    );
+
+    env.LAUNCH_DAY;
+    // ^?
+    env.LAUNCH;
+    // ^?
+    ```
+  </Tab>
+
+  <Tab value="Zod">
+    ```ts title="./env.ts" twoslash
+    import arkenv from "@arkenv/standard";
+    import * as z from "zod";
+
+    export const env = arkenv(
+    	{
+    		LAUNCH_DAY: z.iso.date(),
+    		LAUNCH: z.coerce.date(),
+    	},
+    	{
+    		env: {
+    			LAUNCH_DAY: "2026-01-01",
+    			LAUNCH: "2026-01-01",
+    		},
+    	},
+    );
+
+    env.LAUNCH_DAY; // string
+    env.LAUNCH; // Date
+    ```
+  </Tab>
+
+  <Tab value="Valibot">
+    ```ts title="./env.ts" twoslash
+    import { arkenv } from "@arkenv/standard/valibot";
+    import * as v from "valibot";
+
+    export const env = arkenv(
+    	{
+    		LAUNCH_DAY: v.pipe(v.string(), v.isoDate()),
+    		LAUNCH: v.pipe(v.string(), v.toDate()),
+    	},
+    	{
+    		env: {
+    			LAUNCH_DAY: "2026-01-01",
+    			LAUNCH: "2026-01-01",
+    		},
+    	},
+    );
+
+    env.LAUNCH_DAY; // string
+    env.LAUNCH; // Date
+    ```
+  </Tab>
+</Tabs>
+
+A schema that only accepts a `Date` object, such as ArkType `Date`, Zod 4
+`z.date()`, or Valibot `v.date()`, fails, because the value is still a
+string. See [Types that JSON Schema can't
+describe](#types-that-json-schema-cant-describe).
+
+## Strings in unions
+
+When a variable's schema accepts a string and also a number or a boolean,
+the result depends on the validator. For ArkType's `string | number` and
+Valibot's `v.union([v.string(), v.number()])`, `"30"` becomes `30`. For
+Zod's `z.union([z.string(), z.number()])`, it stays `"30"`, because Zod
+writes that union as a list of types in its JSON Schema.
+
+Inside records, the undeclared keys of an object, and ArkType tuples, a
+string that the schema accepts always stays a string.
+
+To get the same result with every validator, declare the variable as a
+`string` and convert it in a [transform](#transforms).
+
 ## Pre-coercion model
 
 ArkEnv does not wrap your schema in a coercion pipe. It uses a shared
@@ -502,6 +605,8 @@ export const env = arkenv({
 ```
 
 `z.date()` only accepts a `Date` object, so use `z.coerce.date()` instead.
+For ArkType's `Date`, use `string.date.parse`. For Valibot's `v.date()`,
+use `v.pipe(v.string(), v.toDate())`. See [Dates](#dates).
 
 If a converter fails on a whole variable, only that variable isn't coerced.
 When such a value fails validation, the error message includes a hint that
