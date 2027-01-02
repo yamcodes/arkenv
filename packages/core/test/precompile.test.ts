@@ -131,4 +131,11 @@ describe.runIf(isSupported)("precompile", () => {
 			precompileEnvModule(join(root, "test/fixtures/shared-type/env.ts")),
 		).rejects.toThrow(/uses ArkType types from .*port\.ts/);
 	});
+
+	it("accepts a constant from a file that only imports ArkType's types", async () => {
+		const { dependencies } = await precompileEnvModule(
+			join(root, "test/fixtures/shared-constant/env.ts"),
+		);
+		expect(dependencies.some((file) => file.endsWith("port.ts"))).toBe(true);
+	});
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	assertTransformModeCall,
 	isTransformModeCall,
+	PRECOMPILE_NOT_SUPPORTED,
 	pluginOptionNotSupportedMessage,
 	SCHEMA_DEFINE_REMOVED,
 	TRANSFORM_OPTION_KEYS,
@@ -72,6 +73,16 @@ describe("assertTransformModeCall", () => {
 		expect(
 			pluginOptionNotSupportedMessage(["coerce", "arrayFormat"]),
 		).toContain("are not plugin options");
+	});
+
+	it("rejects `precompile` in a plugin that can't do it", () => {
+		const options = { precompile: true };
+		expect(() => assertTransformModeCall(options, undefined)).toThrow(
+			PRECOMPILE_NOT_SUPPORTED,
+		);
+		expect(() =>
+			assertTransformModeCall(options, undefined, true),
+		).not.toThrow();
 	});
 
 	it("still rejects a schema map and a two-argument call as the removed API", () => {

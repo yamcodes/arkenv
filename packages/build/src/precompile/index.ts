@@ -6,6 +6,8 @@ import { type RewriteTools, rewrite, SCOPE } from "./rewrite";
 
 type Diagnostic = {
 	severity: "error" | "warning";
+	start: number;
+	end: number;
 	line: number;
 	message: string;
 	reasons: string[];
@@ -30,9 +32,47 @@ export type PrecompiledEnvModule = {
 	dependencies: string[];
 };
 
-/** An import of ArkType's values, which a compiled module can't use. */
-const ARKTYPE_VALUES =
-	/^\s*(im|ex)port\s+(?!type\b)[^;]*?["'](arktype|@arkenv\/core(\/safe)?)["']/m;
+/**
+ * Whether a module imports ArkType's values, and not only its types. A compiled
+ * module can't use those.
+ */
+function importsArkType(
+	file: string,
+	parseSync: RewriteTools["parseSync"],
+): boolean {
+	const { body } = parseSync(file, fs.readFileSync(file, "utf8")).program as {
+		body: {
+			importKind?: string;
+			exportKind?: string;
+			source?: { value: string } | null;
+			specifiers?: { importKind?: string; exportKind?: string }[];
+		}[];
+	};
+	const isType = (node: { importKind?: string; exportKind?: string }) =>
+		node.importKind === "type" || node.exportKind === "type";
+	return body.some(
+		(statement) =>
+			/^(arktype|@arkenv\/core(\/safe)?)$/.test(
+				statement.source?.value ?? "",
+			) &&
+			!isType(statement) &&
+			!(statement.specifiers?.length && statement.specifiers.every(isType)),
+	);
+}
+
+/**
+ * Find where a diagnostic starts: at the part of the definition that its reason
+ * quotes, or else at the definition.
+ */
+function findStart(code: string, { start, end, reasons }: Diagnostic): number {
+	const quoted = reasons[0]?.match(/^(['`])(.+?)\1/)?.[2];
+	if (!quoted) return start;
+	const escaped = quoted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const index = code
+		.slice(start, end)
+		.search(new RegExp(`(?<![\\w$])${escaped}(?![\\w$])`));
+	return start + Math.max(index, 0);
+}
 
 const versionOf = (packageJson: string): string =>
 	JSON.parse(fs.readFileSync(packageJson, "utf8")).version;
@@ -113,7 +153,7 @@ export async function precompileEnvModule(
 
 	const options = { inline: true };
 	const { code, diagnostics, dependencies } = compiler.precompileModule(
-		rewritten,
+		rewritten.code,
 		file,
 		compiler.createNodeHost(options),
 		options,
@@ -128,10 +168,10 @@ export async function precompileEnvModule(
 			// Columns are the rewritten module's
 			reason.replace(/ \((?:[^()]*[\\/])?[^()]*:\d+:\d+\)/g, ""),
 		);
+		const line =
+			rewritten.lineAt(findStart(rewritten.code, error)) ?? error.line;
 		throw new Error(
-			[`${name}:${error.line} This can't be precompiled:`, ...reasons].join(
-				"\n  ",
-			),
+			[`${name}:${line} This can't be precompiled:`, ...reasons].join("\n  "),
 		);
 	}
 
@@ -139,7 +179,7 @@ export async function precompileEnvModule(
 		(dependency) =>
 			dependency !== file &&
 			!dependency.includes("node_modules") &&
-			ARKTYPE_VALUES.test(fs.readFileSync(dependency, "utf8")),
+			importsArkType(dependency, tools.parseSync),
 	);
 	if (shared) {
 		throw new Error(

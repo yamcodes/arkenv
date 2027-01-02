@@ -38,7 +38,7 @@ export const env = arkenv({ HOST: "string.host", PORT: Port });`,
 export const env = arkenv({
 	A: process.env.A,
 });`,
-			"env.ts:3 This can't be precompiled:\n  `process` is a global the build does not read",
+			"env.ts:4 This can't be precompiled:\n  `process` is a global the build does not read",
 		],
 		[
 			"a typo in a definition",
@@ -46,8 +46,22 @@ export const env = arkenv({
 export const first = arkenv({
 	A: "string",
 });
-export const second = arkenv({ B: "strin" });`,
-			"env.ts:5 This can't be precompiled:\n  'strin' is unresolvable. Did you mean 'string'?",
+export const second = arkenv(
+	{
+		B: "string",
+		C: "strin",
+	},
+	{ coerce: true },
+);`,
+			"env.ts:8 This can't be precompiled:\n  'strin' is unresolvable. Did you mean 'string'?",
+		],
+		[
+			"a syntax error",
+			`import arkenv from "@arkenv/core";
+export const env = arkenv({
+	A: "string" "x",
+});`,
+			"env.ts:3 has a syntax error: Expected",
 		],
 		[
 			"another engine",

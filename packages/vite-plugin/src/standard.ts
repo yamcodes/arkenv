@@ -15,7 +15,9 @@ const arkenvCreator = createVitePlugin("@arkenv/vite-plugin/standard");
  * @param options Transform options (`schemaPath`, `clientPrefix`) and logging
  * @returns The Vite plugin instance
  */
-export function arkenvPlugin(options?: VitePluginFactoryConfig): Plugin {
+export function arkenvPlugin(
+	options?: Omit<VitePluginFactoryConfig, "precompile">,
+): Plugin {
 	return arkenvCreator(options);
 }
 

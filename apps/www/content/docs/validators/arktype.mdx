@@ -184,7 +184,12 @@ In Bun, this works for executables too: add `compile: true` to
 ### With any other build
 
 [`arkenv compile`](/docs/reference/compile) writes the compiled `env.ts`
-to a JavaScript file.
+to a JavaScript file. Add the CLI to your dev dependencies, so that your
+build can run it:
+
+```package-install
+npm install -D arkenv
+```
 
 If your build writes one file for each source file, as `tsc` does, run it
 after the build and replace the `env.js` that the build wrote:

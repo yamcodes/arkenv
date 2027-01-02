@@ -25,7 +25,12 @@ export function createVitePlugin(
 		options?: VitePluginFactoryConfig,
 		unexpected?: unknown,
 	): Plugin {
-		assertTransformModeCall(options, unexpected);
+		assertTransformModeCall(
+			options,
+			unexpected,
+			// Only ArkType can be precompiled
+			!pluginName.endsWith("/standard"),
+		);
 		return createTransformPlugin(pluginName, options ?? {}, factoryLogOptions);
 	};
 }

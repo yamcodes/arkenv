@@ -41,6 +41,13 @@ type Editor = {
 	move: (start: number, end: number, index: number) => void;
 	update: (start: number, end: number, text: string) => void;
 	toString: () => string;
+	/** For each line written, the source position of each part of it that moved. */
+	generateDecodedMap: (options: { hires: boolean }) => {
+		mappings: (
+			| [column: number]
+			| [column: number, source: number, line: number, column: number]
+		)[][];
+	};
 };
 
 /** `magic-string` and `oxc-parser`, which `@ark/aot` depends on. */
@@ -49,7 +56,18 @@ export type RewriteTools = {
 	parseSync: (
 		file: string,
 		code: string,
-	) => { program: unknown; errors: unknown[] };
+	) => {
+		program: unknown;
+		errors: { message: string; labels: { start: number }[] }[];
+	};
+};
+
+/** What `rewrite` returns. */
+type Rewritten = {
+	/** The module's new source. */
+	code: string;
+	/** Find the source line of an offset in the new source. */
+	lineAt: (offset: number) => number | undefined;
 };
 
 /** TypeScript nodes that hold a value. Every other one holds only types. */
@@ -139,24 +157,29 @@ function readUndeclaredKey(config: AnyNode | undefined): string | undefined {
  * @param code The module's source
  * @param file The module's path
  * @param tools The parser and editor to use
- * @returns The rewritten module, or `undefined` if it doesn't use `@arkenv/core`
+ * @returns The rewritten module and where its parts come from, or `undefined` if it doesn't use `@arkenv/core`
  * @throws An error naming the place that can't be precompiled
  */
 export function rewrite(
 	code: string,
 	file: string,
 	{ MagicString, parseSync }: RewriteTools,
-): string | undefined {
+): Rewritten | undefined {
 	if (!code.includes("@arkenv/core")) return undefined;
 	const { program, errors } = parseSync(file, code);
-	// The bundler reports a syntax error better than this could
-	if (errors.length) return undefined;
-
-	const output = new MagicString(code);
-	const fail = (node: AnyNode, message: string): never => {
+	const fail = (node: { start: number }, message: string): never => {
 		const line = code.slice(0, node.start).split("\n").length;
 		throw new Error(`${file}:${line} ${message}`);
 	};
+	const [syntaxError] = errors;
+	if (syntaxError) {
+		fail(
+			syntaxError.labels[0] ?? { start: 0 },
+			`has a syntax error: ${syntaxError.message}`,
+		);
+	}
+
+	const output = new MagicString(code);
 
 	const arkenvNames = new Set<string>();
 	const typeNames = new Set<string>();
@@ -303,5 +326,19 @@ export function rewrite(
 	if (first && (schemaCount || typeNames.size)) {
 		output.appendLeft(first.start, PRELUDE);
 	}
-	return output.toString();
+	const result = output.toString();
+	return {
+		code: result,
+		lineAt(offset) {
+			const before = result.slice(0, offset).split("\n");
+			const column = before[before.length - 1]?.length ?? 0;
+			// What the rewriting adds has no place in the source, so take the next part
+			const part = output
+				.generateDecodedMap({ hires: true })
+				.mappings[before.length - 1]?.find(
+					(segment) => segment.length > 1 && segment[0] >= column,
+				);
+			return part?.[2] === undefined ? undefined : part[2] + 1;
+		},
+	};
 }

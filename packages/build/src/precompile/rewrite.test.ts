@@ -10,7 +10,7 @@ const rewrite = (code: string) =>
 	rewriteModule(code, "env.ts", {
 		MagicString: requireFromCompiler("magic-string"),
 		parseSync: requireFromCompiler("oxc-parser").parseSync,
-	})?.replace(
+	})?.code.replace(
 		/import \{ ArkErrors as __arkenvErrors, scope as __arkenvScopeOf.* : ctx\.base; /,
 		"",
 	);
