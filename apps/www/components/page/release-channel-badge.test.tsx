@@ -15,13 +15,13 @@ describe("ReleaseChannelBadge", () => {
 		expect(container).toBeEmptyDOMElement();
 	});
 
-	it("links to the 1.0 post on stable", async () => {
+	it("links to the 1.1 post on stable", async () => {
 		vi.stubEnv("NEXT_PUBLIC_ARKENV_RELEASE_TAG", "");
 		vi.stubEnv("ARKENV_RELEASE_TAG", "");
 		const { ReleaseChannelBadge } = await import("./release-channel-badge");
 		render(<ReleaseChannelBadge />);
 		expect(
-			screen.getByRole("link", { name: "ArkEnv 1.0 is here" }),
-		).toHaveAttribute("href", "/blog/arkenv-v1");
+			screen.getByRole("link", { name: "ArkEnv 1.1 is here" }),
+		).toHaveAttribute("href", "/blog/arkenv-v1-1");
 	});
 });
