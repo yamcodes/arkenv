@@ -382,6 +382,32 @@ describe("transform mode plugin", {
 		await expect(import(`${file}?invalid`)).rejects.toThrow("HOST must be");
 	});
 
+	it("warns on the dev server when the project can't precompile", async () => {
+		const root = mkdtempSync(join(tmpdir(), "arkenv-vite-arktype-2-"));
+		temps.push(root);
+		mkdirSync(join(root, "node_modules/arktype"), { recursive: true });
+		writeFileSync(
+			join(root, "node_modules/arktype/package.json"),
+			JSON.stringify({ name: "arktype", version: "2.2.5" }),
+		);
+		writeFileSync(join(root, "env.ts"), "export const env = {};");
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+		const resolve = (precompile: boolean) =>
+			vite.resolveConfig(
+				{ configFile: false, root, plugins: [arkenvPlugin({ precompile })] },
+				"serve",
+			);
+		await resolve(false);
+		expect(warn).not.toHaveBeenCalled();
+		await resolve(true);
+		expect(warn).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"`precompile` won't work when you build. Precompiling needs ArkType 3, and this project has 2.2.5.",
+			),
+		);
+	});
+
 	it("passes through the env module in Vite 6 server environments", async () => {
 		const fixtureDir = join(__dirname, "__fixtures__", "transform-env");
 		const plugin = arkenvPlugin({ schemaPath: join(fixtureDir, "env.ts") });

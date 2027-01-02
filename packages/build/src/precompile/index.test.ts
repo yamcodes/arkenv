@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
@@ -72,4 +73,38 @@ export const env = arkenv({});`,
 	])("fails, saying why and where, for %s", async (_, code, message) => {
 		await expect(precompile(code)).rejects.toThrow(message);
 	});
+
+	it.each([
+		[
+			"ArkType 2",
+			{ arktype: "2.2.5" },
+			"Precompiling needs ArkType 3, and this project has 2.2.5. Update arktype, or build without precompiling.",
+		],
+		["no compiler", { arktype: "3.0.0" }, "Install @ark/aot@3.0.0"],
+		[
+			"a compiler for another ArkType version",
+			{ arktype: "3.0.1", "@ark/aot": "3.0.0" },
+			"Install @ark/aot@3.0.1",
+		],
+	])(
+		"says what to change in a project with %s",
+		async (_, versions, message) => {
+			const project = mkdtempSync(join(tmpdir(), "arkenv-precompile-"));
+			for (const [name, version] of Object.entries(versions)) {
+				const directory = join(project, "node_modules", name);
+				mkdirSync(directory, { recursive: true });
+				writeFileSync(
+					join(directory, "package.json"),
+					JSON.stringify({ name, version }),
+				);
+			}
+			try {
+				await expect(
+					precompileEnvModule(join(project, "env.ts")),
+				).rejects.toThrow(message);
+			} finally {
+				rmSync(project, { recursive: true, force: true });
+			}
+		},
+	);
 });

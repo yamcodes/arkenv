@@ -91,16 +91,16 @@ function findPackageJson(
 }
 
 /**
- * Load ArkType's compiler from the project, since it accepts only the ArkType
- * version it was released with.
+ * Check that the project's packages can precompile an env module.
+ *
+ * ArkType's compiler is loaded from the project, since it accepts only the
+ * ArkType version it was released with.
  *
  * @param file The env module's path
- * @returns The compiler, and the parser and editor that it depends on
- * @throws If it isn't installed, or is for another ArkType version
+ * @returns The path to the `package.json` of ArkType's compiler
+ * @throws An error saying what to install or update
  */
-async function loadCompiler(
-	file: string,
-): Promise<{ compiler: Compiler; tools: RewriteTools }> {
+export function assertCanPrecompile(file: string): string {
 	const fromProject = createRequire(file);
 	const arktype = findPackageJson(fromProject, "arktype");
 	const aot = findPackageJson(fromProject, "@ark/aot");
@@ -108,7 +108,7 @@ async function loadCompiler(
 	if (!aot || versionOf(aot) !== version) {
 		throw new Error(
 			version?.startsWith("2.")
-				? `Precompiling needs ArkType 3. This project has ${version}.`
+				? `Precompiling needs ArkType 3, and this project has ${version}. Update arktype, or build without precompiling.`
 				: `Precompiling needs @ark/aot on the same version as arktype. Install @ark/aot@${version ?? "latest"} as a dev dependency.`,
 		);
 	}
@@ -116,7 +116,22 @@ async function loadCompiler(
 	if (core && !fs.readFileSync(core, "utf8").includes('"./precompiled"')) {
 		throw new Error("Precompiling needs a newer @arkenv/core. Update it.");
 	}
-	const fromCompiler = createRequire(fs.realpathSync(aot));
+	return aot;
+}
+
+/**
+ * Load ArkType's compiler from the project.
+ *
+ * @param file The env module's path
+ * @returns The compiler, and the parser and editor that it depends on
+ * @throws If the project can't precompile
+ */
+async function loadCompiler(
+	file: string,
+): Promise<{ compiler: Compiler; tools: RewriteTools }> {
+	const fromCompiler = createRequire(
+		fs.realpathSync(assertCanPrecompile(file)),
+	);
 	return {
 		compiler: await import(
 			pathToFileURL(fromCompiler.resolve("@ark/aot")).href

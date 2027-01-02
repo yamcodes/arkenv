@@ -8,7 +8,10 @@ import {
 	normalizePrefixes,
 	resolveEnvModulePath,
 } from "@arkenv/build";
-import { precompileEnvModule } from "@arkenv/build/precompile";
+import {
+	assertCanPrecompile,
+	precompileEnvModule,
+} from "@arkenv/build/precompile";
 import {
 	type ArkEnvLogOptions,
 	resolveBuildLog,
@@ -122,6 +125,17 @@ export function createTransformPlugin(
 			} catch (error: unknown) {
 				buildLog.logBuildErrorWithCause("Environment validation failed", error);
 				throw error;
+			}
+
+			// The dev server doesn't precompile, so a problem would only show in the build
+			if (precompile && !state.isBuild) {
+				try {
+					assertCanPrecompile(state.schemaPath);
+				} catch (error: unknown) {
+					buildLog.logBuildWarning(
+						`\`precompile\` won't work when you build. ${(error as Error).message}`,
+					);
+				}
 			}
 		},
 		/**

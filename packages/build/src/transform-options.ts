@@ -56,7 +56,8 @@ export type PrecompileOptions = {
 	 * Compile the ArkType schema in your env module as you build, so that
 	 * server bundles leave out ArkType's parser and start faster.
 	 *
-	 * Needs ArkType 3, `@arkenv/core`, and `@ark/aot` as a dev dependency.
+	 * Needs ArkType 3, `@arkenv/core`, Node.js 22.13 or later, and `@ark/aot` as
+	 * a dev dependency. With ArkType 2, the build fails and says so.
 	 *
 	 * @default false
 	 * @see https://arkenv.js.org/docs/validators/arktype#precompiled-mode

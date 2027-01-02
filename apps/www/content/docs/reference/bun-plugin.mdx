@@ -47,12 +47,12 @@ in `bunfig.toml` (`plugins = ["@arkenv/bun-plugin"]`), register in
 Same transform call shape as
 [`@arkenv/vite-plugin`](/docs/reference/vite-plugin):
 
-| Option                | Default         | Meaning                                                                                                      |
-| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `schemaPath`          | auto (`env.ts`) | Schema module to transform                                                                                   |
-| `clientPrefix`        | `BUN_PUBLIC_`   | Keys exposed to the client                                                                                   |
-| `precompile`          | `false`         | [Precompile](/docs/validators/arktype#with-the-vite-or-bun-plugin) the schema in server builds. ArkType only |
-| `logger` / `logLevel` | (none)          | Logging                                                                                                      |
+| Option                | Default         | Meaning                                                                                                          |
+| --------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `schemaPath`          | auto (`env.ts`) | Schema module to transform                                                                                       |
+| `clientPrefix`        | `BUN_PUBLIC_`   | Keys exposed to the client                                                                                       |
+| `precompile`          | `false`         | [Precompile](/docs/validators/arktype#with-the-vite-or-bun-plugin) the schema in server builds. Needs ArkType v3 |
+| `logger` / `logLevel` | (none)          | Logging                                                                                                          |
 
 The plugin validates `process.env` when it builds client code. Server
 code, in a build with `target: "bun"` or `"node"`, validates when it

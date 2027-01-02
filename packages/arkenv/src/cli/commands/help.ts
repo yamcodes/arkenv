@@ -44,7 +44,7 @@ export class HelpUseCase {
 			},
 			{
 				left: "arkenv compile [schema]",
-				right: "Compile an ArkType schema ahead of time, for a faster start",
+				right: "Compile an ArkType 3 schema ahead of time, for a faster start",
 			},
 		];
 

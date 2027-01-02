@@ -42,12 +42,12 @@ factory. Zod and Valibot import `./standard`, which binds
 
 Pass transform options only. A schema argument is rejected.
 
-| Option                | Default                    | Meaning                                                                                                      |
-| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `schemaPath`          | auto (`env.ts`)            | Schema module to transform                                                                                   |
-| `clientPrefix`        | Vite `envPrefix` (`VITE_`) | Keys exposed to the client                                                                                   |
-| `precompile`          | `false`                    | [Precompile](/docs/validators/arktype#with-the-vite-or-bun-plugin) the schema in server builds. ArkType only |
-| `logger` / `logLevel` | (none)                     | Logging                                                                                                      |
+| Option                | Default                    | Meaning                                                                                                          |
+| --------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `schemaPath`          | auto (`env.ts`)            | Schema module to transform                                                                                       |
+| `clientPrefix`        | Vite `envPrefix` (`VITE_`) | Keys exposed to the client                                                                                       |
+| `precompile`          | `false`                    | [Precompile](/docs/validators/arktype#with-the-vite-or-bun-plugin) the schema in server builds. Needs ArkType v3 |
+| `logger` / `logLevel` | (none)                     | Logging                                                                                                          |
 
 The plugin validates the environment loaded for that build: Vite's env
 files, with variables already set on `process.env` winning.

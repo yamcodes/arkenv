@@ -129,7 +129,9 @@ to 8.5 kB. It matters most for command-line tools and serverless
 functions, which start often.
 
 Add `@ark/aot` as a dev dependency, on the same version as `arktype`.
-It needs ArkType v3 and Node.js 22.13 or later.
+It needs ArkType v3 and Node.js 22.13 or later. With ArkType v2, the
+build stops with an error that says so, and Vite's dev server warns you
+when it starts.
 
 ```package-install
 npm install -D @ark/aot
