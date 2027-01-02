@@ -9,6 +9,19 @@
 > [Migrate from v0](https://arkenv.js.org/docs/guides/migrating-to-v1).
 <!-- /arkenv-epoch -->
 
+## 1.0.11
+
+### Patch Changes
+
+- #### Fix the CLI hanging when its output is cut short _[`#2449`](https://github.com/yamcodes/arkenv/pull/2449) [`c2ebd18`](https://github.com/yamcodes/arkenv/commit/c2ebd18a26996217d3ef0bc489a9904e2d5fe5a0) [@yamcodes](https://github.com/yamcodes)_
+
+	
+	Commands such as `arkenv --help 2>&1 | head -1` no longer hang and use up memory, and `arkenv --help | head -1` no longer prints a stack trace. The command now runs to the end without output and keeps its exit code.
+	
+	```sh
+	npx arkenv check 2>&1 | head -1
+	```
+
 ## 1.0.10
 
 ### Patch Changes
