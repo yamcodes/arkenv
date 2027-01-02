@@ -122,8 +122,9 @@ one value. Writing the object by hand keeps a few things working:
 
 Some settings differ between development, staging, and production but
 aren't secret, such as the URL of a public API. You don't need a variable
-for each one. Let one variable name the environment, and keep the values
-next to each other in `config.ts`:
+for each one. Declare one variable that names the environment, such as
+`STAGE: "'dev' | 'stg' | 'prod'"` in `env.ts`, and keep the values next to
+each other in `config.ts`:
 
 ```ts title="./config.ts" twoslash
 // @filename: env.ts
@@ -136,7 +137,7 @@ export const env = arkenv({
 
 // @filename: config.ts
 // ---cut---
-import { env } from "./env"; // STAGE: "'dev' | 'stg' | 'prod'"
+import { env } from "./env";
 
 export const config = {
   supportEmail: "help@example.com", // the same everywhere
@@ -153,7 +154,7 @@ export const config = {
 
 Each value is easy to compare across environments, and your `.env` files
 get shorter. If you add a stage to `env.ts` and forget its URL here,
-TypeScript reports an error.
+TypeScript's strict mode reports an error.
 
 Keep secrets such as `API_KEY` in environment variables. `config.ts` is
 committed with your code.
