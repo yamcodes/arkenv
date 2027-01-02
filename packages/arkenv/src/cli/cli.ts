@@ -10,6 +10,7 @@ const FLAG_CONFIG = {
 	isJson: { long: "--json", short: "-j", kind: "boolean" },
 	isAgent: { long: "--agent", short: "", kind: "boolean" },
 	helpRequested: { long: "--help", short: "-h", kind: "boolean" },
+	versionRequested: { long: "--version", short: "-v", kind: "boolean" },
 	// `-e` is intentionally reserved: it universally means `--env`/`--environment`
 	// elsewhere, so it must never be aliased to `--example` (or any other flag).
 	// Keeping it unassigned makes `-e` fail fast as an unknown argument.
@@ -84,7 +85,7 @@ export class CLI {
 		this.args = expandedArgs;
 		this.command = this.args[0];
 
-		let i = 1;
+		let i = this.command?.startsWith("-") ? 0 : 1;
 		const positionalArgs: string[] = [];
 		this.validationError = undefined;
 
@@ -176,6 +177,10 @@ export class CLI {
 
 	get helpRequested(): boolean {
 		return this.hasFlag("helpRequested");
+	}
+
+	get versionRequested(): boolean {
+		return this.hasFlag("versionRequested");
 	}
 
 	get example(): string | undefined {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import path from "node:path";
 import { shake } from "radashi";
+import { version } from "../package.json";
 import { Logger } from "./adapters/logger.adapter";
 import { compose } from "./cli/composition";
 
@@ -57,6 +58,11 @@ async function main() {
 		await helpUseCase.execute();
 		await logger.flush();
 		process.exit(0);
+	}
+
+	if (cli.versionRequested) {
+		process.stdout.write(`${version}\n`);
+		return;
 	}
 
 	const commands = {
