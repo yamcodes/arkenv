@@ -308,6 +308,22 @@ describe("CLI parser", () => {
 		});
 	});
 
+	it("should parse the compile command", () => {
+		const cli = new CLI([
+			"node",
+			"arkenv",
+			"compile",
+			"src/env.ts",
+			"--out",
+			"dist/env.js",
+		]);
+		expect(cli.validationError).toBeUndefined();
+		expect(cli.compileInput).toEqual({
+			schema: "src/env.ts",
+			out: "dist/env.js",
+		});
+	});
+
 	describe("check command", () => {
 		it("should parse bare check command", () => {
 			const cli = new CLI(["node", "arkenv", "check"]);

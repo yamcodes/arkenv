@@ -8,6 +8,7 @@ import {
 	normalizePrefixes,
 	resolveEnvModulePath,
 } from "@arkenv/build";
+import { precompileEnvModule } from "@arkenv/build/precompile";
 import {
 	type ArkEnvLogOptions,
 	resolveBuildLog,
@@ -17,10 +18,10 @@ import { loadEnv, type Plugin } from "vite";
 import type { VitePluginFactoryConfig } from "./plugin-config";
 
 /**
- * Build the env-module transform plugin (client rewrite + SSR passthrough).
+ * Build the env-module transform plugin (client rewrite, and SSR passthrough or precompiling).
  *
  * @param pluginName The Vite plugin name
- * @param transformOptions Plugin options including `schemaPath` / `clientPrefix`
+ * @param transformOptions Plugin options including `schemaPath` / `clientPrefix` / `precompile`
  * @param factoryLogOptions Default logging options from the factory
  * @returns A Vite plugin that rewrites `env.ts` in the client graph
  */
@@ -32,6 +33,7 @@ export function createTransformPlugin(
 	const {
 		schemaPath: schemaPathOption,
 		clientPrefix: clientPrefixOption,
+		precompile = false,
 		...configWithoutTransformKeys
 	} = transformOptions;
 	const { logOptions } = splitPluginConfig(configWithoutTransformKeys);
@@ -41,6 +43,7 @@ export function createTransformPlugin(
 		schemaPath?: string;
 		prefixes: string[];
 		mode: string;
+		isBuild: boolean;
 		envDir: string;
 		root: string;
 		clientValues: Record<string, unknown>;
@@ -48,6 +51,7 @@ export function createTransformPlugin(
 	} = {
 		prefixes: ["VITE_"],
 		mode: "development",
+		isBuild: false,
 		envDir: process.cwd(),
 		root: process.cwd(),
 		clientValues: {},
@@ -100,6 +104,7 @@ export function createTransformPlugin(
 		},
 		configResolved(resolved) {
 			state.root = resolved.root;
+			state.isBuild = resolved.command === "build";
 			state.envDir =
 				typeof resolved.envDir === "string" ? resolved.envDir : resolved.root;
 			state.prefixes = normalizePrefixes(
@@ -120,11 +125,12 @@ export function createTransformPlugin(
 			}
 		},
 		/**
-		 * Rewrite the env module in the client graph only.
+		 * Rewrite the env module in the client graph, and precompile it in the
+		 * server graph of a build if asked to.
 		 *
 		 * @remarks
 		 * Vite 6+ discriminates module graphs through the Environment API:
-		 * server consumers (or environments named `ssr`) keep the real module,
+		 * server consumers (or environments named `ssr`) keep the real schema,
 		 * everything else gets the client rewrite. On Vite 4/5, where
 		 * `this.environment` is undefined, the legacy `options.ssr` flag is used
 		 * as a fallback.
@@ -135,9 +141,18 @@ export function createTransformPlugin(
 					this.environment.name === "ssr"
 				: Boolean(options?.ssr);
 
-			if (isServer) return null;
+			if (isServer && !(precompile && state.isBuild)) return null;
 			if (!state.schemaPath) return null;
 			if (!isEnvModuleId(id, state.schemaPath)) return null;
+
+			if (isServer) {
+				return precompileEnvModule(state.schemaPath).then(
+					({ code, dependencies }) => {
+						for (const file of dependencies) this.addWatchFile(file);
+						return { code, map: { mappings: "" } };
+					},
+				);
+			}
 
 			return {
 				code: generateClientEnvModule(state.clientValues, state.serverKeys),

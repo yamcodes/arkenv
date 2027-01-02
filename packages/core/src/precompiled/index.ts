@@ -1,33 +1,47 @@
-import { type ArkError, ArkErrors } from "arktype";
+import { ArkEnvError } from "@repo/utils";
+import type { ArkError, ArkErrors } from "arktype";
 import type { ArkEnvConfig } from "@/arkenv";
 import { validate } from "@/arktype/validate";
 import { describeError } from "./describe-error";
+
+/*
+ * What a compiled `env.ts` loads in place of `@arkenv/core`. Nothing here may
+ * import `arktype`, whose parser a precompiled program leaves out, or
+ * `arktype/runtime`, since ArkType's own bundler plugin refuses packages that
+ * do. So the compiled module passes in the class that tells errors apart.
+ */
 
 /**
  * Validate the environment with what the build wrote for a schema.
  *
  * @param schema The validator ArkType's compiler wrote for the schema
  * @param jsonSchema The JSON Schema of the schema's input, which tells what to coerce
+ * @param Errors The class of the errors the validator returns
  * @param config The evaluation configuration
  * @returns The parsed environment variables
  * @throws An `ArkEnvError` if the environment variables are invalid
  */
-export const validatePrecompiled = (
+export const arkenv = (
 	schema: (data: unknown) => unknown,
 	jsonSchema: unknown,
+	Errors: new (...args: never[]) => unknown,
 	config: ArkEnvConfig = {},
 ): unknown =>
 	validate(
 		(data) => {
 			const result = schema(data);
-			if (!(result instanceof ArkErrors)) return result;
-			// `validate` tells errors by their kind, and reads only their issues
-			const { issues } = result as unknown as { issues: readonly ArkError[] };
+			if (!(result instanceof Errors)) return result;
+			// `validate` reads only the issues of what has ArkType's mark
+			const { issues } = result as ArkErrors & { issues: readonly ArkError[] };
 			return {
 				" arkKind": "errors",
 				issues: issues.map((error) => describeError(error, jsonSchema)),
 			};
 		},
+		Errors,
 		() => ({ schema: jsonSchema, hasSchema: true }),
 		config,
 	);
+
+export { ArkEnvError };
+export default arkenv;

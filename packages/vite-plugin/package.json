@@ -13,6 +13,7 @@
 		"jiti": "catalog:"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
 		"@arkenv/core": "workspace:*",
 		"@arkenv/standard": "workspace:*",
 		"@repo/log": "workspace:*",

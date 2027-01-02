@@ -1,17 +1,21 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { transform } from "./transform";
+import { rewrite as rewriteModule } from "./rewrite";
 
 const requireFromCompiler = createRequire(
 	createRequire(import.meta.url).resolve("@ark/aot/package.json"),
 );
+/** Rewrite a module, leaving out the keywords that are written into each one. */
 const rewrite = (code: string) =>
-	transform(code, "env.ts", {
+	rewriteModule(code, "env.ts", {
 		MagicString: requireFromCompiler("magic-string"),
 		parseSync: requireFromCompiler("oxc-parser").parseSync,
-	})?.code;
+	})?.replace(
+		/import \{ ArkErrors as __arkenvErrors, scope as __arkenvScopeOf.* : ctx\.base; /,
+		"",
+	);
 
-describe("transform", () => {
+describe("rewrite", () => {
 	it("moves each schema to a type of its own, ahead of its statement", () => {
 		expect(
 			rewrite(
@@ -21,11 +25,8 @@ export const env = arkenv({ PORT: type("number.port") }, { coerce: false });`,
 			),
 		).toMatchInlineSnapshot(`
 			""use server";
-			import arkenv, {  } from "@arkenv/core/aot/runtime";
-			const __arkenvSchema0 = __arkenvScope.type({ PORT: __arkenvScope.type("number.port") }).onUndeclaredKey("delete");
-			export const env = arkenv(__arkenvSchema0, __arkenvSchema0.in.toJsonSchema({ fallback: __arkenvFallback }), { coerce: false });
-			import { $ as __arkenvScope, jsonSchemaFallback as __arkenvFallback } from "@arkenv/core/aot/runtime";
-			"
+			import arkenv, {  } from "@arkenv/core/precompiled";
+			const __arkenvSchema0 = __arkenvScope.type({ PORT: __arkenvScope.type("number.port") }).onUndeclaredKey("delete"); export const env = arkenv(__arkenvSchema0, __arkenvSchema0.in.toJsonSchema({ fallback: __arkenvFallback }), __arkenvErrors, { coerce: false });"
 		`);
 	});
 
@@ -75,7 +76,7 @@ export const kind = env.type;`,
 			rewrite(
 				`import arkenv from "@arkenv/core";\nexport const env = ${call};`,
 			),
-		).toThrow(/^\[@arkenv\/core\/aot\] env\.ts:2 /);
+		).toThrow(/^env\.ts:2 /);
 	});
 
 	it("fails the build for a re-export, whose calls it can't see", () => {

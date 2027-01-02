@@ -11,6 +11,11 @@
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js",
 			"default": "./dist/index.js"
+		},
+		"./precompile": {
+			"types": "./dist/precompile/index.d.ts",
+			"import": "./dist/precompile/index.js",
+			"default": "./dist/precompile/index.js"
 		}
 	},
 	"scripts": {
@@ -27,10 +32,12 @@
 		"jiti": "catalog:"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
 		"@repo/log": "workspace:*",
 		"@repo/utils": "workspace:*",
 		"@size-limit/preset-small-lib": "catalog:",
 		"@types/node": "catalog:",
+		"arktype": "catalog:",
 		"size-limit": "catalog:",
 		"tsdown": "catalog:",
 		"typescript": "catalog:",

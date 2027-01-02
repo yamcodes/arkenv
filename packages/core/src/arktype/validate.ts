@@ -10,8 +10,7 @@ import {
 	redactValues,
 	styleText,
 } from "@repo/utils";
-import type { ArkError } from "arktype";
-import { ArkErrors } from "arktype";
+import type { ArkError, ArkErrors } from "arktype";
 import type { ArkEnvConfig } from "@/arkenv";
 
 /**
@@ -149,9 +148,11 @@ function arkErrorsToIssues(
  * {@link ArkEnvError}.
  *
  * Shared by `parse`, which compiles the schema as it runs, and by the
- * precompiled runtime in `src/aot`, so this module must not import `@repo/scope`.
+ * precompiled runtime in `src/precompiled`, so this module must not import values from
+ * `arktype` or `@repo/scope`.
  *
  * @param schema The ArkType type or precompiled validator to validate with
+ * @param Errors The class of the errors that `schema` returns
  * @param getSchema Returns the JSON Schema of the schema's input, to coerce with
  * @param config The configuration object for parsing and coercion
  * @returns The parsed and validated environment variables
@@ -161,6 +162,7 @@ function arkErrorsToIssues(
  */
 export function validate(
 	schema: (data: unknown) => unknown,
+	Errors: new (...args: never[]) => unknown,
 	getSchema: () => { schema: unknown; hasSchema: boolean },
 	config: ArkEnvConfig,
 ) {
@@ -184,7 +186,7 @@ export function validate(
 
 	// Another copy of ArkType has its own ArkErrors class, but marks it the same
 	if (
-		validatedEnv instanceof ArkErrors ||
+		validatedEnv instanceof Errors ||
 		(validatedEnv as any)?.[" arkKind"] === "errors"
 	) {
 		throw new ArkEnvError(arkErrorsToIssues(validatedEnv as any, config));

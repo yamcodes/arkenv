@@ -5,7 +5,8 @@ description: Exports and transform options for the Bun plugin.
 
 `@arkenv/bun-plugin` rewrites `env.ts` in a Bun client bundle so
 `BUN_PUBLIC_` keys inline and server keys throw. Backend-only scripts
-skip it and call [`@arkenv/core`](/docs/reference/core) directly. This
+skip it and call [`@arkenv/core`](/docs/reference/core) directly, unless
+they [precompile](/docs/validators/arktype#precompiled-mode) their schema. This
 page is the export and option list. Setup recipes live in the
 [Bun guide](/docs/frameworks/bun).
 
@@ -46,13 +47,16 @@ in `bunfig.toml` (`plugins = ["@arkenv/bun-plugin"]`), register in
 Same transform call shape as
 [`@arkenv/vite-plugin`](/docs/reference/vite-plugin):
 
-| Option                | Default         | Meaning                    |
-| --------------------- | --------------- | -------------------------- |
-| `schemaPath`          | auto (`env.ts`) | Schema module to transform |
-| `clientPrefix`        | `BUN_PUBLIC_`   | Keys exposed to the client |
-| `logger` / `logLevel` | (none)          | Logging                    |
+| Option                | Default         | Meaning                                                                                                      |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `schemaPath`          | auto (`env.ts`) | Schema module to transform                                                                                   |
+| `clientPrefix`        | `BUN_PUBLIC_`   | Keys exposed to the client                                                                                   |
+| `precompile`          | `false`         | [Precompile](/docs/validators/arktype#with-the-vite-or-bun-plugin) the schema in server builds. ArkType only |
+| `logger` / `logLevel` | (none)          | Logging                                                                                                      |
 
-The plugin validates `process.env` for that build.
+The plugin validates `process.env` when it builds client code. Server
+code, in a build with `target: "bun"` or `"node"`, validates when it
+starts.
 
 <Callout type="info" title="Runtime options stay on arkenv()">
   Set `env`, `coerce`, `onUndeclaredKey`, `arrayFormat`,

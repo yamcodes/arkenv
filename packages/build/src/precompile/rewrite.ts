@@ -1,11 +1,29 @@
-const SCOPE = "__arkenvScope";
+/** The name the rewritten module gives ArkEnv's keywords. */
+export const SCOPE = "__arkenvScope";
 const FALLBACK = "__arkenvFallback";
+const ERRORS = "__arkenvErrors";
 const SCHEMA = "__arkenvSchema";
+
+/**
+ * ArkEnv's keywords, from `@repo/scope`, and how `@arkenv/core` writes a JSON
+ * Schema, on one line so that later ones keep their numbers.
+ *
+ * They're written into the module, and not imported, because ArkType's compiler
+ * leaves a check that an imported scope was compiled too.
+ */
+const PRELUDE = [
+	`import { ArkErrors as ${ERRORS}, scope as ${SCOPE}Of, type as ${SCOPE}Type } from "arktype";`,
+	`const ${SCOPE} = ${SCOPE}Of({`,
+	`string: ${SCOPE}Type.module({ ...${SCOPE}Type.keywords.string, host: ${SCOPE}Type("string.ip | 'localhost'") }),`,
+	`number: ${SCOPE}Type.module({ ...${SCOPE}Type.keywords.number, port: ${SCOPE}Type("0 <= number.integer <= 65535") })`,
+	"});",
+	`const ${FALLBACK} = (ctx) => typeof ctx.unit === "number" ? { ...ctx.base, type: "number" } : ctx.base; `,
+].join(" ");
 
 /** The module a precompiled program loads in place of each public one. */
 const REDIRECTS: Record<string, string> = {
-	"@arkenv/core": "@arkenv/core/aot/runtime",
-	"@arkenv/core/safe": "@arkenv/core/aot/safe",
+	"@arkenv/core": "@arkenv/core/precompiled",
+	"@arkenv/core/safe": "@arkenv/core/precompiled/safe",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: nodes are read by key as the tree is walked
@@ -14,26 +32,17 @@ type AnyNode = { type: string; start: number; end: number } & Record<
 	any
 >;
 
-type SourceMap = {
-	version: number;
-	sources: string[];
-	names: string[];
-	mappings: string;
-};
-
 /** The parts of `magic-string` this uses. */
 type Editor = {
-	append: (text: string) => void;
 	appendLeft: (index: number, text: string) => void;
 	prependRight: (index: number, text: string) => void;
 	move: (start: number, end: number, index: number) => void;
 	update: (start: number, end: number, text: string) => void;
-	generateMap: (options: { hires: boolean }) => SourceMap;
 	toString: () => string;
 };
 
 /** `magic-string` and `oxc-parser`, which `@ark/aot` depends on. */
-export type TransformTools = {
+export type RewriteTools = {
 	MagicString: new (code: string) => Editor;
 	parseSync: (
 		file: string,
@@ -114,7 +123,7 @@ function readUndeclaredKey(config: AnyNode | undefined): string | undefined {
 }
 
 /**
- * Rewrite a module that imports `@arkenv/core` so ArkType's compiler can
+ * Rewrite an `env.ts` that imports `@arkenv/core` so ArkType's compiler can
  * precompile its schemas.
  *
  * The compiler replaces only expressions whose value is a type, and
@@ -122,21 +131,20 @@ function readUndeclaredKey(config: AnyNode | undefined): string | undefined {
  * moves to a `type()` call of its own, ahead of the statement that holds it:
  *
  * ```ts
- * const __arkenvSchema0 = __arkenvScope.type({ PORT: "number.port" }).onUndeclaredKey("delete");
- * export const env = arkenv(__arkenvSchema0, __arkenvSchema0.in.toJsonSchema(...));
+ * const __arkenvSchema0 = __arkenvScope.type({ PORT: "number.port" }).onUndeclaredKey("delete"); export const env = arkenv(__arkenvSchema0, __arkenvSchema0.in.toJsonSchema(...), __arkenvErrors);
  * ```
  *
  * @param code The module's source
  * @param file The module's path
  * @param tools The parser and editor to use
- * @returns The rewritten module, or `undefined` if it has nothing to rewrite
+ * @returns The rewritten module, or `undefined` if it doesn't use `@arkenv/core`
  * @throws An error naming the place that can't be precompiled
  */
-export function transform(
+export function rewrite(
 	code: string,
 	file: string,
-	{ MagicString, parseSync }: TransformTools,
-): { code: string; map: SourceMap } | undefined {
+	{ MagicString, parseSync }: RewriteTools,
+): string | undefined {
 	if (!code.includes("@arkenv/core")) return undefined;
 	const { program, errors } = parseSync(file, code);
 	// The bundler reports a syntax error better than this could
@@ -145,7 +153,7 @@ export function transform(
 	const output = new MagicString(code);
 	const fail = (node: AnyNode, message: string): never => {
 		const line = code.slice(0, node.start).split("\n").length;
-		throw new Error(`[@arkenv/core/aot] ${file}:${line} ${message}`);
+		throw new Error(`${file}:${line} ${message}`);
 	};
 
 	const arkenvNames = new Set<string>();
@@ -231,11 +239,11 @@ export function transform(
 		);
 		output.appendLeft(
 			(schema as AnyNode).end,
-			`).onUndeclaredKey(${JSON.stringify(onUndeclaredKey)});\n`,
+			`).onUndeclaredKey(${JSON.stringify(onUndeclaredKey)}); `,
 		);
 		output.appendLeft(
 			(schema as AnyNode).start,
-			`${name}, ${name}.in.toJsonSchema({ fallback: ${FALLBACK} })`,
+			`${name}, ${name}.in.toJsonSchema({ fallback: ${FALLBACK} }), ${ERRORS}`,
 		);
 		output.move(
 			(schema as AnyNode).start,
@@ -285,11 +293,13 @@ export function transform(
 		visit(statement, root, statement);
 	}
 
-	// Appended, since an import ahead of a directive would turn it off
-	if (schemaCount || typeNames.size) {
-		output.append(
-			`\nimport { $ as ${SCOPE}, jsonSchemaFallback as ${FALLBACK} } from ${JSON.stringify(REDIRECTS["@arkenv/core"])};\n`,
-		);
+	// After the imports, as what's ahead of a directive turns it off
+	const first = body.find(
+		(statement) =>
+			statement.type !== "ImportDeclaration" && !statement.directive,
+	);
+	if (first && (schemaCount || typeNames.size)) {
+		output.appendLeft(first.start, PRELUDE);
 	}
-	return { code: output.toString(), map: output.generateMap({ hires: true }) };
+	return output.toString();
 }

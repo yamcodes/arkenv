@@ -1,6 +1,6 @@
 import { $ } from "@repo/scope";
 import type { SchemaShape } from "@repo/types";
-import type { distill } from "arktype";
+import { ArkErrors, type distill } from "arktype";
 import type { ArkEnvConfig, EnvSchema } from "@/arkenv";
 import { jsonSchemaFallback, validate } from "./validate";
 
@@ -49,6 +49,7 @@ export function parse<const T extends SchemaShape>(
 
 	return validate(
 		schema,
+		ArkErrors,
 		() => ({
 			schema: schema.in.toJsonSchema({ fallback: jsonSchemaFallback }),
 			hasSchema: true,

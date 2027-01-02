@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { ArkEnvError } from "@arkenv/core";
 import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
 import * as vite from "vite";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	classifyEnvKeys,
 	generateClientEnvModule,
@@ -348,6 +348,38 @@ describe("transform mode plugin", {
 			);
 		}
 		expect(result).toBeNull();
+	});
+
+	it("precompiles the env module in a server build", async () => {
+		vi.stubEnv("HOST", "localhost");
+		const outDir = mkdtempSync(join(tmpdir(), "arkenv-vite-precompile-"));
+		temps.push(outDir);
+
+		const build = (config: vite.InlineConfig) =>
+			vite.build({
+				configFile: false,
+				root: join(__dirname, "__fixtures__/precompile"),
+				logLevel: "error",
+				build: { ssr: "main.ts", outDir, emptyOutDir: true },
+				...config,
+			});
+		const plugins = [arkenvPlugin({ precompile: true })];
+		await build({ plugins });
+
+		const file = join(outDir, "main.js");
+		const bundle = readFileSync(file, "utf8");
+		expect(bundle).toMatch(/from ["']arktype\/runtime["']/);
+		expect(bundle).not.toMatch(/["'](arktype|@arkenv\/core)["']/);
+
+		// An app can precompile its own ArkType types too
+		const { precompile } = await import("@ark/aot/unplugin");
+		await build({
+			plugins: [...plugins, precompile.vite()],
+			ssr: { noExternal: true },
+		});
+		expect((await import(file)).env).toEqual({ HOST: "localhost" });
+		vi.stubEnv("HOST", "not a host");
+		await expect(import(`${file}?invalid`)).rejects.toThrow("HOST must be");
 	});
 
 	it("passes through the env module in Vite 6 server environments", async () => {

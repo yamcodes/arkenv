@@ -8,6 +8,7 @@
 export const TRANSFORM_OPTION_KEYS = new Set([
 	"schemaPath",
 	"clientPrefix",
+	"precompile",
 	"logger",
 	"logLevel",
 ]);
@@ -47,6 +48,22 @@ export type TransformOptions = {
 	clientPrefix?: string | string[];
 };
 
+/**
+ * The option of the plugins that can precompile the env module.
+ */
+export type PrecompileOptions = {
+	/**
+	 * Compile the ArkType schema in your env module as you build, so that
+	 * server bundles leave out ArkType's parser and start faster.
+	 *
+	 * Needs ArkType 3, `@arkenv/core`, and `@ark/aot` as a dev dependency.
+	 *
+	 * @default false
+	 * @see https://arkenv.js.org/docs/validators/arktype#precompiled-mode
+	 */
+	precompile?: boolean;
+};
+
 /** Thrown when a caller still uses the removed schema/`define` plugin signature. */
 export const SCHEMA_DEFINE_REMOVED =
 	'The schema/define plugin API was removed in v1. Use `arkenv()` or `arkenv({ schemaPath, clientPrefix })` and `import { env } from "./env"`.';
@@ -70,7 +87,7 @@ export function pluginOptionNotSupportedMessage(
  * Decide whether the first plugin argument is transform-mode options.
  *
  * Transform mode: `arkenv()`, `arkenv({})`, `arkenv({ schemaPath })`, or other
- * options-only bags (`clientPrefix`, `logger`, `logLevel`). A schema
+ * options-only bags (`clientPrefix`, `precompile`, `logger`, `logLevel`). A schema
  * object, a runtime-only validation key, or a second argument is rejected.
  *
  * @param first The first argument passed to the plugin factory

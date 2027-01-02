@@ -7,6 +7,7 @@ import {
 	normalizePrefixes,
 	resolveEnvModulePath,
 } from "@arkenv/build";
+import { precompileEnvModule } from "@arkenv/build/precompile";
 import {
 	type ArkEnvLogOptions,
 	resolveBuildLog,
@@ -16,13 +17,14 @@ import type { BunPlugin } from "bun";
 import type { BunPluginFactoryConfig } from "./plugin-config";
 
 /**
- * Build the env-module transform plugin (browser rewrite; server passthrough).
+ * Build the env-module transform plugin (browser rewrite; server passthrough or
+ * precompiling).
  *
- * Scoped to `target: "browser"` so `bun run` / `Bun.serve` server code executes
- * `env.ts` as-is against the real deployment environment.
+ * Server code keeps the real schema, so it validates the real deployment
+ * environment when it starts.
  *
  * @param pluginName The Bun plugin name
- * @param transformOptions Plugin options including `schemaPath` / `clientPrefix`
+ * @param transformOptions Plugin options including `schemaPath` / `clientPrefix` / `precompile`
  * @param factoryLogOptions Default logging options from the factory
  * @returns A Bun plugin that rewrites `env.ts` in browser bundles
  */
@@ -34,6 +36,7 @@ export function createTransformPlugin(
 	const {
 		schemaPath: schemaPathOption,
 		clientPrefix: clientPrefixOption,
+		precompile = false,
 		...configWithoutTransformKeys
 	} = transformOptions;
 	const { logOptions } = splitPluginConfig(configWithoutTransformKeys);
@@ -87,13 +90,15 @@ export function createTransformPlugin(
 	return {
 		name: pluginName,
 		/**
-		 * Only apply to browser / `[serve.static]` graphs. Server runtime loads
-		 * `env.ts` through Bun's native module loader without this plugin.
+		 * Keeps this plugin away from server code that Bun runs without a build.
+		 * `Bun.build` runs it for every target, so `onLoad` tells them apart.
 		 */
 		target: "browser",
 		setup(build) {
+			const isBrowserBuild = (build.config?.target ?? "browser") === "browser";
+
 			/**
-			 * Rewrite the env module in browser bundles only.
+			 * Rewrite the env module in browser bundles.
 			 *
 			 * @remarks
 			 * Dev-server refresh: `onStart` re-validates on each `Bun.build` /
@@ -112,7 +117,8 @@ export function createTransformPlugin(
 					state.prefixes = normalizePrefixes(clientPrefixOption, [
 						"BUN_PUBLIC_",
 					]);
-					refreshTransformState();
+					// A server build may not have the environment the server will run in
+					if (isBrowserBuild) refreshTransformState();
 				} catch (error: unknown) {
 					buildLog.logBuildErrorWithCause(
 						"Environment validation failed",
@@ -125,6 +131,20 @@ export function createTransformPlugin(
 			build.onLoad({ filter: /\.(m|c)?[jt]sx?$/ }, (args) => {
 				if (!state.schemaPath) return undefined;
 				if (!isEnvModuleId(args.path, state.schemaPath)) return undefined;
+
+				// Set for each module of a server build that bundles pages too
+				const { side = isBrowserBuild ? "client" : "server" } = args as {
+					side?: "client" | "server";
+				};
+				if (side === "server") {
+					if (!precompile) return undefined;
+					return precompileEnvModule(state.schemaPath).then(({ code }) => ({
+						contents: code,
+						loader: "ts",
+					}));
+				}
+
+				if (!isBrowserBuild) refreshTransformState();
 				if (!state.transformedSource) return undefined;
 
 				return {

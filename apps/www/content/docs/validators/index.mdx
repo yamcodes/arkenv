@@ -109,14 +109,14 @@ npm install @arkenv/standard valibot @valibot/to-json-schema
 | The app already uses Zod or Valibot for other schemas     | `@arkenv/standard` |
 | You must stay ArkType-free                                | `@arkenv/standard` |
 | You are scaffolding a new TypeScript app and like ArkType | `@arkenv/core`     |
-| You precompile ArkType with Vite, Rolldown, or Rollup     | `@arkenv/core`     |
-| You precompile ArkType with another bundler               | `@arkenv/standard` |
+| You precompile ArkType for Next.js, Nuxt, or Rsbuild      | `@arkenv/standard` |
 
 ArkType itself implements Standard Schema. If you already depend on
 ArkType, stay on `@arkenv/core` rather than wrapping ArkType types
 through `@arkenv/standard`. The exception is a build that precompiles
-ArkType with a bundler `@arkenv/core/aot` doesn't support: use
-`@arkenv/standard` with one `type()` per key. See [Precompiled mode](/docs/validators/arktype#precompiled-mode).
+ArkType for Next.js, Nuxt, or Rsbuild: use `@arkenv/standard` with one
+`type()` per key. See
+[Precompiled mode](/docs/validators/arktype#precompiled-mode).
 
 ## Packaging
 

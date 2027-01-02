@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ArkEnvError } from "@arkenv/core";
 import { SCHEMA_LOAD_TEST_TIMEOUT_MS } from "@repo/log/vitest-timeouts";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	classifyEnvKeys,
 	generateClientEnvModule,
@@ -161,6 +161,55 @@ describe("transform mode plugin", {
 		} finally {
 			process.env = previous;
 		}
+	});
+
+	describe("in a server build", () => {
+		/** Load the env module as `Bun.build({ target: "bun" })` does. */
+		const load = async (
+			options: { precompile?: boolean },
+			side: "client" | "server",
+		) => {
+			const root = mkdtempSync(join(__dirname, "../node_modules/.server-"));
+			temps.push(root);
+			const path = join(root, "env.ts");
+			writeFileSync(
+				path,
+				`import arkenv from "@arkenv/core";
+export const env = arkenv({ HOST: "string.host", BUN_PUBLIC_ID: "number" });`,
+			);
+			type Result = { contents: string; loader: string } | undefined;
+			let onStart = () => {};
+			let onLoad = async (_: object): Promise<Result> => undefined;
+			arkenvPlugin({ schemaPath: path, ...options }).setup({
+				config: { target: "bun" },
+				onStart: (callback: typeof onStart) => {
+					onStart = callback;
+				},
+				onLoad: (_: object, callback: typeof onLoad) => {
+					onLoad = callback;
+				},
+			} as any);
+			onStart();
+			return onLoad({ path, side });
+		};
+
+		it("leaves the env module as it is, and needs no environment", async () => {
+			expect(await load({}, "server")).toBeUndefined();
+		});
+
+		it("precompiles the env module, and needs no environment", async () => {
+			const result = await load({ precompile: true }, "server");
+			expect(result?.contents).toContain(`from "arktype/runtime"`);
+			expect(result?.contents).not.toMatch(/"(arktype|@arkenv\/core)"/);
+		});
+
+		it("rewrites the env module for the pages it bundles", async () => {
+			vi.stubEnv("HOST", "localhost");
+			vi.stubEnv("BUN_PUBLIC_ID", "42");
+			const result = await load({ precompile: true }, "client");
+			expect(result?.contents).toContain(`"BUN_PUBLIC_ID": 42`);
+			expect(result?.contents).not.toContain("localhost");
+		});
 	});
 
 	it("does not rewrite non-env modules", async () => {

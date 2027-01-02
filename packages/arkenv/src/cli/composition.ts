@@ -5,7 +5,12 @@ import {
 	NodeWorkspace,
 } from "@/adapters";
 import { CLI } from "./cli";
-import { CheckUseCase, HelpUseCase, InitUseCase } from "./commands";
+import {
+	CheckUseCase,
+	CompileUseCase,
+	HelpUseCase,
+	InitUseCase,
+} from "./commands";
 
 /**
  * Bootstraps the application's dependency graph by composing
@@ -36,6 +41,7 @@ export function compose(
 		scanner,
 		schemaLoader,
 	);
+	const compileUseCase = new CompileUseCase(logger, workspace, scanner);
 	const helpUseCase = new HelpUseCase(logger);
 
 	return {
@@ -45,6 +51,7 @@ export function compose(
 		prompt,
 		initUseCase,
 		checkUseCase,
+		compileUseCase,
 		helpUseCase,
 		schemaLoader,
 	};

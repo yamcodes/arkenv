@@ -46,7 +46,7 @@ describe("isTransformModeCall", () => {
 
 	it("limits allowed keys to build-time plugin options", () => {
 		expect([...TRANSFORM_OPTION_KEYS].sort()).toEqual(
-			["clientPrefix", "logLevel", "logger", "schemaPath"].sort(),
+			["clientPrefix", "logLevel", "logger", "precompile", "schemaPath"].sort(),
 		);
 	});
 });

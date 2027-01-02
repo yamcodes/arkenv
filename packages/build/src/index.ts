@@ -22,6 +22,7 @@ export {
 export {
 	assertTransformModeCall,
 	isTransformModeCall,
+	type PrecompileOptions,
 	pluginOptionNotSupportedMessage,
 	RUNTIME_ONLY_OPTION_KEYS,
 	SCHEMA_DEFINE_REMOVED,
