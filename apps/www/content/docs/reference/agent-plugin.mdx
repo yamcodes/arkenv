@@ -41,6 +41,19 @@ a follow-up to `plugins add`.
 }
 ```
 
+### Agent Plugins hosts
+
+[Agent Plugins](https://agent-plugins.org/specification) is an open
+standard for packaging skills and MCP servers, so one plugin works
+across coding agents. `@arkenv/agent-plugin` follows version 1.0.0 of
+the standard: any host that supports it can load the ArkEnv skill and
+the `init` and `audit` MCP tools.
+
+The standard does not cover slash commands. If your host reads only the
+standard format, `/arkenv:init` and `/arkenv:audit` are not available.
+Ask the assistant to set up or audit ArkEnv instead, and it calls the
+same tools.
+
 ## Commands
 
 Two slash commands wrap the CLI and the auditor. Parse JSON on stdout.

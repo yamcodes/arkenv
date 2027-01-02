@@ -23,6 +23,11 @@ npx plugins add ./packages/agent-plugin
 
 Compatible agent runtimes expose `/arkenv:init` and `/arkenv:audit`.
 
+The package also follows the
+[Agent Plugins](https://agent-plugins.org/specification) 1.0.0 standard. Hosts
+that read only the standard format load the skill and the MCP tools, but not the
+slash commands.
+
 ## MCP server
 
 After this package is published:

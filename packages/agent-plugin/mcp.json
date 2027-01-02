@@ -1,0 +1,11 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"mcpServers": {
+		"arkenv": {
+			"type": "stdio",
+			"command": "npx",
+			"args": ["-y", "@arkenv/agent-plugin"],
+			"cwd": "${PLUGIN_DATA}"
+		}
+	}
+}

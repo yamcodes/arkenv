@@ -1,7 +1,7 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { initProject } from "./init";
 import { createMcpServer } from "./server";
 import { AUDIT_TOOL_NAME, INIT_TOOL_NAME, runAuditTool } from "./tools";
@@ -26,6 +26,21 @@ describe("initProject", () => {
 		expect(result.status).toBe("success");
 		expect(result.args).toContain("init");
 		expect(result.args).toContain("--agent");
+	});
+
+	it("runs in the project when npx started the server in another folder", async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), "arkenv-init-cwd-"));
+		await writeFile(
+			path.join(dir, "init"),
+			"console.log(process.cwd()); console.log(process.env.INIT_CWD);",
+		);
+		vi.stubEnv("INIT_CWD", tmpdir());
+		vi.stubEnv("ARKENV_BIN", process.execPath);
+		const result = await initProject(dir);
+		expect(result.stdout.trim().split("\n")).toEqual([
+			await realpath(dir),
+			dir,
+		]);
 	});
 });
 
