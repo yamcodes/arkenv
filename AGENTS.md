@@ -57,12 +57,14 @@ File an issue for every follow-up, known bug, and postponed piece of work, using
 
 ### Pull requests
 
-- One change per pull request. If you find another problem on the way, open a separate pull request or file an issue. Exceptions: very small related fixes, changes that can't work without each other, and rapid iteration the maintainer asked for.
+- Before opening a pull request that isn't trivial, find or file its issue, and link it in the description (`Fixes #123` if the pull request completes it). "Start with an issue" in `docs/CONTRIBUTING.md` defines trivial. This also applies when a maintainer asks for the change in chat. List the design choices in the issue, with the options you weighed, so a maintainer can disagree before reviewing code.
+- One change per pull request. If you find another problem on the way, file an issue, or open a separate pull request if the fix is trivial. Exceptions: very small related fixes, changes that can't work without each other, and rapid iteration the maintainer asked for.
 - Write titles and commit messages in plain sentence-case imperative, with no `fix:` or `docs:` prefix. See "Commit & PR title style" in `docs/CONTRIBUTING.md`.
 - Keep working on a pull request until CI is green and Pullfrog (the review bot) approves the latest commit with no open notes. Address nitpicks and non-blocking notes too, even when they come with an approval.
 - After addressing Pullfrog's notes, comment on the pull request with what changed for each note, and mention `@pullfrog` to ask for a new approval.
 - Never merge a pull request, including ones from contributors and bots. A maintainer merges.
 - For a pull request from an outside contributor:
+  - If it isn't trivial and has no issue, don't close it or send it back for that. File the issue yourself and link the two.
   - Once their pull request is merged, credit them with an `@all-contributors` comment on it. Do it right after the merge, without waiting for the release. The bot then opens its own pull request to `main`. Don't edit the contributors list by hand. See "All contributors" in `docs/CONTRIBUTING.md`.
   - Don't send it back for a tiny style fix, such as a changeset title. A maintainer edits the contributor's branch when possible. Otherwise, fix it in a small pull request after merging. Real code changes still go back to the contributor.
 
