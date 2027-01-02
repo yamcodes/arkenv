@@ -15,6 +15,7 @@
 		"server-only": "^0.0.1"
 	},
 	"devDependencies": {
+		"@ark/aot": "catalog:",
 		"@arkenv/core": "workspace:*",
 		"@arkenv/standard": "workspace:*",
 		"@repo/log": "workspace:*",
@@ -26,6 +27,7 @@
 		"arktype": "catalog:",
 		"next": "catalog:",
 		"react": "catalog:",
+		"react-dom": "catalog:",
 		"rimraf": "catalog:",
 		"size-limit": "catalog:",
 		"tsdown": "catalog:",
@@ -83,6 +85,18 @@
 				"default": "./dist/standard/index.js"
 			}
 		},
+		"./precompiled": {
+			"react-server": {
+				"types": "./dist/precompiled/react-server.d.ts",
+				"import": "./dist/precompiled/react-server.js",
+				"default": "./dist/precompiled/react-server.js"
+			},
+			"default": {
+				"types": "./dist/precompiled/index.d.ts",
+				"import": "./dist/precompiled/index.js",
+				"default": "./dist/precompiled/index.js"
+			}
+		},
 		"./standard/config": {
 			"types": "./dist/standard/config.d.ts",
 			"import": "./dist/standard/config.js",
@@ -133,15 +147,25 @@
 			]
 		},
 		{
+			"name": "@arkenv/nextjs/precompiled",
+			"path": "dist/precompiled/index.js",
+			"limit": "1.5 kB",
+			"import": "*",
+			"ignore": [
+				"next"
+			]
+		},
+		{
 			"name": "@arkenv/nextjs/config",
 			"path": "dist/config/index.js",
-			"limit": "3.7 kB",
+			"limit": "4.2 kB",
 			"import": "*",
 			"ignore": [
 				"next",
 				"arktype",
 				"arkenv",
 				"@arkenv/build",
+				"@arkenv/build/precompile",
 				"chokidar",
 				"jiti",
 				"node:fs",

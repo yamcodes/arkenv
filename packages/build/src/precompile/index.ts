@@ -33,14 +33,17 @@ export type PrecompiledEnvModule = {
 };
 
 /**
- * Whether a module imports ArkType's values, and not only its types. A compiled
- * module can't use those.
+ * Find an import of ArkType's values, and not only its types, in a module. A
+ * compiled module can't use those.
+ *
+ * @returns The imported specifier, or `undefined` if there is none
  */
-function importsArkType(
+function arkTypeImportIn(
+	code: string,
 	file: string,
 	parseSync: RewriteTools["parseSync"],
-): boolean {
-	const { body } = parseSync(file, fs.readFileSync(file, "utf8")).program as {
+): string | undefined {
+	const { body } = parseSync(file, code).program as {
 		body: {
 			importKind?: string;
 			exportKind?: string;
@@ -50,14 +53,14 @@ function importsArkType(
 	};
 	const isType = (node: { importKind?: string; exportKind?: string }) =>
 		node.importKind === "type" || node.exportKind === "type";
-	return body.some(
+	return body.find(
 		(statement) =>
 			/^(arktype|@arkenv\/core(\/safe)?)$/.test(
 				statement.source?.value ?? "",
 			) &&
 			!isType(statement) &&
 			!(statement.specifiers?.length && statement.specifiers.every(isType)),
-	);
+	)?.source?.value;
 }
 
 /**
@@ -143,6 +146,14 @@ async function loadCompiler(
 	};
 }
 
+/** The source to compile in place of the file's. */
+export type PrecompileSource = {
+	/** The module's source. */
+	code: string;
+	/** The path that errors name, with lines of `code`. */
+	name: string;
+};
+
 /**
  * Compile the `arkenv()` schemas in an env module, so that ArkType's parser
  * isn't loaded and nothing is compiled when the program starts.
@@ -150,16 +161,22 @@ async function loadCompiler(
  * The result replaces the env module as it is. It loads the small
  * `@arkenv/core/precompiled` and `arktype/runtime` instead of `@arkenv/core`.
  *
- * @param file The absolute path to the env module
+ * @param file The absolute path to the env module, which packages are resolved from
+ * @param source The source to compile in place of the file's, for a module written at build time
  * @returns The compiled module and the files it was compiled from
  * @throws An error naming what can't be precompiled, and where
  */
 export async function precompileEnvModule(
 	file: string,
+	source?: PrecompileSource,
 ): Promise<PrecompiledEnvModule> {
-	const name = path.relative(process.cwd(), file);
+	const name = source?.name ?? path.relative(process.cwd(), file);
 	const { compiler, tools } = await loadCompiler(file);
-	const rewritten = rewrite(fs.readFileSync(file, "utf8"), name, tools);
+	const rewritten = rewrite(
+		source?.code ?? fs.readFileSync(file, "utf8"),
+		name,
+		tools,
+	);
 	if (!rewritten) {
 		throw new Error(
 			`${name} can't be precompiled, because it doesn't import arkenv from @arkenv/core.`,
@@ -194,7 +211,11 @@ export async function precompileEnvModule(
 		(dependency) =>
 			dependency !== file &&
 			!dependency.includes("node_modules") &&
-			importsArkType(dependency, tools.parseSync),
+			arkTypeImportIn(
+				fs.readFileSync(dependency, "utf8"),
+				dependency,
+				tools.parseSync,
+			),
 	);
 	if (shared) {
 		throw new Error(
@@ -208,4 +229,22 @@ export async function precompileEnvModule(
 			.replace(/(from\s*)"arktype"/g, '$1"arktype/runtime"'),
 		dependencies,
 	};
+}
+
+/**
+ * Find an import of ArkType's values, and not only its types, in a module
+ * that runs beside precompiled validators, where it would load ArkType's
+ * parser again.
+ *
+ * @param file The module's path, which ArkType's compiler is loaded from
+ * @param code The module's source
+ * @returns The imported specifier, or `undefined` if there is none
+ * @throws If the project can't precompile
+ */
+export async function findArkTypeImport(
+	file: string,
+	code: string,
+): Promise<string | undefined> {
+	const { tools } = await loadCompiler(file);
+	return arkTypeImportIn(code, file, tools.parseSync);
 }

@@ -1363,6 +1363,9 @@ importers:
         specifier: ^0.0.1
         version: 0.0.1
     devDependencies:
+      '@ark/aot':
+        specifier: 'catalog:'
+        version: 3.0.6(@rsbuild/core@2.2.3(core-js@3.50.0))(@rspack/core@2.2.7(@swc/helpers@0.5.23))(arktype@3.0.6)(esbuild@0.28.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(rolldown@1.6.0)(rollup@4.71.1)(typescript@7.1.2)(vite@8.3.7(@types/node@26.6.5)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
       '@arkenv/core':
         specifier: workspace:*
         version: link:../core
@@ -1392,10 +1395,13 @@ importers:
         version: 3.0.6
       next:
         specifier: 'catalog:'
-        version: 16.5.3(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.2.5))(react@19.2.5)
+        version: 16.5.3(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       react:
         specifier: 'catalog:'
         version: 19.2.5
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.5(react@19.2.5)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.3

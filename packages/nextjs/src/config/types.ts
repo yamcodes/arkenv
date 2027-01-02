@@ -77,6 +77,19 @@ export type ArkEnvConfigOptions = {
 	codegen?: boolean;
 
 	/**
+	 * Compile the ArkType schema in your env module during `next build`, so that
+	 * server and client bundles leave out ArkType's parser and start faster.
+	 *
+	 * `withArkEnv` then returns a `(phase, context)` function. Needs ArkType 3,
+	 * `@arkenv/core`, Node.js 22.13 or later, `@ark/aot` as a dev dependency,
+	 * and a schema written with strings only. `next dev` doesn't precompile.
+	 *
+	 * @default false
+	 * @see https://arkenv.js.org/docs/validators/arktype#precompiled-mode
+	 */
+	precompile?: boolean;
+
+	/**
 	 * Custom logger instance for build-time messages.
 	 *
 	 * When omitted, ArkEnv uses a console logger respecting `ARKENV_LOG_LEVEL`.

@@ -217,6 +217,23 @@ describe("@arkenv/nextjs type regression", () => {
 });
 
 describe("withArkEnv config overloads", () => {
+	it("returns a factory with precompile on, and the object with it off", () => {
+		type Config = { reactStrictMode: boolean };
+		type Factory = (
+			phase: string,
+			context: { defaultConfig: {} },
+		) => Promise<Config>;
+		const config: Config = { reactStrictMode: true };
+		expectTypeOf(
+			withArkEnv(config, { precompile: true }),
+		).toEqualTypeOf<Factory>();
+		expectTypeOf(
+			withArkEnv(config, { precompile: false }),
+		).toEqualTypeOf<Config>();
+		const options = { precompile: Math.random() > 0.5 };
+		expectTypeOf(withArkEnv(config, options)).toEqualTypeOf<Config | Factory>();
+	});
+
 	it("preserves object-form nextConfig fields", () => {
 		const wrap = () => withArkEnv({ reactStrictMode: true as const });
 		expectTypeOf(wrap).returns.toEqualTypeOf<{ reactStrictMode: true }>();

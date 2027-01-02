@@ -14,15 +14,15 @@ import { withArkEnvInternal } from "@/config/setup";
  */
 export function withArkEnv<T extends object>(
 	nextConfig: NextConfigFactory<T>,
-	options?: ArkEnvConfigOptions,
+	options?: Omit<ArkEnvConfigOptions, "precompile">,
 ): (phase: string, context: NextConfigContext) => Promise<T>;
 export function withArkEnv<T extends object>(
 	nextConfig: T,
-	options?: ArkEnvConfigOptions,
+	options?: Omit<ArkEnvConfigOptions, "precompile">,
 ): T;
 export function withArkEnv<T extends object>(
 	nextConfig: T | NextConfigFactory<T>,
-	options?: ArkEnvConfigOptions,
+	options?: Omit<ArkEnvConfigOptions, "precompile">,
 ): T | ((phase: string, context: NextConfigContext) => Promise<T>) {
 	return withArkEnvInternal(nextConfig, options, { _forceStandard: true });
 }

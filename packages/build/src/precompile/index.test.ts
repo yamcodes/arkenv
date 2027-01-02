@@ -31,6 +31,21 @@ export const env = arkenv({ HOST: "string.host", PORT: Port });`,
 		expect(dependencies).toContain(join(folder, "env.ts"));
 	});
 
+	it("compiles a source that isn't on disk, naming its own path", async () => {
+		const file = join(folder, "written-later.mjs");
+		const { code } = await precompileEnvModule(file, {
+			code: `import arkenv from "@arkenv/core";\nexport const env = arkenv({ HOST: "string.host" });`,
+			name: "src/env.ts",
+		});
+		expect(code).toContain(`from "@arkenv/core/precompiled"`);
+		await expect(
+			precompileEnvModule(file, {
+				code: `import arkenv from "@arkenv/core";\n\nexport const env = arkenv({ A: "strin" });`,
+				name: "src/env.ts",
+			}),
+		).rejects.toThrow("src/env.ts:3 This can't be precompiled:");
+	});
+
 	it.each([
 		[
 			"a definition that depends on the environment",

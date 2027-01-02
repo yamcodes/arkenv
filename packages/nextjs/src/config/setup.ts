@@ -13,6 +13,7 @@ import {
 } from "@repo/log";
 import { createJiti } from "jiti";
 import { runCodegen } from "./codegen";
+import { writePrecompiledFactory } from "./precompile";
 import type {
 	ArkEnvConfigOptions,
 	NextConfigContext,
@@ -46,6 +47,12 @@ function schemaPathExists(schemaPath: string): boolean {
 
 type SetupResult = {
 	outputPath: string;
+	schemaPath: string;
+	/**
+	 * Files that webpack loads `outputPath` in place of, once tsconfig `paths`
+	 * have resolved an import to them
+	 */
+	replaces?: string[];
 };
 
 /**
@@ -185,6 +192,7 @@ export function setupArkEnv(
 
 	return {
 		outputPath,
+		schemaPath,
 	};
 }
 
@@ -251,6 +259,9 @@ function applyArkEnvAliases<T extends object>(
 			"#arkenv/env": targetGenPathToUse,
 			"@/.arkenv": targetGenPathToUse,
 			"@/.arkenv/env.gen": targetGenPathToUse,
+			...Object.fromEntries(
+				(setup.replaces ?? []).map((file) => [file, targetGenPathToUse]),
+			),
 		};
 		if (typeof previousWebpack === "function") {
 			return previousWebpack(resolvedConfig as never, context);
@@ -263,6 +274,45 @@ function applyArkEnvAliases<T extends object>(
 		turbopack,
 		webpack,
 	} as unknown as T;
+}
+
+const PRODUCTION_BUILD = "phase-production-build";
+
+/** Thrown when `precompile` is on with Standard Schema. */
+const PRECOMPILE_NEEDS_ARKTYPE =
+	"`precompile` needs an ArkType schema. Import `withArkEnv` from `@arkenv/nextjs/config`, not `@arkenv/nextjs/standard/config`, and define the schema with ArkType.";
+
+/**
+ * Write the precompiled factory for `next build`.
+ *
+ * @returns Where the aliases lead: the precompiled factory
+ * @throws An error naming what can't be precompiled, and where
+ */
+async function precompile(
+	setup: SetupResult,
+	options: ArkEnvConfigOptions,
+): Promise<SetupResult> {
+	const content = fs.readFileSync(setup.schemaPath, "utf-8");
+	if (content.includes("@arkenv/standard")) {
+		throw new Error(PRECOMPILE_NEEDS_ARKTYPE);
+	}
+	try {
+		return {
+			...setup,
+			outputPath: await writePrecompiledFactory(
+				setup.schemaPath,
+				setup.outputPath,
+			),
+			replaces: [
+				setup.outputPath,
+				path.join(resolveProjectRoot(setup.schemaPath), ".arkenv", "index.ts"),
+			],
+		};
+	} catch (error: unknown) {
+		const buildLog = resolveBuildLog(options);
+		buildLog.logBuildErrorWithCause("Precompiling failed", error);
+		throw error;
+	}
 }
 
 /**
@@ -282,6 +332,24 @@ export function withArkEnvInternal<T extends object>(
 	options?: ArkEnvConfigOptions,
 	internalOptions?: ArkEnvInternalOptions,
 ): T | ((phase: string, context: NextConfigContext) => Promise<T>) {
+	if (options?.precompile) {
+		if (internalOptions?._forceStandard) {
+			throw new Error(PRECOMPILE_NEEDS_ARKTYPE);
+		}
+		return async (phase: string, context: NextConfigContext) => {
+			const setup = setupArkEnv(options, internalOptions);
+			// Written before the app's own config runs, so that a wrapper it
+			// returns finds the factory
+			const target =
+				phase === PRODUCTION_BUILD ? await precompile(setup, options) : setup;
+			const resolved =
+				typeof nextConfig === "function"
+					? await nextConfig(phase, context)
+					: nextConfig;
+			return applyArkEnvAliases(resolved, options, target);
+		};
+	}
+
 	if (typeof nextConfig === "function") {
 		return async (phase: string, context: NextConfigContext) => {
 			const setup = setupArkEnv(options, internalOptions);
@@ -325,13 +393,21 @@ export function withArkEnvInternal<T extends object>(
  * ```
  */
 export function withArkEnv<T extends object>(
+	nextConfig: T | NextConfigFactory<T>,
+	options: ArkEnvConfigOptions & { precompile: true },
+): (phase: string, context: NextConfigContext) => Promise<T>;
+export function withArkEnv<T extends object>(
 	nextConfig: NextConfigFactory<T>,
-	options?: ArkEnvConfigOptions,
+	options?: ArkEnvConfigOptions & { precompile?: false },
 ): (phase: string, context: NextConfigContext) => Promise<T>;
 export function withArkEnv<T extends object>(
 	nextConfig: T,
-	options?: ArkEnvConfigOptions,
+	options?: ArkEnvConfigOptions & { precompile?: false },
 ): T;
+export function withArkEnv<T extends object>(
+	nextConfig: T | NextConfigFactory<T>,
+	options?: ArkEnvConfigOptions,
+): T | ((phase: string, context: NextConfigContext) => Promise<T>);
 export function withArkEnv<T extends object>(
 	nextConfig: T | NextConfigFactory<T>,
 	options?: ArkEnvConfigOptions,
