@@ -30,7 +30,7 @@ describe("changeset version", () => {
 
 		mkdirSync(join(dir, ".changeset"));
 		mkdirSync(join(dir, "packages/demo"), { recursive: true });
-		symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "dir");
+		symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "junction");
 		copyFileSync(join(root, "biome.jsonc"), join(dir, "biome.jsonc"));
 		write("nub.lock", "");
 		write("pnpm-workspace.yaml", "packages:\n  - packages/*\n");
